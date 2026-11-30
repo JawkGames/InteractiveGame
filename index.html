@@ -316,7 +316,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.2";
+const SURUM = "5.3";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2389,10 +2389,10 @@ function bannerKaldir() {
 async function reklamBaslat() {
   if (!AdMob) return;
   try {
-    // Oyun çocuklara da hitap ettiği için: çocuğa yönelik reklam işareti + sadece "herkes için" (G) içerik
-    await AdMob.initialize({ tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" });
+    // v5.3: Play hedef kitlesi 13+ — çocuğa yönelik reklam işareti kaldırıldı (içerik sınırı AdMob hesap ayarından gelir)
+    await AdMob.initialize({});
     try {        // AB kullanıcıları için izin formu (gerekirse)
-      const bilgi = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: true });
+      const bilgi = await AdMob.requestConsentInfo();
       if (bilgi.isConsentFormAvailable && bilgi.status === "REQUIRED") await AdMob.showConsentForm();
     } catch (e) {}
     reklamHazir = true;
