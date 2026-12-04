@@ -131,6 +131,16 @@
   #uyari { position: fixed; left: 50%; top: 104px; transform: translate(-50%, -10px); z-index: 28; max-width: 80vw; padding: 8px 16px; border-radius: 16px;
     background: rgba(60,36,90,.82); color: #fff; font: 800 14px var(--yazi); text-align: center; opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
   #uyari.acik { opacity: 1; transform: translate(-50%, 0); }
+  /* Yaş sorusu (Aile politikası): yönlendirmesiz — hiçbir yıl önceden seçili değil, yaş sınırı yazmaz */
+  #yasPanel { position: fixed; inset: 0; z-index: 44; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.5); }
+  #yasPanel .kutu { width: min(90vw, 460px); max-height: 92vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 14px 18px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 10px 0 rgba(74,42,107,.18); }
+  #yasPanel h2 { margin: 0 0 4px; color: #ff4f9a; font-size: 22px; }
+  #yasPanel p { margin: 0 0 8px; font-weight: 700; font-size: 14px; }
+  #yasYillar { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; min-height: 0; flex: 1 1 auto; max-height: 46vh; overflow-y: auto; padding: 2px; }
+  #yasYillar button { padding: 8px 0; border: 0; border-radius: 12px; background: #f3eaff; color: #4a2a6b; font-weight: 800; font-size: 15px; cursor: pointer; }
+  #yasYillar button.secili { background: #ff4f9a; color: #fff; }
+  #yasTamam { margin: 10px auto 0; padding: 10px 28px; border: 0; border-radius: 16px; font-weight: 900; font-size: 16px; color: #fff; background: #ff4f9a; }
+  #yasTamam:disabled { opacity: .35; }
   #bilgiPanel { position: fixed; inset: 0; z-index: 43; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.5); }
   #bilgiPanel .kutu { width: min(88vw, 420px); max-height: 92vh; overflow: auto; box-sizing: border-box; padding: 16px 20px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 10px 0 rgba(74,42,107,.18); }
   #bilgiPanel h2 { margin: 0 0 8px; color: #ff4f9a; font-size: 22px; }
@@ -270,6 +280,7 @@
 <div id="flas"></div>
 <div id="duraklatYazi"><div class="ikili"><i class="dur">⏸</i><button id="devamBtn" aria-label="Devam">▶️</button></div><span>PAUSE</span></div>
 <div id="uyari"></div>
+<div id="yasPanel"><div class="kutu"><h2 id="yasBaslik"></h2><p id="yasYazi"></p><div id="yasYillar"></div><button id="yasTamam" disabled></button></div></div>
 <div id="bilgiPanel"><div class="kutu" id="bilgiKutu"></div></div>
 <div id="cikisPanel"><div class="kutu"><h2 id="ckBaslik"></h2><p id="ckEvet"></p><p id="ckHayir"></p><button id="ckEvetB"></button><button class="ikinci" id="ckHayirB"></button></div></div>
 <div id="kilitPanel"><div class="kutu"><h2 id="kpBaslik"></h2><p id="kpYazi"></p><p class="kucuk" id="kpJest"></p>
@@ -316,7 +327,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.3";
+const SURUM = "5.4";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -370,7 +381,8 @@ const EN = {
   "Satın alma sadece Play Store sürümünde çalışır": "Purchases only work in the Play Store version", "Teşekkürler! Tüm oyunlar açıldı": "Thank you! All games unlocked",
   "Satın alma bulunamadı": "No purchase found", "Satın alma tamamlanamadı": "The purchase could not be completed", "Bekleniyor…": "Please wait…", "Sağ el yukarı": "Right hand up",
   "sa": "h",
-  "Müzik": "Music", "Uygulamadan çıkılsın mı?": "Exit the app?", "Başlamak için bir oyuna dokun!": "Tap a game to start!"
+  "Müzik": "Music", "Uygulamadan çıkılsın mı?": "Exit the app?", "Başlamak için bir oyuna dokun!": "Tap a game to start!",
+  "Doğum yılın hangisi?": "What year were you born?", "Oyunu sana uygun hale getirmek için doğum yılını seç.": "Choose your birth year so we can tailor the game to you."
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -1521,6 +1533,7 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
 }
 function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene kadar yeni olay yok)
   if (DIS) { if (tur === "tac" || tur === "tam") { parent.postMessage({ tip: "jest", tur }, "*"); return true; } return false; }
+  if (yasAcik()) return false;      // yaş sorusu sadece dokunarak cevaplanır
   if (bilgiAcik()) { if (tur === "tac" && bilgiSonuc) { bilgiSonuc(bilgiTac); return true; } return false; }
   if (cikisAcik()) {
     if (tur === "tac") { cikisKapat(true); return true; }
@@ -2386,13 +2399,42 @@ function bannerKaldir() {
   const wb = $("webBanner"); if (wb) wb.remove();
   if (AdMob && bannerAcik) { AdMob.removeBanner().catch(() => {}); bannerAcik = false; }
 }
+// --- Yaş (Aile politikası) ---
+// İlk açılışta bir kez doğum yılı sorulur (yönlendirmesiz: yıl önceden seçili değil, yaş sınırı söylenmez), telefonda saklanır, tekrar sorulmaz.
+// Yaş seçilene kadar reklam yüklenmez. 13 altı: çocuğa yönelik + "herkes için" (G) reklam, izin formu yok. 13-15: AB rıza yaşı altı işareti.
+const YAS_COCUK = 13, YAS_RIZA = 16;
+const yasAcik = () => $("yasPanel").style.display === "flex";
+const yas = () => { const y = parseInt(lsAl("ig_dogum")); return y ? new Date().getFullYear() - y : null; };
+function yasSor() {
+  if (yas() !== null) return Promise.resolve();
+  return new Promise(son => {
+    const buYil = new Date().getFullYear(), kutu = $("yasYillar"); let secilen = 0;
+    $("yasBaslik").textContent = t("Doğum yılın hangisi?");
+    $("yasYazi").textContent = t("Oyunu sana uygun hale getirmek için doğum yılını seç.");
+    $("yasTamam").textContent = t("Tamam"); $("yasTamam").disabled = true;
+    kutu.innerHTML = "";
+    for (let y = buYil - 2; y >= buYil - 100; y--) {
+      const b = document.createElement("button"); b.textContent = y;
+      b.addEventListener("click", () => { kutu.querySelectorAll(".secili").forEach(x => x.classList.remove("secili")); b.classList.add("secili"); secilen = y; $("yasTamam").disabled = false; });
+      kutu.appendChild(b);
+    }
+    $("yasTamam").onclick = () => { if (!secilen) return; lsYaz("ig_dogum", String(secilen)); $("yasPanel").style.display = "none"; son(); };
+    $("yasPanel").style.display = "flex";
+  });
+}
+function reklamAyari() {      // AdMob.initialize seçenekleri: yaşa göre
+  const y = yas();
+  if (y === null || y < YAS_COCUK) return { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" };
+  if (y < YAS_RIZA) return { tagForUnderAgeOfConsent: true, maxAdContentRating: "Teen" };
+  return {};
+}
 async function reklamBaslat() {
   if (!AdMob) return;
   try {
-    // v5.3: Play hedef kitlesi 13+ — çocuğa yönelik reklam işareti kaldırıldı (içerik sınırı AdMob hesap ayarından gelir)
-    await AdMob.initialize({});
-    try {        // AB kullanıcıları için izin formu (gerekirse)
-      const bilgi = await AdMob.requestConsentInfo();
+    const ayar = reklamAyari(), cocuk = !!ayar.tagForChildDirectedTreatment;
+    await AdMob.initialize(ayar);
+    if (!cocuk) try {        // AB kullanıcıları için izin formu (gerekirse); çocuklara gösterilmez
+      const bilgi = await AdMob.requestConsentInfo(ayar.tagForUnderAgeOfConsent ? { tagForUnderAgeOfConsent: true } : {});
       if (bilgi.isConsentFormAvailable && bilgi.status === "REQUIRED") await AdMob.showConsentForm();
     } catch (e) {}
     reklamHazir = true;
@@ -2460,7 +2502,7 @@ $("kpGeri").addEventListener("click", () => geriYukle(false));
 $("kpKapat").addEventListener("click", kilitKapat);
 setInterval(() => { if (durum === "menu") for (const o of OYUNLAR) kartKilitYaz(o); }, 60000);      // kalan süre güncellensin
 if (DIS) disBaslat();
-else { reklamBaslat(); webBannerGoster(); satisBaslat(); menuGoster(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }
+else { satisBaslat(); menuGoster(); yasSor().then(() => { reklamBaslat(); webBannerGoster(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }); }
 if (!DIS) { sesleriYukle(); muzikGuncelle(); }      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
 if (!DIS) {      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
   const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
