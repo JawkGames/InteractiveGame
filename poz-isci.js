@@ -30,7 +30,7 @@ self.onmessage = async (e) => {
       const v = await import(m.kutuphane);
       const ayar = (delege) => ({
         baseOptions: { modelAssetPath: m.model, delegate: delege },
-        runningMode: "VIDEO", numPoses: 2,
+        runningMode: "VIDEO", numPoses: 3,      // 3: arkadan biri girse de iki oyuncu kaybolmaz (en büyük ikisi seçilir)
         minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
       });
       let delege = "GPU";

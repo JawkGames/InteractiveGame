@@ -38,8 +38,8 @@ if (adim === "www") {
   let h = fs.readFileSync(ix, "utf8");
   const degis = (a, b) => { if (!h.includes(a)) { console.error("HATA: bulunamadı " + a); process.exit(1); } h = h.split(a).join(b); };
   degis('"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"', '"./lib/three.module.min.js"');
-  degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs"', 'new URL("lib/mp/vision_bundle.mjs", location.href).href');
-  degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm"', 'new URL("lib/mp/wasm", location.href).href');
+  degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs"', 'new URL("lib/mp/vision_bundle.mjs", location.href).href');
+  degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"', 'new URL("lib/mp/wasm", location.href).href');
   degis('"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"', 'new URL("lib/mp/pose_landmarker_lite.task", location.href).href');
   h = h.replace("<script type=\"module\">",
     '<script src="lib/capacitor.js"></script>\n<script src="lib/admob.js"></script>\n<script src="lib/satin.js"></script>\n<script src="lib/paylas.js"></script>\n<script src="lib/uygulama.js"></script>\n<script type="module">');
