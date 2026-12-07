@@ -327,7 +327,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.5";
+const SURUM = "5.6";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2349,13 +2349,21 @@ if (!DIS) { ikonlariYaz(); window.yuklemeIlerle && yuklemeIlerle(0.8); }
 //  Koşu hep açık. Diğerleri: ödüllü reklam = o oyun 24 saat açık; satın alma (tum_oyunlar) = hepsi kalıcı + reklamsız.
 //  Eklentiler sadece telefondaki uygulamada yüklüdür (scripts/hazirla.js ekler); web'de reklam taklit edilir, satın alma kapalıdır.
 // =====================================================================================================
-const REKLAM = {
-  uygulama: "ca-app-pub-7983529419004158~6435142212",
-  banner: "ca-app-pub-7983529419004158/3808978875",
-  odullu: "ca-app-pub-7983529419004158/4850597801"
-};
-const URUN = "tum_oyunlar", SURE_24 = 24 * 3600 * 1000;
 const capN = window.Capacitor, yerel = !!(capN && capN.isNativePlatform && capN.isNativePlatform());
+const PLATFORM = yerel && capN.getPlatform ? capN.getPlatform() : "web";      // "android" | "ios" | "web"
+// Reklam kimlikleri platforma göre. Boş kalan kimlik yerine Google'ın test reklamı gösterilir (gerçek gelir gelmez).
+// iOS uygulama kimliği (ca-app-pub-...~...) Info.plist'e derlemede yazılır (GitHub değişkeni IOS_ADMOB_APP_ID).
+const REKLAM_KIMLIK = {
+  android: { banner: "ca-app-pub-7983529419004158/3808978875", odullu: "ca-app-pub-7983529419004158/4850597801" },
+  ios:     { banner: "", odullu: "" }
+};
+const REKLAM_TEST = {
+  android: { banner: "ca-app-pub-3940256099942544/9214589741", odullu: "ca-app-pub-3940256099942544/5224354917" },
+  ios:     { banner: "ca-app-pub-3940256099942544/2435281174", odullu: "ca-app-pub-3940256099942544/1712485313" }
+};
+const REKLAM = REKLAM_KIMLIK[PLATFORM] || REKLAM_KIMLIK.android;
+const reklamKimlik = tur => ({ adId: REKLAM[tur] || (REKLAM_TEST[PLATFORM] || REKLAM_TEST.android)[tur], isTesting: !REKLAM[tur] });
+const URUN = "tum_oyunlar", SURE_24 = 24 * 3600 * 1000;
 const AdMob = yerel && window.capacitorStripe ? window.capacitorStripe.AdMob : null;
 const Satis = yerel && window.capacitorNativePurchases ? window.capacitorNativePurchases.NativePurchases : null;
 let tumAcik = false, reklamHazir = false, bannerAcik = false, fiyat = "", islemde = false;
@@ -2397,7 +2405,7 @@ function altBosluk(px) { altPx = Math.round(px || 0); document.documentElement.s
 async function bannerGoster() {
   if (!AdMob || !reklamHazir || tumAcik || bannerAcik) return;
   try {
-    await AdMob.showBanner({ adId: REKLAM.banner, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0 });
+    await AdMob.showBanner({ ...reklamKimlik("banner"), adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0 });
     bannerAcik = true;
   } catch (e) {}
 }
@@ -2454,6 +2462,10 @@ async function reklamBaslat() {
       const bilgi = await AdMob.requestConsentInfo(ayar.tagForUnderAgeOfConsent ? { tagForUnderAgeOfConsent: true } : {});
       if (bilgi.isConsentFormAvailable && bilgi.status === "REQUIRED") await AdMob.showConsentForm();
     } catch (e) {}
+    if (PLATFORM === "ios" && !cocuk) try {      // iOS: uygulama izleme izni (ATT) ilk reklamdan önce bir kez sorulur; çocuklara sorulmaz
+      const att = await AdMob.trackingAuthorizationStatus();
+      if (att && att.status === "notDetermined") await AdMob.requestTrackingAuthorization();
+    } catch (e) {}
     reklamHazir = true;
     try { AdMob.addListener("bannerAdSizeChanged", b => altBosluk(b && b.height)); } catch (e) {}
     bannerGoster();
@@ -2471,7 +2483,7 @@ async function odulluIzle() {
   await dinle("onRewardedVideoAdFailedToShow", () => bitir());
   const zaman = setTimeout(() => bitir(), 300000);
   try {
-    await AdMob.prepareRewardVideoAd({ adId: REKLAM.odullu || "ca-app-pub-3940256099942544/5224354917", isTesting: !REKLAM.odullu });
+    await AdMob.prepareRewardVideoAd(reklamKimlik("odullu"));
     AdMob.showRewardVideoAd().then(r => { if (r) odul = true; }, () => bitir());
     await bitti;
   } catch (e) {}
@@ -2479,7 +2491,7 @@ async function odulluIzle() {
   return odul;
 }
 
-// --- Satın alma (Google Play Billing) ---
+// --- Satın alma (Google Play Billing / App Store) ---
 const gecerli = p => p && p.productIdentifier === URUN && (p.purchaseState === undefined || String(p.purchaseState) === "1");
 async function satisBaslat() {
   if (!Satis) return;

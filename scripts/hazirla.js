@@ -1,9 +1,11 @@
-// Android derlemesi için hazırlık (GitHub Actions çalıştırır):
+// Android / iOS derlemesi için hazırlık (GitHub Actions çalıştırır):
 //   node scripts/hazirla.js www      -> oyun dosyalarını www/ klasörüne kopyalar
 //   node scripts/hazirla.js config   -> capacitor.config.json oluşturur
 //   node scripts/hazirla.js android  -> yatay ekran, kamera izni, sürüm numarası, imza ayarlarını ekler
+//   node scripts/hazirla.js ios      -> Info.plist izinleri, yatay ekran, tam ekran, AdMob, simge, sürüm (macOS'ta çalışır)
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const kok = path.join(__dirname, "..");
 const PAKET = "com.jawk.interactivegame";
@@ -53,6 +55,7 @@ if (adim === "config") {
     appName: AD,
     webDir: "www",
     android: { backgroundColor: "#d9eeff" },
+    ios: { backgroundColor: "#d9eeff", contentInset: "never", scrollEnabled: false },
     // Gerçek tam ekran: saat / bildirim çubuğu ve gezinme çubuğu gizli, kenarlarda boşluk yok
     plugins: { SystemBars: { hidden: true, insetsHandling: "disable" } }
   }, null, 2));
@@ -151,4 +154,64 @@ public class MainActivity extends BridgeActivity {
   if (fs.existsSync(kaynak)) fs.cpSync(kaynak, path.join(app, "src/main/res"), { recursive: true });
 
   console.log("Android ayarlandı. Paket:", PAKET, "sürüm:", no);
+}
+
+if (adim === "ios") {
+  const app = path.join(kok, "ios/App/App");
+  const no = process.env.GITHUB_RUN_NUMBER || "1";
+
+  // Info.plist (macOS plutil ile): izin metinleri, yatay ekran, gizli durum çubuğu, AdMob, şifreleme beyanı
+  const plist = path.join(app, "Info.plist");
+  const yaz = (anahtar, tur, deger) => {
+    try { execFileSync("plutil", ["-remove", anahtar, plist], { stdio: "ignore" }); } catch (e) {}
+    execFileSync("plutil", ["-insert", anahtar, "-" + tur, deger, plist]);
+  };
+  const YATAY = JSON.stringify(["UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]);
+  yaz("NSCameraUsageDescription", "string", "The camera detects your body movements so you can control the games. Images are processed only on your device and are never saved or sent.");
+  yaz("NSUserTrackingUsageDescription", "string", "This identifier is used to show you more relevant ads. The games stay free thanks to ads.");
+  const ADMOB_IOS = process.env.IOS_ADMOB_APP_ID || "ca-app-pub-3940256099942544~1458002511";      // yoksa Google test kimliği
+  if (!process.env.IOS_ADMOB_APP_ID) console.warn("UYARI: IOS_ADMOB_APP_ID yok, AdMob TEST uygulama kimliği kullanıldı");
+  yaz("GADApplicationIdentifier", "string", ADMOB_IOS);
+  yaz("SKAdNetworkItems", "json", JSON.stringify([{ SKAdNetworkIdentifier: "cstr6suwn9.skadnetwork" }]));      // Google
+  yaz("ITSAppUsesNonExemptEncryption", "bool", "false");      // App Store şifreleme sorusu her yüklemede sorulmasın
+  yaz("UIStatusBarHidden", "bool", "true");
+  yaz("UIRequiresFullScreen", "bool", "true");
+  yaz("UISupportedInterfaceOrientations", "json", YATAY);
+  yaz("UISupportedInterfaceOrientations~ipad", "json", YATAY);
+  yaz("CFBundleDisplayName", "string", AD);
+
+  // Tam ekran: durum çubuğu gizli, alttaki ana ekran çizgisi kendiliğinden kaybolur, kenar hareketleri oyunu bölmez
+  const del = path.join(app, "AppDelegate.swift");
+  let d = fs.readFileSync(del, "utf8");
+  if (!d.includes("OyunViewController")) fs.writeFileSync(del, d + `
+
+class OyunViewController: CAPBridgeViewController {
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+}
+`);
+  const sb = path.join(app, "Base.lproj/Main.storyboard");
+  let st = fs.readFileSync(sb, "utf8");
+  if (!st.includes("OyunViewController")) {
+    const yeni = st.replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/, 'customClass="OyunViewController" customModule="App" customModuleProvider="target"');
+    if (yeni === st) { console.error("HATA: Main.storyboard içinde CAPBridgeViewController bulunamadı"); process.exit(1); }
+    fs.writeFileSync(sb, yeni);
+  }
+
+  // Simge (1024, saydamsız) ve açılış ekranı (oyun arka plan rengi, Capacitor logosu kalmasın)
+  const res = path.join(kok, "ios-res"), xa = path.join(app, "Assets.xcassets");
+  const kopyala = (kaynak, klasor) => { for (const f of fs.readdirSync(klasor)) if (f.endsWith(".png")) fs.copyFileSync(kaynak, path.join(klasor, f)); };
+  kopyala(path.join(res, "AppIcon-1024.png"), path.join(xa, "AppIcon.appiconset"));
+  kopyala(path.join(res, "splash.png"), path.join(xa, "Splash.imageset"));
+
+  // Proje: sadece iPhone (iPad'de iPhone uygulaması olarak açılır), sürüm 1.0, derleme numarası her derlemede artar
+  const pbx = path.join(kok, "ios/App/App.xcodeproj/project.pbxproj");
+  let p = fs.readFileSync(pbx, "utf8");
+  p = p.replace(/TARGETED_DEVICE_FAMILY = "?[0-9,]+"?;/g, "TARGETED_DEVICE_FAMILY = 1;")
+       .replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${no};`)
+       .replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = 1.0;");
+  fs.writeFileSync(pbx, p);
+
+  console.log("iOS ayarlandı. Paket:", PAKET, "derleme:", no);
 }
