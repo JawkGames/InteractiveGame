@@ -179,13 +179,12 @@ if (adim === "ios") {
   yaz("UISupportedInterfaceOrientations~ipad", "json", YATAY);
   yaz("CFBundleDisplayName", "string", AD);
 
-  // Tam ekran: durum çubuğu gizli, alttaki ana ekran çizgisi kendiliğinden kaybolur, kenar hareketleri oyunu bölmez
+  // Tam ekran (durum çubuğunu Info.plist + SystemBars gizler; CAPBridgeViewController'da o özellik 'open' değil): alttaki ana ekran çizgisi kendiliğinden kaybolur, kenar hareketleri oyunu bölmez
   const del = path.join(app, "AppDelegate.swift");
   let d = fs.readFileSync(del, "utf8");
   if (!d.includes("OyunViewController")) fs.writeFileSync(del, d + `
 
 class OyunViewController: CAPBridgeViewController {
-    override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 }
