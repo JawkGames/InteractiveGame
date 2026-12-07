@@ -1,27 +1,13 @@
 # App Store Connect'e ekran görüntülerini yükler (GitHub Actions çalıştırır)
 #   magaza/ios/0*.png  -> iOS 1.0 sürümü, en-US, 6.9" iPhone ekran görüntüleri
 #   magaza/ios/iap-kilit.png -> "tum_oyunlar" satın alma ürünü inceleme görüntüsü
-import os, sys, time, glob, hashlib, json, urllib.request, urllib.error
-import jwt
+import os, sys, glob, hashlib, urllib.request
+sys.path.insert(0, os.path.dirname(__file__))
+from asc import istek
 
 APP_ID = "6843907287"
 IAP_ID = "6843909003"
-API = "https://api.appstoreconnect.apple.com"
 KAT = os.path.join(os.path.dirname(__file__), "..", "magaza", "ios")
-
-def token():
-    simdi = int(time.time())
-    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": simdi, "exp": simdi + 1100, "aud": "appstoreconnect-v1"},
-                      os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
-
-def istek(yontem, yol, govde=None):
-    r = urllib.request.Request(API + yol, method=yontem, data=json.dumps(govde).encode() if govde else None,
-                               headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(r) as c:
-            m = c.read(); return json.loads(m) if m else {}
-    except urllib.error.HTTPError as e:
-        print("HATA", yontem, yol, e.code, e.read().decode()[:1500]); sys.exit(1)
 
 def yukle(tur, iliski, iliski_tur, iliski_id, dosya):
     veri = open(dosya, "rb").read()

@@ -208,6 +208,14 @@ class OyunViewController: CAPBridgeViewController {
   p = p.replace(/TARGETED_DEVICE_FAMILY = "?[0-9,]+"?;/g, "TARGETED_DEVICE_FAMILY = 1;")
        .replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${no};`)
        .replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = 1.0;");
+  // App Store imzası (scripts/ios-imza.py profil oluşturduysa): sadece App hedefine elle imza ayarı
+  if (process.env.IOS_PROFIL_ADI) {
+    p = p.replace(/CODE_SIGN_STYLE = Automatic;/g, `CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				DEVELOPMENT_TEAM = ${process.env.APPLE_TEAM_ID};
+				PROVISIONING_PROFILE_SPECIFIER = "${process.env.IOS_PROFIL_ADI}";`);
+  }
   fs.writeFileSync(pbx, p);
 
   console.log("iOS ayarlandı. Paket:", PAKET, "derleme:", no);
