@@ -19,7 +19,6 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      IOS_ADMOB_APP_ID: ${{ vars.IOS_ADMOB_APP_ID }}
     steps:
       - name: Gerekli anahtarlar var mı?
         run: |
@@ -28,7 +27,6 @@ jobs:
             [ -z "${!a}" ] && eksik="$eksik $a"
           done
           if [ -n "$eksik" ]; then echo "::error::GitHub Secrets eksik:$eksik"; exit 1; fi
-          [ -z "$IOS_ADMOB_APP_ID" ] && echo "::warning::IOS_ADMOB_APP_ID yok — reklamlar TEST modunda olur" || true
 
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

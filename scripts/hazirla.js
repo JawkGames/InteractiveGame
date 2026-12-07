@@ -169,8 +169,7 @@ if (adim === "ios") {
   const YATAY = JSON.stringify(["UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]);
   yaz("NSCameraUsageDescription", "string", "The camera detects your body movements so you can control the games. Images are processed only on your device and are never saved or sent.");
   yaz("NSUserTrackingUsageDescription", "string", "This identifier is used to show you more relevant ads. The games stay free thanks to ads.");
-  const ADMOB_IOS = process.env.IOS_ADMOB_APP_ID || "ca-app-pub-3940256099942544~1458002511";      // yoksa Google test kimliği
-  if (!process.env.IOS_ADMOB_APP_ID) console.warn("UYARI: IOS_ADMOB_APP_ID yok, AdMob TEST uygulama kimliği kullanıldı");
+  const ADMOB_IOS = "ca-app-pub-7983529419004158~7032979371";      // AdMob iOS uygulaması: Interactive Camera Motion Game
   yaz("GADApplicationIdentifier", "string", ADMOB_IOS);
   yaz("SKAdNetworkItems", "json", JSON.stringify([{ SKAdNetworkIdentifier: "cstr6suwn9.skadnetwork" }]));      // Google
   yaz("ITSAppUsesNonExemptEncryption", "bool", "false");      // App Store şifreleme sorusu her yüklemede sorulmasın
