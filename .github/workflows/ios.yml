@@ -69,16 +69,17 @@ jobs:
           </dict></plist>
           EOF
 
-      - name: Arşivle (imza otomatik, Apple bulutunda)
+      # İmzasız arşiv: geliştirme profili (kayıtlı cihaz) gerekmez.
+      # İmzayı bir sonraki adım App Store dağıtım sertifikasıyla Apple bulutunda atar.
+      - name: Arşivle
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             archive
 
-      - name: App Store Connect'e yükle (TestFlight'ta görünür)
+      - name: İmzala ve App Store Connect'e yükle (TestFlight'ta görünür)
         run: |
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/cikti" \
