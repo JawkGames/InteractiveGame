@@ -1893,7 +1893,7 @@ export default function oyunlar2Kur(O) {
       kos(ks[0], D, e[0], f, z0, -1.1, kazanan === 0, kazanan === 1); kos(ks[1], D2, e[1], f + 1.3, z1, 1.1, kazanan === 1, kazanan === 0); O.durusUygula(ks[1], D2);
       const zOn = Math.min(z0, z1), zArka = Math.max(z0, z1), ara = zArka - zOn;
       O.hPoz.set(0, 3.4 + ara * 0.35, zArka + 6.5 + ara * 0.3); O.hBak.set(0, 1.2, zOn - 8);
-      O.ikiTakip({ x: -1.1, z: z0 }, { x: 1.1, z: z1 }, { y: 3.2, geri: 5.5, ileri: 8 });      // açılınca ekran ikiye bölünür
+      O.ikiTakip({ x: -1.1, z: z0 }, { x: 1.1, z: z1 }, { y: 3.2, geri: 5.5, ileri: 8, hep: true });      // açılınca ekran ikiye bölünür
       bitisG.position.z = -(BITIS - dRef);
     }
     function enerjiOlc(i, H, dt) { en[i].e = e[i]; e[i] = O.hareketEnerji(en[i], H, dt); }      // ortak hareket enerjisi
