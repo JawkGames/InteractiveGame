@@ -329,5 +329,7 @@
  "sa": "Std.",
  "sn": "s",
  "Normal": "Normal",
- "Rekor": "Rekord"
+ "Rekor": "Rekord",
+ "Çok yüksektesin! Alçal": "Du bist zu hoch! Flieg tiefer",
+ "Çok yükseğe uçtun!": "Du bist zu hoch geflogen!"
 }

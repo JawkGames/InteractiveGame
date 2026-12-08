@@ -329,5 +329,7 @@
  "sa": "h",
  "sn": "s",
  "Normal": "Normal",
- "Rekor": "Récord"
+ "Rekor": "Récord",
+ "Çok yüksektesin! Alçal": "¡Estás muy alto! Baja",
+ "Çok yükseğe uçtun!": "¡Volaste muy alto!"
 }

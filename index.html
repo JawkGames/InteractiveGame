@@ -58,6 +58,7 @@
   #ayarPanel h2 { margin: 0 0 6px; color: #ff4f9a; font-size: 24px; }
   #ayarPanel p { margin: 10px 0 0; font-weight: 800; font-size: 15px; }
   #ayarPanel .secim { margin: 6px 0 0; }
+  #tehlike { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0; box-shadow: inset 0 0 70px 26px rgba(255,30,40,.9); }      /* çok yüksek uyarısı */
   #flas { position: fixed; inset: 0; background: #ff3b3b; opacity: 0; pointer-events: none; z-index: 5; }
   #hub { position: fixed; inset: 0 0 var(--alt) 0; z-index: 12; display: none; flex-direction: column; box-sizing: border-box;
     padding: 10px 14px 12px; background: rgba(255,238,224,.97); overflow: auto; }
@@ -179,6 +180,7 @@
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
 <div id="durum"></div>
 <div id="flas"></div>
+<div id="tehlike"></div>
 <div id="duraklatYazi">⏸ PAUSE</div>
 <div id="geriSayi"></div>
 <div id="uyari"></div>
@@ -227,7 +229,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.3";
+const SURUM = "5.4";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -279,7 +281,7 @@ const EN = {
   "Reklam şu an yüklenemedi, biraz sonra dene": "The ad couldn't load, try again shortly", "Reklam yarıda kapandı": "The ad was closed early",
   "Satın alma sadece Play Store sürümünde çalışır": "Purchases only work in the Play Store version", "Teşekkürler! Tüm oyunlar açıldı": "Thank you! All games unlocked",
   "Satın alma bulunamadı": "No purchase found", "Satın alma tamamlanamadı": "The purchase could not be completed", "Bekleniyor…": "Please wait…", "Sağ el yukarı": "Right hand up",
-  "sa": "h", "sn": "s", "Normal": "Normal", "Rekor": "Record"
+  "sa": "h", "sn": "s", "Normal": "Normal", "Rekor": "Record", "Çok yüksektesin! Alçal": "You're too high! Fly lower", "Çok yükseğe uçtun!": "You flew too high!"
 };
 // Mağaza dilleri (16). Türkçe ve İngilizce burada; diğerleri dil/xx.json (anahtar = Türkçe metin). Eksik metin İngilizceye düşer.
 const DILLER = [["en", "English"], ["tr", "Türkçe"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["pt", "Português (BR)"], ["ru", "Русский"], ["id", "Indonesia"],
@@ -332,7 +334,8 @@ const SES_YOL = {
   kaybet: "assets/ses/popeye/tamKaybet.mp3",
   adim1: "assets/ses/popeye/adim1.mp3", adim2: "assets/ses/popeye/adim2.mp3", adim3: "assets/ses/popeye/adim3.mp3",
   blok: "assets/ses/cevre/tahtaVur.mp3", kir: "assets/ses/cevre/tasKir.mp3",
-  yumruk: "assets/ses/boks/yumruk.mp3"      // boks: yumruk isabeti
+  yumruk: "assets/ses/boks/yumruk.mp3",      // boks: yumruk isabeti
+  suyaAtla: "assets/ses/su/suyaAtla.mp3", kulac: "assets/ses/su/kulac.mp3"      // yüzme
 };
 let sesCtx = null, sesAna = null;
 const sesTampon = {};
@@ -1550,7 +1553,7 @@ $("kameraAc").addEventListener("click", async () => {      // menüyü kamerayla
 // =====================================================================================================
 function menuGoster() {
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
-  modGec(KOSU); durum = "menu"; durumYaz(""); geriSayimKapat(); basladi = false; engel = false; elKilit.style.display = "none";
+  modGec(KOSU); durum = "menu"; durumYaz(""); geriSayimKapat(); $("tehlike").style.opacity = "0"; basladi = false; engel = false; elKilit.style.display = "none";
   panel.style.display = "none"; hub.style.display = "flex";
   elSkor.style.display = elElmas.style.display = "none"; $("ev").style.display = $("ayar").style.display = $("ayarCubuk").style.display = "none";
   for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
@@ -1982,7 +1985,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
