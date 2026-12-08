@@ -397,22 +397,22 @@ export default function oyunlariKur(O) {
         hiz = Math.min(HIZ_MAKS, turBas + TUR_ARTIS * tur * zr.rampa * Math.min(1, turT / turSure));
         if (turT >= turSure) {      // şarkı bitti: sonraki tur
           tur++; turBas = hiz; turT = 0; skor += 100 * (tur - 1); O.solYaz(String(skor)); O.muzikBastan();
-          O.cal("elmas", 1, 1.5); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15); O.durumYaz("🎉 🎵 " + tur + " 🎵 🎉");
+          O.cal("seviye", 0.9); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15); O.durumYaz("🎉 🎵 " + tur + " 🎵 🎉");
         }
         aralik = zr.kolay ? 2.7 : Math.max(1.0, 2.7 / hiz);
         const vurus = aralik / 4, no = Math.floor(sure / vurus);
         if (no !== vurusNo) { vurusNo = no; karoBoya(); }
         if (zr.kolay) {          // kolay: süre yok, doğru duruşu yapana kadar bekler
           if (t > 0.6 && (O.kameraKontrol() ? hata() < 0.85 * tol : tusla)) {
-            skor += 20; seri++; O.cal("elmas", 0.7, 1.3); O.solYaz(String(skor));
+            skor += 20; seri++; O.cal("dogru", 0.8); O.solYaz(String(skor));
             yeniPoz(); O.durumYaz(O.t("⭐ Harika!") + "  →  " + O.t(hedef.ad));
           }
           sahne_(dt); return 0;
         }
         if (t > aralik * 0.5) enIyi = Math.min(enIyi, O.kameraKontrol() ? hata() : (tusla ? 0.7 : 9));
         if (t >= aralik) {        // ritim doldu: en iyi andaki benzerliğe bak
-          if (enIyi < 0.5 * tol) { skor += 30 + Math.min(seri, 10) * 2; seri++; O.durumYaz("⭐ Harika!"); O.cal("elmas", 0.7, 1.3); if (seri % 6 === 0 && can < 3) can++; }
-          else if (enIyi < 0.85 * tol) { skor += 15; seri = 0; O.durumYaz("👍 İyi"); O.cal("elmas", 0.5); }
+          if (enIyi < 0.5 * tol) { skor += 30 + Math.min(seri, 10) * 2; seri++; O.durumYaz("⭐ Harika!"); O.cal("dogru", 0.9); if (seri % 6 === 0 && can < 3) can++; }
+          else if (enIyi < 0.85 * tol) { skor += 15; seri = 0; O.durumYaz("👍 İyi"); O.cal("dogru", 0.6, 0.92); }
           else { can--; seri = 0; O.durumYaz("Kaçtı!"); O.cal("yanlis", 0.9); O.flas(); }
           O.sagYaz(kalp(can)); O.solYaz(String(skor));
           if (can <= 0) { O.cal("kaybet"); O.bitir(skor, { baslik: "Ritim kaçtı!", satir: "" }); return 0; }
@@ -652,7 +652,7 @@ export default function oyunlariKur(O) {
           const sonuc = enIyi.map(e => e < 0.5 * tol ? 30 : e < 0.85 * tol ? 15 : 0);
           puan[0] += sonuc[0]; puan[1] += sonuc[1];
           const isim = ["Ponçik", "Zıpır"], y = sonuc.map((s, i) => isim[i] + (s >= 30 ? " ⭐" : s ? " 👍" : " ✗")).join("   ");
-          if (sonuc[0] || sonuc[1]) O.cal("elmas", 0.6, 1.3); else O.cal("yanlis", 0.8);
+          if (sonuc[0] || sonuc[1]) O.cal("dogru", 0.8); else O.cal("yanlis", 0.8);
           O.solYaz("Ponçik " + puan[0]); O.sagYaz("Zıpır " + puan[1]); tur_++;
           if (tur_ >= TUR) {
             bitti = true; const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1;
