@@ -66,6 +66,7 @@ export default function yarisIkili(O, c) {
       });
       if (Math.abs(pl[0].x - pl[1].x) < 1.5 && Math.abs(pl[0].z - pl[1].z) < 2.2) { const it = pl[0].x < pl[1].x ? -1 : 1; pl[0].x += it * dt * 3; pl[1].x -= it * dt * 3; }      // birbirinin içinden geçmesinler
       dRef = (pl[0].d + pl[1].d) / 2; const adim = dRef - eski;
+      if (c.dongu) O.sesDongu(c.dongu, 0.45, 0.85 + 0.45 * sinirla((taban - c.hiz0) / (c.hiz1 - c.hiz0), 0, 1));
       pl.forEach(s => { s.z = -(s.d - dRef); });
       if (dRef >= sonraki && dRef < c.bitis - 60) { c.dalga(-94, ekle); sonraki = dRef + taban * (2.0 - zor * 0.7) / zr.yogun; }
       for (let i = trafik.length - 1; i >= 0; i--) {
@@ -75,7 +76,7 @@ export default function yarisIkili(O, c) {
           if (t.tur === "bonus") { t.alindi[j] = true; s.hizlanT = 1.2; O.cal("elmas", 0.8, 1.4); O.parAt(t.x, 1.2, t.z, 12, 0xffe066, 5, 0.12); return; }
           if (t.tur === "rampa") { t.alindi[j] = true; if (!s.havada) { s.havada = true; s.vy = 9; O.cal("zipla", 0.6); } return; }
           if (s.dok > 0 || (s.havada && s.py > 0.9)) return;
-          t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; O.cal("carp"); O.cal("vur", 0.7); O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
+          t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; if (c.kaza) O.cal(c.kaza); else { O.cal("carp"); O.cal("vur", 0.7); } O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
           O.durumYaz("💥 " + AD[j]);
         });
         if (t.z > 16) { birak(t); trafik[i] = trafik[trafik.length - 1]; trafik.pop(); }
@@ -90,7 +91,7 @@ export default function yarisIkili(O, c) {
       c.kaydir && c.kaydir(adim);
       O.solYaz(AD[0] + " " + Math.floor(pl[0].d) + " m"); O.sagYaz(AD[1] + " " + Math.floor(pl[1].d) + " m");
       const bit = pl.findIndex(s => s.d >= c.bitis);
-      if (bit >= 0) { bitti = true; kutlaT = 0; kazanan = pl[0].d >= pl[1].d ? 0 : 1; O.cal("elmas", 1, 1.3); O.parAt(0, 2, -(c.bitis - dRef), 40, 0xffe066, 8, 0.15); O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!")); }
+      if (bit >= 0) { bitti = true; kutlaT = 0; kazanan = pl[0].d >= pl[1].d ? 0 : 1; O.cal("kazan"); O.parAt(0, 2, -(c.bitis - dRef), 40, 0xffe066, 8, 0.15); O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!")); }
       yerlestir(dt);
       return adim;
     },

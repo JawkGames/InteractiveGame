@@ -118,7 +118,7 @@ export default function oyunlariKur(O) {
       if (Math.abs(kalpZ) < 1.7 && Math.abs(kalpX - x) < 1.5) {
         kalpVar = false; kalpAg.visible = false;
         if (can < KALP_MAKS) { can++; O.sagYaz(kalp(can)); }
-        O.cal("elmas", 1.3, 1.5); O.parAt(kalpX, 1.1, kalpZ, 12, 0xff4756, 4, 0.12);
+        O.cal("kalp", 1); O.parAt(kalpX, 1.1, kalpZ, 12, 0xff4756, 4, 0.12);
       } else if (kalpZ > 12) { kalpVar = false; kalpAg.visible = false; }
     }
     function yerlestir() {
@@ -165,6 +165,7 @@ export default function oyunlariKur(O) {
       guncelle(dt) {
         const zr = Z(); sure += dt; const zor = Math.min(1, sure * zr.rampa / 480); hiz = (H0 + (H1 - H0) * zor) * zr.hiz;
         const adim = hiz * dt; mesafe += adim;
+        O.sesDongu(araba ? "arabaMotor" : "motorMotor", 0.45, 0.85 + 0.45 * sinirla((hiz - H0) / (H1 - H0), 0, 1));
         if (!O.kameraKontrol()) { hedefDir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefDir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
         direksiyon += (hedefDir - direksiyon) * us(dt, araba ? 9 : 6);
         x = sinirla(x + direksiyon * (araba ? 7.5 : 8.5) * dt, -YARI + 0.9, YARI - 0.9);
@@ -174,7 +175,7 @@ export default function oyunlariKur(O) {
           const t = trafik[i]; t.z += (hiz - t.hiz) * dt; t.ag.position.z = t.z;
           let sil_ = t.z > 14;
           if (dokunulmaz <= 0 && Math.abs(t.z) < t.bz && Math.abs(t.x - x) < t.bx) {
-            can--; dokunulmaz = 1.6; sil_ = true; O.cal("carp"); O.cal("vur", 0.7); O.sarsinti(0.4); O.flas(); O.parAt(x, 0.9, -1, 14, 0xffe066, 5, 0.13); O.sagYaz(kalp(can));
+            can--; dokunulmaz = 1.6; sil_ = true; O.cal("kaza"); O.sarsinti(0.4); O.flas(); O.parAt(x, 0.9, -1, 14, 0xffe066, 5, 0.13); O.sagYaz(kalp(can));
             if (can <= 0) { O.cal("kaybet"); O.bitir(skor(), { baslik: "Kaza!", satir: "💎 " + elmasSay }); return 0; }
           }
           if (sil_) { birak(t); trafik[i] = trafik[trafik.length - 1]; trafik.pop(); }
@@ -222,8 +223,8 @@ export default function oyunlariKur(O) {
       if (!acik) { O.cal("blok", 0.6); O.parAt(0, y, 0.6, 5, 0xcfd6e6, 2.5, 0.09); return; }
       r.can--; skor += 10; r.sersem = 0.3; r.sersemBolge = bolge;
       if (r.durum === "hazirlan") { r.durum = "bekle"; r.t = 0; r.saldiriT = ara() * 0.6; }     // yumruk rakibin saldırısını böler
-      O.cal("vur", 0.9, bolge === "kafa" ? 1.15 : 0.9); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
-      if (r.can <= 0) { r.durum = "ko"; r.t = 0; skor += 50 * r.seviye; can = Math.min(100, can + 25); O.cal("carp"); O.durumYaz("Nakavt! Sıradaki rakip geliyor"); }
+      O.cal("yumruk", 1, bolge === "kafa" ? 1.1 : 0.9); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
+      if (r.can <= 0) { r.durum = "ko"; r.t = 0; skor += 50 * r.seviye; can = Math.min(100, can + 25); O.cal("carp"); O.cal("kazan", 0.6); O.durumYaz("Nakavt! Sıradaki rakip geliyor"); }
     }
     function sahne_(dt) {
       // Oyuncunun eldivenleri (birinci şahıs)
@@ -255,7 +256,7 @@ export default function oyunlariKur(O) {
         if (!r.vurdu && r.t > 0.1) {
           r.vurdu = true;
           if (kalkan) { O.cal("blok", 0.8); O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
-          else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("vur"); O.flas(); O.sarsinti(0.35); }
+          else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("yumruk", 1, 0.75); O.flas(); O.sarsinti(0.35); }
         }
         if (r.t > 0.38) { r.durum = "bekle"; r.t = 0; r.saldiriT = ara(); }
       } else if (r.durum === "ko") {
@@ -509,7 +510,7 @@ export default function oyunlariKur(O) {
           if (bitti && !n.bmb) seri = 0;
           if (!bitti && n.t > 0.3) for (let e = 0; e < 2 && !bitti; e++) if (Math.hypot(n.x - kol[e].x, n.y - kol[e].y) < vurus) {
             bitti = true;
-            if (n.bmb) { can--; seri = 0; O.cal("carp"); O.cal("vur", 0.8, 0.6); O.flas(); O.sarsinti(0.45); O.parAt(n.x, n.y, 0.65, 16, 0xff7b1c, 6, 0.15); O.parAt(n.x, n.y, 0.65, 8, 0x2a2233, 5, 0.13); O.sagYaz(kalp(can)); }
+            if (n.bmb) { can--; seri = 0; O.cal("kaza"); O.flas(); O.sarsinti(0.45); O.parAt(n.x, n.y, 0.65, 16, 0xff7b1c, 6, 0.15); O.parAt(n.x, n.y, 0.65, 8, 0x2a2233, 5, 0.13); O.sagYaz(kalp(can)); }
             else { seri++; skor += 10 + Math.min(10, Math.floor(seri / 3)) * 2; O.cal("kir", 0.7, 0.85 + Math.random() * 0.4); O.parAt(n.x, n.y, 0.65, 12, n.renk, 5, 0.14); O.parAt(n.x, n.y, 0.65, 4, 0xffffff, 4, 0.09); }
           }
           if (bitti) { dolu[n.saat] = false; n.ag.visible = false; havuz.push(n.ag); nesneler[i] = nesneler[nesneler.length - 1]; nesneler.pop(); }
@@ -540,7 +541,7 @@ export default function oyunlariKur(O) {
     const egri = (v, o, u) => { const d = sinirla(olu_(v * O.has(), o), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), u); };
     return yarisIkili(O, {
       id: tur + "2", esi: tur, ad: araba ? "Oyuncak Yarış" : "Gazlı Motor", elGerek: true, yari: YARI, bitis: araba ? 1400 : 1600, hiz0: araba ? 15 : 19, hiz1: araba ? 30 : 36,
-      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: 7.2, kamZ: 9.5, geo,
+      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: 7.2, kamZ: 9.5, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza",
       ipucu: araba ? "İkiniz de yumruklarınızı direksiyon gibi tutup çevirin" : "İkiniz de gidonu tutup vücudunuzu yatırın",
       kur(g) {
         yolOrtakKur();
@@ -661,7 +662,7 @@ export default function oyunlariKur(O) {
           O.solYaz("Ponçik " + puan[0]); O.sagYaz("Zıpır " + puan[1]); tur_++;
           if (tur_ >= TUR) {
             bitti = true; const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1;
-            O.cal("elmas", 1, 1.3); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15);
+            O.cal("kazan"); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15);
             setTimeout(() => { if (grup.visible) O.bitir(Math.max(...puan), { baslik: k < 0 ? "🤝 " + O.t("Berabere!") : "🏆 " + isim[k] + " " + O.t("kazandı!"), satir: "Ponçik " + puan[0] + "  •  Zıpır " + puan[1] }); }, 1500);
             sahne_(dt); return 0;
           }
