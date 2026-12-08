@@ -72,6 +72,7 @@
   #ayarPanel .secim { margin: 6px 0 0; }
   #dilSecim { flex-wrap: wrap; gap: 6px; }
   #dilSecim .kart { flex: 1 1 28%; padding: 7px 4px; font-size: 13px; border-radius: 12px; }
+  #tehlike { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0; box-shadow: inset 0 0 70px 26px rgba(255,30,40,.9); }      /* kuş: çok yüksek uyarısı */
   #flas { position: fixed; inset: 0; background: #ff3b3b; opacity: 0; pointer-events: none; z-index: 5; }
   #hub { position: fixed; inset: 0 0 var(--alt) 0; z-index: 12; display: none; flex-direction: column; box-sizing: border-box;
     padding: 10px 14px 12px; background: rgba(255,238,224,.97); overflow: auto; }
@@ -288,6 +289,7 @@
 <div id="durum"></div>
 <div id="geriSay"><span></span></div>
 <div id="flas"></div>
+<div id="tehlike"></div>
 <div id="duraklatYazi"><div class="ikili"><i class="dur">⏸</i><button id="devamBtn" aria-label="Devam">▶️</button></div><span>PAUSE</span></div>
 <div id="uyari"></div>
 <div id="yasPanel"><div class="kutu"><h2 id="yasBaslik"></h2><p id="yasYazi"></p><div id="yasYillar"></div><button id="yasTamam" disabled></button></div></div>
@@ -304,7 +306,8 @@
   <p id="ayZorluk"></p><div class="secim"><button class="kart" data-z="kolay"></button><button class="kart" data-z="normal"></button><button class="kart" data-z="zor"></button></div>
   <p id="ayDil"></p><div class="secim" id="dilSecim"></div>
   <div class="secim"><button class="kart" id="ayMuzik"></button></div>
-  <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div><p class="kucuk" id="ayMesaj"></p>
+  <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
+  <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
   <button class="ana" id="ayKapat"></button></div></div>
 <div id="cift"><div class="ayrac"></div><div class="etiket e0"></div><div class="etiket e1"></div><button id="ciftEv" aria-label="Menü">🏠</button>
   <div id="ciftSonuc"><div class="kutu"><h2 id="csBaslik"></h2><p id="csSkor"></p><p id="csIpucu"></p><button id="csTekrar"></button><button class="ikinci" id="csMenu"></button></div></div></div>
@@ -337,7 +340,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.15";
+const SURUM = "5.16";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -392,7 +395,7 @@ const EN = {
   "Satın alma bulunamadı": "No purchase found", "Satın alma tamamlanamadı": "The purchase could not be completed", "Bekleniyor…": "Please wait…", "Sağ el yukarı": "Right hand up",
   "sa": "h",
   "Müzik": "Music", "Uygulamadan çıkılsın mı?": "Exit the app?", "Başlamak için bir oyuna dokun!": "Tap a game to start!",
-  "Doğum yılın hangisi?": "What year were you born?", "Oyunu sana uygun hale getirmek için doğum yılını seç.": "Choose your birth year so we can tailor the game to you."
+  "Doğum yılın hangisi?": "What year were you born?", "Oyunu sana uygun hale getirmek için doğum yılını seç.": "Choose your birth year so we can tailor the game to you.", "Çok yüksektesin! Alçal": "You're too high! Fly lower", "Çok yükseğe uçtun!": "You flew too high!"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -1879,6 +1882,7 @@ $("kameraAc").addEventListener("click", async () => {      // menüyü kamerayla
 //  MENÜ VE AKIŞ
 // =====================================================================================================
 function menuGoster() {
+  $("tehlike").style.opacity = "0";
   geriSayT = 0; geriSayYaz("");
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
   modGec(KOSU); durum = "menu"; durumYaz(""); basladi = false; engel = false; elKilit.style.display = "none";
@@ -2281,6 +2285,7 @@ function disBaslat() {      // yarım ekran kopyası: menü yok, doğrudan ölç
   olcumeGec();
 }
 function bitisGoster(skor, ek) {
+  $("tehlike").style.opacity = "0";
   if (DIS) {      // 2 Player yarısı: rekor kaydetmez, sonucu ana sayfaya bildirir
     durum = "bitti"; bittiSure = 0; durumYaz("");
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1><p>" + t("Skor") + "</p><p class='buyuk'>" + skor + "</p><p>" + t("Diğer oyuncu bekleniyor…") + "</p>";
@@ -2322,7 +2327,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -2379,7 +2384,7 @@ function dilUygula() {
   document.documentElement.dir = SAGDAN_SOLA.has(dil) ? "rtl" : "ltr";
   $("ayDil").textContent = "🌐 " + (dil === "tr" ? "Dil / Language" : "Language / Dil"); $("ayKapat").textContent = t("Tamam");
   $("ayMuzik").textContent = "🎵 " + t("Müzik") + ": " + (muzikAcik ? t("Evet") : t("Hayır")); $("ayMuzik").classList.toggle("secili", muzikAcik);
-  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayarAc").textContent = "⚙️ " + Z().ikon;
+  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️ " + Z().ikon;
   for (const b of document.querySelectorAll("#ayarPanel [data-z]")) { const z = ZORLUKLAR[b.dataset.z]; b.textContent = z.ikon + " " + (z.ad === "normal" ? "Normal" : t(z.ad === "kolay" ? "Kolay" : "Zor")); b.classList.toggle("secili", z.ad === zorlukAd); }
   for (const b of document.querySelectorAll("#ayarPanel [data-d]")) b.classList.toggle("secili", b.dataset.d === dil);
   hasYaz();
@@ -2390,6 +2395,7 @@ function hubKur() {
   $("sesAc").addEventListener("click", sesAcKapa); $("sesBtn").addEventListener("click", sesAcKapa); sesDugmesiYaz();
   $("ayMuzik").addEventListener("click", () => { muzikAcik = !muzikAcik; try { localStorage.setItem("ig_muzik", muzikAcik ? "1" : "0"); } catch (e) {} sesleriYukle(); muzikGuncelle(); dilUygula(); });
   $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir);
+  $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // oyunun Play sayfası (puan / yorum)
   for (const b of document.querySelectorAll("#ayarPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} dilUygula(); });
   for (const [k, ad] of DILLER) {
     const b = document.createElement("button"); b.className = "kart"; b.dataset.d = k; b.textContent = ad; $("dilSecim").appendChild(b);
@@ -2555,19 +2561,8 @@ async function bannerGoster() {
     bannerAcik = true;
   } catch (e) {}
 }
-// Web'de gerçek reklam yok: telefondaki banner'ın kaplayacağı yer beyaz çubukla gösterilir (düzen kontrolü için)
-const WEB_BANNER_YUKSEKLIK = 50;
-function webBannerGoster() {
-  if (AdMob || tumAcik || $("webBanner")) return;
-  const d = document.createElement("div");
-  d.id = "webBanner"; d.textContent = "Reklam alanı (banner)";
-  d.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:" + WEB_BANNER_YUKSEKLIK + "px;background:#fff;color:#888;font:600 12px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:60;pointer-events:none";
-  document.body.appendChild(d);
-  altBosluk(WEB_BANNER_YUKSEKLIK);
-}
 function bannerKaldir() {
   altBosluk(0);
-  const wb = $("webBanner"); if (wb) wb.remove();
   if (AdMob && bannerAcik) { AdMob.removeBanner().catch(() => {}); bannerAcik = false; }
 }
 // --- Yaş (Aile politikası) ---
@@ -2677,7 +2672,7 @@ $("kpGeri").addEventListener("click", () => geriYukle(false));
 $("kpKapat").addEventListener("click", kilitKapat);
 setInterval(() => { if (durum === "menu") for (const o of OYUNLAR) kartKilitYaz(o); }, 60000);      // kalan süre güncellensin
 if (DIS) disBaslat();
-else { satisBaslat(); menuGoster(); yasSor().then(() => { reklamBaslat(); webBannerGoster(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }); }
+else { satisBaslat(); menuGoster(); yasSor().then(() => { reklamBaslat(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }); }
 if (!DIS) { sesleriYukle(); muzikGuncelle(); }      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
 if (!DIS) {      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
   const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
