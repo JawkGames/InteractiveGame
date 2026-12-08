@@ -1042,7 +1042,7 @@ export default function oyunlar2Kur(O) {
       else if (yeni === "sari") isikT = zr.kolay ? 0.9 : zr.zor ? 0.45 : 0.6;
       else { isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now(); }
       lamba.material.color.set(yeni === "yesil" ? 0x46d16a : yeni === "sari" ? 0xffd23f : 0xff4756); lamba.material.emissive.set(lamba.material.color);
-      O.durumYaz(yeni === "yesil" ? "🟢 " + T("KOŞ!") : yeni === "sari" ? "🟡 " + T("Hazırlan…") : "🔴 " + T("DUR!"));
+      O.durumYaz(yeni === "yesil" ? "🟢 " + T("KOŞ!") : yeni === "sari" ? "🟡 " + T("Hazırlan…") : "🔴 " + T("DUR!"), true);
       if (yeni === "kirmizi") O.cal("dudukUzun", 0.8); else if (yeni === "yesil") O.cal("dudukKisa", 0.7);
     }
     // Park süsleri: her seviyede yeniden dizilir, renkleri değişir
@@ -1108,7 +1108,7 @@ export default function oyunlar2Kur(O) {
         ks = iki ? O.oyuncular() : [O.karakter()]; n = ks.length;
         ks.forEach((k, i) => O.karakterTak(k, grup, iki ? (i ? 1.1 : -1.1) : 0, 0, 0, 1, 0));
         bekci = O.robot();      // dev kötü robot (eski boyun 2 katı)
-        O.karakterTak(bekci, bitisG, 0, 0.6, -4, 3.6, 0);
+        O.karakterTak(bekci, bitisG, 0, 0.6, -4, 5, 0);
         enerji = [0, 0]; yakalandiT = [0, 0]; oncekiV = [null, null]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
         seviyeKur(); isikDegis("yesil");
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }
