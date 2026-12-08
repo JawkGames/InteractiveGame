@@ -3,7 +3,7 @@
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle (ana ekran resmi).
 import yarisIkili from "./ikili.js";
 export default function oyunlariKur(O) {
-  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, simit, yKutu, kupEkle, mPlastik, rast, sinirla, yaklas, D } = O;
+  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mDokuma, mGoz, rast, sinirla, yaklas, D } = O;
   const ag = (parcalar, golge = true) => { const a = new THREE.Mesh(birlestir(parcalar), mPlastik); a.castShadow = golge; a.receiveShadow = true; return a; };
   const us = (dt, k) => 1 - Math.exp(-dt * k);
   const olu = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
@@ -592,16 +592,67 @@ export default function oyunlariKur(O) {
     function yeniPoz() { let i; do { i = rast(POZLAR.length); } while (i === hedefIdx); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = [9, 9]; O.durumYaz("🧸 " + O.t(hedef.ad)); }
     function hata(o) { if (!o.var || !hedef) return 9; let e = 0; for (const y of ["L", "R"]) e += Math.abs(sar(o[y][0] - hedef[y][0])) + Math.abs(sar(o[y][1] - (hedef[y][0] + hedef[y][1]))); return e / 4; }
     function ayiYap() {
-      const g = new THREE.Group(), kahve = 0xb07a4a, acik = 0xe8c49a;
-      g.add(ag([p(kure(16), kahve, 0, 1.25, 0, 0, 0, 0, 0.75, 0.85, 0.65), p(kure(14), acik, 0, 1.2, 0.42, 0, 0, 0, 0.45, 0.55, 0.3),
-        p(kure(16), kahve, 0, 2.35, 0, 0, 0, 0, 0.62, 0.58, 0.58), p(kure(12), acik, 0, 2.22, 0.5, 0, 0, 0, 0.27, 0.2, 0.18), p(kure(8), 0x3a2418, 0, 2.3, 0.66, 0, 0, 0, 0.09, 0.07, 0.06),
-        p(kure(10), kahve, -0.5, 2.85, 0, 0, 0, 0, 0.24), p(kure(10), acik, -0.5, 2.85, 0.1, 0, 0, 0, 0.13), p(kure(10), kahve, 0.5, 2.85, 0, 0, 0, 0, 0.24), p(kure(10), acik, 0.5, 2.85, 0.1, 0, 0, 0, 0.13),
-        p(kure(8), 0x1d1d26, -0.2, 2.47, 0.5, 0, 0, 0, 0.07), p(kure(8), 0x1d1d26, 0.2, 2.47, 0.5, 0, 0, 0, 0.07), p(simit(0.14, 0.03, PI, 12), 0x3a2418, 0, 2.12, 0.6, 0, 0, PI),
-        p(kure(12), kahve, -0.38, 0.35, 0.1, 0, 0, 0, 0.3, 0.4, 0.36), p(kure(12), kahve, 0.38, 0.35, 0.1, 0, 0, 0, 0.3, 0.4, 0.36), p(kure(10), acik, -0.38, 0.2, 0.4, 0, 0, 0, 0.2, 0.2, 0.06), p(kure(10), acik, 0.38, 0.2, 0.4, 0, 0, 0, 0.2, 0.2, 0.06),
-        p(koni(4), R.kirmizi, -0.2, 1.85, 0.5, 0, 0, -PI / 2, 0.16, 0.2, 0.08), p(koni(4), R.kirmizi, 0.2, 1.85, 0.5, 0, 0, PI / 2, 0.16, 0.2, 0.08)]));
+      const g = new THREE.Group(), kahve = 0xb07a4a, kahveKoyu = 0x8f5f36, acik = 0xe8c49a, burun = 0x3a2418, papKoyu = 0xc42534;
+      const agM = (parcalar, m = mDokuma) => { const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; a.receiveShadow = true; return a; };
+      const bp = [
+        // Gövde, krem karın yaması, yuvarlak kuyruk
+        p(kure(24), kahve, 0, 1.25, 0, 0, 0, 0, 0.75, 0.85, 0.65),
+        p(kure(20), acik, 0, 1.2, 0.43, 0, 0, 0, 0.46, 0.56, 0.28),
+        p(kure(12), kahve, 0, 0.72, -0.62, 0, 0, 0, 0.19, 0.18, 0.18),
+        // Kafa, krem burunluk, yanak allıkları, kaşlar, yuvarlak kulaklar
+        p(kure(26), kahve, 0, 2.35, 0, 0, 0, 0, 0.62, 0.58, 0.58),
+        p(kure(18), acik, 0, 2.22, 0.5, 0, 0, 0, 0.28, 0.21, 0.19),
+        p(kapsul(0.015, 0.08), burun, 0, 2.21, 0.675),
+        p(simit(0.075, 0.018, PI, 14), burun, -0.075, 2.16, 0.645, 0, 0, PI),
+        p(simit(0.075, 0.018, PI, 14), burun, 0.075, 2.16, 0.645, 0, 0, PI),
+        // Kabarık kırmızı papyon: çift kıvrımlı kurdele, düğüm ve uçlar
+        p(kure(14), R.kirmizi, -0.185, 1.85, 0.53, 0, -0.18, 0.15, 0.19, 0.12, 0.08),
+        p(kure(14), R.kirmizi, 0.185, 1.85, 0.53, 0, 0.18, -0.15, 0.19, 0.12, 0.08),
+        p(kure(8), papKoyu, -0.15, 1.85, 0.59, 0, -0.18, 0.15, 0.075, 0.036, 0.03),
+        p(kure(8), papKoyu, 0.15, 1.85, 0.59, 0, 0.18, -0.15, 0.075, 0.036, 0.03),
+        p(yKutu(0.11, 0.115, 0.095, 0.032), R.kirmizi, 0, 1.85, 0.555),
+        p(yKutu(0.085, 0.15, 0.03, 0.01), R.kirmizi, -0.065, 1.72, 0.57, 0.22, 0, -0.26),
+        p(yKutu(0.085, 0.15, 0.03, 0.01), R.kirmizi, 0.065, 1.72, 0.57, 0.22, 0, 0.26)
+      ];
+      for (const s of [-1, 1]) {
+        bp.push(
+          p(kure(14), kahve, s * 0.5, 2.86, 0, 0, 0, 0, 0.245, 0.245, 0.16),
+          p(kure(12), acik, s * 0.5, 2.86, 0.095, 0, 0, 0, 0.14, 0.14, 0.09),
+          p(kure(10), 0xf29ca3, s * 0.34, 2.3, 0.45, 0, s * 0.55, 0, 0.11, 0.075, 0.04),
+          p(kapsul(0.022, 0.095), kahveKoyu, s * 0.21, 2.61, 0.47, 0, 0, PI / 2 - s * 0.2),
+          // Bacaklar + pati tabanı + 3 parmak yastıkçığı
+          p(kure(16), kahve, s * 0.38, 0.35, 0.1, 0, 0, 0, 0.31, 0.4, 0.38),
+          p(kure(12), acik, s * 0.38, 0.22, 0.44, 0, 0, 0, 0.17, 0.19, 0.06),
+          p(kure(8), acik, s * 0.38 - 0.11, 0.42, 0.44, 0, 0, 0, 0.055, 0.062, 0.04),
+          p(kure(8), acik, s * 0.38, 0.46, 0.445, 0, 0, 0, 0.058, 0.065, 0.04),
+          p(kure(8), acik, s * 0.38 + 0.11, 0.42, 0.44, 0, 0, 0, 0.055, 0.062, 0.04)
+        );
+      }
+      g.add(agM(bp, mDokuma));
+      // Parlak düğme gözler (çift ışık yansıması) ve parlak çikolata burun
+      const gozP = [
+        p(kure(14), burun, 0, 2.31, 0.67, 0, 0, 0, 0.105, 0.082, 0.072),
+        p(kure(8), 0xffffff, 0.032, 2.34, 0.728, 0, 0, 0, 0.022, 0.015, 0.014)
+      ];
+      for (const s of [-1, 1]) {
+        gozP.push(
+          p(kure(14), 0x1a1422, s * 0.21, 2.48, 0.51, 0, 0, 0, 0.082, 0.086, 0.068),
+          p(kure(8), 0xffffff, s * 0.21 + 0.026, 2.51, 0.568, 0, 0, 0, 0.024),
+          p(kure(6), 0xffffff, s * 0.21 - 0.022, 2.455, 0.564, 0, 0, 0, 0.013)
+        );
+      }
+      g.add(agM(gozP, mGoz));
+
       for (const y of ["L", "R"]) {
         const s = new THREE.Group(), d = new THREE.Group(), yon = y === "L" ? -1 : 1; s.position.set(yon * 0.68, 1.75, 0); d.position.y = -0.48;
-        s.add(ag([p(kure(10), kahve, 0, -0.24, 0, 0, 0, 0, 0.2, 0.32, 0.2)])); d.add(ag([p(kure(10), kahve, 0, -0.22, 0, 0, 0, 0, 0.18, 0.3, 0.18), p(kure(8), acik, 0, -0.45, 0.04, 0, 0, 0, 0.15)]));
+        s.add(agM([p(kure(14), kahve, 0, -0.24, 0, 0, 0, 0, 0.21, 0.33, 0.21)], mDokuma));
+        d.add(agM([
+          p(kure(14), kahve, 0, -0.22, 0, 0, 0, 0, 0.19, 0.31, 0.19),
+          p(kure(12), acik, 0, -0.44, 0.055, 0, 0, 0, 0.145, 0.135, 0.115),
+          p(kure(8), acik, -0.075, -0.52, 0.1, 0, 0, 0, 0.042),
+          p(kure(8), acik, 0, -0.54, 0.108, 0, 0, 0, 0.044),
+          p(kure(8), acik, 0.075, -0.52, 0.1, 0, 0, 0, 0.042)
+        ], mDokuma));
         s.add(d); g.add(s); ayiKol[y] = { s, d };
       }
       return g;
