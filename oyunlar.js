@@ -255,7 +255,7 @@ export default function oyunlariKur(O) {
         const k = Math.min(1, r.t / 0.12); kol(1.5, 0.05); Dr.govdeX = -0.4 * k; ileri = 0.9 * k;
         if (!r.vurdu && r.t > 0.1) {
           r.vurdu = true;
-          if (kalkan) { O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
+          if (kalkan) { O.cal("guard", 1); O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
           else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("yumruk", 1, 0.75); O.flas(); O.sarsinti(0.35); }
         }
         if (r.t > 0.38) { r.durum = "bekle"; r.t = 0; r.saldiriT = ara(); }
@@ -413,7 +413,7 @@ export default function oyunlariKur(O) {
         if (t >= aralik) {        // ritim doldu: en iyi andaki benzerliğe bak
           if (enIyi < 0.5 * tol) { skor += 30 + Math.min(seri, 10) * 2; seri++; O.durumYaz("⭐ Harika!"); O.cal("elmas", 0.7, 1.3); if (seri % 6 === 0 && can < 3) can++; }
           else if (enIyi < 0.85 * tol) { skor += 15; seri = 0; O.durumYaz("👍 İyi"); O.cal("elmas", 0.5); }
-          else { can--; seri = 0; O.durumYaz("Kaçtı!"); O.cal("blok", 0.7); O.flas(); }
+          else { can--; seri = 0; O.durumYaz("Kaçtı!"); O.cal("yanlis", 0.9); O.flas(); }
           O.sagYaz(kalp(can)); O.solYaz(String(skor));
           if (can <= 0) { O.cal("kaybet"); O.bitir(skor, { baslik: "Ritim kaçtı!", satir: "" }); return 0; }
           const sonAd = hedef; yeniPoz(); sonucT = 0.6; O.durumYaz(O.t(enIyi < 0.5 * tol ? "⭐ Harika!" : enIyi < 0.85 * tol ? "👍 İyi" : "Kaçtı!") + "  →  " + O.t(hedef.ad));
@@ -652,7 +652,7 @@ export default function oyunlariKur(O) {
           const sonuc = enIyi.map(e => e < 0.5 * tol ? 30 : e < 0.85 * tol ? 15 : 0);
           puan[0] += sonuc[0]; puan[1] += sonuc[1];
           const isim = ["Ponçik", "Zıpır"], y = sonuc.map((s, i) => isim[i] + (s >= 30 ? " ⭐" : s ? " 👍" : " ✗")).join("   ");
-          if (sonuc[0] || sonuc[1]) O.cal("elmas", 0.6, 1.3); else O.cal("blok", 0.5);
+          if (sonuc[0] || sonuc[1]) O.cal("elmas", 0.6, 1.3); else O.cal("yanlis", 0.8);
           O.solYaz("Ponçik " + puan[0]); O.sagYaz("Zıpır " + puan[1]); tur_++;
           if (tur_ >= TUR) {
             bitti = true; const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1;

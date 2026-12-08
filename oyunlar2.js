@@ -1349,7 +1349,7 @@ export default function oyunlar2Kur(O) {
           const yon = Math.sign(x); x = yon * (GEN - 1.6);
           if (Math.sign(baslik) === yon) baslik = -yon * Math.min(0.25, Math.abs(baslik) * 0.5);
           if (Math.sign(donus) === yon) donus = 0;
-          if (!kenarda && kenarT <= 0) { O.cal("blok", 0.35); kenarT = 1.2; }
+          if (!kenarda && kenarT <= 0) { O.cal("sandalCarp", 0.4); kenarT = 1.2; }
           kenarda = true;
         } else if (Math.abs(x) < GEN - 2.2) kenarda = false;
         if (dokunulmaz > 0) dokunulmaz -= dt;
@@ -1359,9 +1359,9 @@ export default function oyunlar2Kur(O) {
         for (let i = nesneler.length - 1; i >= 0; i--) {
           const n = nesneler[i]; n.z += adim; n.m.position.z = n.z; if (n.ad === "girdap") n.m.rotation.y += dt * 3;
           if (dokunulmaz <= 0 && Math.abs(n.z) < (n.ad === "kutuk" ? 0.8 : 1.6) * (iki ? 1.4 : 1) && Math.abs(n.x - x) < n.r + (iki ? 1.3 : 0.9)) {
-            if (n.ad === "girdap") { donus += (Math.random() - 0.5) * 4; ekHiz = 0; dokunulmaz = 0.8; O.cal("blok", 0.5); O.durumYaz("🌀"); }
+            if (n.ad === "girdap") { donus += (Math.random() - 0.5) * 4; ekHiz = 0; dokunulmaz = 0.8; O.cal("girdap", 0.9); O.durumYaz("🌀"); }
             else {
-              can--; dokunulmaz = 1.5; O.cal("carp"); O.flas(); O.sarsinti(0.35); O.parAt(x, 0.5, 0, 14, 0xffffff, 5, 0.13); O.sagYaz(kalp(can));
+              can--; dokunulmaz = 1.5; O.cal("sandalCarp"); O.flas(); O.sarsinti(0.35); O.parAt(x, 0.5, 0, 14, 0xffffff, 5, 0.13); O.sagYaz(kalp(can));
               if (can <= 0) { O.cal("kaybet"); O.bitir(skor(), { baslik: "Sandal devrildi!", satir: "💎 " + elmas }); return 0; }
             }
           }
