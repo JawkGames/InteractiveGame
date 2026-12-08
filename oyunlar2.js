@@ -130,9 +130,9 @@ export default function oyunlar2Kur(O) {
     p(sil(16), R.kirmizi, 0, 2.83, 0, 0, 0, 0, 0.25, 0.1, 0.25)
   ]);
   const kaya = (r = 1) => birlestir([
-    p(new THREE.DodecahedronGeometry(1, 0), 0x8e98aa, 0, 0.46 * r, 0, 0.3, 0.5, 0, 1.05 * r, 0.72 * r, 0.92 * r),
-    p(new THREE.DodecahedronGeometry(1, 0), 0xadb6c7, 0.55 * r, 0.32 * r, 0.3 * r, 0.6, 0.2, 0, 0.54 * r, 0.44 * r, 0.52 * r),
-    p(new THREE.DodecahedronGeometry(1, 0), 0x7a8496, -0.52 * r, 0.26 * r, -0.24 * r, 0.2, 0.9, 0, 0.46 * r, 0.36 * r, 0.44 * r),
+    p(new THREE.DodecahedronGeometry(1, 1), 0x8e98aa, 0, 0.46 * r, 0, 0.3, 0.5, 0, 1.05 * r, 0.72 * r, 0.92 * r),
+    p(new THREE.DodecahedronGeometry(1, 1), 0xadb6c7, 0.55 * r, 0.32 * r, 0.3 * r, 0.6, 0.2, 0, 0.54 * r, 0.44 * r, 0.52 * r),
+    p(new THREE.DodecahedronGeometry(1, 1), 0x7a8496, -0.52 * r, 0.26 * r, -0.24 * r, 0.2, 0.9, 0, 0.46 * r, 0.36 * r, 0.44 * r),
     p(kure(8), 0x55b864, -0.15 * r, 0.78 * r, 0.18 * r, 0, 0, 0, 0.34 * r, 0.12 * r, 0.28 * r)
   ]);
   const agac = () => birlestir([
@@ -1684,7 +1684,7 @@ export default function oyunlar2Kur(O) {
   function kano(iki = false) {
     const GEN = 8, D2 = O.yeniDurus(), tk = [0, 1].map(() => ({ a: izci(), b: izci(), hazir: true }));
     let ks;
-    let grup, suDk, sandal, kurekler = {}, susler = [], nesneler = [], x, baslik, donus, hiz, ekHiz, sure, mesafe, can, dokunulmaz, elmas, sonraki;
+    let grup, suDk, sandal, kurekler = {}, susler = [], kiyi = [], nesneler = [], x, baslik, donus, hiz, ekHiz, sure, mesafe, can, dokunulmaz, elmas, sonraki;
     const kurekT = { sol: 0, sag: 0 }, sonCekis = { sol: -9, sag: -9 }; let kenarT = 0, kenarda = false;
     const L = izci(), Rr = izci(); let hazirL = true, hazirR = true;
     const havuz = {}, GEO = {};
@@ -1789,6 +1789,15 @@ export default function oyunlar2Kur(O) {
         grup.add(sandal);
         const sg = [agac(), cam(), kaya(1.6)];
         for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(sg[i % 3], mPlastik); m.castShadow = true; grup.add(m); susler.push({ m, yon: i % 2 ? 1 : -1 }); }
+        // Kıyı süsleri: kenarda sazlık ve yosunlu taşlar, kıyıya yakın suda çiçekli nilüferler
+        const sazlik = (() => { const l = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.12 + (i % 3) * 0.1, h = 1.0 + (i * 37 % 5) * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r, eg = (i % 2 ? 1 : -1) * 0.08;
+          l.push(p(sil(6), 0x4f9e3c, x, h / 2, z, eg, 0, eg, 0.04, h, 0.04)); if (i % 2 === 0) l.push(p(kapsul(0.07, 0.24), 0x7a4a26, x + eg * h * 0.5, h + 0.1, z, eg, 0, eg));
+          else l.push(p(koni(4), 0x63b84a, x, h * 0.45, z, 0, a, eg * 3, 0.09, h * 0.9, 0.02)); } for (const q of l) { q.x *= 1.4; q.y *= 1.3; q.z *= 1.4; q.sx *= 1.3; q.sy *= 1.3; q.sz *= 1.3; } return birlestir(l); })();
+        const nilufer = birlestir([p(sil(18), 0x3f9a45, 0, 0.04, 0, 0, 0, 0, 0.5, 0.03, 0.5), p(sil(14), 0x56b85a, 0.7, 0.04, 0.35, 0, 0, 0, 0.34, 0.03, 0.34),
+          ...[0, 1, 2, 3, 4, 5].map(i => p(kure(8), i % 2 ? 0xff9cc6 : 0xffc2dc, Math.cos(i * 1.05) * 0.13, 0.12, Math.sin(i * 1.05) * 0.13, 0, -i * 1.05, 0.5, 0.12, 0.06, 0.06)), p(kure(8), R.sari, 0, 0.15, 0, 0, 0, 0, 0.07)]);
+        const taslar = birlestir([p(kure(10), 0x9aa3b3, 0, 0.12, 0, 0, 0, 0, 0.42, 0.24, 0.36), p(kure(10), 0x8a93a3, 0.45, 0.1, 0.2, 0, 0.6, 0, 0.3, 0.2, 0.26), p(kure(8), 0x6fb35a, -0.05, 0.28, 0, 0, 0, 0, 0.3, 0.07, 0.26), p(kure(8), 0xa8b0bf, -0.35, 0.08, -0.2, 0, 0, 0, 0.22, 0.14, 0.2)]);
+        const kg = [sazlik, nilufer, taslar, sazlik];
+        for (let i = 0; i < 32; i++) { const t = i % 4, m = new THREE.Mesh(kg[t], mPlastik); m.castShadow = t !== 1; grup.add(m); kiyi.push({ m, yon: (i >> 2) % 2 ? 1 : -1, su: t === 1 }); }
       },
       ac() {
         grup.visible = true; O.zeminHarita(cimDoku(), 0.95);
@@ -1797,6 +1806,7 @@ export default function oyunlar2Kur(O) {
         if (iki) { ks = O.oyuncular(); ks.forEach(k => O.karakterTak(k, grup, 0, 0.12, 0.35, 0.85, 0)); tk.forEach(t => { t.hazir = true; t.a.var = t.b.var = false; }); }
         else O.karakterTak(O.karakter(), grup, 0, 0.05, 0.25, 1, 0);
         susler.forEach((s, i) => s.m.position.set(s.yon * (GEN + 2.5 + Math.random() * 10), 0, 10 - i * 4.4));
+        kiyi.forEach((s, i) => { s.m.position.set(s.yon * (s.su ? GEN - 0.7 : GEN + 1.1 + Math.random() * 0.6), 0, 10 - i * 3.6 - Math.random() * 2); s.m.rotation.y = Math.random() * 6; });
         x = 0; baslik = 0; donus = 0; hiz = 6 * Z().hiz; ekHiz = 0; sure = 0; mesafe = 0; can = Z().kolay ? 5 : 3; dokunulmaz = 0; elmas = 0; sonraki = 0;
         kurekT.sol = kurekT.sag = 0; sonCekis.sol = sonCekis.sag = -9;
         dalga(-45); dalga(-75);
@@ -1823,6 +1833,7 @@ export default function oyunlar2Kur(O) {
         if (dokunulmaz > 0) dokunulmaz -= dt;
         suDk.offset.y = (suDk.offset.y + adim / 8) % 1;
         for (const s of susler) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 26 * 4.4; }
+        for (const s of kiyi) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 32 * 3.6; }
         if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.6 - zor * 1.0) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
           const n = nesneler[i]; n.z += adim; n.m.position.z = n.z; if (n.ad === "girdap") n.m.rotation.y += dt * 3;
