@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.26";
+const SURUM = "5.27";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -707,13 +707,26 @@ gunes.shadow.bias = -0.0006; gunes.shadow.normalBias = 0.04;
 sahne.add(gunes, gunes.target);
 
 // Malzemeler: tek "plastik" ve tek "kumaş" malzeme, renkler köşe rengiyle gelir (az çizim çağrısı)
+const kumasBump = dokuYap(64, 64, (c, w, h) => {
+  c.fillStyle = "#808080"; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) {
+    const t = ((x + y) & 4) === 0;
+    c.fillStyle = t ? "#b6b6b6" : "#585858"; c.fillRect(x, y, 3, 2);
+    c.fillStyle = t ? "#585858" : "#adadad"; c.fillRect(x + 1, y + 2, 2, 3);
+  }
+});
+kumasBump.colorSpace = THREE.NoColorSpace;
 const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0, envMapIntensity: 0.75 });
 const mKumas = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.4 });
-const mTen = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0, envMapIntensity: 0.45 });
-const mGoz = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.06, envMapIntensity: 1.25 });
+const mDokuma = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.84, metalness: 0, bumpMap: kumasBump, bumpScale: 0.008,
+  sheen: 0.65, sheenRoughness: 0.65, sheenColor: new THREE.Color(0xffffff), envMapIntensity: 0.45 });
+const mTen = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.46, metalness: 0,
+  sheen: 0.3, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffe2d0), clearcoat: 0.12, clearcoatRoughness: 0.52, envMapIntensity: 0.52 });
+const mGoz = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.04,
+  clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.45 });
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
-const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.25, metalness: 1, envMapIntensity: 1.3 });
-const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.3, metalness: 0.85, envMapIntensity: 1.1 });
+const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
+const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
 const mElmas = new THREE.MeshStandardMaterial({ color: 0x0a9cff, roughness: 0.18, metalness: 0.2, flatShading: true,
   emissive: 0x0a6fe0, emissiveIntensity: 1.1, envMapIntensity: 0.8 });
 
@@ -743,7 +756,7 @@ function yKutu(w, h, d, r = 0.06) {           // kenarları yumuşatılmış kut
 function p(geo, renk, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy, sz) {
   return { geo, renk, x, y, z, rx, ry, rz, sx, sy: sy === undefined ? sx : sy, sz: sz === undefined ? sx : sz };
 }
-function birlestir(parcalar) {
+function birlestir(parcalar, dokulu = false) {
   let toplam = 0; const hazir = [];
   for (const q of parcalar) {
     const g = q.geo.index ? q.geo.toNonIndexed() : q.geo.clone();
@@ -751,19 +764,29 @@ function birlestir(parcalar) {
     g.applyMatrix4(_mat); hazir.push(g); toplam += g.attributes.position.count;
   }
   const P = new Float32Array(toplam * 3), N = new Float32Array(toplam * 3), C = new Float32Array(toplam * 3);
+  const U = dokulu ? new Float32Array(toplam * 2) : null;
   let o = 0;
   hazir.forEach((g, i) => {
     const n = g.attributes.position.count;
     P.set(g.attributes.position.array.subarray(0, n * 3), o * 3);
     N.set(g.attributes.normal.array.subarray(0, n * 3), o * 3);
     _renk.set(parcalar[i].renk);
-    for (let k = 0; k < n; k++) { C[(o + k) * 3] = _renk.r; C[(o + k) * 3 + 1] = _renk.g; C[(o + k) * 3 + 2] = _renk.b; }
+    for (let k = 0; k < n; k++) {
+      const j = (o + k) * 3;
+      C[j] = _renk.r; C[j + 1] = _renk.g; C[j + 2] = _renk.b;
+      if (U) {
+        const ax = Math.abs(N[j]), ay = Math.abs(N[j + 1]), az = Math.abs(N[j + 2]), u = (o + k) * 2;
+        U[u] = (ax > ay && ax > az ? P[j + 2] : P[j]) * 18;
+        U[u + 1] = (ay > ax && ay > az ? P[j + 2] : P[j + 1]) * 18;
+      }
+    }
     o += n; g.dispose();
   });
   const cikti = new THREE.BufferGeometry();
   cikti.setAttribute("position", new THREE.BufferAttribute(P, 3));
   cikti.setAttribute("normal", new THREE.BufferAttribute(N, 3));
   cikti.setAttribute("color", new THREE.BufferAttribute(C, 3));
+  if (U) cikti.setAttribute("uv", new THREE.BufferAttribute(U, 2));
   cikti.computeBoundingSphere();
   return cikti;
 }
@@ -982,140 +1005,209 @@ function karakterYap(tip) {
   const kiz = tip === "kiz", mal = kiz ? mKumas : mPlastik;
   const kok = new THREE.Group(), kalca = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group();
   kalca.position.y = KALCA_Y; bas.position.y = 0.88; kok.add(kalca); kalca.add(govde); govde.add(bas);
-  const ag = (parcalar, ebeveyn, m = mal) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = true; ebeveyn.add(a); return a; };
+  const ag = (parcalar, ebeveyn, m = mal) => { const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; ebeveyn.add(a); return a; };
   const grup = (ebeveyn, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); ebeveyn.add(g); return g; };
   const K = { tip, kok, kalca, govde, bas, anahtar: null, orguler: [] };
   const gulus = (renk, r) => p(simit(r, 0.013, PI, 12), renk, 0, -0.085, -0.297, 0.25, 0, PI);
 
   if (kiz) {
-    const ten = 0xffdcc2, kulakIc = 0xf3b89a, sac = 0xff7a3d, sacAcik = 0xff8f52, sacKoyu = 0xe36228, elb = 0x2ec4b6, elbKoyu = 0x24ab9e;
-    const c1 = 0xff5fa2, c2 = 0xffffff, ayk = 0x7a3fd1, sus = 0xffd23f, susKoyu = 0xe0ad1f;
-    const etek = new THREE.LatheGeometry([[0.39, -0.16], [0.375, -0.11], [0.33, -0.02], [0.27, 0.07], [0.225, 0.145]].map(a => new THREE.Vector2(a[0], a[1])), 28);
-    // Gövde: elbise, fırfırlı beyaz dantel etek ucu, Peter Pan yaka, cepli önlük detayı, kuşak ve sırt fiyonğu
+    const ten = 0xffdcc2, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = 0xff7a3d, sacAcik = 0xff9459, sacKoyu = 0xdc5b22;
+    const elb = 0x2ec4b6, elbKoyu = 0x22a699, c1 = 0xff5fa2, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
+    const etek = new THREE.LatheGeometry([[0.395, -0.16], [0.382, -0.11], [0.34, -0.02], [0.275, 0.07], [0.226, 0.145]].map(a => new THREE.Vector2(a[0], a[1])), 32);
+    const icEtek = new THREE.LatheGeometry([[0.404, -0.182], [0.388, -0.14], [0.34, -0.06]].map(a => new THREE.Vector2(a[0], a[1])), 28);
+    // Gövde: dokuma kumaş elbise, alttan taşan fırfırlı dantel jüpon, incili Peter Pan yaka, çiçek nakışlı cep, kuşak ve kıvrımlı sırt fiyonğu
     const gp = [
-      p(kure(22), elb, 0, 0.285, 0, 0, 0, 0, 0.27, 0.305, 0.215), p(etek, elb, 0, 0.06, 0),
-      p(simit(0.382, 0.022, PI * 2, 28), 0xffffff, 0, -0.1, 0, PI / 2, 0, 0),
-      p(simit(0.13, 0.032, PI * 2, 22), 0xffffff, 0, 0.515, 0, PI / 2, 0, 0),
-      p(kure(12), 0xffffff, -0.08, 0.5, -0.145, 0.35, 0.25, 0.2, 0.1, 0.028, 0.075),
-      p(kure(12), 0xffffff, 0.08, 0.5, -0.145, 0.35, -0.25, -0.2, 0.1, 0.028, 0.075),
-      p(simit(0.232, 0.032, PI * 2, 26), sus, 0, 0.2, 0, PI / 2, 0, 0),
-      p(simit(0.236, 0.01, PI * 2, 26), susKoyu, 0, 0.224, 0, PI / 2, 0, 0),
-      p(simit(0.236, 0.01, PI * 2, 26), susKoyu, 0, 0.176, 0, PI / 2, 0, 0),
-      // Sırt fiyonğu + sarkan kurdele uçları
-      p(kure(12), sus, -0.125, 0.218, 0.23, 0, 0.18, 0.48, 0.13, 0.08, 0.048),
-      p(kure(12), sus, 0.125, 0.218, 0.23, 0, -0.18, -0.48, 0.13, 0.08, 0.048),
-      p(kure(8), susKoyu, -0.105, 0.218, 0.255, 0, 0.18, 0.48, 0.055, 0.025, 0.02),
-      p(kure(8), susKoyu, 0.105, 0.218, 0.255, 0, -0.18, -0.48, 0.055, 0.025, 0.02),
-      p(kure(10), sus, 0, 0.2, 0.245, 0, 0, 0, 0.055, 0.05, 0.045),
-      p(yKutu(0.065, 0.17, 0.022, 0.008), sus, -0.055, 0.1, 0.265, -0.28, 0, -0.22),
-      p(yKutu(0.065, 0.17, 0.022, 0.008), sus, 0.055, 0.1, 0.265, -0.28, 0, 0.22),
-      // Sağ ön dikişli cep
-      p(yKutu(0.115, 0.105, 0.025, 0.01), elbKoyu, 0.135, 0.04, -0.295, -0.38, -0.42, -0.12)
+      p(kure(24), elb, 0, 0.285, 0, 0, 0, 0, 0.272, 0.305, 0.216), p(etek, elb, 0, 0.06, 0), p(icEtek, 0xffffff, 0, 0.06, 0),
+      p(simit(0.13, 0.03, PI * 2, 24), 0xffffff, 0, 0.515, 0, PI / 2, 0, 0),
+      p(kure(14), 0xffffff, -0.082, 0.5, -0.148, 0.35, 0.24, 0.2, 0.105, 0.028, 0.078),
+      p(kure(14), 0xffffff, 0.082, 0.5, -0.148, 0.35, -0.24, -0.2, 0.105, 0.028, 0.078),
+      p(simit(0.233, 0.033, PI * 2, 28), sus, 0, 0.2, 0, PI / 2, 0, 0),
+      p(simit(0.237, 0.009, PI * 2, 28), susKoyu, 0, 0.225, 0, PI / 2, 0, 0),
+      p(simit(0.237, 0.009, PI * 2, 28), susKoyu, 0, 0.175, 0, PI / 2, 0, 0),
+      // Kıvrımlı çift kat sırt fiyonğu + kırlangıç kuyruklu kurdeleler
+      p(kure(14), sus, -0.13, 0.22, 0.232, 0, 0.2, 0.46, 0.135, 0.084, 0.05),
+      p(kure(14), sus, 0.13, 0.22, 0.232, 0, -0.2, -0.46, 0.135, 0.084, 0.05),
+      p(simit(0.065, 0.018, PI * 1.4, 14), sus, -0.125, 0.22, 0.245, 0.1, 0.25, 0.4),
+      p(simit(0.065, 0.018, PI * 1.4, 14), sus, 0.125, 0.22, 0.245, 0.1, -0.25, 2.74),
+      p(kure(8), susKoyu, -0.105, 0.22, 0.258, 0, 0.2, 0.46, 0.055, 0.024, 0.02),
+      p(kure(8), susKoyu, 0.105, 0.22, 0.258, 0, -0.2, -0.46, 0.055, 0.024, 0.02),
+      p(yKutu(0.072, 0.078, 0.065, 0.022), sus, 0, 0.204, 0.246),
+      p(yKutu(0.066, 0.185, 0.02, 0.008), sus, -0.058, 0.095, 0.268, -0.3, 0, -0.24),
+      p(yKutu(0.066, 0.185, 0.02, 0.008), sus, 0.058, 0.095, 0.268, -0.3, 0, 0.24),
+      // Sağ ön dikişli cep + cep ağzı biyesi
+      p(yKutu(0.118, 0.108, 0.026, 0.012), elbKoyu, 0.136, 0.04, -0.296, -0.38, -0.42, -0.12),
+      p(yKutu(0.122, 0.022, 0.03, 0.008), 0xffffff, 0.142, 0.086, -0.28, -0.38, -0.42, -0.12)
     ];
-    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.39, -0.105, Math.cos(a) * 0.39, 0, 0, 0, 0.045, 0.036, 0.045)); }
-    for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2 + 0.25; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.345, -0.02, Math.cos(a) * 0.345, 0, 0, 0, 0.035)); }
-    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; gp.push(p(kapsul(0.014, 0.2), elbKoyu, Math.sin(a) * 0.305, 0.02, Math.cos(a) * 0.305, Math.cos(a) * 0.38, 0, -Math.sin(a) * 0.38)); }
-    ag(gp, govde, mKumas);
-    ag([p(sil(18), ten, 0, -0.07, 0, 0, 0, 0, 0.3, 0.05, 0.3), p(sil(12), ten, 0, 0.56, 0, 0, 0, 0, 0.076, 0.12, 0.076)], govde, mTen);
-    ag([p(kure(10), c1, 0, 0.465, -0.205, 0, 0, 0, 0.036, 0.036, 0.022), p(kure(8), sus, 0, 0.465, -0.222, 0, 0, 0, 0.016),
-      p(kure(8), c1, 0.14, 0.06, -0.312, 0, 0, 0, 0.02)], govde, mGoz);
+    // Peter Pan yaka kenarı dantel incileri
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
+      const u = i / 6, a = 0.18 + u * 0.95;
+      gp.push(p(kure(6), 0xffffff, s * (0.022 + Math.sin(a) * 0.145), 0.492 + u * 0.018, -0.205 + (1 - Math.cos(a)) * 0.14, 0, 0, 0, 0.013));
+    }
+    // Jüpon dantel fırfırları, puantiyeler, etek ucu nakış dikişleri ve pililer
+    for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.402, -0.12, Math.cos(a) * 0.402, 0, 0, 0, 0.042, 0.032, 0.042)); }
+    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; gp.push(p(kapsul(0.005, 0.026), 0xffffff, Math.sin(a) * 0.376, -0.072, Math.cos(a) * 0.376, 0, a, PI / 2)); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2 + 0.25; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.346, -0.018, Math.cos(a) * 0.346, 0, 0, 0, 0.034)); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; gp.push(p(kapsul(0.012, 0.2), elbKoyu, Math.sin(a) * 0.307, 0.022, Math.cos(a) * 0.307, Math.cos(a) * 0.38, 0, -Math.sin(a) * 0.38)); }
+    // Cepteki papatya/çiçek nakışı
+    for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; gp.push(p(kure(6), sus, 0.136 + Math.cos(a) * 0.022, 0.034 + Math.sin(a) * 0.022, -0.312, 0, 0, 0, 0.011)); }
+    ag(gp, govde, mDokuma);
+    ag([p(sil(18), ten, 0, -0.07, 0, 0, 0, 0, 0.3, 0.05, 0.3), p(sil(14), ten, 0, 0.56, 0, 0, 0, 0, 0.076, 0.12, 0.076)], govde, mTen);
+    const gGoz = [
+      p(kure(10), c1, -0.014, 0.47, -0.206, 0, 0, 0.45, 0.024, 0.034, 0.02),
+      p(kure(10), c1, 0.014, 0.47, -0.206, 0, 0, -0.45, 0.024, 0.034, 0.02),
+      p(kure(8), c1, 0.136, 0.034, -0.316, 0, 0, 0, 0.012)
+    ];
+    for (let i = 0; i < 3; i++) gGoz.push(p(sil(12), i % 2 ? c1 : 0xffffff, 0, 0.402 - i * 0.068, -0.214 - i * 0.008, PI / 2, 0, 0, 0.017, 0.012, 0.017));
+    ag(gGoz, govde, mGoz);
 
-    // Kafa: yumuşak ten, kulaklar, katmanlı kızıl saç + kahkül, üst fiyonk, parlak düğme gözler, kirpik, çil
+    // Kafa: bebek yanak elmacıkları + çene, kıvrımlı kulak kepçesi, dikişli 4 delikli düğme gözler, 3D saç bukleleri
     const bTen = [
-      p(kure(28), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
-      p(kure(10), 0xffa390, 0, -0.045, -0.312, 0, 0, 0, 0.034, 0.028, 0.028),
+      p(kure(30), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
+      p(kure(16), ten, 0, -0.17, -0.145, 0, 0, 0, 0.125, 0.105, 0.135),
+      p(kure(12), 0xffa08c, 0, -0.044, -0.314, -0.2, 0, 0, 0.034, 0.027, 0.03),
       gulus(0xc0392b, 0.088),
-      p(kure(8), 0xff8a80, 0, -0.175, -0.285, 0, 0, 0, 0.026, 0.012, 0.014)
+      p(kure(10), 0xff8a80, 0, -0.175, -0.286, 0, 0, 0, 0.028, 0.013, 0.014)
     ];
     for (const s of [-1, 1]) {
       bTen.push(
-        p(kure(10), ten, s * 0.32, -0.02, 0.01, 0, 0, 0, 0.052, 0.068, 0.048),
-        p(kure(8), kulakIc, s * 0.33, -0.02, -0.005, 0, 0, 0, 0.032, 0.042, 0.028),
-        p(kure(10), 0xff96a8, s * 0.2, -0.072, -0.248, 0, -s * 0.6, 0, 0.062, 0.044, 0.02)
+        p(kure(16), ten, s * 0.165, -0.075, -0.175, 0, 0, 0, 0.138, 0.112, 0.128),
+        p(simit(0.056, 0.007, PI * 0.85, 14), tenGolge, s * 0.122, 0.034, -0.296, -0.15, 0, 0.235 - s * 0.06),
+        p(kure(8), tenGolge, s * 0.088, -0.078, -0.288, 0, 0, 0, 0.013, 0.018, 0.01),
+        // 3D kulak kepçesi
+        p(kure(12), ten, s * 0.322, -0.02, 0.01, 0, -s * 0.25, 0, 0.046, 0.068, 0.046),
+        p(simit(0.044, 0.014, PI * 1.35, 14), ten, s * 0.326, -0.018, 0.01, 0, s * 1.35, 0.45),
+        p(kure(8), kulakIc, s * 0.332, -0.02, -0.004, 0, 0, 0, 0.026, 0.038, 0.024),
+        p(kure(12), 0xff94a8, s * 0.202, -0.072, -0.25, 0, -s * 0.6, 0, 0.064, 0.044, 0.022)
       );
-      for (const [fx, fy, fz] of [[0.175, -0.055, -0.264], [0.205, -0.068, -0.241], [0.188, -0.084, -0.253]])
+      for (const [fx, fy, fz] of [[0.175, -0.055, -0.266], [0.205, -0.068, -0.243], [0.188, -0.084, -0.255]])
         bTen.push(p(kure(6), 0xde7a54, s * fx, fy, fz, 0, 0, 0, 0.009));
     }
     ag(bTen, bas, mTen);
 
     const bSac = [
-      p(kure(24), sac, 0, 0.048, 0.06, 0, 0, 0, 0.348, 0.332, 0.322),
-      p(kure(16), sacAcik, 0, 0.24, 0.03, 0, 0, 0, 0.26, 0.14, 0.25),
-      p(kure(14), sacKoyu, 0, -0.02, 0.16, 0, 0, 0, 0.28, 0.24, 0.22),
-      // Tepe fiyonğu + kurdele uçları
-      p(kure(12), sus, -0.108, 0.375, 0.02, 0, 0.1, 0.42, 0.11, 0.072, 0.055),
-      p(kure(12), sus, 0.108, 0.375, 0.02, 0, -0.1, -0.42, 0.11, 0.072, 0.055),
-      p(kure(8), susKoyu, -0.095, 0.375, -0.015, 0, 0.1, 0.42, 0.045, 0.022, 0.025),
-      p(kure(8), susKoyu, 0.095, 0.375, -0.015, 0, -0.1, -0.42, 0.045, 0.022, 0.025),
-      p(kure(10), sus, 0, 0.362, 0.02, 0, 0, 0, 0.048, 0.045, 0.048),
-      p(yKutu(0.045, 0.1, 0.018, 0.006), sus, -0.05, 0.31, 0.06, 0.2, 0, -0.45),
-      p(yKutu(0.045, 0.1, 0.018, 0.006), sus, 0.05, 0.31, 0.06, 0.2, 0, 0.45)
+      p(kure(26), sac, 0, 0.048, 0.06, 0, 0, 0, 0.348, 0.332, 0.322),
+      p(kure(16), sacAcik, 0, 0.245, 0.025, 0, 0, 0, 0.255, 0.135, 0.245),
+      p(kure(16), sacKoyu, 0, -0.025, 0.165, 0, 0, 0, 0.285, 0.245, 0.225),
+      // Tepe fiyonğu + katmanlı kıvrımlar ve kırlangıç uçlar
+      p(kure(14), sus, -0.112, 0.378, 0.02, 0, 0.12, 0.42, 0.115, 0.074, 0.056),
+      p(kure(14), sus, 0.112, 0.378, 0.02, 0, -0.12, -0.42, 0.115, 0.074, 0.056),
+      p(simit(0.055, 0.015, PI * 1.35, 12), sus, -0.11, 0.378, 0.005, 0.2, 0.15, 0.35),
+      p(simit(0.055, 0.015, PI * 1.35, 12), sus, 0.11, 0.378, 0.005, 0.2, -0.15, 2.79),
+      p(kure(8), susKoyu, -0.095, 0.378, -0.016, 0, 0.12, 0.42, 0.046, 0.022, 0.024),
+      p(kure(8), susKoyu, 0.095, 0.378, -0.016, 0, -0.12, -0.42, 0.046, 0.022, 0.024),
+      p(yKutu(0.062, 0.062, 0.06, 0.02), sus, 0, 0.365, 0.02),
+      p(yKutu(0.046, 0.105, 0.018, 0.006), sus, -0.054, 0.312, 0.062, 0.22, 0, -0.46),
+      p(yKutu(0.046, 0.105, 0.018, 0.006), sus, 0.054, 0.312, 0.062, 0.22, 0, 0.46),
+      // Düğme göz içi çapraz dikiş iplikleri (bez bebek imzası)
+      p(kapsul(0.004, 0.022), 0xffe8a3, -0.122, 0.03, -0.321, 0, 0, PI / 4),
+      p(kapsul(0.004, 0.022), 0xffe8a3, -0.122, 0.03, -0.321, 0, 0, -PI / 4),
+      p(kapsul(0.004, 0.022), 0xffe8a3, 0.122, 0.03, -0.321, 0, 0, PI / 4),
+      p(kapsul(0.004, 0.022), 0xffe8a3, 0.122, 0.03, -0.321, 0, 0, -PI / 4)
     ];
+    // Tepe ayrımından arkaya ve yanlara inen kabartma saç dilimleri
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 11 - 0.5) * PI * 1.35 + PI;
+      bSac.push(p(kure(10), i % 2 ? sacAcik : sac, Math.sin(a) * 0.26, 0.13, 0.06 + Math.cos(a) * 0.25, 0, -a, 0, 0.065, 0.22, 0.095));
+    }
     for (let i = -3; i <= 3; i++) {
       const a = Math.abs(i);
-      bSac.push(p(kure(10), i % 2 ? sacAcik : sac, i * 0.068, 0.242 - a * 0.018, -0.242 + a * 0.022, 0.52, 0, i * 0.22, 0.062, 0.098 - a * 0.005, 0.056));
+      bSac.push(p(kure(12), i % 2 ? sacAcik : sac, i * 0.068, 0.242 - a * 0.018, -0.244 + a * 0.022, 0.52, 0, i * 0.22, 0.063, 0.1 - a * 0.005, 0.056));
     }
     for (const s of [-1, 1]) {
       bSac.push(
-        p(kure(10), sac, s * 0.285, 0.08, -0.12, 0.2, 0, s * 0.25, 0.08, 0.145, 0.085),
-        p(kapsul(0.011, 0.058), sacKoyu, s * 0.125, 0.118, -0.292, 0, 0, PI / 2 - s * 0.18)
+        p(kure(12), sac, s * 0.286, 0.08, -0.122, 0.2, 0, s * 0.25, 0.082, 0.148, 0.086),
+        p(simit(0.038, 0.013, PI * 1.15, 12), sacAcik, s * 0.285, -0.045, -0.155, 0.2, s * 0.6, s > 0 ? 0.2 : 1.8),
+        p(kapsul(0.011, 0.06), sacKoyu, s * 0.125, 0.12, -0.294, 0, 0, PI / 2 - s * 0.18)
       );
     }
-    ag(bSac, bas, mKumas);
+    ag(bSac, bas, mDokuma);
 
+    // Parlak çerçeveli düğme gözler + çift ışık yansıması + 3'lü kirpik
     const bGoz = [];
     for (const s of [-1, 1]) {
       bGoz.push(
-        p(sil(16), 0x241c2e, s * 0.122, 0.03, -0.3, PI / 2, 0, 0, 0.058, 0.03, 0.058),
-        p(kure(12), 0x1a1422, s * 0.122, 0.03, -0.304, 0, 0, 0, 0.052, 0.052, 0.024),
-        p(kure(8), 0xffffff, s * 0.122 + 0.019, 0.052, -0.324, 0, 0, 0, 0.016),
-        p(kure(6), 0xffffff, s * 0.122 - 0.017, 0.01, -0.322, 0, 0, 0, 0.009),
-        p(kapsul(0.006, 0.026), 0x241c2e, s * 0.178, 0.062, -0.292, 0, 0, s * -0.75),
-        p(kapsul(0.005, 0.022), 0x241c2e, s * 0.184, 0.038, -0.292, 0, 0, s * -1.15)
+        p(sil(20), 0x221a2c, s * 0.122, 0.03, -0.3, PI / 2, 0, 0, 0.058, 0.03, 0.058),
+        p(simit(0.051, 0.008, PI * 2, 20), 0x352945, s * 0.122, 0.03, -0.313),
+        p(kure(12), 0x17111f, s * 0.122, 0.03, -0.305, 0, 0, 0, 0.048, 0.048, 0.022),
+        p(kure(8), 0xffffff, s * 0.122 + 0.02, 0.053, -0.325, 0, 0, 0, 0.016),
+        p(kure(6), 0xffffff, s * 0.122 - 0.018, 0.009, -0.323, 0, 0, 0, 0.009),
+        p(kapsul(0.0055, 0.026), 0x221a2c, s * 0.172, 0.072, -0.292, 0, 0, s * -0.55),
+        p(kapsul(0.0055, 0.026), 0x221a2c, s * 0.182, 0.052, -0.292, 0, 0, s * -0.9),
+        p(kapsul(0.005, 0.022), 0x221a2c, s * 0.184, 0.03, -0.292, 0, 0, s * -1.25)
       );
     }
     ag(bGoz, bas, mGoz);
 
-    // Örgülü yan saçlar + altta mini fiyonk ve püskül
+    // Kalp boğumlu gerçek saç örgüsü + bukle teli + alt fiyonk ve dilimli püskül
     for (const s of [-1, 1]) {
       const g = grup(bas, s * 0.3, 0.02, 0.08);
-      const op = [p(simit(0.092, 0.03, PI * 2, 16), sus, s * 0.03, 0.02, 0, PI / 2, 0, s * 0.5)];
-      for (let i = 0; i < 5; i++) {
-        const y = -0.04 - i * 0.075, r = 0.102 - i * 0.011, x = s * (0.055 + i * 0.016), z = (i % 2 ? 0.022 : -0.022);
-        op.push(p(kure(10), i % 2 ? sacAcik : sac, x, y, z, 0, 0, s * (i % 2 ? 0.25 : -0.25), r, r * 0.88, r * 0.82));
-        op.push(p(kure(10), i % 2 ? sac : sacKoyu, x + s * 0.012, y - 0.032, -z, 0, 0, s * (i % 2 ? -0.25 : 0.25), r * 0.92, r * 0.82, r * 0.78));
+      const op = [
+        p(simit(0.092, 0.03, PI * 2, 16), sus, s * 0.03, 0.02, 0, PI / 2, 0, s * 0.5),
+        p(simit(0.045, 0.011, PI * 1.2, 12), sacAcik, s * 0.095, -0.02, -0.06, 0.3, 0, s > 0 ? 0.3 : 1.9)
+      ];
+      for (let i = 0; i < 6; i++) {
+        const y = -0.035 - i * 0.062, r = 0.098 - i * 0.009, x = s * (0.055 + i * 0.014);
+        op.push(
+          p(kure(10), i % 2 ? sacAcik : sac, x - s * 0.016, y, 0.02, 0.25, 0, -0.45, r * 0.78, r * 1.05, r * 0.76),
+          p(kure(10), i % 2 ? sac : sacKoyu, x + s * 0.024, y - 0.022, -0.02, -0.25, 0, 0.45, r * 0.78, r * 1.05, r * 0.76)
+        );
       }
       op.push(
-        p(simit(0.048, 0.018, PI * 2, 12), sus, s * 0.125, -0.4, 0, PI / 2, 0, 0),
-        p(kure(8), sus, s * 0.125 - 0.045, -0.4, -0.035, 0, 0, 0.4, 0.048, 0.03, 0.025),
-        p(kure(8), sus, s * 0.125 + 0.045, -0.4, -0.035, 0, 0, -0.4, 0.048, 0.03, 0.025),
-        p(koni(12), sac, s * 0.13, -0.465, 0, 0, 0, 0, 0.075, 0.11, 0.075)
+        p(simit(0.048, 0.018, PI * 2, 14), sus, s * 0.13, -0.405, 0, PI / 2, 0, 0),
+        p(kure(8), sus, s * 0.13 - 0.048, -0.405, -0.036, 0, 0, 0.42, 0.05, 0.032, 0.025),
+        p(kure(8), sus, s * 0.13 + 0.048, -0.405, -0.036, 0, 0, -0.42, 0.05, 0.032, 0.025),
+        p(koni(12), sac, s * 0.132, -0.47, 0, 0, 0, 0, 0.072, 0.115, 0.072),
+        p(koni(8), sacAcik, s * 0.115, -0.468, -0.02, 0.15, 0, 0.2, 0.038, 0.1, 0.038),
+        p(koni(8), sacKoyu, s * 0.15, -0.468, 0.018, -0.15, 0, -0.2, 0.038, 0.1, 0.038)
       );
-      ag(op, g, mKumas);
+      ag(op, g, mDokuma);
       K.orguler.push(g);
     }
 
     for (const s of [-1, 1]) {
       const omuz = grup(govde, s * 0.33, 0.47, 0);
-      ag([p(kure(16), elb, 0, -0.015, 0, 0, 0, 0, 0.138, 0.13, 0.135), p(simit(0.088, 0.024, PI * 2, 16), 0xffffff, 0, -0.115, 0, PI / 2, 0, 0)], omuz, mKumas);
+      const omp = [p(kure(18), elb, 0, -0.015, 0, 0, 0, 0, 0.14, 0.132, 0.138), p(simit(0.088, 0.024, PI * 2, 18), 0xffffff, 0, -0.115, 0, PI / 2, 0, 0)];
+      for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; omp.push(p(kapsul(0.01, 0.09), elbKoyu, Math.sin(a) * 0.132, -0.02, Math.cos(a) * 0.13, 0, 0, 0)); }
+      ag(omp, omuz, mDokuma);
       ag([p(kapsul(0.062, 0.19), ten, 0, -0.175, 0)], omuz, mTen);
+
       const dirsek = grup(omuz, 0, -0.3, 0);
-      ag([p(kapsul(0.058, 0.16), ten, 0, -0.11, 0), p(kure(12), ten, 0, -0.27, 0, 0, 0, 0, 0.082, 0.086, 0.074),
-        p(kapsul(0.024, 0.042), ten, -s * 0.062, -0.252, -0.042, 0.35, 0, s * 0.65)], dirsek, mTen);
+      // 4 parmak + başparmak tombul bez bebek eli + bilek dikişi
+      const elp = [
+        p(kapsul(0.058, 0.16), ten, 0, -0.11, 0),
+        p(kure(14), ten, 0, -0.258, 0, 0, 0, 0, 0.076, 0.072, 0.062),
+        p(kapsul(0.022, 0.04), ten, -s * 0.058, -0.248, -0.036, 0.4, 0, s * 0.68)
+      ];
+      for (let f = 0; f < 4; f++) {
+        const u = (f - 1.5), boyF = 0.034 - Math.abs(u) * 0.004;
+        elp.push(p(kapsul(0.017, boyF), ten, s * u * 0.028, -0.305 - (1.5 - Math.abs(u)) * 0.005, -0.008, 0.18, 0, -s * u * 0.08));
+      }
+      ag(elp, dirsek, mTen);
+      const dikis = [];
+      for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; dikis.push(p(kapsul(0.004, 0.016), c1, Math.sin(a) * 0.059, -0.198, Math.cos(a) * 0.059, 0, a, PI / 2)); }
+      ag(dikis, dirsek, mDokuma);
+
       const ust = grup(kalca, s * 0.15, 0, 0), up = [p(kure(12), c1, 0, 0, 0, 0, 0, 0, 0.092), p(kure(12), c1, 0, -0.4, 0, 0, 0, 0, 0.089)];
-      for (let i = 0; i < 4; i++) up.push(p(sil(14), i % 2 ? c2 : c1, 0, -0.05 - i * 0.1, 0, 0, 0, 0, 0.089, 0.1, 0.089));
-      ag(up, ust, mKumas);
-      const diz = grup(ust, 0, -0.4, 0), ap = [p(simit(0.084, 0.026, PI * 2, 16), 0xffffff, 0, -0.295, 0, PI / 2, 0, 0)];
-      for (let i = 0; i < 3; i++) ap.push(p(sil(14), i % 2 ? c1 : c2, 0, -0.05 - i * 0.1, 0, 0, 0, 0, 0.08, 0.1, 0.08));
-      ag(ap, diz, mKumas);
-      // Parlak mor Mary Jane ayakkabı + beyaz taban + beyaz bant + altın toka
+      for (let i = 0; i < 4; i++) up.push(p(sil(16), i % 2 ? c2 : c1, 0, -0.05 - i * 0.1, 0, 0, 0, 0, 0.089, 0.1, 0.089));
+      ag(up, ust, mDokuma);
+
+      const diz = grup(ust, 0, -0.4, 0), ap = [p(simit(0.084, 0.024, PI * 2, 18), 0xffffff, 0, -0.292, 0, PI / 2, 0, 0)];
+      for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; ap.push(p(kure(6), 0xffffff, Math.sin(a) * 0.092, -0.282, Math.cos(a) * 0.092, 0, 0, 0, 0.02)); }
+      for (let i = 0; i < 3; i++) ap.push(p(sil(16), i % 2 ? c1 : c2, 0, -0.05 - i * 0.1, 0, 0, 0, 0, 0.08, 0.1, 0.08));
+      ag(ap, diz, mDokuma);
+      // Anatomik parlak mor Mary Jane ayakkabı: pembe iç astar, topuklu beyaz taban, kemerli bant ve dilli altın toka
       ag([
-        p(yKutu(0.175, 0.115, 0.305, 0.052), ayk, 0, -0.365, -0.052),
-        p(kure(12), ayk, 0, -0.37, -0.17, 0, 0, 0, 0.086, 0.058, 0.068),
-        p(yKutu(0.185, 0.042, 0.32, 0.016), 0xffffff, 0, -0.422, -0.052),
-        p(yKutu(0.184, 0.032, 0.068, 0.012), 0xffffff, 0, -0.312, -0.022)
+        p(yKutu(0.176, 0.112, 0.295, 0.052), ayk, 0, -0.366, -0.048),
+        p(kure(14), ayk, 0, -0.368, -0.172, 0, 0, 0, 0.089, 0.06, 0.075),
+        p(simit(0.076, 0.016, PI * 2, 16), astar, 0, -0.312, 0.015, PI / 2, 0, 0, 1, 1.15, 1),
+        p(yKutu(0.186, 0.036, 0.322, 0.014), 0xffffff, 0, -0.42, -0.052),
+        p(yKutu(0.182, 0.022, 0.105, 0.008), 0xffffff, 0, -0.432, 0.055),
+        p(simit(0.094, 0.017, PI, 16), 0xffffff, 0, -0.355, -0.028, -0.2, 0, 0)
       ], diz, mGoz);
-      ag([p(yKutu(0.02, 0.036, 0.042, 0.006), 0, s * 0.094, -0.312, -0.022)], diz, mMetal);
+      ag([
+        p(simit(0.022, 0.005, PI * 2, 12), 0, s * 0.094, -0.332, -0.028, 0, PI / 2, 0),
+        p(kapsul(0.003, 0.02), 0, s * 0.096, -0.332, -0.028, PI / 2, 0, 0)
+      ], diz, mMetal);
       if (s < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
@@ -1176,153 +1268,245 @@ function karakterYap(tip) {
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
   } else {
-    const ten = 0xffc9a0, kulakIc = 0xe8a87c, kep = 0xe63946, kepKoyu = 0xc52633, sac = 0x6b3f1d, sacAcik = 0x804f28;
-    const gomlek = 0xffc93c, gomlekKoyu = 0xeab022, tulum = 0x2f6fde, tulumKoyu = 0x2558ba, ayk = 0xff7b1c;
-    // Gövde: sarı tişört, kot tulum, ön göğüs cebi + yan cepler, bel kemeri köprüleri, pirinç düğmeler, çelik anahtar yuvası
+    const ten = 0xffc9a0, tenGolge = 0xe9a97f, kulakIc = 0xe6a276, kep = 0xe63946, kepKoyu = 0xc02330, sac = 0x6b3f1d, sacAcik = 0x835129;
+    const gomlek = 0xffc93c, gomlekKoyu = 0xe8ac1d, tulum = 0x2f6fde, tulumKoyu = 0x2354b3, dikisR = 0xffba38, ayk = 0xff7b1c;
+    // Gövde: spor şeritli tişört, turuncu kontrast dikişli kot tulum, askı tokaları, yıldız armalı ön cep, arka cepler, dişli kurma yuvası
     const gp = [
-      p(kure(22), gomlek, 0, 0.3, 0, 0, 0, 0, 0.285, 0.3, 0.235),
-      p(simit(0.125, 0.028, PI * 2, 20), gomlekKoyu, 0, 0.525, 0, PI / 2, 0, 0),
-      p(kure(22), tulum, 0, 0.13, 0, 0, 0, 0, 0.302, 0.25, 0.252),
-      p(kure(16), tulum, 0, 0.0, 0, 0, 0, 0, 0.272, 0.172, 0.222),
-      p(simit(0.278, 0.022, PI * 2, 24), tulumKoyu, 0, 0.215, 0, PI / 2, 0, 0, 1, 0.86, 1),
-      p(yKutu(0.305, 0.265, 0.052, 0.02), tulum, 0, 0.34, -0.215),
-      p(yKutu(0.305, 0.265, 0.052, 0.02), tulum, 0, 0.34, 0.215),
-      // Ön göğüs cebi + kapak dikişi
-      p(yKutu(0.205, 0.135, 0.032, 0.012), tulumKoyu, 0, 0.295, -0.246),
-      p(yKutu(0.215, 0.032, 0.036, 0.01), tulum, 0, 0.352, -0.248)
+      p(kure(24), gomlek, 0, 0.3, 0, 0, 0, 0, 0.286, 0.302, 0.236),
+      p(simit(0.125, 0.028, PI * 2, 22), gomlekKoyu, 0, 0.525, 0, PI / 2, 0, 0),
+      p(simit(0.127, 0.011, PI * 2, 22), 0xffffff, 0, 0.542, 0, PI / 2, 0, 0),
+      p(kure(24), tulum, 0, 0.13, 0, 0, 0, 0, 0.303, 0.252, 0.253),
+      p(kure(18), tulum, 0, 0.0, 0, 0, 0, 0, 0.273, 0.173, 0.223),
+      p(simit(0.279, 0.022, PI * 2, 26), tulumKoyu, 0, 0.215, 0, PI / 2, 0, 0, 1, 0.86, 1),
+      p(yKutu(0.306, 0.266, 0.052, 0.02), tulum, 0, 0.34, -0.215),
+      p(yKutu(0.306, 0.266, 0.052, 0.02), tulum, 0, 0.34, 0.215),
+      // Ön göğüs cebi + kapak + kırmızı dokuma etiket
+      p(yKutu(0.206, 0.138, 0.032, 0.012), tulumKoyu, 0, 0.295, -0.246),
+      p(yKutu(0.216, 0.034, 0.036, 0.01), tulum, 0, 0.354, -0.248),
+      p(yKutu(0.022, 0.032, 0.018, 0.004), kep, -0.108, 0.305, -0.252)
     ];
-    for (const s of [-1, 1]) {
+    // Kot tulum kontrast dikiş çizgileri
+    for (let i = -3; i <= 3; i++) {
       gp.push(
-        p(yKutu(0.068, 0.205, 0.032, 0.012), tulum, s * 0.12, 0.5, -0.185, -0.45, 0, 0),
-        p(yKutu(0.068, 0.205, 0.032, 0.012), tulum, s * 0.12, 0.5, 0.185, 0.45, 0, 0),
-        p(yKutu(0.068, 0.032, 0.305, 0.012), tulum, s * 0.12, 0.585, 0),
-        // Yan cep ve kemer köprüleri
-        p(yKutu(0.035, 0.11, 0.13, 0.012), tulumKoyu, s * 0.295, 0.13, -0.02),
-        p(yKutu(0.032, 0.065, 0.032, 0.008), tulum, s * 0.16, 0.215, -0.245),
-        p(yKutu(0.032, 0.065, 0.032, 0.008), tulum, s * 0.16, 0.215, 0.245)
+        p(kapsul(0.0035, 0.018), dikisR, i * 0.028, 0.232, -0.263, 0, 0, PI / 2),
+        p(kapsul(0.0035, 0.022), dikisR, i * 0.04, 0.464, -0.242, 0, 0, PI / 2)
       );
     }
-    ag(gp, govde, mKumas);
-    ag([p(sil(12), ten, 0, 0.56, 0, 0, 0, 0, 0.08, 0.12, 0.08)], govde, mTen);
-    // Pirinç tulum düğmeleri + cep perçinleri + sarı yıldız rozeti
+    for (let i = 0; i < 4; i++) gp.push(p(kapsul(0.0035, 0.022), dikisR, 0, 0.04 + i * 0.042, -0.278 - i * 0.004));
+    for (const s of [-1, 1]) {
+      gp.push(
+        p(yKutu(0.068, 0.206, 0.032, 0.012), tulum, s * 0.12, 0.5, -0.185, -0.45, 0, 0),
+        p(yKutu(0.068, 0.206, 0.032, 0.012), tulum, s * 0.12, 0.5, 0.185, 0.45, 0, 0),
+        p(yKutu(0.068, 0.032, 0.306, 0.012), tulum, s * 0.12, 0.585, 0),
+        // Yan ve arka kot cepler + kemer köprüleri
+        p(yKutu(0.035, 0.112, 0.132, 0.012), tulumKoyu, s * 0.296, 0.13, -0.02),
+        p(yKutu(0.105, 0.105, 0.026, 0.01), tulumKoyu, s * 0.115, 0.085, 0.238, 0.18, s * 0.22, 0),
+        p(yKutu(0.032, 0.066, 0.032, 0.008), tulum, s * 0.16, 0.215, -0.246),
+        p(yKutu(0.032, 0.066, 0.032, 0.008), tulum, s * 0.16, 0.215, 0.246)
+      );
+      for (let i = 0; i < 3; i++) gp.push(p(kapsul(0.0035, 0.018), dikisR, s * 0.096, 0.258 + i * 0.036, -0.263));
+    }
+    ag(gp, govde, mDokuma);
+    ag([p(sil(14), ten, 0, 0.56, 0, 0, 0, 0, 0.08, 0.12, 0.08)], govde, mTen);
+
+    // Pirinç tulum düğmeleri, cep perçinleri ve sırttaki dişli çark
     const gMet = [];
     for (const s of [-1, 1]) {
       gMet.push(
-        p(sil(12), 0, s * 0.12, 0.422, -0.248, PI / 2, 0, 0, 0.036, 0.028, 0.036),
-        p(kure(8), 0, s * 0.088, 0.34, -0.264, 0, 0, 0, 0.011)
+        p(sil(14), 0, s * 0.12, 0.422, -0.249, PI / 2, 0, 0, 0.036, 0.028, 0.036),
+        p(simit(0.032, 0.006, PI * 2, 14), 0, s * 0.12, 0.422, -0.262),
+        p(kure(8), 0, s * 0.09, 0.342, -0.265, 0, 0, 0, 0.011),
+        p(kure(8), 0, s * 0.145, 0.46, -0.243, 0, 0, 0, 0.009)
       );
     }
+    // 5 köşeli kabartma yıldız cep arması + sırt dişli çarkı dişleri
+    for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 - PI / 2; gMet.push(p(koni(6), 0, Math.cos(a) * 0.016, 0.292 - Math.sin(a) * 0.016, -0.266, 0, 0, -a - PI / 2, 0.013, 0.034, 0.009)); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; gMet.push(p(yKutu(0.024, 0.026, 0.022, 0.004), 0, Math.cos(a) * 0.092, 0.3 + Math.sin(a) * 0.092, 0.268, 0, 0, a)); }
     ag(gMet, govde, mMetal);
-    ag([p(kure(10), 0xffd23f, 0, 0.295, -0.265, 0, 0, 0, 0.032, 0.032, 0.012)], govde, mGoz);
-    // Sırttaki çelik kurma yuvası + vidalar
-    const yuva = [p(sil(16), 0, 0, 0.3, 0.258, PI / 2, 0, 0, 0.082, 0.056, 0.082), p(simit(0.082, 0.016, PI * 2, 18), 0, 0, 0.3, 0.285)];
-    for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; yuva.push(p(kure(6), 0, Math.cos(a) * 0.062, 0.3 + Math.sin(a) * 0.062, 0.288, 0, 0, 0, 0.012)); }
+
+    // Çelik askı tokaları + sırttaki kurma yuvası ve vidalar
+    const yuva = [p(sil(18), 0, 0, 0.3, 0.258, PI / 2, 0, 0, 0.084, 0.058, 0.084), p(simit(0.084, 0.016, PI * 2, 20), 0, 0, 0.3, 0.286)];
+    for (const s of [-1, 1]) {
+      yuva.push(
+        p(yKutu(0.086, 0.044, 0.024, 0.007), 0, s * 0.12, 0.455, -0.236, -0.35, 0, 0),
+        p(yKutu(0.074, 0.014, 0.028, 0.004), 0, s * 0.12, 0.422, -0.244)
+      );
+    }
+    for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; yuva.push(p(kure(6), 0, Math.cos(a) * 0.062, 0.3 + Math.sin(a) * 0.062, 0.29, 0, 0, 0, 0.012)); }
     ag(yuva, govde, mCelik);
 
-    K.anahtar = grup(govde, 0, 0.3, 0.3);          // sırttaki altın kurma anahtarı (koşarken döner)
+    K.anahtar = grup(govde, 0, 0.3, 0.3);          // sırttaki altın kurma anahtarı (koşarken ve menüde döner)
     const an = new THREE.Mesh(birlestir([
-      p(sil(12), 0, 0, 0, 0.075, PI / 2, 0, 0, 0.032, 0.21, 0.032),
-      p(simit(0.044, 0.014, PI * 2, 14), 0, 0, 0, 0.03),
-      p(simit(0.09, 0.028, PI * 2, 20), 0, -0.105, 0, 0.175),
-      p(simit(0.09, 0.028, PI * 2, 20), 0, 0.105, 0, 0.175),
-      p(kure(10), 0, 0, 0, 0.175, 0, 0, 0, 0.044, 0.044, 0.036)
+      p(sil(14), 0, 0, 0, 0.078, PI / 2, 0, 0, 0.032, 0.215, 0.032),
+      p(simit(0.046, 0.015, PI * 2, 16), 0, 0, 0, 0.03),
+      p(simit(0.038, 0.012, PI * 2, 16), 0, 0, 0, 0.125),
+      p(simit(0.092, 0.028, PI * 2, 22), 0, -0.108, 0, 0.178),
+      p(simit(0.092, 0.028, PI * 2, 22), 0, 0.108, 0, 0.178),
+      p(simit(0.056, 0.012, PI * 2, 16), 0, -0.108, 0, 0.178),
+      p(simit(0.056, 0.012, PI * 2, 16), 0, 0.108, 0, 0.178),
+      p(kure(12), 0, 0, 0, 0.178, 0, 0, 0, 0.048, 0.048, 0.038)
     ]), mMetal);
     an.castShadow = true; K.anahtar.add(an);
 
-    // Kafa: yumuşak ten, detaylı kulaklar, kırmızı panelli şapka + ön arma + arka toka, kahverengi saç tutamları, parlak gözler
+    // Kafa: yanak elmacıkları + çene, 3D kulak kepçesi, göz kapakları, 3D açık gülümseme (diş + dil), kavisli şapka
     const bTen = [
-      p(kure(28), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
-      p(kure(12), 0xf0aa80, 0, -0.05, -0.326, 0, 0, 0, 0.05, 0.042, 0.042),
+      p(kure(30), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
+      p(kure(16), ten, 0, -0.172, -0.145, 0, 0, 0, 0.13, 0.108, 0.138),
+      p(kure(12), 0xf0a67c, 0, -0.048, -0.326, -0.15, 0, 0, 0.05, 0.042, 0.044),
+      // 3D neşeli gülümseme: ağız içi + diş sırası + dil ucu
+      p(kure(14), 0x6e1e1c, 0, -0.128, -0.286, 0.2, 0, 0, 0.096, 0.048, 0.026),
       gulus(0xb03a2e, 0.102),
-      p(yKutu(0.095, 0.02, 0.018, 0.006), 0xffffff, 0, -0.125, -0.295, 0.22, 0, 0)
+      p(kure(10), 0xff7b8a, 0, -0.152, -0.296, 0.2, 0, 0, 0.044, 0.02, 0.018)
     ];
     for (const s of [-1, 1]) {
       bTen.push(
-        p(kure(10), ten, s * 0.326, -0.01, 0, 0, 0, 0, 0.054, 0.072, 0.056),
-        p(kure(8), kulakIc, s * 0.336, -0.01, -0.01, 0, 0, 0, 0.032, 0.044, 0.03),
-        p(kure(10), 0xffa396, s * 0.215, -0.078, -0.238, 0, -s * 0.65, 0, 0.056, 0.04, 0.02)
+        p(kure(16), ten, s * 0.168, -0.074, -0.175, 0, 0, 0, 0.138, 0.112, 0.128),
+        p(simit(0.068, 0.011, PI * 0.9, 14), tenGolge, s * 0.118, 0.032, -0.288, -0.18, 0, 0.157 - s * 0.06),
+        p(kure(8), tenGolge, s * 0.102, -0.086, -0.284, 0, 0, 0, 0.014, 0.02, 0.01),
+        p(kure(12), ten, s * 0.326, -0.01, 0, 0, -s * 0.25, 0, 0.048, 0.072, 0.052),
+        p(simit(0.046, 0.015, PI * 1.35, 14), ten, s * 0.33, -0.008, 0, 0, s * 1.35, 0.45),
+        p(kure(8), kulakIc, s * 0.336, -0.01, -0.01, 0, 0, 0, 0.028, 0.042, 0.026),
+        p(kure(12), 0xffa092, s * 0.215, -0.078, -0.24, 0, -s * 0.65, 0, 0.058, 0.04, 0.022)
       );
     }
     ag(bTen, bas, mTen);
 
     const bKep = [
-      p(kure(20), sac, 0, 0.0, 0.07, 0, 0, 0, 0.335, 0.31, 0.3),
-      p(new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2), kep, 0, 0.07, 0.01, 0, 0, 0, 0.358, 0.325, 0.352),
-      p(simit(0.352, 0.014, PI * 2, 26), kepKoyu, 0, 0.075, 0.01, PI / 2, 0, 0),
-      // Şapka siperliği + alt kenar şeridi
-      p(sil(22), kep, 0, 0.092, -0.305, 0.06, 0, 0, 0.225, 0.034, 0.285),
-      p(sil(22), kepKoyu, 0, 0.076, -0.305, 0.06, 0, 0, 0.222, 0.014, 0.282),
-      p(kure(10), 0xffffff, 0, 0.4, 0.01, 0, 0, 0, 0.046, 0.032, 0.046),
-      // Arka snapback kayışı
-      p(yKutu(0.16, 0.042, 0.032, 0.01), 0xffffff, 0, 0.11, 0.342)
+      p(kure(22), sac, 0, 0.0, 0.07, 0, 0, 0, 0.335, 0.31, 0.3),
+      p(new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2), kep, 0, 0.07, 0.01, 0, 0, 0, 0.358, 0.326, 0.352),
+      p(simit(0.352, 0.015, PI * 2, 28), kepKoyu, 0, 0.075, 0.01, PI / 2, 0, 0),
+      p(kure(12), 0xffffff, 0, 0.402, 0.01, 0, 0, 0, 0.046, 0.032, 0.046),
+      // Arka şapka oyuğu + çıtçıtlı snapback kayışı
+      p(kure(12), sac, 0, 0.135, 0.318, 0, 0, 0, 0.088, 0.062, 0.04),
+      p(yKutu(0.168, 0.034, 0.028, 0.008), 0xffffff, 0, 0.095, 0.344)
     ];
-    for (let i = 0; i < 6; i++) {
-      const a = i * PI / 3;
-      bKep.push(p(simit(0.34, 0.008, PI / 2, 12), kepKoyu, 0, 0.072, 0.01, 0, a, 0, 1.055, 0.955, 1.055));
-    }
-    // Önden taşan kahverengi saç tutamları + favoriler + ense tutamları
-    for (let i = -1; i <= 1; i++) {
+    for (let i = -2; i <= 2; i++) bKep.push(p(kure(6), 0xd8dfe8, i * 0.022, 0.095, 0.359, 0, 0, 0, 0.006));
+    // Gerçek kavisli beyzbol şapkası siperliği + beyaz dikiş hatları
+    for (let i = -4; i <= 4; i++) {
+      const u = i / 4, kavis = (1 - u * u) * 0.034;
       bKep.push(
-        p(kure(10), i === 0 ? sacAcik : sac, i * 0.095, 0.092, -0.295, 0.4, 0, i * 0.35, 0.052, 0.062, 0.045),
-        p(kure(10), i === 0 ? sacAcik : sac, i * 0.105, 0.09, 0.295, -0.3, 0, i * 0.25, 0.075, 0.095, 0.055)
+        p(yKutu(0.085, 0.028, 0.25 - Math.abs(u) * 0.055, 0.012), kep, u * 0.195, 0.076 + kavis, -0.32 + Math.abs(u) * 0.045, 0.08, -u * 0.18, -u * 0.26),
+        p(yKutu(0.082, 0.012, 0.244 - Math.abs(u) * 0.055, 0.005), kepKoyu, u * 0.193, 0.064 + kavis, -0.318 + Math.abs(u) * 0.045, 0.08, -u * 0.18, -u * 0.26)
+      );
+      if (Math.abs(i) < 4) bKep.push(p(kapsul(0.003, 0.018), 0xffffff, u * 0.165, 0.093 + kavis, -0.415 + Math.abs(u) * 0.065, 0, 0, PI / 2 - u * 0.25));
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i * PI / 3, ha = a + PI / 6;
+      bKep.push(
+        p(simit(0.34, 0.008, PI / 2, 12), kepKoyu, 0, 0.072, 0.01, 0, a, 0, 1.055, 0.955, 1.055),
+        p(simit(0.014, 0.004, PI * 2, 10), 0xffffff, Math.sin(ha) * 0.26, 0.285, 0.01 + Math.cos(ha) * 0.255, -0.6 * Math.cos(ha), ha, 0)
+      );
+    }
+    // Önden, favorilerden ve arka oyuktan taşan katmanlı saç tutamları
+    for (let i = -2; i <= 2; i++) {
+      bKep.push(
+        p(kure(10), i % 2 ? sacAcik : sac, i * 0.065, 0.094 - Math.abs(i) * 0.005, -0.292 + Math.abs(i) * 0.008, 0.42, 0, i * 0.28, 0.045, 0.062, 0.044),
+        p(koni(10), i % 2 ? sacAcik : sac, i * 0.075, 0.075, 0.315 - Math.abs(i) * 0.008, -2.35, 0, i * 0.22, 0.048, 0.11, 0.042)
       );
     }
     for (const s of [-1, 1]) {
       bKep.push(
-        p(kapsul(0.015, 0.072), 0x573014, s * 0.12, 0.126, -0.294, 0, 0, PI / 2 + s * 0.18),
-        p(kure(8), sac, s * 0.295, 0.035, -0.07, 0, 0, s * 0.2, 0.048, 0.088, 0.052)
+        p(kapsul(0.016, 0.074), 0x573014, s * 0.12, 0.128, -0.295, 0, 0, PI / 2 + s * 0.18),
+        p(kure(10), sac, s * 0.296, 0.038, -0.072, 0, 0, s * 0.2, 0.048, 0.092, 0.054),
+        p(koni(8), sacAcik, s * 0.29, -0.02, -0.1, 1.8, 0, -s * 0.35, 0.032, 0.07, 0.03)
       );
     }
-    ag(bKep, bas, mKumas);
+    ag(bKep, bas, mDokuma);
 
-    // Parlak gözler + şapka ön arması
+    // Çift tonlu parlak gözler + diş sırası + şapka ön kalkanı ve 5 köşeli yıldız arması
     const bGoz = [
-      p(kure(12), 0xffffff, 0, 0.215, -0.33, -0.32, 0, 0, 0.082, 0.082, 0.025),
-      p(kure(10), 0xffd23f, 0, 0.215, -0.346, -0.32, 0, 0, 0.056, 0.056, 0.018)
+      p(yKutu(0.095, 0.022, 0.018, 0.006), 0xffffff, 0, -0.106, -0.302, 0.2, 0, 0),
+      p(kure(14), 0xffffff, 0, 0.218, -0.332, -0.32, 0, 0, 0.086, 0.086, 0.024)
     ];
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * PI * 2 - PI / 2;
+      bGoz.push(p(koni(6), 0xffd23f, Math.cos(a) * 0.024, 0.218 - Math.sin(a) * 0.023, -0.35, -0.32, 0, -a - PI / 2, 0.02, 0.048, 0.012));
+    }
     for (const s of [-1, 1]) {
       bGoz.push(
-        p(kure(14), 0xffffff, s * 0.12, 0.02, -0.284, 0, 0, 0, 0.08, 0.088, 0.042),
-        p(kure(12), 0x2b4d80, s * 0.115, 0.016, -0.312, 0, 0, 0, 0.052, 0.058, 0.024),
-        p(kure(10), 0x1b1624, s * 0.115, 0.016, -0.324, 0, 0, 0, 0.034, 0.038, 0.018),
-        p(kure(8), 0xffffff, s * 0.115 + 0.018, 0.038, -0.336, 0, 0, 0, 0.015),
-        p(kure(6), 0xffffff, s * 0.115 - 0.014, -0.002, -0.334, 0, 0, 0, 0.008)
+        p(kure(16), 0xffffff, s * 0.12, 0.02, -0.284, 0, 0, 0, 0.08, 0.088, 0.042),
+        p(kure(14), 0x224378, s * 0.115, 0.016, -0.312, 0, 0, 0, 0.053, 0.059, 0.024),
+        p(simit(0.032, 0.011, PI * 0.85, 12), 0x4da6ff, s * 0.115, 0.014, -0.325, 0.1, 0, PI * 1.08),
+        p(kure(12), 0x181320, s * 0.115, 0.017, -0.326, 0, 0, 0, 0.033, 0.037, 0.018),
+        p(kure(8), 0xffffff, s * 0.115 + 0.019, 0.04, -0.338, 0, 0, 0, 0.016),
+        p(kure(6), 0xffffff, s * 0.115 - 0.015, -0.003, -0.336, 0, 0, 0, 0.008)
       );
     }
     ag(bGoz, bas, mGoz);
 
     for (const s of [-1, 1]) {
       const omuz = grup(govde, s * 0.34, 0.47, 0);
-      ag([p(kure(14), gomlek, 0, -0.03, 0, 0, 0, 0, 0.132, 0.135, 0.13), p(simit(0.085, 0.02, PI * 2, 16), gomlekKoyu, 0, -0.125, 0, PI / 2, 0, 0)], omuz, mKumas);
+      ag([
+        p(kure(16), gomlek, 0, -0.03, 0, 0, 0, 0, 0.134, 0.136, 0.132),
+        p(simit(0.094, 0.013, PI * 2, 18), 0xffffff, 0, -0.1, 0, PI / 2, 0, 0),
+        p(simit(0.086, 0.02, PI * 2, 18), gomlekKoyu, 0, -0.126, 0, PI / 2, 0, 0)
+      ], omuz, mDokuma);
       ag([p(kapsul(0.068, 0.185), ten, 0, -0.175, 0)], omuz, mTen);
+
       const dirsek = grup(omuz, 0, -0.3, 0);
       ag([p(kapsul(0.063, 0.15), ten, 0, -0.105, 0)], dirsek, mTen);
-      // Detaylı beyaz oyuncak eldiven + başparmak + dikiş çizgileri
+      // 4 parmak + başparmak çizgi film beyaz oyuncak eldiveni + el üstü kabartma nervürleri
       const elp = [
-        p(kure(14), 0xffffff, 0, -0.27, 0, 0, 0, 0, 0.094, 0.096, 0.084),
-        p(simit(0.072, 0.026, PI * 2, 16), 0xffffff, 0, -0.198, 0, PI / 2, 0, 0),
-        p(kapsul(0.028, 0.048), 0xffffff, -s * 0.07, -0.255, -0.045, 0.35, 0, s * 0.65)
+        p(kure(14), 0xffffff, 0, -0.258, 0, 0, 0, 0, 0.088, 0.082, 0.074),
+        p(simit(0.073, 0.026, PI * 2, 18), 0xffffff, 0, -0.196, 0, PI / 2, 0, 0),
+        p(kapsul(0.026, 0.046), 0xffffff, -s * 0.068, -0.25, -0.042, 0.4, 0, s * 0.68)
       ];
-      for (const d of [-0.025, 0, 0.025]) elp.push(p(kapsul(0.006, 0.048), 0xd4dce8, d, -0.265, 0.076, 0.15, 0, 0));
+      for (let f = 0; f < 4; f++) {
+        const u = (f - 1.5), boyF = 0.038 - Math.abs(u) * 0.004;
+        elp.push(p(kapsul(0.02, boyF), 0xffffff, s * u * 0.031, -0.312 - (1.5 - Math.abs(u)) * 0.005, -0.008, 0.18, 0, -s * u * 0.08));
+      }
+      for (const d of [-0.026, 0, 0.026]) elp.push(p(kapsul(0.006, 0.046), 0xcfd8e6, d, -0.256, 0.072, 0.15, 0, 0));
       ag(elp, dirsek, mGoz);
 
       const ust = grup(kalca, s * 0.15, 0, 0);
-      ag([p(kapsul(0.106, 0.3), tulum, 0, -0.2, 0), p(kure(12), tulum, 0, -0.4, 0, 0, 0, 0, 0.102),
-        p(yKutu(0.11, 0.095, 0.028, 0.01), tulumKoyu, 0, -0.36, -0.098)], ust, mKumas);
-      const diz = grup(ust, 0, -0.4, 0);
-      ag([p(sil(14), tulum, 0, -0.14, 0, 0, 0, 0, 0.096, 0.28, 0.096), p(simit(0.098, 0.032, PI * 2, 16), 0x7fb0ff, 0, -0.27, 0, PI / 2, 0, 0)], diz, mKumas);
-      // Detaylı turuncu-beyaz spor ayakkabı: beyaz taban, şerit, burun, bağcıklar, topuk kulakçığı
-      const ay = [
-        p(yKutu(0.194, 0.125, 0.345, 0.054), ayk, 0, -0.35, -0.06),
-        p(yKutu(0.206, 0.052, 0.368, 0.02), 0xffffff, 0, -0.415, -0.06),
-        p(yKutu(0.208, 0.016, 0.37, 0.006), ayk, 0, -0.408, -0.06),
-        p(kure(12), 0xffffff, 0, -0.362, -0.202, 0, 0, 0, 0.094, 0.066, 0.072),
-        p(yKutu(0.11, 0.055, 0.06, 0.015), 0xffffff, 0, -0.295, -0.085, 0.35, 0, 0),
-        p(yKutu(0.06, 0.05, 0.03, 0.01), 0xffffff, 0, -0.295, 0.105, -0.25, 0, 0)
+      const ustP = [
+        p(kapsul(0.106, 0.3), tulum, 0, -0.2, 0),
+        p(kure(14), tulum, 0, -0.4, 0, 0, 0, 0, 0.102),
+        p(yKutu(0.112, 0.096, 0.028, 0.012), tulumKoyu, 0, -0.358, -0.098)
       ];
-      for (const lz of [-0.145, -0.11, -0.075]) ay.push(p(kapsul(0.012, 0.085), 0xffffff, 0, -0.296 - (lz + 0.075) * 0.25, lz, 0, 0, PI / 2));
-      for (const ks of [-1, 1]) ay.push(p(yKutu(0.014, 0.032, 0.15, 0.005), 0xffffff, ks * 0.098, -0.355, -0.04, 0.18, 0, 0));
+      for (let i = 0; i < 4; i++) ustP.push(p(kapsul(0.0035, 0.022), dikisR, s * 0.106, -0.08 - i * 0.075, 0));
+      ag(ustP, ust, mDokuma);
+
+      const diz = grup(ust, 0, -0.4, 0);
+      ag([
+        p(sil(16), tulum, 0, -0.14, 0, 0, 0, 0, 0.096, 0.28, 0.096),
+        p(simit(0.099, 0.032, PI * 2, 18), 0x7fb0ff, 0, -0.27, 0, PI / 2, 0, 0),
+        p(simit(0.102, 0.008, PI * 2, 18), dikisR, 0, -0.25, 0, PI / 2, 0, 0)
+      ], diz, mDokuma);
+
+      // Dişli tabanlı, çapraz bağcıklı, metal kuşgözlü ve yan şeritli spor ayakkabı
+      const ay = [
+        p(yKutu(0.194, 0.124, 0.345, 0.054), ayk, 0, -0.35, -0.06),
+        p(simit(0.084, 0.018, PI * 2, 16), 0xffffff, 0, -0.296, 0.018, PI / 2, 0, 0, 1, 1.2, 1),
+        p(yKutu(0.096, 0.068, 0.045, 0.014), ayk, 0, -0.286, -0.072, 0.42, 0, 0),
+        p(yKutu(0.208, 0.048, 0.37, 0.02), 0xffffff, 0, -0.413, -0.06),
+        p(yKutu(0.21, 0.015, 0.372, 0.006), ayk, 0, -0.404, -0.06),
+        p(kure(14), 0xffffff, 0, -0.362, -0.204, 0, 0, 0, 0.096, 0.066, 0.074),
+        p(simit(0.092, 0.01, PI, 14), 0xe8eef5, 0, -0.388, -0.195, PI / 2, 0, PI),
+        p(simit(0.022, 0.007, PI * 2, 12), ayk, 0, -0.285, 0.118, 0, PI / 2, 0)
+      ];
+      // Çapraz X bağcıklar
+      for (const lz of [-0.148, -0.115, -0.082]) {
+        const ly = -0.298 - (lz + 0.082) * 0.24;
+        ay.push(
+          p(kapsul(0.009, 0.088), 0xffffff, 0, ly, lz, 0.12, 0.38, PI / 2),
+          p(kapsul(0.009, 0.088), 0xffffff, 0, ly + 0.003, lz, 0.12, -0.38, PI / 2)
+        );
+      }
+      // Taban dişleri ve yan spor şeritleri
+      for (let t = 0; t < 5; t++) ay.push(p(yKutu(0.198, 0.014, 0.036, 0.005), 0xffffff, 0, -0.436, -0.19 + t * 0.066));
+      for (const ks of [-1, 1]) {
+        ay.push(
+          p(yKutu(0.015, 0.028, 0.145, 0.005), 0xffffff, ks * 0.099, -0.354, -0.035, 0.22, 0, 0),
+          p(yKutu(0.015, 0.052, 0.028, 0.005), 0xffffff, ks * 0.099, -0.34, 0.032, -0.45, 0, 0)
+        );
+      }
       ag(ay, diz, mGoz);
+      const kusgozu = [];
+      for (const lz of [-0.148, -0.115, -0.082]) for (const ks of [-1, 1])
+        kusgozu.push(p(simit(0.009, 0.003, PI * 2, 8), 0, ks * 0.052, -0.3 - (lz + 0.082) * 0.24, lz, PI / 2 - 0.3, 0, 0));
+      ag(kusgozu, diz, mCelik);
+
       if (s < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
@@ -2459,6 +2643,7 @@ function bekleGuncelle(dt) {  // menü / hazırlık / ölçüm / bitti
     if (yuzuDon) { hPoz.set(dar ? 0 : -1.5, dar ? 1.9 : 1.45, dar ? 6.4 : 4.7); hBak.set(dar ? 0 : -1.5, dar ? 0.55 : 1.05, 0); hFov = 44; }
     else { hPoz.set(0, dar ? 5.2 : 3.5, dar ? 9.6 : 5.9); hBak.set(0, 1.25, -6); hFov = 58; }
   }
+  if (K.anahtar && durum !== "bitti") K.anahtar.rotation.z += dt * 1.5;
   for (let i = 0; i < K.orguler.length; i++) K.orguler[i].rotation.set(0.05 * Math.sin(t * 2 + i), 0, (i ? 1 : -1) * 0.1);
 }
 
