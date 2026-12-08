@@ -27,6 +27,13 @@
   #elmas { pointer-events: none; }
   #tamEkran, #ev, #ayar, #ogBtn, #sesBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
     border: 2px solid rgba(255,255,255,.9); border-radius: 14px; padding: 0; display: none; }
+  /* Büyük geri sayım (3-2-1-BAŞLA): ekranın ortasında, her rakamda büyüyüp oturur */
+  #geriSay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
+  #geriSay span { font-family: var(--yazi); font-weight: 700; font-size: min(46vw, 46vh); line-height: 1; color: #fff;
+    -webkit-text-stroke: max(6px, 1.2vmin) #5b2d8e; paint-order: stroke fill; text-shadow: 0 1.4vmin 0 #3a1a63, 0 3vmin 5vmin rgba(0,0,0,.35); }
+  #geriSay span.basla { font-size: min(20vw, 26vh); color: #ffe066; }
+  #geriSay span.vur { animation: gsVur .9s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes gsVur { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(.92); opacity: 1; } 40% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.8); opacity: 0; } }
   #durum { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); max-width: 86vw; padding: 8px 18px;
     border-radius: 999px; background: rgba(60,36,90,.6); color: #fff; font-weight: 800; font-size: 18px;
     text-align: center; pointer-events: none; display: none; }
@@ -277,6 +284,7 @@
 <div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
 <div id="durum"></div>
+<div id="geriSay"><span></span></div>
 <div id="flas"></div>
 <div id="duraklatYazi"><div class="ikili"><i class="dur">⏸</i><button id="devamBtn" aria-label="Devam">▶️</button></div><span>PAUSE</span></div>
 <div id="uyari"></div>
@@ -327,7 +335,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.9";
+const SURUM = "5.10";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1133,19 +1141,25 @@ function sifirla() {
 function oyunuBaslat(devam) {
   if (!devam) { if (aktif.yerlesik) sifirla(); else aktif.ac(); }
   panel.style.display = "none"; durum = "oyun"; duraklat = false;
-  if (aktif.ikiKisi && !devam) { geriSayT = GERI_SAY_SN; geriSayYazildi = -1; ipucuT = 0; durumYaz(""); return; }      // 2 kişilik oyun: kalibrasyondan sonra ortak 3-2-1
-  durumYaz(aktif.ipucu || ""); ipucuT = zaman + 4.5;      // ilk saniyelerde nasıl oynandığını yaz
+  // Her oyun (1 ve 2 kişilik) başlarken ve duraklatmadan dönerken ortak 3-2-1-BAŞLA geri sayımı; ipucu bu sırada üstte yazar
+  geriSayT = GERI_SAY_SN; geriSayYazildi = -1; geriSayDevam = !!devam;
+  if (devam) { ipucuT = 0; durumYaz(""); } else { durumYaz(aktif.ipucu || ""); ipucuT = zaman + GERI_SAY_SN + 4.5; }
 }
-// Tüm 2 kişilik oyunların ortak başlangıç geri sayımı (3-2-1-BAŞLA); oyunlar kendi geri sayımını yapmaz
-const GERI_SAY_SN = 3; let geriSayT = 0, geriSayYazildi = -1;
+// Ortak geri sayım: oyunlar kendi geri sayımını yapmaz. Yeni oyunda sahne bekleme hâlinde canlanır, devamda donuk durur.
+const GERI_SAY_SN = 3; let geriSayT = 0, geriSayYazildi = -1, geriSayDevam = false;
+function geriSayYaz(metin) {
+  const k = $("geriSay"), sp = k.firstChild;
+  if (!metin) { k.style.display = "none"; return; }
+  k.style.display = "flex"; sp.textContent = metin; sp.className = metin.length > 2 ? "basla" : "";
+  void sp.offsetWidth; sp.classList.add("vur");      // animasyonu her rakamda yeniden başlat
+}
 function geriSayGuncelle(dt) {
-  const once = Math.ceil(Math.max(geriSayT, 0)); geriSayT -= dt; const simdi = Math.ceil(Math.max(geriSayT, 0));
+  geriSayT -= dt; const simdi = Math.ceil(Math.max(geriSayT, 0));
   if (simdi !== geriSayYazildi) {
-    geriSayYazildi = simdi; durumYaz(simdi > 0 ? String(simdi) : "🏁 " + t("BAŞLA!")); simdi > 0 ? cal("tikla", 0.8) : cal("dudukKisa", 0.8);
-    if (simdi === 0) { const y = sonDurumYazi; setTimeout(() => { if (sonDurumYazi === y) durumYaz(""); }, 900); }
+    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("tikla", 0.9, 0.9) : cal("dudukKisa", 0.8);
+    if (simdi === 0) setTimeout(() => { if (geriSayT <= 0) geriSayYaz(""); }, 900);
   }
-  aktif.bekle(dt);
-  return once;
+  if (!geriSayDevam) { if (aktif.yerlesik) bekleGuncelle(dt); else if (aktif.bekle) aktif.bekle(dt); }
 }
 function oyunBitti(n) {
   durum = "bitti"; bittiSure = 0; zamanOlcek = 1; sarsinti = 0.45;
@@ -1778,6 +1792,7 @@ $("kameraAc").addEventListener("click", async () => {      // menüyü kamerayla
 //  MENÜ VE AKIŞ
 // =====================================================================================================
 function menuGoster() {
+  geriSayT = 0; geriSayYaz("");
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
   modGec(KOSU); durum = "menu"; durumYaz(""); basladi = false; engel = false; elKilit.style.display = "none";
   panel.style.display = "none"; hub.style.display = "flex";
@@ -2326,7 +2341,7 @@ function dongu(damga) {
   let adim = 0;
   if (aktif.yerlesik) {
     K.kok.rotation.y = yaklas(K.kok.rotation.y, durum === "menu" || durum === "hazirlik" ? PI : 0, 1 - Math.exp(-dt * 7));
-    if (durum === "oyun" && !durdu()) adim = oyunGuncelle(dt);
+    if (durum === "oyun" && !durdu()) { if (geriSayT > 0) geriSayGuncelle(dt); else adim = oyunGuncelle(dt); }
     if (durum !== "oyun") bekleGuncelle(dt);
   } else if (durum === "oyun" && !durdu()) {
     if (kameraKontrol() && performance.now() - sonGorulme > 1500) { if (!duraklat) { duraklat = true; durumYaz("Seni göremiyorum, kadraja gir"); } }
