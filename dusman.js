@@ -263,10 +263,11 @@ export default function dusmanKur(O, Y) {
       }
       const zr = Z(), hizK = zr.hiz * (1 + 0.45 * zor);
       Object.assign(e, { aktif: true, durum: "gel", can: TR_.can, hiz: TR_.hiz * hizK * (0.9 + Math.random() * 0.2), hx, hy, x: hx + (Math.random() - 0.5) * (tur === "tank" ? 2 : 5), y: tur === "ucak" ? hy + 2.5 : hy, z: TR_.z0 - Math.random() * 4,
-        vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0, t: 0, vurT: 0, hasar: 0, dumanT: 0, gectiMi: false, sahip: oy.indexOf(o), skala: 1 });
+        vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0, t: 0, vurT: 0, hasar: 0, dumanT: 0, gectiMi: false, sahip: oy.indexOf(o), skala: 1, ses: null, sesCaldi: false });
       e.m.g.visible = true; e.m.g.scale.setScalar(TR_.ol);
     }
-    const kapatD = e => { e.aktif = false; e.m.g.visible = false; };
+    const sesSus = e => { if (e.ses) { e.ses.dur(); e.ses = null; } };
+    const kapatD = e => { e.aktif = false; e.m.g.visible = false; sesSus(e); };
     function vur(e, o, u) {
       const TR_ = TUR[e.tur], hiz = u.v.length();
       const yon = hiz > 1.5 ? tmp.copy(u.v).divideScalar(hiz) : tmp.set(e.x - u.p.x, e.y - u.p.y, -0.6).normalize();
@@ -276,7 +277,7 @@ export default function dusmanKur(O, Y) {
       O.cal("yumruk", 0.9, u.el ? 1 : 0.8); O.sarsinti(0.12);
       if (e.can <= 0) {      // yok oldu: vurduğun yöne fırlar, dönerek uçar, yere çarpınca büyük patlama
         const g = 13 + Math.min(10, hiz * 0.8);
-        e.durum = "ucus"; e.t = 0; e.vx = yon.x * g; e.vy = yon.y * g + 4; e.vz = yon.z * g;
+        sesSus(e); e.durum = "ucus"; e.t = 0; e.vx = yon.x * g; e.vy = yon.y * g + 4; e.vz = yon.z * g;
         e.wx = (Math.random() - 0.5) * 14; e.wy = (Math.random() - 0.5) * 14; e.wz = (Math.random() - 0.5) * 18;
         patla(e.x, e.y + 0.2, e.z, 0.7 * TR_.ol + 0.2, TR_.renk, false);
         o.skor += TR_.puan; o.yok++; skorYaz(); O.durumYaz("💥 " + T("Yok edildi!") + " +" + TR_.puan);
@@ -337,6 +338,7 @@ export default function dusmanKur(O, Y) {
         if (e.tur === "tank") { e.y = Math.abs(Math.sin(e.t * 9)) * 0.025; e.ry = Math.atan2(vx * 0.25, e.hiz); e.rx = Math.sin(e.t * 9) * 0.02; }
         else if (e.tur === "heli") { e.y = yaklas(e.y, e.hy + Math.sin(e.t * 2.2) * 0.12, us(dt, 2)); e.rx = 0.16; e.rz = -vx * 0.12 + Math.sin(e.t * 1.3) * 0.05; e.ry = 0; }
         else { e.y = yaklas(e.y, e.hy + Math.sin(e.t * 1.7) * 0.08, us(dt, 0.9 + yakin * 2)); e.rz = -vx * 0.18 + Math.sin(e.t * 2.1) * 0.08; e.rx = (e.y - e.hy) * 0.08; e.ry = 0; }
+        if (e.tur === "ucak" && !e.sesCaldi && e.durum === "gel" && e.z > -e.hiz * 3.75) { e.sesCaldi = true; e.ses = O.sesOynat("ucakGecis", 0.7, 0.94 + Math.random() * 0.12); }
         if (e.hasar > 0) { e.dumanT -= dt; if (e.dumanT <= 0) { e.dumanT = 0.11 / e.hasar; duman(e.x, e.y + 0.45 * TR_.ol, e.z - 0.3, 0.35 * TR_.ol, 1.1, 0, 0.12); } }
         if (e.durum === "gel" && e.z > (e.tur === "tank" ? 0.9 : 0.75)) { e.durum = "gecti"; gecti(e); }
         if (e.z > 10) kapatD(e);
@@ -364,6 +366,13 @@ export default function dusmanKur(O, Y) {
       }
       if (e.tur === "tank" && m.kule) { const o = oy[e.sahip]; m.kule.rotation.y = e.durum === "gel" ? yaklas(m.kule.rotation.y, sar(Math.atan2(o.x - e.x, 0 - e.z) - e.ry), us(dt, 3)) : m.kule.rotation.y + dt * (e.durum === "ucus" ? 9 : 0); }
       m.g.position.set(e.x, e.y, e.z); m.g.rotation.set(e.rx, e.ry, e.rz);
+    }
+    // Yaklaşan tank ve helikopterlerin döngü sesi: en yakını ne kadar yakınsa o kadar yüksek
+    function motorSesi() {
+      const yak = { tank: 99, heli: 99 };
+      for (const e of dusmanlar) if (e.aktif && (e.durum === "gel" || e.durum === "geri") && e.tur in yak) { const d = Math.hypot(e.x - oy[e.sahip].x, e.z); if (d < yak[e.tur]) yak[e.tur] = d; }
+      if (yak.tank < 40) O.sesDongu("tankPalet", 0.12 + 0.5 * sinirla(1 - yak.tank / 32, 0, 1), 1);
+      if (yak.heli < 42) O.sesDongu("heliPervane", 0.1 + 0.45 * sinirla(1 - yak.heli / 34, 0, 1), 1);
     }
     function sahne_(dt) {
       for (const o of oy) oyuncuCiz(o, dt);
@@ -426,7 +435,7 @@ export default function dusmanKur(O, Y) {
         skorYaz(); O.fov(iki ? 64 : 60); sahne_(0.001);
       },
       kapat() {
-        grup.visible = false; O.zeminHarita(null);
+        grup.visible = false; O.zeminHarita(null); dusmanlar.forEach(sesSus);
         for (const o of oy) { const k = o.k; k.solOmuz.scale.setScalar(1); k.sagOmuz.scale.setScalar(1); k.solKalca.rotation.set(0, 0, 0); k.sagKalca.rotation.set(0, 0, 0); k.solDiz.rotation.z = 0; k.sagDiz.rotation.z = 0; }
       },
       bekle(dt) { sahne_(dt); },
@@ -444,6 +453,7 @@ export default function dusmanKur(O, Y) {
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 240); sayac = (2.6 - 1.35 * zor) / Z().yogun * (iki ? 0.72 : 1); } }
         sahne_(dt);
         for (const e of dusmanlar) if (e.aktif) { dusmanGuncelle(e, dt); if (e.aktif && !bitti) carpismaBak(e); }
+        motorSesi();
         return 0;
       },
       tus(k) { if (k === " " || k === "ArrowUp") this.dokun(); },

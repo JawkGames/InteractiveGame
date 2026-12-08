@@ -34,5 +34,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `davul` (müzik) | `assets/ses/muzik/davul.ogg` | https://opengameart.org/content/childrens-march-theme | CC0 1.0 | Davulcu arka plan müziği (`Children's March Theme.wav`, stereo 44.1 kHz ~64 kbps OGG) |
 | `durKalkSarki` | `assets/ses/oyunlar/durKalkSarki.mp3` | Özgün düzenleme + https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Dur-Kalk yeşil-sarı ışıkta çalan sıcak akorlu oyuncak müziği (ukulele/glockenspiel/Rhodes + CC0 davul, son 3 vuruşta durma kadansı) |
 | `durKalkDur` | `assets/ses/oyunlar/durKalkDur.mp3` | Özgün düzenleme + https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Dur-Kalk kırmızı ışıkta net müzikal durma işareti |
+| `tankPalet` | `assets/ses/oyunlar/tankPalet.ogg` | Pixabay (u_3rdmeaw7un, tank track ratteling 197409) | Pixabay License | Düşman Savar: yaklaşan tank paleti (döngü, mono) |
+| `heliPervane` | `assets/ses/oyunlar/heliPervane.ogg` | Pixabay (freesound_community, helicopter sound 41975) | Pixabay License | Düşman Savar: yaklaşan helikopter (döngü, mono) |
+| `ucakGecis` | `assets/ses/oyunlar/ucakGecis.mp3` | Pixabay (freesound_community, airplane fly by 26222) | Pixabay License | Düşman Savar: uçağın yaklaşıp geçişi (kırpılmış, mono) |
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.

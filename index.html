@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.47";
+const SURUM = "5.48";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -515,7 +515,9 @@ const SES_YOL = {
   dinoIsir: "assets/ses/oyunlar/dinoIsir.mp3",      // koşu: dinozor ısırması
   dinoAdim: ["assets/ses/oyunlar/dinoAdim1.mp3", "assets/ses/oyunlar/dinoAdim2.mp3"],      // koşu: dinozorun ağır adımları
   durKalkSarki: "assets/ses/oyunlar/durKalkSarki.mp3",      // Dur-Kalk: yeşil-sarı ışıkta çalan robot şarkısı
-  durKalkDur: "assets/ses/oyunlar/durKalkDur.mp3"      // Dur-Kalk: kırmızı ışıkta robotun dönüş / durma uyarısı
+  durKalkDur: "assets/ses/oyunlar/durKalkDur.mp3",      // Dur-Kalk: kırmızı ışıkta robotun dönüş / durma uyarısı
+  tankPalet: "assets/ses/oyunlar/tankPalet.ogg", heliPervane: "assets/ses/oyunlar/heliPervane.ogg",      // Düşman Savar: yaklaşan tank / helikopter döngüsü
+  ucakGecis: "assets/ses/oyunlar/ucakGecis.mp3"      // Düşman Savar: uçağın yaklaşıp geçişi
 };
 let sesCtx = null, sesAna = null, sesAcik = true;      // sesAcik: tüm sesler (efekt + müzik), ana sayfadaki 🔊 düğmesi
 try { sesAcik = localStorage.getItem("ig_ses") !== "0"; } catch (e) {}
