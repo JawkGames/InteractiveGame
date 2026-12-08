@@ -198,7 +198,8 @@ export default function dusmanKur(O, Y) {
     const bacak = () => ({ za: 0, xa: 0, zs: 0, xk: 0, gor: false });
     const uzuv = el => ({ el, p: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), ilk: true, kalkT: 0 });
     function oyuncuYap(k, x, S) {
-      return { k, x0: x, x, S, D: O.yeniDurus(), var: false, hL: { a: -0.15, ab: -0.15 }, hR: { a: 0.15, ab: 0.15 }, kL: { a: -0.15, ab: -0.15 }, kR: { a: 0.15, ab: 0.15 },
+      return { k, x0: x, x, S, D: k === O.karakter() ? D : O.yeniDurus(),      // motor her karede ana karaktere ortak D'yi yazar: ana karakter onu kullanmalı
+        var: false, hL: { a: -0.15, ab: -0.15 }, hR: { a: 0.15, ab: 0.15 }, kL: { a: -0.15, ab: -0.15 }, kR: { a: 0.15, ab: 0.15 },
         bL: bacak(), bR: bacak(), lL: bacak(), lR: bacak(), refU: 0, refA: 0, cokY: 0, cok: 0, kayX: 0, uz: [uzuv(true), uzuv(true), uzuv(false), uzuv(false)], skor: 0, yok: 0, tekmeT: 0 };
     }
     // Kalçadan dize, dizden bileğe vektörlerden bacak açıları: ekran düzleminde yana açılış (z) + kısalmadan öne kaldırma (x)
