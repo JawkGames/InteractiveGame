@@ -220,7 +220,7 @@ export default function oyunlariKur(O) {
       if (!r || r.durum === "ko" || r.durum === "gir" || el[i].t > 0) return;
       el[i].t = 0.3; el[i].bolge = bolge; el[i].tur = tur || "krose";
       const acik = r.durum !== "bekle" || (r.koruma === "ust") !== (bolge === "kafa"), y = bolge === "kafa" ? kafaY() : karinY();
-      if (!acik) { O.cal("blok", 0.6); O.parAt(0, y, 0.6, 5, 0xcfd6e6, 2.5, 0.09); return; }
+      if (!acik) { O.cal("guard", 1); O.parAt(0, y, 0.6, 5, 0xcfd6e6, 2.5, 0.09); return; }
       r.can--; skor += 10; r.sersem = 0.3; r.sersemBolge = bolge;
       if (r.durum === "hazirlan") { r.durum = "bekle"; r.t = 0; r.saldiriT = ara() * 0.6; }     // yumruk rakibin saldırısını böler
       O.cal("yumruk", 1, bolge === "kafa" ? 1.1 : 0.9); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
@@ -255,7 +255,7 @@ export default function oyunlariKur(O) {
         const k = Math.min(1, r.t / 0.12); kol(1.5, 0.05); Dr.govdeX = -0.4 * k; ileri = 0.9 * k;
         if (!r.vurdu && r.t > 0.1) {
           r.vurdu = true;
-          if (kalkan) { O.cal("blok", 0.8); O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
+          if (kalkan) { O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
           else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("yumruk", 1, 0.75); O.flas(); O.sarsinti(0.35); }
         }
         if (r.t > 0.38) { r.durum = "bekle"; r.t = 0; r.saldiriT = ara(); }
@@ -270,7 +270,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 2.0, 3.7); O.hBak.set(0, 1.7, 0);
     }
     return {
-      id: "boks", ad: "Boks Ringi", elSerbest: true, elGerek: true, ipucu: "Kroşe at: yumruğunu yandan içeri savur. Yukarıdan indir = kafa. Yüzünü kapat = kalkan",
+      id: "boks", baslaSes: "zil", ad: "Boks Ringi", elSerbest: true, elGerek: true, ipucu: "Kroşe at: yumruğunu yandan içeri savur. Yukarıdan indir = kafa. Yüzünü kapat = kalkan",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         const l = [p(yKutu(10.4, 0.14, 10.4, 0.05), 0x4aa3ff, 0, 0.07, 0), p(yKutu(9.2, 0.02, 9.2, 0.008), 0x7cc0ff, 0, 0.145, 0)];

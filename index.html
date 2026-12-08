@@ -337,7 +337,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.12";
+const SURUM = "5.13";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -481,7 +481,7 @@ const SES_YOL = {
   kalp: "assets/ses/genel/kalp.mp3", dudukKisa: "assets/ses/genel/dudukKisa.mp3", dudukUzun: "assets/ses/genel/dudukUzun.mp3",
   // oyunlara özel
   kaza: "assets/ses/oyunlar/kaza.mp3", yumruk: "assets/ses/oyunlar/yumruk.mp3", topVur: "assets/ses/oyunlar/topVur.mp3", topYakala: "assets/ses/oyunlar/topYakala.mp3",
-  kanat: "assets/ses/oyunlar/kanat.mp3", suyaAtla: "assets/ses/oyunlar/suyaAtla.mp3",
+  kanat: "assets/ses/oyunlar/kanat.mp3", zil: "assets/ses/oyunlar/zil.mp3", guard: "assets/ses/oyunlar/guard.mp3", suyaAtla: "assets/ses/oyunlar/suyaAtla.mp3",
   kurek: ["assets/ses/oyunlar/kurek1.mp3", "assets/ses/oyunlar/kurek2.mp3"],
   kulac: ["assets/ses/oyunlar/kulac1.mp3", "assets/ses/oyunlar/kulac2.mp3", "assets/ses/oyunlar/kulac3.mp3"],
   gol: ["assets/ses/oyunlar/gol1.mp3", "assets/ses/oyunlar/gol2.mp3", "assets/ses/oyunlar/gol3.mp3"],
@@ -1243,7 +1243,7 @@ function geriSayYaz(metin) {
 function geriSayGuncelle(dt) {
   geriSayT -= dt; const simdi = Math.ceil(Math.max(geriSayT, 0));
   if (simdi !== geriSayYazildi) {
-    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("tikla", 0.9, 0.9) : cal("dudukKisa", 0.8);
+    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("tikla", 0.9, 0.9) : cal(aktif.baslaSes || "dudukKisa", 0.8);      // oyun kendi başlama sesini verebilir (boks: ring zili)
     if (simdi === 0) setTimeout(() => { if (geriSayT <= 0) geriSayYaz(""); }, 900);
   }
   if (!geriSayDevam) { if (aktif.yerlesik) bekleGuncelle(dt); else if (aktif.bekle) aktif.bekle(dt); }
