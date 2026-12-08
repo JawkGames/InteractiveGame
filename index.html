@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.27";
+const SURUM = "5.28";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1011,7 +1011,7 @@ function karakterYap(tip) {
   const gulus = (renk, r) => p(simit(r, 0.013, PI, 12), renk, 0, -0.085, -0.297, 0.25, 0, PI);
 
   if (kiz) {
-    const ten = 0xffdcc2, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = 0xff7a3d, sacAcik = 0xff9459, sacKoyu = 0xdc5b22;
+    const ten = 0xffd6bb, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = 0xff7a3d, sacAcik = 0xff9459, sacKoyu = 0xdc5b22;
     const elb = 0x2ec4b6, elbKoyu = 0x22a699, c1 = 0xff5fa2, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
     const etek = new THREE.LatheGeometry([[0.395, -0.16], [0.382, -0.11], [0.34, -0.02], [0.275, 0.07], [0.226, 0.145]].map(a => new THREE.Vector2(a[0], a[1])), 32);
     const icEtek = new THREE.LatheGeometry([[0.404, -0.182], [0.388, -0.14], [0.34, -0.06]].map(a => new THREE.Vector2(a[0], a[1])), 28);
@@ -1043,11 +1043,9 @@ function karakterYap(tip) {
       const u = i / 6, a = 0.18 + u * 0.95;
       gp.push(p(kure(6), 0xffffff, s * (0.022 + Math.sin(a) * 0.145), 0.492 + u * 0.018, -0.205 + (1 - Math.cos(a)) * 0.14, 0, 0, 0, 0.013));
     }
-    // Jüpon dantel fırfırları, puantiyeler, etek ucu nakış dikişleri ve pililer
+    // Jüpon dantel fırfırları ve puantiyeler
     for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.402, -0.12, Math.cos(a) * 0.402, 0, 0, 0, 0.042, 0.032, 0.042)); }
-    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; gp.push(p(kapsul(0.005, 0.026), 0xffffff, Math.sin(a) * 0.376, -0.072, Math.cos(a) * 0.376, 0, a, PI / 2)); }
     for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2 + 0.25; gp.push(p(kure(8), 0xffffff, Math.sin(a) * 0.346, -0.018, Math.cos(a) * 0.346, 0, 0, 0, 0.034)); }
-    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; gp.push(p(kapsul(0.012, 0.2), elbKoyu, Math.sin(a) * 0.307, 0.022, Math.cos(a) * 0.307, Math.cos(a) * 0.38, 0, -Math.sin(a) * 0.38)); }
     // Cepteki papatya/çiçek nakışı
     for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; gp.push(p(kure(6), sus, 0.136 + Math.cos(a) * 0.022, 0.034 + Math.sin(a) * 0.022, -0.312, 0, 0, 0, 0.011)); }
     ag(gp, govde, mDokuma);
@@ -1060,22 +1058,19 @@ function karakterYap(tip) {
     for (let i = 0; i < 3; i++) gGoz.push(p(sil(12), i % 2 ? c1 : 0xffffff, 0, 0.402 - i * 0.068, -0.214 - i * 0.008, PI / 2, 0, 0, 0.017, 0.012, 0.017));
     ag(gGoz, govde, mGoz);
 
-    // Kafa: bebek yanak elmacıkları + çene, kıvrımlı kulak kepçesi, dikişli 4 delikli düğme gözler, 3D saç bukleleri
+    // Kafa: yuvarlak bebek yüzü, kıvrımlı kulak kepçesi, dikişli 4 delikli düğme gözler, 3D saç bukleleri
     const bTen = [
       p(kure(30), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
-      p(kure(16), ten, 0, -0.17, -0.145, 0, 0, 0, 0.125, 0.105, 0.135),
       p(kure(12), 0xffa08c, 0, -0.044, -0.314, -0.2, 0, 0, 0.034, 0.027, 0.03),
       gulus(0xc0392b, 0.088),
       p(kure(10), 0xff8a80, 0, -0.175, -0.286, 0, 0, 0, 0.028, 0.013, 0.014)
     ];
     for (const s of [-1, 1]) {
       bTen.push(
-        p(kure(16), ten, s * 0.165, -0.075, -0.175, 0, 0, 0, 0.138, 0.112, 0.128),
         p(simit(0.056, 0.007, PI * 0.85, 14), tenGolge, s * 0.122, 0.034, -0.296, -0.15, 0, 0.235 - s * 0.06),
         p(kure(8), tenGolge, s * 0.088, -0.078, -0.288, 0, 0, 0, 0.013, 0.018, 0.01),
         // 3D kulak kepçesi
         p(kure(12), ten, s * 0.322, -0.02, 0.01, 0, -s * 0.25, 0, 0.046, 0.068, 0.046),
-        p(simit(0.044, 0.014, PI * 1.35, 14), ten, s * 0.326, -0.018, 0.01, 0, s * 1.35, 0.45),
         p(kure(8), kulakIc, s * 0.332, -0.02, -0.004, 0, 0, 0, 0.026, 0.038, 0.024),
         p(kure(12), 0xff94a8, s * 0.202, -0.072, -0.25, 0, -s * 0.6, 0, 0.064, 0.044, 0.022)
       );
@@ -1167,7 +1162,6 @@ function karakterYap(tip) {
     for (const s of [-1, 1]) {
       const omuz = grup(govde, s * 0.33, 0.47, 0);
       const omp = [p(kure(18), elb, 0, -0.015, 0, 0, 0, 0, 0.14, 0.132, 0.138), p(simit(0.088, 0.024, PI * 2, 18), 0xffffff, 0, -0.115, 0, PI / 2, 0, 0)];
-      for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; omp.push(p(kapsul(0.01, 0.09), elbKoyu, Math.sin(a) * 0.132, -0.02, Math.cos(a) * 0.13, 0, 0, 0)); }
       ag(omp, omuz, mDokuma);
       ag([p(kapsul(0.062, 0.19), ten, 0, -0.175, 0)], omuz, mTen);
 
@@ -1348,11 +1342,10 @@ function karakterYap(tip) {
     ]), mMetal);
     an.castShadow = true; K.anahtar.add(an);
 
-    // Kafa: yanak elmacıkları + çene, 3D kulak kepçesi, göz kapakları, 3D açık gülümseme (diş + dil), kavisli şapka
+    // Kafa: yuvarlak yüz, 3D kulak kepçesi, göz kapakları, 3D açık gülümseme (diş + dil), kavisli şapka
     const bTen = [
       p(kure(30), ten, 0, 0, 0, 0, 0, 0, 0.33, 0.315, 0.315),
-      p(kure(16), ten, 0, -0.172, -0.145, 0, 0, 0, 0.13, 0.108, 0.138),
-      p(kure(12), 0xf0a67c, 0, -0.048, -0.326, -0.15, 0, 0, 0.05, 0.042, 0.044),
+      p(kure(12), 0xf0a67c, 0, -0.048, -0.322, -0.15, 0, 0, 0.042, 0.035, 0.038),
       // 3D neşeli gülümseme: ağız içi + diş sırası + dil ucu
       p(kure(14), 0x6e1e1c, 0, -0.128, -0.286, 0.2, 0, 0, 0.096, 0.048, 0.026),
       gulus(0xb03a2e, 0.102),
@@ -1360,7 +1353,6 @@ function karakterYap(tip) {
     ];
     for (const s of [-1, 1]) {
       bTen.push(
-        p(kure(16), ten, s * 0.168, -0.074, -0.175, 0, 0, 0, 0.138, 0.112, 0.128),
         p(simit(0.068, 0.011, PI * 0.9, 14), tenGolge, s * 0.118, 0.032, -0.288, -0.18, 0, 0.157 - s * 0.06),
         p(kure(8), tenGolge, s * 0.102, -0.086, -0.284, 0, 0, 0, 0.014, 0.02, 0.01),
         p(kure(12), ten, s * 0.326, -0.01, 0, 0, -s * 0.25, 0, 0.048, 0.072, 0.052),
