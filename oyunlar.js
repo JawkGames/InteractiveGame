@@ -1020,7 +1020,7 @@ export default function oyunlariKur(O) {
           if (bitti && !n.bmb) seri = 0;
           if (!bitti && n.t > 0.3) for (let e = 0; e < 2 && !bitti; e++) if (Math.hypot(n.x - kol[e].x, n.y - kol[e].y) < vurus) {
             bitti = true;
-            if (n.bmb) { can--; seri = 0; O.cal("kaza"); O.flas(); O.sarsinti(0.45); O.parAt(n.x, n.y, 0.65, 16, 0xff7b1c, 6, 0.15); O.parAt(n.x, n.y, 0.65, 8, 0x2a2233, 5, 0.13); O.sagYaz(kalp(can)); }
+            if (n.bmb) { can--; seri = 0; O.cal("patlama"); O.flas(); O.sarsinti(0.45); O.parAt(n.x, n.y, 0.65, 16, 0xff7b1c, 6, 0.15); O.parAt(n.x, n.y, 0.65, 8, 0x2a2233, 5, 0.13); O.sagYaz(kalp(can)); }
             else { seri++; skor += 10 + Math.min(10, Math.floor(seri / 3)) * 2; O.cal("kir", 0.7, 0.85 + Math.random() * 0.4); O.parAt(n.x, n.y, 0.65, 12, n.renk, 5, 0.14); O.parAt(n.x, n.y, 0.65, 4, 0xffffff, 4, 0.09); }
           }
           if (bitti) { dolu[n.saat] = false; n.ag.visible = false; havuz.push(n.ag); nesneler[i] = nesneler[nesneler.length - 1]; nesneler.pop(); }
