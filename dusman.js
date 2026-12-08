@@ -1,22 +1,22 @@
 // Interactive Game — DÜŞMAN SAVAR (1 ve 2 kişilik)
 // Dev oyuncak(lar) üssü korur: yerden tanklar, havadan helikopter ve uçaklar gelir. Oyuncunun kolları VE bacakları
 // oyuncağa aynen yansır; yumrukla / tekmeyle değdiğin düşman vurduğun yöne fırlar, ayağını kaldırıp tankın üstüne basınca ezilir.
-// Tank 3, helikopter 2, uçak 1 vuruşta düşer; ilk vuruşlarda hasar alıp geri savrulur, dumanlar içinde tekrar gelir.
+// Tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer; ilk vuruşlarda hasar alıp geri savrulur, dumanlar içinde tekrar gelir.
 // Düşman türleri, patlama efektleri ve oyuncu vücudu tek veri tabanlı sistemle yönetilir (her şey havuzdan, oyun sırasında yeni nesne yok).
 export default function dusmanKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas, D } = O;
   const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"];
-  const UZAT = 1.3;      // kollar biraz uzun: havadakilere uzanmak kolay olsun
+  const UZAT = 1.3, DERIN = 0.7;      // DERIN: vuruşta derinlik (z) toleransı;      // kollar biraz uzun: havadakilere uzanmak kolay olsun
 
   // ----------------------------------------------------------------------------------------------
   //  Düşman türleri (tek tablo): can = kaç vuruşta düşer, hiz = birim/sn, ol = model ölçeği,
   //  kutu = vuruş kutusu yarı boyları (x, y, z), puan, oran = gelme olasılığı, renkler = patlama parçaları
   // ----------------------------------------------------------------------------------------------
   const TUR = {
-    tank: { can: 3, hiz: 2.3, z0: -30, ol: 1.0, kutu: [0.56, 0.4, 0.68], puan: 35, oran: 0.4, hava: false, renk: [0x6c7a38, 0x4b5627, 0x2b2833, 0x93a352] },
-    heli: { can: 2, hiz: 3.2, z0: -34, ol: 0.95, kutu: [0.78, 0.5, 0.78], puan: 25, oran: 0.32, hava: true, renk: [0x5d5a78, 0x3e3b55, R.sari, 0x9aa0ab] },
+    tank: { can: 2, hiz: 2.3, z0: -30, ol: 1.0, kutu: [0.56, 0.4, 0.68], puan: 35, oran: 0.4, hava: false, renk: [0x6c7a38, 0x4b5627, 0x2b2833, 0x93a352] },
+    heli: { can: 1, hiz: 3.2, z0: -34, ol: 0.95, kutu: [0.78, 0.5, 0.78], puan: 25, oran: 0.32, hava: true, renk: [0x5d5a78, 0x3e3b55, R.sari, 0x9aa0ab] },
     ucak: { can: 1, hiz: 4.6, z0: -42, ol: 0.9, kutu: [1.05, 0.32, 0.72], puan: 15, oran: 0.28, hava: true, renk: [0x6e7f99, R.kirmizi, 0xe8ecf2, 0x3c4658] }
   };
   const ILK_SIRA = ["tank", "heli", "ucak"];      // ilk üç düşman her türü tanıtır
@@ -196,14 +196,15 @@ export default function dusmanKur(O, Y) {
     const tmp = new THREE.Vector3(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duzlem = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), kesis = new THREE.Vector3();
     const DUZ_L = { a: -0.15, ab: -0.15 }, DUZ_R = { a: 0.15, ab: 0.15 }, BOS = { za: 0, xa: 0, zs: 0, xk: 0 };
     const bacak = () => ({ za: 0, xa: 0, zs: 0, xk: 0, gor: false });
+    const UZ = [["solDirsek", -0.3, true], ["sagDirsek", -0.3, true], ["solDiz", -0.4, false], ["sagDiz", -0.4, false], ["solDirsek", -0.1, true], ["sagDirsek", -0.1, true]];      // eklem, eklemden uzaklık, el mi
     const uzuv = el => ({ el, p: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), ilk: true, kalkT: 0 });
     function oyuncuYap(k, x, S) {
       return { k, x0: x, x, S, D: k === O.karakter() ? D : O.yeniDurus(),      // motor her karede ana karaktere ortak D'yi yazar: ana karakter onu kullanmalı
         var: false, hL: { a: -0.15, ab: -0.15 }, hR: { a: 0.15, ab: 0.15 }, kL: { a: -0.15, ab: -0.15 }, kR: { a: 0.15, ab: 0.15 },
-        bL: bacak(), bR: bacak(), lL: bacak(), lR: bacak(), refU: 0, refA: 0, cokY: 0, cok: 0, kayX: 0, uz: [uzuv(true), uzuv(true), uzuv(false), uzuv(false)], skor: 0, yok: 0, tekmeT: 0 };
+        bL: bacak(), bR: bacak(), lL: bacak(), lR: bacak(), refU: 0, refA: 0, cokY: 0, cok: 0, kayX: 0, uz: UZ.map(u => uzuv(u[2])), skor: 0, yok: 0, tekmeT: 0 };
     }
     // Kalçadan dize, dizden bileğe vektörlerden bacak açıları: ekran düzleminde yana açılış (z) + kısalmadan öne kaldırma (x)
-    function bacakOku(H, diz, ayak, yon, b, o) {
+    function bacakOku(H, diz, ayak, yon, b, o, kalk) {
       if (!(diz.g > 0.35 && ayak.g > 0.35)) { b.gor = false; return; }
       const w = 1 / (H.oran || 1), hx = H.kalcaX + yon * 0.28 * H.gen, hy = H.kalcaY;
       const tx = diz.x - hx, ty = (diz.y - hy) * w, sx = ayak.x - diz.x, sy = (ayak.y - diz.y) * w, Lt = Math.hypot(tx, ty), Ls = Math.hypot(sx, sy);
@@ -212,14 +213,17 @@ export default function dusmanKur(O, Y) {
       b.xa = Math.acos(sinirla(Lt / (o.refU * 0.92), 0, 1));      // %8 ölü bölge: dik dururken titremez
       b.zs = sinirla(sar(Math.atan2(sx, sy) - b.za), -1.3, 1.3);
       b.xk = sinirla(Math.acos(sinirla(Ls / (o.refA * 0.92), 0, 1)) - b.xa, -2.3, 0);
+      b.adim = kalk < 0.12;      // ayak yerde ama bacak kısa görünüyor: öne adım (ayak yere basar)
+      if (b.adim) { b.xa = Math.min(b.xa, 0.6); b.xk = Math.max(b.xk, -0.15); }
     }
     function vucutOku(H, o) {
       o.var = H.sol.g > 0.3 && H.sag.g > 0.3;
       kolAci(H.sol, H.oran, o.hL); kolAci(H.sag, H.oran, o.hR);
       const w = 1 / (H.oran || 1), ref0 = 0.72 * (H.tgovde || 0.25) * w;
       o.refU = Math.max(o.refU * 0.9993, ref0); o.refA = Math.max(o.refA * 0.9993, ref0);
-      bacakOku(H, H.dizSol, H.ayakSol, -1, o.bL, o); bacakOku(H, H.dizSag, H.ayakSag, 1, o.bR, o);
-      o.kayX = sinirla((H.ox - H.tx) / (H.tgen || 0.2) * 0.9, -1, 1);
+      const ikiAyak = H.ayakSol.g > 0.35 && H.ayakSag.g > 0.35, kalkL = ikiAyak ? (H.ayakSag.y - H.ayakSol.y) / (H.tgovde || 0.25) : 1;      // + : sol ayak diğerinden yukarıda
+      bacakOku(H, H.dizSol, H.ayakSol, -1, o.bL, o, kalkL); bacakOku(H, H.dizSag, H.ayakSag, 1, o.bR, o, ikiAyak ? -kalkL : 1);
+      o.kayX = sinirla((H.ox - H.tx) / (H.tgen || 0.2), iki ? -6 : -2.5, iki ? 6 : 2.5);
       o.cok = sinirla(-(H.oy - H.ty) / (H.tgovde || 0.25) * 0.47, -0.4, 0.3);
     }
     // Oyuncağı oyuncunun duruşuna getirir, el / ayak dünya konumlarını ve hızlarını izler
@@ -229,16 +233,18 @@ export default function dusmanKur(O, Y) {
       for (const [l, b] of [[o.lL, o.bL], [o.lR, o.bR]]) { const h = b.gor ? b : BOS; l.za += (h.za - l.za) * sb; l.xa += (h.xa - l.xa) * sb; l.zs += (h.zs - l.zs) * sb; l.xk += (h.xk - l.xk) * sb; }
       if (o.tekmeT > 0) { o.tekmeT -= dt; const f = Math.sin(Math.min(1, 1 - o.tekmeT / 0.45) * PI); o.lR.xa = 1.4 * f; o.lR.xk = -1.2 * f; }      // tuşla ezme animasyonu
       o.cokY += (o.cok - o.cokY) * sb;
-      o.x += (o.x0 + o.kayX * (iki ? 0.5 : 1.1) * o.S * 0.6 - o.x) * us(dt, 8);
+      o.x += (sinirla(o.x0 + o.kayX * 0.66 * o.S, -4.6, 4.6) - o.x) * us(dt, 8);      // bir omuz genişliği kayma = oyuncağın bir omuz genişliği
       O.durusSifir(Dd); kolYaz(Dd, o.kL, o.kR, false);
-      Dd.kalcaY = o.cokY; Dd.lUst = o.lL.xa; Dd.lAlt = o.lL.xk; Dd.rUst = o.lR.xa; Dd.rAlt = o.lR.xk; Dd.govdeX = -0.04;
+      let dus = 0;
+      if (o.bL.adim !== o.bR.adim && (o.bL.gor && o.bR.gor)) { const on = o.bL.adim ? o.lL : o.lR, ark = o.bL.adim ? o.lR : o.lL, a = Math.max(0, on.xa); ark.xa = yaklas(ark.xa, -a * 0.8, sb); ark.xk = yaklas(ark.xk, 0, sb); dus = 0.82 * (1 - Math.cos(a)); }
+      Dd.kalcaY = o.cokY - dus; Dd.lUst = o.lL.xa; Dd.lAlt = o.lL.xk; Dd.rUst = o.lR.xa; Dd.rAlt = o.lR.xk; Dd.govdeX = -0.04;
       O.durusUygula(k, Dd);
       k.solKalca.rotation.z = o.lL.za; k.solDiz.rotation.z = o.lL.zs; k.sagKalca.rotation.z = o.lR.za; k.sagDiz.rotation.z = o.lR.zs;
       k.kok.position.set(o.x, 0, 0);
       k.kok.updateMatrixWorld(true);
       const d = Math.max(dt, 0.016);
-      [k.solDirsek, k.sagDirsek, k.solDiz, k.sagDiz].forEach((j, i) => {
-        const u = o.uz[i]; j.localToWorld(u.p.set(0, u.el ? -0.3 : -0.4, u.el ? 0 : 0.06));
+      UZ.forEach(([ek, boy, el], i) => {
+        const u = o.uz[i]; k[ek].localToWorld(u.p.set(0, boy, el ? 0 : 0.06));
         if (u.ilk) { u.o.copy(u.p); u.ilk = false; }
         tmp.subVectors(u.p, u.o).divideScalar(d); u.v.lerp(tmp, 0.55); u.o.copy(u.p);
         if (!u.el) u.kalkT = u.p.y > 0.3 * o.S ? 0.8 : u.kalkT - dt;
@@ -318,13 +324,13 @@ export default function dusmanKur(O, Y) {
       if (e.vurT > 0 || (e.durum !== "gel" && e.durum !== "geri")) return;
       const TR_ = TUR[e.tur], [kx, ky, kz] = TR_.kutu, ol = TR_.ol, cy = e.tur === "tank" ? 0.35 * ol : e.y;
       for (const o of oy) for (const u of o.uz) {
-        const r = (u.el ? 0.2 : 0.17) * o.S, dx = Math.abs(u.p.x - e.x), dy = Math.abs(u.p.y - cy), dz = Math.abs(u.p.z - e.z), hiz = u.v.length();
+        const r = (u.el ? 0.32 : 0.27) * o.S, dx = Math.abs(u.p.x - e.x), dy = Math.abs(u.p.y - cy), dz = Math.max(0, Math.abs(u.p.z - e.z) - DERIN), hiz = u.v.length();
         if (e.tur === "tank" && !u.el) {
-          if (u.kalkT > 0 && u.v.y < -1.2 && dx < kx * ol + r + 0.12 && dz < kz * ol + r + 0.3 && u.p.y < 0.95 * ol) { ez(e, o); return; }
-          if (hiz > 2.6 && dx < kx * ol + r && dy < ky * ol + r && dz < kz * ol + r) { vur(e, o, u); return; }
+          if (u.kalkT > 0 && u.v.y < -0.9 && dx < kx * ol + r + 0.2 && dz < kz * ol + r + 0.4 && u.p.y < 1.05 * ol) { ez(e, o); return; }
+          if (hiz > 2.0 && dx < kx * ol + r && dy < ky * ol + r && dz < kz * ol + r) { vur(e, o, u); return; }
           continue;
         }
-        if (!u.el && hiz < 2) continue;
+        if (!u.el && hiz < 1.6) continue;
         if (dx < kx * ol + r && dy < ky * ol + r && dz < kz * ol + r) { vur(e, o, u); return; }
       }
     }
@@ -423,7 +429,7 @@ export default function dusmanKur(O, Y) {
       ogretici: [
         { tr: "Uçağa ya da helikoptere elini değdir", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "💥", sonuc: "Vurduğun yöne fırlayıp patlar" },
         { tr: "Ayağını kaldır, tankın üstüne bas", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "Tank ezilir" },
-        { tr: "Tekme de atabilirsin: tank 3, helikopter 2, uçak 1 vuruşta düşer", a: Pz("onde"), b: Pz("onde"), efekt: "🦵", sonuc: "İlk vuruşta geri savrulur, sonra tekrar gelir" },
+        { tr: "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer", a: Pz("onde"), b: Pz("onde"), efekt: "🦵", sonuc: "İlk vuruşta geri savrulur, sonra tekrar gelir" },
         { tr: "Düşman yanından geçerse can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤", sonuc: "" }
       ],
       kur() { agacGeo = agac(); camGeo = cam(); kayaGeo = kaya(1); sahneKur(); },
@@ -449,7 +455,7 @@ export default function dusmanKur(O, Y) {
             const i = kesis.x < o.x ? 0 : 1, yon = i ? 1 : -1, a = Math.atan2(kesis.x - (o.x + yon * 0.33 * o.S), -(kesis.y - (0.1 + 1.31 * o.S)));
             const h = i ? o.hR : o.hL, d = i ? o.hL : o.hR; h.a = h.ab = a; d.a = d.ab = -yon * 0.15; o.var = true;
           }
-          o.kayX = sinirla(o.kayX + ((O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0)) * dt * 2, -1, 1);
+          o.kayX = sinirla(o.kayX + ((O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0)) * dt * 2, -2.5, 2.5);
         }
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 240); sayac = (2.6 - 1.35 * zor) / Z().yogun * (iki ? 0.72 : 1); } }
         sahne_(dt);

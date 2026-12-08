@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.50";
+const SURUM = "5.51";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -400,7 +400,7 @@ const EN = {
   "sa": "h",
   "Müzik": "Music", "Uygulamadan çıkılsın mı?": "Exit the app?", "Başlamak için bir oyuna dokun!": "Tap a game to start!",
   "Doğum yılın hangisi?": "What year were you born?", "Oyunu sana uygun hale getirmek için doğum yılını seç.": "Choose your birth year so we can tailor the game to you.", "Çok yüksektesin! Alçal": "You're too high! Fly lower", "Çok yükseğe uçtun!": "You flew too high!", "Yerinde koş! Durursan dinozor yakalar. Sağa-sola adım at, zıpla, eğil": "Run in place! Stop and the dinosaur catches you. Step left/right, jump, duck",
-  "Düşman Savar": "Enemy Smasher", "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas": "Hit planes and helicopters with your arms, tanks with your feet! To crush a tank, lift your foot and stomp on it", "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!": "Defend the base together: hit planes with your arms and tanks with your feet!", "Uçağa ya da helikoptere elini değdir": "Touch a plane or helicopter with your hand", "Vurduğun yöne fırlayıp patlar": "It flies off the way you hit it and explodes", "Ayağını kaldır, tankın üstüne bas": "Lift your foot and stomp on the tank", "Tank ezilir": "The tank gets crushed", "Tekme de atabilirsin: tank 3, helikopter 2, uçak 1 vuruşta düşer": "You can kick too: a tank falls in 3 hits, a helicopter in 2, a plane in 1", "İlk vuruşta geri savrulur, sonra tekrar gelir": "The first hits knock it back, then it comes again", "Düşman yanından geçerse can gider": "If an enemy gets past you, you lose a life", "Ezildi!": "Crushed!", "Yok edildi!": "Destroyed!", "Bir daha vur!": "Hit it again!", "Düşman geçti!": "An enemy got through!", "Üs düştü!": "The base has fallen!", "Yok edilen": "Destroyed"
+  "Düşman Savar": "Enemy Smasher", "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas": "Hit planes and helicopters with your arms, tanks with your feet! To crush a tank, lift your foot and stomp on it", "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!": "Defend the base together: hit planes with your arms and tanks with your feet!", "Uçağa ya da helikoptere elini değdir": "Touch a plane or helicopter with your hand", "Vurduğun yöne fırlayıp patlar": "It flies off the way you hit it and explodes", "Ayağını kaldır, tankın üstüne bas": "Lift your foot and stomp on the tank", "Tank ezilir": "The tank gets crushed", "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer": "You can kick too: a tank falls in 2 hits, helicopters and planes in 1", "İlk vuruşta geri savrulur, sonra tekrar gelir": "The first hits knock it back, then it comes again", "Düşman yanından geçerse can gider": "If an enemy gets past you, you lose a life", "Ezildi!": "Crushed!", "Yok edildi!": "Destroyed!", "Bir daha vur!": "Hit it again!", "Düşman geçti!": "An enemy got through!", "Üs düştü!": "The base has fallen!", "Yok edilen": "Destroyed"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -2638,7 +2638,7 @@ function jestBak(v, oran, gen, govde) {
     sagU: bilek && !tac && elAltta(15) && yukarda(6, 18), solU: bilek && !tac && elAltta(18) && yukarda(3, 15),
     asagi: elAci(3, 15) < 0.7 && elAci(6, 18) < 0.7 };
 }
-// Kadrajdaki herkesin jesti (2 kişilikte: biri taç ya da çarpı yaparsa yeter; oyun sonunda tekrar için ikisi de kollarını kaldırmalı)
+// Kadrajdaki herkesin jesti (2 kişilikte: biri taç, çarpı ya da kollar yukarı yaparsa yeter)
 function kisiJestleri(ana, anaJ) {
   const l = [anaJ];
   if (kisiListe.length > 1 && oyuncuModu === 2) {      // tek kişilikte arkadaki biri karışmasın
@@ -2656,7 +2656,7 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   if (!hepsi.some(j => j.bilek)) { jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.tacTutT = 0; return; }
   const ikiSon = durum === "bitti" && aktif && aktif.ikiKisi;
   const tac = hepsi.some(j => j.tac), capraz = hepsi.some(j => j.capraz);
-  const tam = ikiSon ? hepsi.filter(j => j.tam).length >= 2 : anaJ.tam;
+  const tam = ikiSon ? hepsi.some(j => j.tam) : anaJ.tam;      // 2 kişilikte de birinin kollarını kaldırması yeter
   // Yeni hareket için iki kol da gerçekten aşağı inmeli (yarı kalkık kol tekrar tetiklemez)
   if (anaJ.asagi) { jest.indiT += dt; if (jest.indiT > 0.15) jest.serbest = true; } else jest.indiT = 0;
   jest.carpiT = capraz ? (jest.carpiT || 0) + dt : 0;
@@ -2672,7 +2672,7 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   // Taç tutulmaya devam ederse sıradaki ekranın taç isteği de karşılanır (bozup yeniden yapmak gerekmez)
   if (!jest.serbest) {
     jest.tacTutT = tac ? jest.tacTutT + dt : 0;
-    if (jest.tacTutT > 1.0 && jestOlay("tac")) jest.tacTutT = 0;
+    if (jest.tacTutT > 2.0 && jestOlay("tac")) jest.tacTutT = 0;
     return;
   }
   let tur = null;
@@ -3296,7 +3296,6 @@ async function ciftBaslat(o) {
   durumYaz("");
 }
 function ciftKapat() { const c = $("cift"); c.querySelectorAll("iframe").forEach(f => f.remove()); c.style.display = "none"; ciftOyun = null; }
-let ciftTam = [-1e9, 1e9];
 function ciftTekrar() { ciftSkor = [null, null]; $("ciftSonuc").style.display = "none"; ciftCerceve().forEach(f => { f.src = f.src; }); cal("tikla", 0.7); }
 function ciftSonucGoster() {
   const [a, b] = ciftSkor, k = a === b ? 0 : a > b ? 1 : 2;
@@ -3320,11 +3319,7 @@ window.addEventListener("message", e => {
     if (cikisAcik()) { if (m.tur === "tac") cikisKapat(true); else if (m.tur === "tam") cikisKapat(false); }
     else if ($("ciftSonuc").style.display === "flex") {      // sonuç: biri çarpı yaparsa menü, tekrar için iki oyuncu da kollarını kaldırmalı
       if (m.tur === "carpi") menuGoster();
-      else if (m.tur === "tam") {
-        ciftTam[m.taraf ? 1 : 0] = performance.now();
-        if (Math.abs(ciftTam[0] - ciftTam[1]) < 4000) { ciftTam = [-1e9, 1e9]; ciftTekrar(); }
-        else $("csIpucu").textContent = t("Diğer oyuncu bekleniyor…");
-      }
+      else if (m.tur === "tam") ciftTekrar();      // birinin kollarını kaldırması yeter
     }
     else if (m.tur === "carpi") { cikisGoster(); ciftYolla({ tip: "dur", b: true }); }
   }
