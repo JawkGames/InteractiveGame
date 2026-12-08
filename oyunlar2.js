@@ -85,11 +85,18 @@ export default function oyunlar2Kur(O) {
     }
   }, O.ZEMIN_EN / 8, O.ZEMIN_BOY / 8);
   const karDoku = () => O.dokuYap(512, 512, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f6fbff"); g.addColorStop(1, "#e7f3ff"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "185,214,246" : "255,255,255"},${0.32 + Math.random() * 0.52})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    c.strokeStyle = "rgba(160,196,236,.36)"; c.lineWidth = 3;
-    for (let i = 0; i < 14; i++) { c.beginPath(); const x = Math.random() * w; c.moveTo(x, 0); c.bezierCurveTo(x + 26, h / 3, x - 26, h * 2 / 3, x, h); c.stroke(); }
-  }, O.ZEMIN_EN / 6, O.ZEMIN_BOY / 6);
+    c.fillStyle = "#f2f7fe"; c.fillRect(0, 0, w, h);
+    const leke = (x, y, r, renk) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); g.addColorStop(0, renk); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } };
+    for (let i = 0; i < 26; i++) leke(Math.random() * w, Math.random() * h, 50 + Math.random() * 90, "rgba(196,219,247,.55)");      // tümsek gölgeleri
+    for (let i = 0; i < 22; i++) leke(Math.random() * w, Math.random() * h, 30 + Math.random() * 60, "rgba(255,255,255,.9)");      // güneş alan tepeler
+    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "175,205,240" : "255,255,255"},${0.25 + Math.random() * 0.5})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+    for (let i = 0; i < 160; i++) { c.fillStyle = "rgba(255,255,255,1)"; c.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5); }      // parıltı
+    c.lineWidth = 2.5;
+    for (let i = 0; i < 5; i++) {      // ikili kayak izleri
+      const x = Math.random() * w, e = (Math.random() - 0.5) * 60;
+      for (const d of [-7, 7]) { c.strokeStyle = "rgba(150,186,232,.45)"; c.beginPath(); c.moveTo(x + d, 0); c.bezierCurveTo(x + d + e, h / 3, x + d - e, h * 2 / 3, x + d, h); c.stroke(); }
+    }
+  }, O.ZEMIN_EN / 16, O.ZEMIN_BOY / 16);
 
   // Ortak modeller (zenginleştirilmiş çok katmanlı ağaçlar, doğa ve oyuncak nesneleri)
   const cam = () => birlestir([
@@ -1027,9 +1034,16 @@ export default function oyunlar2Kur(O) {
         const sah = [
           p(yKutu(8.4, 0.28, 4.8, 0.09), 0x7a4ae8, 0, 0.14, 0.3),
           p(yKutu(8.48, 0.07, 4.88, 0.03), R.sari, 0, 0.26, 0.3),
-          p(yKutu(1.1, 0.65, 0.72, 0.08), 0x262038, -3.2, 0.56, 1.85, -0.35, 0.35, 0),
-          p(yKutu(1.1, 0.65, 0.72, 0.08), 0x262038, 3.2, 0.56, 1.85, -0.35, -0.35, 0)
         ];
+        for (const k of [-1, 1]) {      // bize dönük sahne hoparlörleri
+          const hx = k * 3.4, hy = 1.0, hz = 1.95, ry = -k * 0.3, on = 0.37, sx = Math.sin(ry), cx = Math.cos(ry);
+          const yer = (dx, dy) => [hx + dx * cx + on * sx, hy + dy, hz - dx * sx + on * cx];
+          sah.push(p(yKutu(0.95, 1.35, 0.72, 0.09), 0x262038, hx, hy, hz, 0, ry, 0), p(yKutu(0.99, 0.06, 0.76, 0.02), R.sari, hx, hy + 0.66, hz, 0, ry, 0));
+          for (const [dy, r] of [[-0.25, 0.3], [0.38, 0.14]]) {
+            const [x, y, z] = yer(0, dy);
+            sah.push(p(simit(r, 0.035, PI * 2, 24), 0x8b95a8, x, y, z, 0, ry, 0), p(kure(16), 0x3a3550, x, y, z - 0.02 * cx, 0, ry, 0, r * 0.92, r * 0.92, r * 0.35), p(kure(10), 0x5c6475, x, y, z + 0.04 * cx, 0, ry, 0, r * 0.32));
+          }
+        }
         const kaf = [
           p(sil(10), 0, -5.8, 2.7, -3.0, 0, 0, 0, 0.09, 5.4, 0.09),
           p(sil(10), 0, 5.8, 2.7, -3.0, 0, 0, 0, 0.09, 5.4, 0.09),
@@ -1280,7 +1294,7 @@ export default function oyunlar2Kur(O) {
           const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#14a8ff"); g.addColorStop(1, "#0a86f0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
           for (let i = 0; i < 48; i++) { c.strokeStyle = `rgba(170,240,255,${0.25 + Math.random() * 0.3})`; c.lineWidth = 2.5 + Math.random() * 2.5; c.beginPath(); const y = Math.random() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 16) c.lineTo(x, y + Math.sin(x / 24 + i) * 7); c.stroke(); }
         }, 4, 16);
-        const karo = O.dokuYap(256, 256, (c, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? "#ffffff" : "#d9f1ff"; c.fillRect(x * 64, y * 64, 64, 64); } c.strokeStyle = "rgba(110,165,210,.45)"; c.lineWidth = 3; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke(); } }, 30, 60);
+        const karo = O.dokuYap(256, 256, (c, w, h) => { const ton = ["#f3e2c4", "#efdab6", "#f6e8cf", "#ecd6b0"]; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = ton[(x * 3 + y * 5) % 4]; c.fillRect(x * 64, y * 64, 64, 64); for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "255,250,240" : "200,170,130"},.18)`; c.fillRect(x * 64 + Math.random() * 60, y * 64 + Math.random() * 60, 3, 3); } } c.strokeStyle = "rgba(190,160,120,.75)"; c.lineWidth = 3; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke(); } }, 30, 60);
         const zeminK = new THREE.Mesh(new THREE.PlaneGeometry(60, 120), new THREE.MeshStandardMaterial({ map: karo, roughness: 0.6 }));
         zeminK.rotation.x = -PI / 2; zeminK.position.set(0, 0.0, -BOY / 2 + 5); zeminK.receiveShadow = true; grup.add(zeminK);
         // Kenarlar: çizgili şemsiyeler, minderli şezlonglar, hindistan cevizli palmiyeler, can simitleri, flamalar
