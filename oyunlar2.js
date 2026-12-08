@@ -1093,11 +1093,11 @@ export default function oyunlar2Kur(O) {
         yolM = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 50), new THREE.MeshStandardMaterial({ color: 0xe8c99a, roughness: 1 }));
         yolM.rotation.x = -PI / 2; yolM.position.y = 0.015; yolM.receiveShadow = true; grup.add(yolM);
         bitisG = new THREE.Group(); grup.add(bitisG);
-        const l = [p(yKutu(4.6, 0.03, 0.5, 0.01), R.beyaz, 0, 0.03, 0), p(yKutu(3, 0.6, 2.4, 0.1), 0xdba463, 0, 0.3, -4)];
+        const l = [p(yKutu(4.6, 0.03, 0.5, 0.01), R.beyaz, 0, 0.03, 0)];
         for (let i = 0; i < 13; i++) { const a = i / 12 * PI; l.push(p(kure(10), CANLI[i % 8], Math.cos(a) * 2.8, Math.sin(a) * 2.8, 0, 0, 0, 0, 0.36, 0.42, 0.36)); }
         bitisG.add(ag(l));
         lamba = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshStandardMaterial({ color: 0x46d16a, emissive: 0x46d16a, emissiveIntensity: 0.8 }));
-        lamba.position.set(1.8, 3.6, -4); bitisG.add(lamba, ag([p(sil(8), R.gri, 1.8, 1.8, -4, 0, 0, 0, 0.06, 3.4, 0.06)]));
+        lamba.position.set(3.8, 3.6, -4); bitisG.add(lamba, ag([p(sil(8), R.gri, 3.8, 1.8, -4, 0, 0, 0, 0.06, 3.4, 0.06)]));      // robot büyüdüğü için yana
         DEK.agac = agac(); DEK.cam = cam();
         DEK.cali = birlestir([p(kure(10), 0x4cc06a, 0, 0.45, 0, 0, 0, 0, 0.7, 0.55, 0.6), p(kure(10), 0x5fd07c, 0.5, 0.4, 0.2, 0, 0, 0, 0.5, 0.45, 0.5), p(kure(6), R.kirmizi, 0.3, 0.8, 0.4, 0, 0, 0, 0.08)]);
         for (let i = 0; i < 3; i++) { const cl = [p(kure(8), 0x46a14f, 0, 0.1, 0, 0, 0, 0, 0.8, 0.12, 0.5)]; for (let k = 0; k < 7; k++) cl.push(p(sil(4), 0x3a9d5a, (k - 3) * 0.2, 0.25, (k % 2) * 0.2 - 0.1, 0, 0, 0, 0.02, 0.4, 0.02), p(kure(6), [R.pembe, R.sari, R.mor][i], (k - 3) * 0.2, 0.47, (k % 2) * 0.2 - 0.1, 0, 0, 0, 0.1)); DEK["cicek" + i] = birlestir(cl); }
@@ -1110,7 +1110,7 @@ export default function oyunlar2Kur(O) {
         ks = iki ? O.oyuncular() : [O.karakter()]; n = ks.length;
         ks.forEach((k, i) => O.karakterTak(k, grup, iki ? (i ? 1.1 : -1.1) : 0, 0, 0, 1, 0));
         bekci = O.robot();      // dev kötü robot (eski boyun 2 katı)
-        O.karakterTak(bekci, bitisG, 0, 0.6, -4, 5, 0);
+        O.karakterTak(bekci, bitisG, 0, 0, -4, 6.5, 0);
         enerji = [0, 0]; yakalandiT = [0, 0]; oncekiV = [null, null]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
         seviyeKur(); isikDegis("yesil");
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }
