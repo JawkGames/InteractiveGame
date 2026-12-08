@@ -886,10 +886,12 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function yuzme(iki = false) {
     const BOY = 50, AD = ["Ponçik", "Zıpır"];
-    let grup, su, suDk, ordek, rakipler, yuzucu, sure, bitti_;
+    const BLOK_Y = 1.0, BLOK_Z = 1.15, GIRIS = 2.5, ATLA_SN = 0.85;      // çıkış bloğu yüksekliği/yeri, suya girilen mesafe (m), atlayış süresi
+    let grup, su, suDk, ordek, rakipler, yuzucu, sure, bitti_, atlaT, sicradi;
     const Dr = O.yeniDurus(), D2 = O.yeniDurus();
     const yeniY = (k, x, Dd) => ({ k, x, Dd, z: 0, v: 0, faz: 0, hamle: 1, sonKol: "", sonKulacT: 0, ust: { sol: false, sag: false } });
     function kulac(y, kol) {
+      if (atlaT < 1) return;      // bloktayken / havadayken kulaç sayılmaz
       const simdi = performance.now(), ayni = kol === y.sonKol && simdi - y.sonKulacT < 900;
       y.v = Math.min(y.v + (ayni ? 0.5 : 1.25), Z().kolay ? 4.6 : 5.6); y.sonKol = kol; y.sonKulacT = simdi; y.hamle = kol === "sol" ? 1 : -1; y.faz = 0;
       O.parAt(y.x + (kol === "sol" ? -0.5 : 0.5), 0.25, -y.z - 0.8, 6, 0xffffff, 3, 0.1); O.cal("kulac", 0.7, 0.92 + Math.random() * 0.16);
@@ -899,11 +901,32 @@ export default function oyunlar2Kur(O) {
       Dd.lKolX = faz * (el > 0 ? 1 : 0.5) + PI * (el > 0 ? 0 : 1); Dd.rKolX = faz * (el < 0 ? 1 : 0.5) + PI * (el < 0 ? 0 : 1);
       Dd.lUst = Math.sin(O.zaman() * 10) * 0.3; Dd.rUst = -Math.sin(O.zaman() * 10) * 0.3; Dd.basY = Math.sin(faz) * 0.3;
     }
+    // Havuz yarışı başlangıcı: atlaT < 0 blokta hazır duruş, 0..1 blok → suya dalış, 1 = yüzüyor
+    const yumusak = t => t * t * (3 - 2 * t);
+    function atlayisYerlestir(k, Dd, x, t) {
+      O.durusSifir(Dd);
+      if (t < 0) {      // hazır ol: öne eğik, kollar geride
+        Dd.govdeX = -0.55; Dd.lKolX = Dd.rKolX = -0.8; Dd.basX = 0.25;
+        k.kok.position.set(x, BLOK_Y, BLOK_Z); k.kok.rotation.x = 0; return;
+      }
+      const u = yumusak(Math.min(1, t / 0.55));      // kollar başın üstüne, gövde öne yatar
+      Dd.lKolX = Dd.rKolX = -0.8 + u * 3.7; Dd.govdeX = -0.55 * (1 - u);
+      const z = BLOK_Z + (-GIRIS - BLOK_Z) * t, y = BLOK_Y + (0.25 - BLOK_Y) * t + Math.sin(PI * t) * 1.1;
+      k.kok.position.set(x, y, z);
+      k.kok.rotation.x = t < 0.75 ? -yumusak(t / 0.75) * (PI / 2 + 0.35) : -(PI / 2 + 0.35) + yumusak((t - 0.75) / 0.25) * 0.45;      // baş öne dalar, suda düzelir
+    }
     function sahne_(dt) {
-      for (const y of yuzucu) { y.faz += dt * 7; yuzucuDurus(y.Dd, y.faz, y.hamle); y.k.kok.position.set(y.x, 0.25 + Math.sin(O.zaman() * 6 + y.x) * 0.03, -y.z); if (y.Dd !== D) O.durusUygula(y.k, y.Dd); }
+      if (atlaT < 1) {
+        for (const y of yuzucu) { atlayisYerlestir(y.k, y.Dd, y.x, atlaT); if (y.Dd !== D) O.durusUygula(y.k, y.Dd); }
+        for (const r of rakipler) { if (r.k) { atlayisYerlestir(r.k, Dr, r.x, atlaT); O.durusUygula(r.k, Dr); } else r.m.position.set(r.x, 0.15 + Math.sin(O.zaman() * 5 + r.faz) * 0.05, -r.z); }
+        suDk.offset.y = (suDk.offset.y + dt * 0.05) % 1;
+        if (iki) { O.hPoz.set(0, 7, 8.5); O.hBak.set(0, 0.5, -5); } else { O.hPoz.set(6.5, 5.5, 7); O.hBak.set(0, 0.5, -5); }
+        return;
+      }
+      for (const y of yuzucu) { y.faz += dt * 7; yuzucuDurus(y.Dd, y.faz, y.hamle); y.k.kok.position.set(y.x, 0.25 + Math.sin(O.zaman() * 6 + y.x) * 0.03, -y.z); y.k.kok.rotation.x = -PI / 2 + 0.1; if (y.Dd !== D) O.durusUygula(y.k, y.Dd); }
       for (const r of rakipler) {
         r.m.position.z = -r.z;
-        if (r.k) { yuzucuDurus(Dr, O.zaman() * 6 + r.faz, Math.sin(O.zaman() * 3 + r.faz) > 0 ? 1 : -1); O.durusUygula(r.k, Dr); }
+        if (r.k) { r.k.kok.position.set(r.x, 0.25, -r.z); r.k.kok.rotation.x = -PI / 2 + 0.1; yuzucuDurus(Dr, O.zaman() * 6 + r.faz, Math.sin(O.zaman() * 3 + r.faz) > 0 ? 1 : -1); O.durusUygula(r.k, Dr); }
         else r.m.position.y = 0.15 + Math.sin(O.zaman() * 5 + r.faz) * 0.05;
       }
       suDk.offset.y = (suDk.offset.y + dt * 0.05) % 1;
@@ -941,6 +964,7 @@ export default function oyunlar2Kur(O) {
           p(yKutu(14, 0.2, 0.4, 0.05), R.kirmizi, 0, 0.26, -BOY), p(yKutu(14, 0.6, 1.2, 0.1), R.beyaz, 0, 0.3, 1.2)];
         for (const lx of [-1.75, 1.75]) for (let i = 0; i < 45; i++) l.push(p(kure(6), i % 2 ? R.kirmizi : R.beyaz, lx, 0.24, 2 - i * 1.2, 0, 0, 0, 0.13));
         for (const lx of [-5.25, 5.25]) for (let i = 0; i < 45; i++) l.push(p(kure(6), i % 2 ? R.sari : R.beyaz, lx, 0.24, 2 - i * 1.2, 0, 0, 0, 0.13));
+        for (const bx of [-3.5, 0, 3.5]) l.push(p(yKutu(1.3, BLOK_Y, 0.9, 0.08), R.beyaz, bx, BLOK_Y / 2, BLOK_Z), p(yKutu(1.32, 0.08, 0.92, 0.03), R.mavi, bx, BLOK_Y - 0.03, BLOK_Z));      // çıkış blokları
         grup.add(ag(l, false));
         ordek = ag([p(kure(14), 0xffd60a, 0, 0.3, 0, 0, 0, 0, 0.55, 0.45, 0.7), p(kure(14), 0xffd60a, 0, 0.75, -0.4, 0, 0, 0, 0.35), p(koni(8), R.turuncu, 0, 0.72, -0.78, -PI / 2, 0, 0, 0.14, 0.26, 0.07), p(kure(6), R.siyah, -0.14, 0.86, -0.66, 0, 0, 0, 0.05), p(kure(6), R.siyah, 0.14, 0.86, -0.66, 0, 0, 0, 0.05)]);
         grup.add(ordek);
@@ -956,17 +980,27 @@ export default function oyunlar2Kur(O) {
           const k = O.karakter(); O.karakterTak(k, grup, 0, 0.25, 0, 1, 0); k.kok.rotation.x = -PI / 2 + 0.1;
           const d = O.diger(); O.karakterTak(d, grup, -3.5, 0.25, 0, 1, 0); d.kok.rotation.x = -PI / 2 + 0.1;
           ordek.visible = true; ordek.position.set(3.5, 0.15, 0); yuzucu = [yeniY(k, 0, D)];
-          rakipler = [{ m: d.kok, k: d, z: 0, v: taban * (0.95 + Math.random() * 0.1), faz: 1 }, { m: ordek, k: null, z: 0, v: taban * (0.9 + Math.random() * 0.1), faz: 2 }];
+          rakipler = [{ m: d.kok, k: d, x: -3.5, z: GIRIS, v: taban * (0.95 + Math.random() * 0.1), faz: 1 }, { m: ordek, k: null, x: 3.5, z: GIRIS, v: taban * (0.9 + Math.random() * 0.1), faz: 2 }];
           O.solYaz("0 m"); O.sagYaz("🏁 " + BOY + " m");
         }
-        sure = 0; bitti_ = false;
+        for (const y of yuzucu) y.z = GIRIS;
+        sure = 0; bitti_ = false; atlaT = -1; sicradi = false;
         O.fov(55); sahne_(0.001);
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
-        if (sure === 0) O.cal("suyaAtla", 0.8);
         sure += dt;
+        if (atlaT < 1) {      // düdük → bloktan suya atlayış
+          if (atlaT < 0) { atlaT = 0; O.cal("dudukKisa", 0.7); O.cal("suyaAtla", 0.8); }
+          atlaT = Math.min(1, atlaT + dt / ATLA_SN);
+          if (!sicradi && atlaT > 0.8) {
+            sicradi = true; O.sarsinti(0.1);
+            for (const y of yuzucu) O.parAt(y.x, 0.3, -GIRIS, 22, 0xffffff, 6, 0.14);
+            for (const r of rakipler) if (r.k) O.parAt(r.x, 0.3, -GIRIS, 22, 0xffffff, 6, 0.14);
+          }
+          sahne_(dt); return 0;
+        }
         for (const y of yuzucu) { y.v *= Math.exp(-dt * 0.55); y.z += y.v * dt; }
         for (const r of rakipler) { r.z += r.v * (1 + Math.sin(sure * 0.7 + r.faz) * 0.12) * dt; }
         if (!bitti_ && iki && yuzucu.some(y => y.z >= BOY)) {
@@ -995,7 +1029,7 @@ export default function oyunlar2Kur(O) {
         const isle = (y, H) => { for (const [ad, w] of [["sol", H.sol], ["sag", H.sag]]) { if (w.g < 0.35) continue; if (w.y < H.by - H.tgovde * 0.15) y.ust[ad] = true; else if (y.ust[ad] && w.y > w.sy) { y.ust[ad] = false; kulac(y, ad); } } };
         if (iki) O.ikiP().forEach((H, i) => { if (H.var) isle(yuzucu[i], H); }); else isle(yuzucu[0], P);
       },
-      onizle() { this.ac(); if (iki) { yuzucu[0].z = 14; yuzucu[1].z = 11; } else { yuzucu[0].z = 14; rakipler[0].z = 12; rakipler[1].z = 15.5; } yuzucu.forEach(y => { y.faz = 1.2; }); sahne_(0.001); }
+      onizle() { this.ac(); atlaT = 1; if (iki) { yuzucu[0].z = 14; yuzucu[1].z = 11; } else { yuzucu[0].z = 14; rakipler[0].z = 12; rakipler[1].z = 15.5; } yuzucu.forEach(y => { y.faz = 1.2; }); sahne_(0.001); }
     };
   }
 
