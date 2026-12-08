@@ -65,5 +65,5 @@ export default [
 /*310*/ "Tends la main et frappe l'objet", "L'objet se brise", "Ne touche pas les bombes !", "Ce jeu est verrouillé", "🎬 Regarde une pub, débloque 24 h", "⭐ Débloquer tous les jeux", "Débloqué pour toujours, les pubs disparaissent aussi",
 "Restaurer l'achat", "Fermer", "La pub n'a pas pu se charger, réessaie dans un instant",
 /*320*/ "La pub a été fermée trop tôt", "Les achats ne fonctionnent que dans la version Play Store", "Merci ! Tous les jeux sont débloqués", "Aucun achat trouvé", "L'achat n'a pas pu être terminé", "Patiente…", "Main droite en haut", "h", "Musique", "Quitter l'application ?",
-/*330*/ "Touche un jeu pour commencer !", "Quelle est ton année de naissance ?", "Choisis ton année de naissance pour que le jeu te soit adapté.", "Tu es trop haut ! Descends", "Tu as volé trop haut !"
+/*330*/ "Touche un jeu pour commencer !", "Quelle est ton année de naissance ?", "Choisis ton année de naissance pour que le jeu te soit adapté.", "Tu es trop haut ! Descends", "Tu as volé trop haut !", "Cours sur place ! Si tu t'arrêtes, le dinosaure t'attrape. Pas à gauche/droite, saute, baisse-toi"
 ];

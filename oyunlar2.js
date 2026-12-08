@@ -1396,7 +1396,7 @@ export default function oyunlar2Kur(O) {
   function kosuIkili() {
     const BITIS = 120, AD = ["Ponçik", "Zıpır"];
     let grup, bitisG, ks, d = [0, 0], e = [0, 0], dRef, sure, kutlaT, kazanan;
-    const D2 = O.yeniDurus(), onc = [null, null];
+    const D2 = O.yeniDurus(), en = [{ onc: null, e: 0 }, { onc: null, e: 0 }];
     function kos(k, Dx, en, faz, z, x, kazandi, kaybetti) {
       const kosu = Math.min(1, en / 3);
       k.kok.position.set(x, kazandi ? Math.abs(Math.sin(kutlaT * 9)) * 0.6 : 0, z);
@@ -1411,13 +1411,10 @@ export default function oyunlar2Kur(O) {
       kos(ks[0], D, e[0], f, z0, -1.1, kazanan === 0, kazanan === 1); kos(ks[1], D2, e[1], f + 1.3, z1, 1.1, kazanan === 1, kazanan === 0); O.durusUygula(ks[1], D2);
       const zOn = Math.min(z0, z1), zArka = Math.max(z0, z1), ara = zArka - zOn;
       O.hPoz.set(0, 3.4 + ara * 0.35, zArka + 6.5 + ara * 0.3); O.hBak.set(0, 1.2, zOn - 8);
+      O.ikiTakip({ x: -1.1, z: z0 }, { x: 1.1, z: z1 }, { y: 3.2, geri: 5.5, ileri: 8 });      // açılınca ekran ikiye bölünür
       bitisG.position.z = -(BITIS - dRef);
     }
-    function enerjiOlc(i, H, dt) {
-      const v = [H.sol.x, H.sol.y, H.sag.x, H.sag.y, H.dizSol.x, H.dizSol.y, H.dizSag.x, H.dizSag.y], o = onc[i]; onc[i] = v;
-      if (!o || dt <= 0) return; let t = 0; for (let k = 0; k < v.length; k++) t += Math.abs(v[k] - o[k]);
-      e[i] += (t / Math.max(dt, 0.02) / H.tgen / 3 - e[i]) * 0.35;
-    }
+    function enerjiOlc(i, H, dt) { en[i].e = e[i]; e[i] = O.hareketEnerji(en[i], H, dt); }      // ortak hareket enerjisi
     return {
       id: "kosu2", esi: "kosu", ad: "Oyuncak Koşusu", ikiKisi: true, elSerbest: true, elGerek: false, ipucu: "İkiniz de yerinde koşun: hızlı koşan öne geçer!",
       ogretici: [
@@ -1433,7 +1430,7 @@ export default function oyunlar2Kur(O) {
       ac() {
         grup.visible = true; O.kosuYol(true); O.zeminHarita(null);
         ks = O.oyuncular(); O.karakterTak(ks[0], grup, -1.1, 0, 0, 1, 0); O.karakterTak(ks[1], grup, 1.1, 0, 0, 1, 0);
-        d = [0, 0]; e = [0, 0]; dRef = 0; sure = 0; kutlaT = 0; kazanan = -1; onc[0] = onc[1] = null;
+        d = [0, 0]; e = [0, 0]; dRef = 0; sure = 0; kutlaT = 0; kazanan = -1; en.forEach(x => { x.onc = null; x.e = 0; });
         O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); O.fov(60); sahne_();
       },
       kapat() { grup.visible = false; O.kosuYol(false); },
@@ -1456,7 +1453,7 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === "a" || k === "A") e[0] = Math.min(4, e[0] + 0.9); if (k === "l" || k === "L" || k === "ArrowRight") e[1] = Math.min(4, e[1] + 0.9); },
       dokun(x) { if (x < 0.5) e[0] = Math.min(4, e[0] + 0.9); else e[1] = Math.min(4, e[1] + 0.9); },
-      poz(P, dt) { O.ikiP().forEach((H, i) => { if (H.var) enerjiOlc(i, H, dt); else onc[i] = null; }); },
+      poz(P, dt) { O.ikiP().forEach((H, i) => { if (H.var) enerjiOlc(i, H, dt); else en[i].onc = null; }); },
       onizle() { this.ac(); d = [26, 21]; dRef = 23.5; e = [3, 2.6]; sahne_(); }
     };
   }
