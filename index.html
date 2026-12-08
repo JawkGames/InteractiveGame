@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.51";
+const SURUM = "5.52";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2660,7 +2660,7 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   // Yeni hareket için iki kol da gerçekten aşağı inmeli (yarı kalkık kol tekrar tetiklemez)
   if (anaJ.asagi) { jest.indiT += dt; if (jest.indiT > 0.15) jest.serbest = true; } else jest.indiT = 0;
   jest.carpiT = capraz ? (jest.carpiT || 0) + dt : 0;
-  if (jest.carpiT > 0.4 && durum !== "menu" && !cikisAcik() && !ogAcik()) {
+  if (jest.carpiT > 0.5 && durum !== "menu" && !cikisAcik() && !ogAcik()) {
     jest.carpiT = 0; jest.serbest = true; jest.tacT = jest.tamT = 0;
     if (DIS) parent.postMessage({ tip: "jest", tur: "carpi" }, "*");
     else if (durum === "bitti") { if (bittiSure > 1.0) menuGoster(); }      // oyun sonu: çarpı = ana menü
