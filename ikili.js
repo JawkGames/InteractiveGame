@@ -70,10 +70,10 @@ export default function yarisIkili(O, c) {
         if (s.havada) { s.vy -= 22 * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.havada = false; } }
       });
       if (Math.abs(pl[0].x - pl[1].x) < 1.5 && Math.abs(pl[0].z - pl[1].z) < 2.2) { const it = pl[0].x < pl[1].x ? -1 : 1; pl[0].x += it * dt * 3; pl[1].x -= it * dt * 3; }      // birbirinin içinden geçmesinler
-      dRef = (pl[0].d + pl[1].d) / 2; const adim = dRef - eski;
+      dRef = Math.min(pl[0].d, pl[1].d); const adim = dRef - eski;      // dünya geride kalana göre: geride kalanın altındaki yol hiç bitmez
       if (c.dongu) O.sesDongu(c.dongu, 0.45, 0.85 + 0.45 * sinirla((taban - c.hiz0) / (c.hiz1 - c.hiz0), 0, 1));
       pl.forEach(s => { s.z = -(s.d - dRef); });
-      if (dRef >= sonraki && dRef < c.bitis - 60) { c.dalga(-94, ekle); sonraki = dRef + taban * (2.0 - zor * 0.7) / zr.yogun; }
+      if (dRef >= sonraki && dRef < c.bitis - 60) { c.dalga(-94 - Math.abs(pl[0].d - pl[1].d), ekle); sonraki = dRef + taban * (2.0 - zor * 0.7) / zr.yogun; }
       for (let i = trafik.length - 1; i >= 0; i--) {
         const t = trafik[i]; t.z += adim - t.hiz * dt; t.ag.position.z = t.z;
         pl.forEach((s, j) => {
@@ -94,6 +94,7 @@ export default function yarisIkili(O, c) {
         if (al_ || e.z > 12) { l[i] = l[l.length - 1]; l.pop(); }
       }
       c.kaydir && c.kaydir(adim);
+      if (c.iz) { pl.forEach(s => { s.izMes = (s.izMes || 0) + s.v * dt; if (!s.havada && s.izMes > 0.4) { s.izMes = 0; for (const k of [-0.17, 0.17]) c.iz.birak(s.x + k, s.z + 0.55, -s.yon * 0.3); } }); c.iz.kaydir(adim); }      // kayak izleri
       O.solYaz(AD[0] + " " + Math.floor(pl[0].d) + " m"); O.sagYaz(AD[1] + " " + Math.floor(pl[1].d) + " m");
       const bit = pl.findIndex(s => s.d >= c.bitis);
       if (bit >= 0) { bitti = true; kutlaT = 0; kazanan = pl[0].d >= pl[1].d ? 0 : 1; O.cal("kazan"); O.parAt(0, 2, -(c.bitis - dRef), 40, 0xffe066, 8, 0.15); O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!")); }

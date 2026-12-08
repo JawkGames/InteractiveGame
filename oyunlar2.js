@@ -91,11 +91,6 @@ export default function oyunlar2Kur(O) {
     for (let i = 0; i < 22; i++) leke(Math.random() * w, Math.random() * h, 30 + Math.random() * 60, "rgba(255,255,255,.9)");      // güneş alan tepeler
     for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "175,205,240" : "255,255,255"},${0.25 + Math.random() * 0.5})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
     for (let i = 0; i < 160; i++) { c.fillStyle = "rgba(255,255,255,1)"; c.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5); }      // parıltı
-    c.lineWidth = 2.5;
-    for (let i = 0; i < 5; i++) {      // ikili kayak izleri
-      const x = Math.random() * w, e = (Math.random() - 0.5) * 60;
-      for (const d of [-7, 7]) { c.strokeStyle = "rgba(150,186,232,.45)"; c.beginPath(); c.moveTo(x + d, 0); c.bezierCurveTo(x + d + e, h / 3, x + d - e, h * 2 / 3, x + d, h); c.stroke(); }
-    }
   }, O.ZEMIN_EN / 16, O.ZEMIN_BOY / 16);
 
   // Ortak modeller (zenginleştirilmiş çok katmanlı ağaçlar, doğa ve oyuncak nesneleri)
@@ -1108,6 +1103,7 @@ export default function oyunlar2Kur(O) {
   //  6. KAYAK — sağa sola yatarak kay, çömel = hızlan, zıpla = tümsekten uç; ağaçlardan kaç, bayraklardan geç
   // ===================================================================================================
   function kayak() {
+    let kIz, izMes = 0;
     let grup, karT, susListe, kayaklar, sopa = [], nesneler = [], x, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, bayrak, sonraki, py, vy, havada, comel, hedefComel;
     const zip = { hazir: true, bekle: 0 };
     const havuz = {}, GEO = {};
@@ -1158,7 +1154,7 @@ export default function oyunlar2Kur(O) {
           p(yKutu(0.14, 0.14, 1.34, 0.03), R.kirmizi, -1.0, 0.48, 0, -0.35, 0, 0), p(yKutu(0.14, 0.14, 1.34, 0.03), R.kirmizi, 1.0, 0.48, 0, -0.35, 0, 0),
           p(koni(3), R.sari, 0, 0.52, -0.1, -PI / 2 - 0.35, 0, 0, 0.34, 0.52, 0.04)
         ]);
-        susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)];
+        susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; kIz = O.izYap(grup);
         kayaklar = ag([
           ...[-0.17, 0.17].flatMap(sx => [
             p(yKutu(0.17, 0.055, 1.54, 0.022), R.kirmizi, sx, 0.03, -0.1),
@@ -1175,7 +1171,7 @@ export default function oyunlar2Kur(O) {
         for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(sopaGeo, mPlastik); m.castShadow = true; sopa.push(m); }
       },
       ac() {
-        grup.visible = true; O.zeminHarita(karT, 0.9); O.susGoster(true, susListe);
+        grup.visible = true; O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); kIz.sifirla(); izMes = 0;
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0;
         const k = O.karakter(); O.karakterTak(k, grup, 0, 0, 0, 1, 0);
         k.kok.add(kayaklar); k.solDirsek.add(sopa[0]); k.sagDirsek.add(sopa[1]); sopa.forEach(s => { s.position.set(0, -0.27, 0); s.rotation.set(0.5, 0, 0); });
@@ -1183,7 +1179,7 @@ export default function oyunlar2Kur(O) {
         dalga(-50); dalga(-80);
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(60); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); O.susGoster(false); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; kayaklar.removeFromParent(); sopa.forEach(s => s.removeFromParent()); },
+      kapat() { grup.visible = false; O.zeminHarita(null); O.susGoster(false); O.karliUfuk(false); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; kayaklar.removeFromParent(); sopa.forEach(s => s.removeFromParent()); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         const zr = Z(); sure += dt; const zor = Math.min(1, sure * zr.rampa / 420);
@@ -1196,7 +1192,7 @@ export default function oyunlar2Kur(O) {
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
         if (dokunulmaz > 0) dokunulmaz -= dt;
-        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); karT.offset.y = (karT.offset.y + adim / 6) % 1;
+        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); O.zeminKaydir(adim); kIz.kaydir(adim); izMes += adim; if (!havada && izMes > 0.4) { izMes = 0; for (const k of [-0.17, 0.17]) kIz.birak(x + k, 0.55, -yon * 0.3); }
         if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.0 - zor * 0.8) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
           const n = nesneler[i]; n.z += adim; n.m.position.z = n.z;
@@ -1708,20 +1704,20 @@ export default function oyunlar2Kur(O) {
     function sahne_(dt) {
       sandal.position.set(x, 0.1 + Math.sin(O.zaman() * 3) * 0.03, 0); sandal.rotation.set(0, -baslik, Math.sin(O.zaman() * 2) * 0.03);
       if (iki) {      // iki oyuncak yan yana oturur: solda Ponçik sol küreği, sağda Zıpır sağ küreği çeker
-        ks.forEach((k, i) => { const ox = i ? 0.42 : -0.42, oz = 0.35; k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.12, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
+        ks.forEach((k, i) => { const ox = i ? 0.42 : -0.42, oz = 0.6; k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.12, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
         [["sol", D], ["sag", D2]].forEach(([t, Dd]) => {
           if (kurekT[t] > 0) kurekT[t] -= dt;
           const f = Math.max(0, kurekT[t]) / 0.55, faz = Math.sin(f * PI), yon = t === "sol" ? -1 : 1;
           kurekler[t].rotation.set(0, yon * (0.5 - faz * 1.0), yon * (0.12 + faz * 0.22));
-          O.durusSifir(Dd); Dd.lUst = Dd.rUst = 1.45; Dd.lAlt = Dd.rAlt = -1.3; Dd.kalcaY = -0.32;
+          O.durusSifir(Dd); Dd.lUst = Dd.rUst = 1.5; Dd.lAlt = Dd.rAlt = -0.12; Dd.kalcaY = -0.7;      // tabana oturmuş, bacaklar öne uzanmış
           Dd.lKolX = Dd.rKolX = 1.0 + faz * 0.6; Dd.lDirX = Dd.rDirX = 0.5 - faz * 0.4; Dd.lKolZ = yon * 0.35 - 0.2; Dd.rKolZ = yon * 0.35 + 0.2; Dd.govdeX = -0.15 - faz * 0.3; Dd.govdeY = yon * 0.25;
         });
         O.durusUygula(ks[1], D2);
         O.hPoz.set(x * 0.7, 5.0, 9.0); O.hBak.set(x * 0.7, 0.4, -8);
         return;
       }
-      const k = O.karakter(); k.kok.position.set(x, 0.05, 0.25); k.kok.rotation.set(0, -baslik, 0);
-      O.durusSifir(D); D.lUst = D.rUst = 1.45; D.lAlt = D.rAlt = -1.3; D.kalcaY = -0.32;
+      const k = O.karakter(); k.kok.position.set(x, 0.05, 0.55); k.kok.rotation.set(0, -baslik, 0);
+      O.durusSifir(D); D.lUst = D.rUst = 1.5; D.lAlt = D.rAlt = -0.12; D.kalcaY = -0.7;      // tabana oturmuş, bacaklar öne uzanmış
       for (const t of ["sol", "sag"]) {
         if (kurekT[t] > 0) kurekT[t] -= dt;
         const f = Math.max(0, kurekT[t]) / 0.55, faz = Math.sin(f * PI), yon = t === "sol" ? -1 : 1;
@@ -1759,17 +1755,21 @@ export default function oyunlar2Kur(O) {
         ]);
         // Detaylı iki kürekli oyuncak sandal: parlak mavi-kırmızı gövde, çıtalı ahşap oturaklar, pirinç ıskarmozlar, pruva feneri
         sandal = new THREE.Group();
+        // Açık tekne: dışı parlak mavi boyalı kabuk, içi ahşap kaplama ve döşeme tahtaları (içi su dolu gibi görünmez)
+        const kabuk = (k, dy) => new THREE.LatheGeometry([[0.001, -0.16], [0.5, -0.15], [0.78, -0.06], [0.92, 0.1], [0.98, 0.28], [0.99, 0.38]].map(a => new THREE.Vector2(a[0] * k, a[1] + dy)), 32);
+        const mGovde = mBoya.clone(); mGovde.side = THREE.DoubleSide;
+        const mIc = mPlastik.clone(); mIc.side = THREE.DoubleSide;
         sandal.add(ag([
-          p(kure(20), 0x2c7cf5, 0, 0.04, 0, 0, 0, 0, 0.98, 0.44, 2.06),
-          p(simit(0.94, 0.055, PI * 2, 30), R.kirmizi, 0, 0.19, 0, PI / 2, 0, 0, 1, 2.1, 1),
-          p(simit(0.92, 0.075, PI * 2, 30), R.beyaz, 0, 0.34, 0, PI / 2, 0, 0, 1, 2.14, 1)
-        ], true, mBoya));
+          p(kabuk(1, 0), 0x2c7cf5, 0, 0, 0, 0, 0, 0, 1, 1, 2.1),
+          p(simit(0.95, 0.045, PI * 2, 32), R.kirmizi, 0, 0.2, 0, PI / 2, 0, 0, 1, 2.1, 1),
+          p(simit(0.99, 0.07, PI * 2, 32), R.beyaz, 0, 0.39, 0, PI / 2, 0, 0, 1, 2.1, 1)
+        ], true, mGovde));
+        sandal.add(ag([p(kabuk(0.93, 0.045), 0xb07a48, 0, 0, 0, 0, 0, 0, 1, 1, 2.1)], false, mIc));
         sandal.add(ag([
-          p(kure(16), 0x8a5a33, 0, 0.21, 0, 0, 0, 0, 0.82, 0.25, 1.78),
-          p(yKutu(1.52, 0.09, 0.38, 0.03), R.ahsap, 0, 0.41, 0.22),
-          p(yKutu(1.22, 0.09, 0.32, 0.03), R.ahsap, 0, 0.39, 1.18),
-          p(yKutu(1.06, 0.08, 0.32, 0.03), R.ahsap, 0, 0.38, -1.02),
-          p(kure(10), R.kirmizi, 0, 0.34, -2.02, 0, 0, 0, 0.15)
+          ...[-0.32, 0, 0.32].map(dx => p(yKutu(0.27, 0.035, dx ? 2.4 : 2.9, 0.012), dx ? 0xd8a66a : 0xc9955a, dx, -0.08, 0)),      // döşeme tahtaları
+          p(yKutu(1.3, 0.08, 0.34, 0.03), R.ahsap, 0, 0.33, 1.3),      // arka oturak
+          p(yKutu(1.2, 0.08, 0.3, 0.03), R.ahsap, 0, 0.31, -1.35),
+          p(kure(10), R.kirmizi, 0, 0.44, -2.06, 0, 0, 0, 0.13)
         ]));
         sandal.add(ag([
           p(sil(10), 0, -0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055), p(sil(10), 0, 0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055),
@@ -1926,7 +1926,7 @@ export default function oyunlar2Kur(O) {
         if (!O.kameraKontrol()) { e = e.map(x => x * Math.exp(-dt * 2.5)); }
         else { if (!L.var) e[0] *= Math.exp(-dt * 3); if (!Rr.var) e[1] *= Math.exp(-dt * 3); }
         const eski = dRef;
-        d[0] += Math.min(1, e[0] / 3) * 7 * dt; d[1] += Math.min(1, e[1] / 3) * 7 * dt; dRef = (d[0] + d[1]) / 2;
+        d[0] += Math.min(1, e[0] / 3) * 7 * dt; d[1] += Math.min(1, e[1] / 3) * 7 * dt; dRef = Math.min(d[0], d[1]);      // dünya geride kalana göre: yol geride bitmez
         O.solYaz(AD[0] + " " + Math.floor(d[0]) + " m"); O.sagYaz(AD[1] + " " + Math.floor(d[1]) + " m");
         if (d[0] >= BITIS || d[1] >= BITIS) {
           kazanan = d[0] >= d[1] ? 0 : 1; O.cal("kazan"); O.parAt(0, 2, -(BITIS - dRef), 40, 0xffe066, 8, 0.15); O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!"));
@@ -1973,10 +1973,10 @@ export default function oyunlar2Kur(O) {
     return yarisIkili(O, {
       id: "kayak2", esi: "kayak", ad: "Kayak", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, donusYum: 6, kamY: 6.5, kamZ: 9, geo, zipla: true, dongu: "ruzgar", kaza: "kayakCarp",
       ipucu: "İkiniz de sağa sola yatarak kayın, engellerden birlikte kaçın",
-      kur() { karT = karDoku(); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; },
-      ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); },
-      kapat() { O.zeminHarita(null); O.susGoster(false); },
-      kaydir(adim) { karT.offset.y = (karT.offset.y + adim / 6) % 1; },
+      kur(g) { karT = karDoku(); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; this.iz = O.izYap(g); },
+      ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); this.iz.sifirla(); },
+      kapat() { O.zeminHarita(null); O.susGoster(false); O.karliUfuk(false); },
+      kaydir(adim) { O.zeminKaydir(adim); },
       aracYap(g, i) { const m = new THREE.Mesh(kayakGeo(i ? R.mavi : R.pembe), mPlastik); m.castShadow = true; g.add(m); g.userData.kayak = m; },
       karakterBagla(a, k) { O.karakterTak(k, a, 0, 0, 0, 1, 0); },
       aracDurus(a, s) { a.position.y = s.py; a.rotation.set(0, -s.yon * 0.35, -s.yon * 0.35); },

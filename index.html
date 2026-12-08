@@ -35,9 +35,9 @@
   #geriSay span.vur { animation: gsVur .9s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes gsVur { 0% { transform: scale(2.2); opacity: 0; } 25% { transform: scale(.92); opacity: 1; } 40% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.8); opacity: 0; } }
   #durum { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); max-width: 86vw; padding: 8px 18px;
-    border-radius: 999px; background: rgba(60,36,90,.6); color: #fff; font-weight: 800; font-size: 18px;
+    border-radius: 999px; background: rgba(60,36,90,.6); color: #fff; font-weight: 800; font-size: 26px;
     text-align: center; pointer-events: none; display: none; }
-  #durum.buyuk { font-size: 44px; padding: 10px 34px; top: 52px; }
+  #durum.buyuk { font-size: 54px; padding: 10px 38px; top: 52px; }
   #panel { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(94vw, 520px);
     max-height: 46vh; overflow: auto; box-sizing: border-box; padding: 8px 16px 10px; border-radius: 20px; text-align: center;
     background: rgba(255,255,255,.93); color: #4a2a6b; box-shadow: 0 10px 0 rgba(74,42,107,.14); z-index: 10; }
@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.39";
+const SURUM = "5.40";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1076,7 +1076,7 @@ const BACAK_GEO = sandalyeBacakGeo();
 
 // Ufuk: uzak tepeler, karlı dağ silüetleri, katmanlı bulutlar ve güneş. Kamerayla birlikte kayar, sis bunları örtmez.
 const ufuk = new THREE.Group(); sahne.add(ufuk);
-let bulutlar;
+let bulutlar, karUfuk; const karTepe = [];
 {
   const uzakZemin = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: SIS_RENK, fog: false }));
   uzakZemin.rotation.x = -PI / 2; uzakZemin.position.y = -0.06; ufuk.add(uzakZemin);
@@ -1085,20 +1085,24 @@ let bulutlar;
   for (let i = 0; i < 16; i++) {
     const az = (-105 + i * 14 + tr() * 6) * PI / 180, d = 225 + tr() * 40, rx = 32 + tr() * 22, ry = 32 + tr() * 26;
     const cx = Math.sin(az) * d, cz = -Math.cos(az) * d;
-    tl.push(p(koni(7), dagR[i % 3], cx, ry * 0.42, cz, 0, tr() * 3, 0, rx, ry, rx * 0.85));
+    const dRot = tr() * 3;
+    tl.push(p(koni(7), dagR[i % 3], cx, ry * 0.42, cz, 0, dRot, 0, rx, ry, rx * 0.85));
     if (ry > 42) tl.push(p(koni(7), 0xf2f8ff, cx, ry * 0.78, cz, 0, tr() * 3, 0, rx * 0.34, ry * 0.32, rx * 0.3));
+    else karTepe.push(p(koni(7), 0xf4f9ff, cx, ry * 0.75, cz, 0, dRot, 0, rx * 0.42, ry * 0.36, rx * 0.36));
   }
   // Orta sıra: yumuşak yeşil tepeler + sırtlardaki uzak orman silüetleri
   for (let i = 0; i < 16; i++) {
     const az = (-98 + i * 13 + tr() * 7) * PI / 180, d = 148 + tr() * 48, rx = 36 + tr() * 32, ry = 13 + tr() * 15;
     const hx = Math.sin(az) * d, hz = -Math.cos(az) * d;
     tl.push(p(kure(16), yesil[i % 5], hx, -ry * 0.28, hz, 0, 0, 0, rx, ry, rx * 0.72));
+    karTepe.push(p(kure(16), 0xf4f9ff, hx, ry * 0.5, hz, 0, 0, 0, rx * 0.58, ry * 0.3, rx * 0.72 * 0.58));
     for (let k = -2; k <= 2; k++) {
       const a2 = az + k * 0.055, d2 = d - 4 + (k % 2) * 3, th = 6.5 + tr() * 5.5;
       tl.push(p(koni(8), k % 2 ? 0x62b86e : 0x54a862, Math.sin(a2) * d2, ry * 0.52 + th * 0.4, -Math.cos(a2) * d2, 0, 0, 0, th * 0.5, th, th * 0.5));
     }
   }
   ufuk.add(new THREE.Mesh(birlestir(tl), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })));
+  karUfuk = new THREE.Mesh(birlestir(karTepe), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })); karUfuk.visible = false; ufuk.add(karUfuk);      // karlı oyunlarda dağ ve tepe başlarındaki kar
   const bl = [];
   for (let i = 0; i < 26; i++) {
     const az = (i * 13.8 + tr() * 9) * PI / 180, d = 148 + tr() * 75, y = 26 + tr() * 36, b = 7.5 + tr() * 7, cx = Math.sin(az) * d, cz = -Math.cos(az) * d;
@@ -2907,7 +2911,7 @@ kaliteUygula();
 const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0), hPoz = new THREE.Vector3(), hBak = new THREE.Vector3();
 // 2 kişilik yarışlarda oyuncular birbirinden uzaklaşınca ekran ikiye bölünür: sol yarı soldaki oyuncuyu (Ponçik), sağ yarı sağdakini (Zıpır) izler.
 // Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri }); çağırmazsa ekran tektir. Aradaki mesafe kapanınca yeniden birleşir.
-const BOL_AC = 10, BOL_KAPA = 6;
+const BOL_AC = 20, BOL_KAPA = 12;
 const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
 let ikiTakipIstek = null, bolunmus = false;
 const ikiTakip = (a, b, ayar) => { ikiTakipIstek = { o: [a, b], ayar }; };
@@ -3089,6 +3093,24 @@ function susGoster(b, liste) {      // liste verilirse kenar süsleri o oyunun k
   susGorunur = b; const l = liste || SUS;
   if (l !== susListe) { susListe = l; for (const s of susler) susYerlestir(s, s.ag.position.z); }
   for (const s of susler) s.ag.visible = b;
+}
+// Zemin haritasını (kar, çim…) kendi karo boyuna göre yolla aynı hızda kaydırır
+function zeminKaydir(adim) { const m = zemin.material.map; m.offset.y = (m.offset.y + adim * m.repeat.y / ZEMIN_BOY) % 1; }
+// Kayak izi: kayakların arkasında karda kalan çizgiler (havuzdan; dünya akarken birlikte kayar)
+function izYap(ebeveyn, adet = 360) {
+  const geo = new THREE.PlaneGeometry(0.075, 0.46); geo.rotateX(-PI / 2);
+  const ag = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xb9cfee, transparent: true, opacity: 0.8, depthWrite: false }), adet);
+  ag.frustumCulled = false; ag.count = 0; ebeveyn.add(ag);
+  const l = [], m4 = new THREE.Matrix4(); let sira = 0;
+  return {
+    birak(x, z, aci = 0) { if (l.length < adet) l.push({}); const q = l[sira]; q.x = x; q.z = z; q.a = aci; sira = (sira + 1) % adet; },
+    kaydir(adim) {
+      let n = 0;
+      for (const q of l) { q.z += adim; if (q.z > 20) continue; m4.makeRotationY(q.a).setPosition(q.x, 0.035, q.z); ag.setMatrixAt(n++, m4); }
+      ag.count = n; ag.instanceMatrix.needsUpdate = true;
+    },
+    sifirla() { l.length = 0; sira = 0; ag.count = 0; }
+  };
 }
 function zeminHarita(doku, puruz) { const m = zemin.material; m.map = doku || zeminDoku; m.roughness = doku ? (puruz || 0.9) : 0.5; m.envMapIntensity = doku ? 0.2 : 0.4; }
 function kosuGoster(b) { yol.visible = kenarAg.visible = b; susGoster(b); }
@@ -3292,7 +3314,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
