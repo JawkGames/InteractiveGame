@@ -406,7 +406,7 @@ export default function oyunlariKur(O) {
     const araba = tur === "araba";
     const SERIT = araba ? [-3.6, -1.2, 1.2, 3.6] : [-2.6, 0, 2.6], YARI = araba ? 4.8 : 3.9, H0 = araba ? 15 : 19, H1 = araba ? 32 : 38;
     const TRAFIK = 5;       // trafiğin kendi hızı: hepsi aynı, böylece arkadan gelen dalga öndekine yetişip üç şeridi kapatamaz
-    let grup, aracG, aracKiz, aracErkek, yolDoku, geo, trafik = [], x, direksiyon, hedefDir, hiz, sure, mesafe, can, dokunulmaz, sonraki, elmasSay;
+    let grup, aracG, aracKiz, aracErkek, yolDoku, bordurAg, geo, trafik = [], x, direksiyon, hedefDir, hiz, sure, mesafe, can, dokunulmaz, sonraki, elmasSay;
     let kalpAg, kalpVar = false, kalpX = 0, kalpZ = 0, sonrakiKalp = KALP_ARALIK;   // sadece araba: her 500 puanda yolda bir kalp
     const havuz = {};
     const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = new THREE.Mesh(geo[ad], mPlastik); m.castShadow = m.receiveShadow = true; grup.add(m); } m.visible = true; return m; };
@@ -468,12 +468,12 @@ export default function oyunlariKur(O) {
         }, 1, O.ZEMIN_BOY / 8);
         const yol = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, O.ZEMIN_BOY), new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.9, metalness: 0, envMapIntensity: 0.35 }));
         yol.rotation.x = -PI / 2; yol.position.set(0, 0.012, O.zeminZ); yol.receiveShadow = true; grup.add(yol);
-        const bordur = [], bSeg = 4.4, bN = Math.ceil(O.ZEMIN_BOY / bSeg);
+        const bordur = [], bSeg = 4.0, bN = Math.ceil(O.ZEMIN_BOY / bSeg) + 4;
         for (let i = 0; i < bN; i++) {
-          const cz = O.zeminZ - O.ZEMIN_BOY / 2 + (i + 0.5) * bSeg, r = i % 2 ? R.beyaz : R.kirmizi;
+          const cz = O.zeminZ - O.ZEMIN_BOY / 2 - bSeg * 2 + (i + 0.5) * bSeg, r = i % 2 ? R.beyaz : R.kirmizi;
           bordur.push(p(yKutu(0.28, 0.18, bSeg - 0.06, 0.055), r, -YARI - 0.12, 0.09, cz), p(yKutu(0.28, 0.18, bSeg - 0.06, 0.055), r, YARI + 0.12, 0.09, cz));
         }
-        grup.add(ag(bordur, false));
+        bordurAg = ag(bordur, false); grup.add(bordurAg);
         geo = { oto0: arabaGeo(R.turuncu, true), oto1: arabaGeo(R.yesil, true), oto2: arabaGeo(R.sari, true), oto3: arabaGeo(R.mor, true), koni: oyuncakKamyonGeo() };      // motor: koni yerine yavaş oyuncak kamyon
         aracG = new THREE.Group(); grup.add(aracG);
         aracKiz = araba ? arabaYap(R.kirmizi) : motorYap(R.kirmizi);
@@ -515,6 +515,7 @@ export default function oyunlariKur(O) {
         elmasSay += elmasTopla(e => { e.z += adim - TRAFIK * dt; return Math.abs(e.z) < 1.4 && Math.abs(e.x - x) < 1.2 ? 1 : e.z > 10 ? 2 : 0; });
         if (araba) kalpGuncelle(dt, adim);
         yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; yolOrtak.cim.offset.y = (yolOrtak.cim.offset.y + adim / 8) % 1;
+        bordurAg.position.z = (bordurAg.position.z + adim) % 8;
         yerlestir(); O.fov(60 + zor * 8); O.solYaz(String(skor()));
         return adim;
       },
@@ -1044,7 +1045,7 @@ export default function oyunlariKur(O) {
   // ===================================================================================================
   function yolIkili(tur) {
     const araba = tur === "araba", SERIT = araba ? [-6, -3.6, -1.2, 1.2, 3.6, 6] : [-5.2, -2.6, 0, 2.6, 5.2], YARI = araba ? 7.2 : 6.5, TRAFIK = 5;
-    let yolDoku;
+    let yolDoku, bordurAg;
     const geo = { oto0: arabaGeo(R.turuncu, true), oto1: arabaGeo(R.yesil, true), oto2: arabaGeo(R.sari, true), oto3: arabaGeo(R.mor, true), koni: oyuncakKamyonGeo() };
     const olu_ = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
     const egri = (v, o, u) => { const d = sinirla(olu_(v * O.has(), o), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), u); };
@@ -1064,16 +1065,16 @@ export default function oyunlariKur(O) {
         }, 1, O.ZEMIN_BOY / 8);
         const yol = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, O.ZEMIN_BOY), new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.9, metalness: 0, envMapIntensity: 0.35 }));
         yol.rotation.x = -PI / 2; yol.position.set(0, 0.012, O.zeminZ); yol.receiveShadow = true; g.add(yol);
-        const bordur = [], bSeg = 4.4, bN = Math.ceil(O.ZEMIN_BOY / bSeg);
+        const bordur = [], bSeg = 4.0, bN = Math.ceil(O.ZEMIN_BOY / bSeg) + 4;
         for (let i = 0; i < bN; i++) {
-          const cz = O.zeminZ - O.ZEMIN_BOY / 2 + (i + 0.5) * bSeg, r = i % 2 ? R.beyaz : R.kirmizi;
+          const cz = O.zeminZ - O.ZEMIN_BOY / 2 - bSeg * 2 + (i + 0.5) * bSeg, r = i % 2 ? R.beyaz : R.kirmizi;
           bordur.push(p(yKutu(0.28, 0.18, bSeg - 0.06, 0.055), r, -YARI - 0.12, 0.09, cz), p(yKutu(0.28, 0.18, bSeg - 0.06, 0.055), r, YARI + 0.12, 0.09, cz));
         }
-        g.add(ag(bordur, false));
+        bordurAg = ag(bordur, false); g.add(bordurAg);
       },
       ac() { O.susGoster(true, yolOrtak.sus); O.zeminHarita(yolOrtak.cim, 0.95); },
       kapat() { O.susGoster(false); O.zeminHarita(null); },
-      kaydir(adim) { yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; yolOrtak.cim.offset.y = (yolOrtak.cim.offset.y + adim / 8) % 1; },
+      kaydir(adim) { yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; yolOrtak.cim.offset.y = (yolOrtak.cim.offset.y + adim / 8) % 1; bordurAg.position.z = (bordurAg.position.z + adim) % 8; },
       aracYap(g, i) { g.add(araba ? arabaYap(i ? R.mavi : R.pembe) : motorYap(i ? R.mavi : R.pembe)); },
       karakterBagla(a, k) { O.karakterTak(k, a, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85); },
       aracDurus(a, s, t) { a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, -s.yon * 0.2, araba ? -s.yon * 0.04 : -s.yon * 0.5); },

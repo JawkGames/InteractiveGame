@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.36";
+const SURUM = "5.37";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1171,12 +1171,13 @@ const yol = new THREE.Mesh(new THREE.PlaneGeometry(6.6, ZEMIN_BOY),
   new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.92, metalness: 0, envMapIntensity: 0.3 }));
 yol.rotation.x = -PI / 2; yol.position.set(0, 0.012, zemin.position.z); yol.receiveShadow = true;
 sahne.add(yol);
+const KENAR_SEG = 4.0, KENAR_TUR = KENAR_SEG * 2;
 let kenarAg;
 {
-  const l = [], seg = 4.4, adet = Math.ceil(ZEMIN_BOY / seg);
+  const l = [], adet = Math.ceil(ZEMIN_BOY / KENAR_SEG) + 4;
   for (let i = 0; i < adet; i++) {
-    const cz = zemin.position.z - ZEMIN_BOY / 2 + (i + 0.5) * seg, renk = i % 2 ? R.beyaz : R.kirmizi;
-    for (const x of [-3.44, 3.44]) l.push(p(yKutu(0.28, 0.18, seg - 0.06, 0.055), renk, x, 0.09, cz));
+    const cz = zemin.position.z - ZEMIN_BOY / 2 - KENAR_TUR + (i + 0.5) * KENAR_SEG, renk = i % 2 ? R.beyaz : R.kirmizi;
+    for (const x of [-3.44, 3.44]) l.push(p(yKutu(0.28, 0.18, KENAR_SEG - 0.06, 0.055), renk, x, 0.09, cz));
   }
   kenarAg = new THREE.Mesh(birlestir(l), mPlastik); kenarAg.receiveShadow = true; sahne.add(kenarAg);
 }
@@ -3408,6 +3409,7 @@ function dongu(damga) {
   // Zemin ve süsler
   if (adim) {
     zeminDoku.offset.y = (zeminDoku.offset.y + adim / TAHTA_BOY) % 1; yolDoku.offset.y = (yolDoku.offset.y + adim / YOL_KARO) % 1;
+    kenarAg.position.z = (kenarAg.position.z + adim) % KENAR_TUR;
     if (susGorunur) for (const s of susler) { s.ag.position.z += adim; if (s.ag.position.z > 16) susYerlestir(s, s.ag.position.z - SUS_TUR); }
   }
   elmasCiz();
