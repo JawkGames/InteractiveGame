@@ -194,7 +194,8 @@
 <div id="ayarPanel"><div class="kutu"><h2 id="ayBaslik"></h2>
   <p id="ayZorluk"></p><div class="secim"><button class="kart" data-z="kolay"></button><button class="kart" data-z="normal"></button><button class="kart" data-z="zor"></button></div>
   <p id="ayDil"></p><div class="secim diller" id="dilListe"></div>
-  <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div><p class="kucuk" id="ayMesaj"></p>
+  <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
+  <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
   <button class="ana" id="ayKapat"></button></div></div>
 <div id="cift"><div class="ayrac"></div><div class="etiket e0"></div><div class="etiket e1"></div><button id="ciftEv" aria-label="Menü">🏠</button>
   <div id="ciftSonuc"><div class="kutu"><h2 id="csBaslik"></h2><p id="csSkor"></p><p id="csIpucu"></p><button id="csTekrar"></button><button class="ikinci" id="csMenu"></button></div></div></div>
@@ -226,7 +227,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.2";
+const SURUM = "5.3";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -330,7 +331,8 @@ const SES_YOL = {
   carp: "assets/ses/popeye/bastonVur.mp3", vur: "assets/ses/popeye/ayakVur.mp3",
   kaybet: "assets/ses/popeye/tamKaybet.mp3",
   adim1: "assets/ses/popeye/adim1.mp3", adim2: "assets/ses/popeye/adim2.mp3", adim3: "assets/ses/popeye/adim3.mp3",
-  blok: "assets/ses/cevre/tahtaVur.mp3", kir: "assets/ses/cevre/tasKir.mp3"
+  blok: "assets/ses/cevre/tahtaVur.mp3", kir: "assets/ses/cevre/tasKir.mp3",
+  yumruk: "assets/ses/boks/yumruk.mp3"      // boks: yumruk isabeti
 };
 let sesCtx = null, sesAna = null;
 const sesTampon = {};
@@ -2024,7 +2026,7 @@ function dilUygula() {
   document.documentElement.lang = dil; document.body.classList.toggle("rtl", RTL.includes(dil));
   $("kilitDugme").textContent = t("Tam ekran yap"); $("ayBaslik").textContent = t("Ayarlar"); $("ayZorluk").textContent = t("Zorluk");
   $("ayDil").textContent = dil === "en" ? "🌐 Language" : "🌐 " + t("Dil") + " / Language"; $("ayKapat").textContent = t("Tamam");
-  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayarAc").textContent = "⚙️ " + Z().ikon;
+  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️ " + Z().ikon;
   for (const b of document.querySelectorAll("#ayarPanel [data-z]")) { const z = ZORLUKLAR[b.dataset.z]; b.textContent = z.ikon + " " + t(z.ad === "normal" ? "Normal" : z.ad === "kolay" ? "Kolay" : "Zor"); b.classList.toggle("secili", z.ad === zorlukAd); }
   for (const b of document.querySelectorAll("#ayarPanel [data-d]")) b.classList.toggle("secili", b.dataset.d === dil);
   hasYaz();
@@ -2033,6 +2035,7 @@ function hubKur() {
   $("ayarAc").addEventListener("click", () => { $("ayarPanel").style.display = "flex"; });
   $("ayKapat").addEventListener("click", () => { $("ayarPanel").style.display = "none"; menuGoster(); });
   $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir);
+  $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // beğeni / puan sayfasına yönlendir
   for (const b of document.querySelectorAll("#ayarPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} dilUygula(); });
   for (const [kod, ad] of DILLER) { const b = document.createElement("button"); b.className = "kart"; b.dataset.d = kod; b.lang = kod; b.textContent = ad; b.addEventListener("click", () => dilSec(kod)); $("dilListe").appendChild(b); }
   $("ayar").addEventListener("click", () => { const c = $("ayarCubuk"); c.style.display = c.style.display !== "flex" ? "flex" : "none"; duraklatYaz(); });

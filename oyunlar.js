@@ -209,7 +209,7 @@ export default function oyunlariKur(O) {
       if (!acik) { O.cal("blok", 0.6); O.parAt(0, y, 0.6, 5, 0xcfd6e6, 2.5, 0.09); return; }
       r.can--; skor += 10; r.sersem = 0.3; r.sersemBolge = bolge;
       if (r.durum === "hazirlan") { r.durum = "bekle"; r.t = 0; r.saldiriT = ara() * 0.6; }     // yumruk rakibin saldırısını böler
-      O.cal("vur", 0.9, bolge === "kafa" ? 1.15 : 0.9); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
+      O.cal("yumruk", 1, bolge === "kafa" ? 1.08 : 0.94); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
       if (r.can <= 0) { r.durum = "ko"; r.t = 0; skor += 50 * r.seviye; can = Math.min(100, can + 25); O.cal("carp"); O.durumYaz("Nakavt! Sıradaki rakip geliyor"); }
     }
     function sahne_(dt) {
@@ -242,7 +242,7 @@ export default function oyunlariKur(O) {
         if (!r.vurdu && r.t > 0.1) {
           r.vurdu = true;
           if (kalkan) { O.cal("blok", 0.8); O.parAt(0, 1.95, 2.6, 8, 0xffffff, 3, 0.1); skor += 5; }
-          else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("vur"); O.flas(); O.sarsinti(0.35); }
+          else { can -= Math.round((8 + 2 * r.seviye) * Z().hasar); O.cal("yumruk", 0.85, 0.8); O.flas(); O.sarsinti(0.35); }
         }
         if (r.t > 0.38) { r.durum = "bekle"; r.t = 0; r.saldiriT = ara(); }
       } else if (r.durum === "ko") {
