@@ -50,42 +50,62 @@ export default function oyunlar2Kur(O) {
   };
   const Pz = (temel, ek) => Object.assign({}, PZ[temel] || temel, ek || {});
 
-  // Ortak dokular
-  const suDoku = () => O.dokuYap(256, 256, (c, w, h) => {
+  // Ortak dokular (keskin 512x512, yüksek detay)
+  const suDoku = () => O.dokuYap(512, 512, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#2cc0ff"); g.addColorStop(0.5, "#1fa8f5"); g.addColorStop(1, "#2799ec"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 85; i++) {
-      const x = Math.random() * w, y = Math.random() * h, l = 16 + Math.random() * 44;
-      c.strokeStyle = `rgba(220,250,255,${0.14 + Math.random() * 0.28})`; c.lineWidth = 2 + Math.random() * 3; c.lineCap = "round";
-      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y - 7, x + l, y); c.stroke();
+    for (let i = 0; i < 160; i++) {
+      const x = Math.random() * w, y = Math.random() * h, l = 22 + Math.random() * 58;
+      c.strokeStyle = `rgba(225,252,255,${0.16 + Math.random() * 0.28})`; c.lineWidth = 2.5 + Math.random() * 3.5; c.lineCap = "round";
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l / 2, y - 9, x + l, y); c.stroke();
+    }
+    for (let i = 0; i < 55; i++) {
+      c.fillStyle = `rgba(255,255,255,${0.18 + Math.random() * 0.28})`;
+      c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 0, 7); c.fill();
+    }
+  }, 6, 36);
+  const cimDoku = () => O.dokuYap(512, 512, (c, w, h) => {
+    c.fillStyle = "#76cc58"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#66bc4a"; c.fillRect(0, 0, w, h / 2);
+    for (let i = 0; i < 6500; i++) {
+      const x = Math.random() * w, y = Math.random() * h, acik = Math.random() > 0.48;
+      c.fillStyle = acik ? `rgba(196,248,148,${0.16 + Math.random() * 0.22})` : `rgba(34,106,42,${0.14 + Math.random() * 0.2})`;
+      c.fillRect(x, y, 2, 5 + Math.random() * 6);
+    }
+    c.lineWidth = 1.4; c.lineCap = "round";
+    for (let i = 0; i < 420; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      c.strokeStyle = i % 2 ? "rgba(210,255,165,.34)" : "rgba(38,118,46,.32)";
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y - 6); c.moveTo(x, y); c.lineTo(x + 2, y - 5); c.stroke();
     }
     for (let i = 0; i < 24; i++) {
-      c.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.25})`;
-      c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2.5, 0, 7); c.fill();
+      const fx = 8 + Math.random() * (w - 16), fy = 8 + Math.random() * (h - 16);
+      c.fillStyle = "#ffffff";
+      for (let k = 0; k < 5; k++) { const a = k * 1.256; c.beginPath(); c.arc(fx + Math.cos(a) * 2.6, fy + Math.sin(a) * 2.6, 1.5, 0, 7); c.fill(); }
+      c.fillStyle = "#ffd633"; c.beginPath(); c.arc(fx, fy, 1.6, 0, 7); c.fill();
     }
-  }, 6, 30);
-  const cimDoku = () => O.dokuYap(256, 256, (c, w, h) => {
-    c.fillStyle = "#7dd060"; c.fillRect(0, 0, w, h); c.fillStyle = "#6ec252"; c.fillRect(0, 0, w, h / 2);
-    for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "198,246,156" : "36,114,46"},${0.1 + Math.random() * 0.18})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 3 + Math.random() * 4); }
-    for (let i = 0; i < 16; i++) { c.fillStyle = i % 3 === 0 ? "#ffe566" : "#ffffff"; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2.2, 0, 7); c.fill(); }
-  }, O.ZEMIN_EN / 16, O.ZEMIN_BOY / 16);
-  const karDoku = () => O.dokuYap(256, 256, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f5faff"); g.addColorStop(1, "#e8f3ff"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2200; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "192,218,246" : "255,255,255"},${0.32 + Math.random() * 0.5})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    c.strokeStyle = "rgba(165,198,236,.35)"; c.lineWidth = 2.5;
-    for (let i = 0; i < 10; i++) { c.beginPath(); const x = Math.random() * w; c.moveTo(x, 0); c.bezierCurveTo(x + 18, h / 3, x - 18, h * 2 / 3, x, h); c.stroke(); }
-  }, O.ZEMIN_EN / 12, O.ZEMIN_BOY / 12);
+  }, O.ZEMIN_EN / 8, O.ZEMIN_BOY / 8);
+  const karDoku = () => O.dokuYap(512, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f6fbff"); g.addColorStop(1, "#e7f3ff"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "185,214,246" : "255,255,255"},${0.32 + Math.random() * 0.52})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    c.strokeStyle = "rgba(160,196,236,.36)"; c.lineWidth = 3;
+    for (let i = 0; i < 14; i++) { c.beginPath(); const x = Math.random() * w; c.moveTo(x, 0); c.bezierCurveTo(x + 26, h / 3, x - 26, h * 2 / 3, x, h); c.stroke(); }
+  }, O.ZEMIN_EN / 6, O.ZEMIN_BOY / 6);
 
-  // Ortak modeller (zenginleştirilmiş doğa, spor ve oyuncak nesneleri)
+  // Ortak modeller (zenginleştirilmiş çok katmanlı ağaçlar, doğa ve oyuncak nesneleri)
   const cam = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 0.65, 0, 0, 0, 0, 0.28, 1.3, 0.28), p(koni(10), 0x85552d, 0, 0.24, 0, 0, 0, 0, 0.45, 0.5, 0.45),
-    p(koni(14), 0x359e50, 0, 1.9, 0, 0, 0, 0, 1.7, 2.05, 1.7), p(koni(14), 0x42b45f, 0, 2.95, 0, 0, 0.4, 0, 1.4, 1.95, 1.4),
-    p(koni(14), 0x52c870, 0, 3.95, 0, 0, 0.8, 0, 1.06, 1.75, 1.06), p(koni(14), 0x68dc84, 0, 4.8, 0, 0, 1.2, 0, 0.7, 1.4, 0.7)
+    p(sil(12), R.koyuAhsap, 0, 0.7, 0, 0, 0, 0, 0.28, 1.4, 0.28), p(koni(10), 0x80502a, 0, 0.28, 0, 0, 0, 0, 0.48, 0.56, 0.48),
+    p(kure(8), 0x3b9e4f, 0.32, 0.24, 0.2, 0, 0, 0, 0.34, 0.24, 0.32), p(kure(8), 0x4db862, -0.28, 0.2, -0.18, 0, 0, 0, 0.3, 0.2, 0.28),
+    p(koni(14), 0x2b8c46, 0, 1.82, 0, 0, 0, 0, 1.85, 1.9, 1.85), p(koni(14), 0x369f52, 0, 2.68, 0, 0, 0.5, 0, 1.58, 1.85, 1.58),
+    p(koni(14), 0x43b560, 0, 3.55, 0, 0, 1.0, 0, 1.28, 1.72, 1.28), p(koni(14), 0x54ca72, 0, 4.35, 0, 0, 1.5, 0, 0.94, 1.5, 0.94),
+    p(koni(14), 0x6ce088, 0, 5.05, 0, 0, 2.0, 0, 0.58, 1.2, 0.58)
   ]);
   const karliCam = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 0.65, 0, 0, 0, 0, 0.28, 1.3, 0.28),
-    p(koni(14), 0x2a8547, 0, 1.95, 0, 0, 0, 0, 1.68, 2.1, 1.68), p(koni(14), 0xf6fbff, 0, 2.58, 0, 0, 0, 0, 1.38, 0.72, 1.38),
-    p(koni(14), 0x359655, 0, 3.15, 0, 0, 0.4, 0, 1.32, 1.95, 1.32), p(koni(14), 0xf6fbff, 0, 3.82, 0, 0, 0.4, 0, 1.04, 0.62, 1.04),
-    p(koni(14), 0x42a864, 0, 4.25, 0, 0, 0.8, 0, 0.92, 1.65, 0.92), p(koni(14), 0xffffff, 0, 4.88, 0, 0, 0.8, 0, 0.56, 0.52, 0.56)
+    p(sil(12), R.koyuAhsap, 0, 0.7, 0, 0, 0, 0, 0.28, 1.4, 0.28),
+    p(kure(10), 0xf0f7ff, 0, 0.14, 0, 0, 0, 0, 0.92, 0.26, 0.92),
+    p(koni(14), 0x247840, 0, 1.85, 0, 0, 0, 0, 1.82, 1.95, 1.82), p(koni(14), 0xf6fbff, 0, 2.42, 0, 0, 0, 0, 1.52, 0.68, 1.52),
+    p(koni(14), 0x2f8c4e, 0, 2.88, 0, 0, 0.45, 0, 1.48, 1.85, 1.48), p(koni(14), 0xf6fbff, 0, 3.48, 0, 0, 0.45, 0, 1.18, 0.62, 1.18),
+    p(koni(14), 0x3ba05d, 0, 3.85, 0, 0, 0.9, 0, 1.12, 1.65, 1.12), p(koni(14), 0xffffff, 0, 4.44, 0, 0, 0.9, 0, 0.84, 0.54, 0.84),
+    p(koni(14), 0x48b56c, 0, 4.72, 0, 0, 1.3, 0, 0.72, 1.35, 0.72), p(koni(14), 0xffffff, 0, 5.2, 0, 0, 1.3, 0, 0.44, 0.45, 0.44)
   ]);
   const kardanAdam = () => birlestir([
     p(kure(16), 0xf7fbff, 0, 0.72, 0, 0, 0, 0, 0.78, 0.74, 0.78), p(kure(16), 0xf7fbff, 0, 1.66, 0, 0, 0, 0, 0.54), p(kure(14), 0xffffff, 0, 2.38, 0, 0, 0, 0, 0.39),
@@ -109,11 +129,21 @@ export default function oyunlar2Kur(O) {
     p(kure(8), 0x55b864, -0.15 * r, 0.78 * r, 0.18 * r, 0, 0, 0, 0.34 * r, 0.12 * r, 0.28 * r)
   ]);
   const agac = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 1.08, 0, 0, 0, 0, 0.32, 2.15, 0.32), p(koni(10), 0x85552d, 0, 0.24, 0, 0, 0, 0, 0.52, 0.52, 0.52),
-    p(kapsul(0.1, 0.68), R.koyuAhsap, 0.4, 2.1, 0.1, 0, 0, -0.65), p(kapsul(0.1, 0.68), R.koyuAhsap, -0.4, 2.05, -0.1, 0, 0, 0.65),
-    p(kure(16), 0x4ec064, 0, 3.25, 0, 0, 0, 0, 1.52, 1.38, 1.48), p(kure(14), 0x62d275, 0.95, 2.72, 0.35, 0, 0, 0, 1.08),
-    p(kure(14), 0x41b058, -0.95, 2.78, -0.25, 0, 0, 0, 1.12), p(kure(12), 0x72df85, 0.18, 4.05, -0.22, 0, 0, 0, 0.92),
-    p(kure(8), R.kirmizi, 0.55, 3.38, 1.24, 0, 0, 0, 0.16), p(kure(8), R.kirmizi, -0.62, 2.72, 1.12, 0, 0, 0, 0.16)
+    p(sil(12), R.koyuAhsap, 0, 1.1, 0, 0, 0, 0, 0.34, 2.2, 0.34), p(koni(10), 0x80502a, 0, 0.28, 0, 0, 0, 0, 0.58, 0.58, 0.58),
+    p(kure(8), 0x3b9e4f, 0.38, 0.26, 0.24, 0, 0, 0, 0.36, 0.26, 0.34), p(kure(8), 0x4db862, -0.32, 0.22, -0.2, 0, 0, 0, 0.32, 0.22, 0.3),
+    p(kapsul(0.12, 0.78), R.koyuAhsap, 0.44, 2.18, 0.12, 0, 0, -0.68), p(kapsul(0.12, 0.78), R.koyuAhsap, -0.44, 2.12, -0.1, 0, 0, 0.68),
+    p(kapsul(0.1, 0.65), R.koyuAhsap, 0.05, 2.35, -0.35, -0.6, 0, 0),
+    // 8 kümeli çok tonlu yaprak tacı (uzak çekimde dolgun ve canlı silüet)
+    p(kure(16), 0x39a150, 0, 2.95, 0, 0, 0, 0, 1.62, 1.12, 1.55),
+    p(kure(16), 0x4ec264, 0, 3.55, 0.08, 0, 0, 0, 1.48, 1.25, 1.42),
+    p(kure(14), 0x62d476, 1.02, 2.9, 0.38, 0, 0, 0, 1.08, 0.95, 1.02),
+    p(kure(14), 0x3ead55, -1.02, 2.95, -0.25, 0, 0, 0, 1.12, 0.98, 1.06),
+    p(kure(14), 0x56ca6c, 0.52, 3.35, -0.88, 0, 0, 0, 1.0, 0.92, 0.96),
+    p(kure(14), 0x58ce6e, -0.55, 3.25, 0.82, 0, 0, 0, 0.96, 0.9, 0.94),
+    p(kure(14), 0x76e388, 0.25, 4.35, 0.15, 0, 0, 0, 0.98, 0.82, 0.94),
+    p(kure(12), 0x84eb95, -0.38, 4.22, -0.22, 0, 0, 0, 0.78, 0.68, 0.76),
+    p(kure(8), R.kirmizi, 0.6, 3.5, 1.32, 0, 0, 0, 0.17), p(kure(8), R.kirmizi, -0.66, 2.9, 1.22, 0, 0, 0, 0.17),
+    p(kure(8), R.kirmizi, 1.24, 2.8, 1.12, 0, 0, 0, 0.16), p(kure(8), R.kirmizi, -0.28, 4.02, 1.08, 0, 0, 0, 0.16)
   ]);
   const topGeo = (r = 0.3) => {
     const l = [p(kure(20), 0xfbfdff, 0, 0, 0, 0, 0, 0, r)];
@@ -230,16 +260,22 @@ export default function oyunlar2Kur(O) {
       ],
       kur() {
         grup = grupYap(); dunya = new THREE.Group(); grup.add(dunya);
-        bulutDoku = O.dokuYap(256, 256, (c, w, h) => {      // yukarıdan görülen tarlalar, yollar, göletler
-          const yesil = ["#7fd36b", "#9ce07e", "#6cc45e", "#b4e68a", "#f1dd7a", "#e9c66a", "#8fd98a"];
-          for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) { c.fillStyle = yesil[Math.floor(Math.random() * yesil.length)]; c.fillRect(x, y, 32, 32);
-            if (Math.random() < 0.5) { c.strokeStyle = "rgba(0,0,0,.06)"; c.lineWidth = 2; for (let k = 4; k < 32; k += 6) { c.beginPath(); c.moveTo(x, y + k); c.lineTo(x + 32, y + k); c.stroke(); } } }
-          c.strokeStyle = "#f5e3c0"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 96); c.bezierCurveTo(80, 70, 170, 130, 256, 100); c.stroke(); c.beginPath(); c.moveTo(150, 0); c.bezierCurveTo(130, 90, 190, 170, 160, 256); c.stroke();
-          for (let i = 0; i < 3; i++) { c.fillStyle = "#4fc3f7"; c.beginPath(); c.ellipse(30 + i * 90, 190 - i * 60, 18, 11, i, 0, 7); c.fill(); }
-          for (let i = 0; i < 70; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = "rgba(40,120,50,.55)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 3, 0, 7); c.fill(); }
-        }, 7, 7);
-        // 3B süsler: detaylı ağaçlar, köy evleri, yel değirmenleri — kuşun altından akar
-        const tGeo = agac(), eGeo = birlestir([
+        bulutDoku = O.dokuYap(512, 512, (c, w, h) => {      // yukarıdan görülen keskin tarlalar, köy yolları, göletler ve çitler
+          const yesil = ["#78cf64", "#92db76", "#64bd58", "#aadf82", "#edd874", "#e3be62", "#86d482"];
+          for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) {
+            c.fillStyle = yesil[Math.floor(Math.random() * yesil.length)]; c.fillRect(x, y, 64, 64);
+            c.strokeStyle = "rgba(38,108,42,.22)"; c.lineWidth = 3; c.strokeRect(x + 1, y + 1, 62, 62);
+            if (Math.random() < 0.6) { c.strokeStyle = "rgba(0,0,0,.07)"; c.lineWidth = 2; for (let k = 8; k < 64; k += 10) { c.beginPath(); c.moveTo(x, y + k); c.lineTo(x + 64, y + k); c.stroke(); } }
+          }
+          c.strokeStyle = "#f2deb4"; c.lineWidth = 10; c.beginPath(); c.moveTo(0, 192); c.bezierCurveTo(160, 140, 340, 260, 512, 200); c.stroke(); c.beginPath(); c.moveTo(300, 0); c.bezierCurveTo(260, 180, 380, 340, 320, 512); c.stroke();
+          for (let i = 0; i < 3; i++) {
+            c.fillStyle = "#c8e6a0"; c.beginPath(); c.ellipse(64 + i * 180, 380 - i * 120, 42, 28, i, 0, 7); c.fill();
+            c.fillStyle = "#3ec0f7"; c.beginPath(); c.ellipse(64 + i * 180, 380 - i * 120, 34, 21, i, 0, 7); c.fill();
+          }
+          for (let i = 0; i < 160; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = i % 2 ? "rgba(36,118,46,.55)" : "rgba(62,152,70,.48)"; c.beginPath(); c.arc(x, y, 4 + Math.random() * 6, 0, 7); c.fill(); }
+        }, 14, 14);
+        // 3B süsler: zengin elma ağaçları, çam ağaçları, köy evleri ve yel değirmenleri — kuşun altından akar
+        const tGeo = agac(), cGeo = cam(), eGeo = birlestir([
           p(yKutu(1.75, 0.2, 1.75, 0.04), 0x9aa4b5, 0, 0.1, 0),
           p(yKutu(1.64, 1.24, 1.64, 0.07), 0xfff3de, 0, 0.8, 0),
           p(koni(4), R.kirmizi, 0, 1.88, 0, 0, PI / 4, 0, 1.48, 0.95, 1.48),
@@ -257,7 +293,7 @@ export default function oyunlar2Kur(O) {
               p(yKutu(0.32, 1.15, 0.035, 0.015), R.sari, Math.sin(i * PI / 2) * 0.96 + Math.cos(i * PI / 2) * 0.14, 2.55 + Math.cos(i * PI / 2) * 0.96 - Math.sin(i * PI / 2) * 0.14, 0.57, 0, 0, -i * PI / 2)
             ])
           ]);
-        for (let i = 0; i < 70; i++) { const g = i % 9 === 0 ? dGeo : i % 4 === 0 ? eGeo : tGeo, m = new THREE.Mesh(g, mPlastik); m.castShadow = true; m.scale.setScalar((g === tGeo ? 1.3 + Math.random() * 0.8 : 1.1) * 2); m.rotation.y = Math.random() * 6; dunya.add(m); manzara.push(m); }
+        for (let i = 0; i < 76; i++) { const g = i % 10 === 0 ? dGeo : i % 5 === 0 ? eGeo : i % 2 === 0 ? cGeo : tGeo, m = new THREE.Mesh(g, mPlastik); m.castShadow = true; m.scale.setScalar(((g === tGeo || g === cGeo) ? 1.25 + Math.random() * 0.8 : 1.15) * 2); m.rotation.y = Math.random() * 6; dunya.add(m); manzara.push(m); }
         bulutDeniz = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: bulutDoku, roughness: 1, metalness: 0, envMapIntensity: 0.3 }));
         bulutDeniz.rotation.x = -PI / 2; bulutDeniz.receiveShadow = true; grup.add(bulutDeniz);
         for (let i = 0; i < 6; i++) { const b_ = ag([p(kure(12), 0xe6f1ff, 0, -0.35, 0, 0, 0, 0, 3.4, 0.7, 2.2), p(kure(12), R.beyaz, 0, 0.1, 0, 0, 0, 0, 2.8, 1.35, 2.0), p(kure(12), R.beyaz, 2.2, 0.35, 0.3, 0, 0, 0, 2.1, 1.1, 1.6), p(kure(12), R.beyaz, -2.1, 0.25, -0.2, 0, 0, 0, 2.0, 1.0, 1.5)]); b_.position.set((Math.random() - 0.5) * 120, 24 + Math.random() * 20, -40 - i * 25); dunya.add(b_); manzara.push(b_); b_.userData.bulut = true; }
@@ -375,7 +411,7 @@ export default function oyunlar2Kur(O) {
           }
         }
         for (const m of manzara) { m.position.z += adim; m.position.x -= vx * dt; if (m.position.z > 16) { m.position.z -= 175; m.position.x = (Math.random() - 0.5) * 120; } if (m.position.x > 65) m.position.x -= 130; else if (m.position.x < -65) m.position.x += 130; }
-        bulutDoku.offset.y = (bulutDoku.offset.y + adim / 50) % 1; bulutDoku.offset.x = (bulutDoku.offset.x + vx * dt / 50) % 1;
+        bulutDoku.offset.y = (bulutDoku.offset.y + adim / 25) % 1; bulutDoku.offset.x = (bulutDoku.offset.x + vx * dt / 25) % 1;
         aktifKus.visible = dokunulmaz <= 0 || Math.floor(O.zaman() * 12) % 2 === 0;
         sahne_(dt, true);
         O.solYaz(String(skor())); O.fov(62 + zor * 6);
@@ -467,7 +503,7 @@ export default function oyunlar2Kur(O) {
       ],
       kur() {
         grup = grupYap();
-        zeminDk = cimDoku(); zeminDk.repeat.set(10, 2);
+        zeminDk = cimDoku(); zeminDk.repeat.set(50, 5);
         zeminM = new THREE.Mesh(new THREE.PlaneGeometry(400, 40), new THREE.MeshStandardMaterial({ map: zeminDk, roughness: 0.95, metalness: 0 }));
         zeminM.rotation.x = -PI / 2; zeminM.receiveShadow = true; grup.add(zeminM);
         top = new THREE.Mesh(topGeo(TOP_R), mBoya); top.castShadow = true; grup.add(top);
@@ -483,19 +519,82 @@ export default function oyunlar2Kur(O) {
         ]);
         for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(trGeo, mBoya); m.castShadow = true; grup.add(m); trambolinler.push(m); }
         for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(balonGeo(CANLI[i]), mBoya); m.castShadow = true; grup.add(m); balonlar.push(m); }
-        // Arka plan: çift çıtalı beyaz stadyum çiti + vuruş çizgisi + çalı ve çok yapraklı çiçek tarhları
-        grup.add(ag([
-          ...Array.from({ length: 40 }, (_, i) => p(yKutu(0.18, 1.0, 0.18, 0.04), R.beyaz, -20 + i * 10, 0.5, -6)),
-          ...Array.from({ length: 40 }, (_, i) => p(kure(8), R.sari, -20 + i * 10, 1.04, -6, 0, 0, 0, 0.11)),
-          p(yKutu(400, 0.1, 0.1, 0.025), R.beyaz, 180, 0.84, -6),
-          p(yKutu(400, 0.09, 0.09, 0.02), R.beyaz, 180, 0.42, -6),
-          p(yKutu(0.18, 0.03, 12, 0.01), R.beyaz, 0.95, 0.02, 0)
-        ], false));
-        agaclar = new THREE.InstancedMesh(agac(), mPlastik, 90); agaclar.castShadow = true;
+        // Arka plan: taş tabanlı beyaz stadyum çiti, flamalar, vuruş çizgisi + yeşil tepeler + çeşitli ağaçlar + köy evleri ve değirmenler
+        const citP = [
+          p(yKutu(520, 0.11, 0.11, 0.025), R.beyaz, 240, 0.88, -6),
+          p(yKutu(520, 0.1, 0.1, 0.02), R.beyaz, 240, 0.44, -6),
+          p(yKutu(0.22, 0.03, 14, 0.01), R.beyaz, 0.95, 0.02, 0),
+          p(simit(2.2, 0.07, PI * 2, 28), R.beyaz, 0.95, 0.025, 0, PI / 2, 0, 0)
+        ];
+        for (let i = 0; i < 66; i++) {
+          const cx = -20 + i * 8;
+          citP.push(
+            p(yKutu(0.32, 0.22, 0.32, 0.04), 0x9aa4b5, cx, 0.11, -6),
+            p(yKutu(0.18, 1.06, 0.18, 0.04), R.beyaz, cx, 0.56, -6),
+            p(kure(8), R.sari, cx, 1.12, -6, 0, 0, 0, 0.12)
+          );
+          if (i % 3 === 0) citP.push(p(sil(6), R.beyaz, cx, 2.0, -6, 0, 0, 0, 0.045, 1.8, 0.045), p(koni(3), CANLI[i % 8], cx + 0.48, 2.65, -6, 0, 0, -PI / 2, 0.32, 0.95, 0.04));
+        }
+        // Mesafe saha çizgileri (her 25 metrede)
+        for (let d = 25; d <= 475; d += 25) citP.push(p(yKutu(0.16, 0.025, 11.5, 0.01), 0xf6fff6, d, 0.02, -0.2));
+        grup.add(ag(citP, false));
+        // İki katmanlı arka plan ormanı: dolgun elma ağaçları + katmanlı çam ağaçları
+        agaclar = new THREE.InstancedMesh(agac(), mPlastik, 75); agaclar.castShadow = true;
+        const camlar = new THREE.InstancedMesh(cam(), mPlastik, 85); camlar.castShadow = true;
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
-        for (let i = 0; i < 90; i++) { const sc = 1.2 + Math.random() * 1.2; e3.set(0, Math.random() * 6, 0); q.setFromEuler(e3); m4.compose(new THREE.Vector3(-20 + i * 7 + Math.random() * 4, 0, -9 - Math.random() * 8), q, new THREE.Vector3(sc, sc, sc)); agaclar.setMatrixAt(i, m4); }
-        grup.add(agaclar);
-        const cl = []; for (let i = 0; i < 30; i++) { const x = -10 + i * 20, c = CANLI[i % 8]; cl.push(p(kure(8), 0x4cc06a, x, 0.35, -4.5, 0, 0, 0, 0.8, 0.45, 0.5), p(kure(6), c, x + 0.4, 0.6, -4.2, 0, 0, 0, 0.12), p(kure(6), CANLI[(i + 3) % 8], x - 0.3, 0.55, -4.1, 0, 0, 0, 0.12)); }
+        for (let i = 0; i < 75; i++) {
+          const sc = 1.25 + Math.random() * 1.15; e3.set(0, Math.random() * 6, 0); q.setFromEuler(e3);
+          m4.compose(new THREE.Vector3(-24 + i * 8.2 + Math.random() * 4, 0, -9.5 - Math.random() * 7.5), q, new THREE.Vector3(sc, sc, sc));
+          agaclar.setMatrixAt(i, m4);
+        }
+        for (let i = 0; i < 85; i++) {
+          const sc = 1.3 + Math.random() * 1.35; e3.set(0, Math.random() * 6, 0); q.setFromEuler(e3);
+          m4.compose(new THREE.Vector3(-22 + i * 7.2 + Math.random() * 4, 0, -13.5 - Math.random() * 11), q, new THREE.Vector3(sc, sc, sc));
+          camlar.setMatrixAt(i, m4);
+        }
+        grup.add(agaclar, camlar);
+        // Arka vadi tepeleri, sevimli köy evleri ve yel değirmenleri (uzak manzara zenginliği)
+        const vadi = [];
+        for (let i = 0; i < 24; i++) {
+          const tx = -20 + i * 26 + (i % 2) * 8, ry = 4.2 + (i % 3) * 2.4;
+          vadi.push(p(kure(14), i % 2 ? 0x6ec96b : 0x5eb85d, tx, -ry * 0.25, -28 - (i % 3) * 4, 0, 0, 0, 16 + (i % 3) * 5, ry, 10));
+        }
+        const evRenk = [0xfff2d6, 0xffdce8, 0xd8eeff, 0xfff7c2];
+        for (let i = 0; i < 11; i++) {
+          const ex = 8 + i * 52, ez = -14 - (i % 2) * 3.5;
+          if (i % 3 === 1) {      // yel değirmeni
+            vadi.push(
+              p(new THREE.CylinderGeometry(0.95, 1.35, 5.2, 12), 0xfff6e8, ex, 2.6, ez),
+              p(koni(12), R.mavi, ex, 5.8, ez, 0, 0, 0, 1.25, 1.5, 1.25),
+              p(yKutu(0.75, 1.25, 0.14, 0.04), R.koyuAhsap, ex, 0.65, ez + 1.28),
+              p(kure(10), R.sari, ex, 4.7, ez + 1.05, 0, 0, 0, 0.28),
+              ...[0, 1, 2, 3].map(k => p(yKutu(0.55, 2.8, 0.08, 0.02), R.sari, ex + Math.sin(k * PI / 2 + 0.4) * 1.45, 4.7 + Math.cos(k * PI / 2 + 0.4) * 1.45, ez + 1.15, 0, 0, -k * PI / 2 - 0.4))
+            );
+          } else {                 // kır evi
+            vadi.push(
+              p(yKutu(4.2, 0.4, 3.6, 0.07), 0x9aa4b5, ex, 0.2, ez),
+              p(yKutu(3.9, 2.8, 3.3, 0.12), evRenk[i % 4], ex, 1.75, ez),
+              p(koni(4), i % 2 ? R.kirmizi : R.turuncu, ex, 4.3, ez, 0, PI / 4, 0, 3.5, 2.4, 3.1),
+              p(yKutu(0.55, 1.3, 0.55, 0.05), 0xb85842, ex + 1.1, 4.5, ez - 0.5),
+              p(yKutu(0.95, 1.55, 0.12, 0.03), R.koyuAhsap, ex, 1.15, ez + 1.68),
+              p(yKutu(0.9, 0.9, 0.12, 0.03), 0x8ad8ff, ex - 1.15, 2.0, ez + 1.68),
+              p(yKutu(0.9, 0.9, 0.12, 0.03), 0x8ad8ff, ex + 1.15, 2.0, ez + 1.68)
+            );
+          }
+        }
+        grup.add(ag(vadi, false));
+        // Kenar çiçek tarhları ve çalı kümeleri
+        const cl = [];
+        for (let i = 0; i < 42; i++) {
+          const x = -12 + i * 14, c1 = CANLI[i % 8], c2 = CANLI[(i + 3) % 8];
+          cl.push(
+            p(kure(10), 0x44b862, x, 0.36, -4.8, 0, 0, 0, 0.95, 0.52, 0.6),
+            p(kure(10), 0x58ce74, x + 0.65, 0.3, -4.9, 0, 0, 0, 0.62, 0.4, 0.48),
+            p(kure(8), c1, x + 0.35, 0.66, -4.45, 0, 0, 0, 0.15), p(kure(6), R.beyaz, x + 0.35, 0.69, -4.34, 0, 0, 0, 0.06),
+            p(kure(8), c2, x - 0.38, 0.6, -4.42, 0, 0, 0, 0.14), p(kure(6), R.sari, x - 0.38, 0.63, -4.32, 0, 0, 0, 0.055),
+            p(kure(8), CANLI[(i + 5) % 8], x + 0.72, 0.52, -4.55, 0, 0, 0, 0.13)
+          );
+        }
         grup.add(ag(cl, false));
       },
       ac() {
@@ -687,7 +786,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function kaleci() {
     const OLCEK = 1.6, UZAT = 1.35, KZ = -12;       // kaleci kalenin önünde, bize dönük; top kamera tarafından kaleye fırlar
-    let grup, top, ox, hx, kL, kR, hedefL, hedefR, can, skor, seri, sure, sayac, sut, kurtardiT, golT, tutX, tutY;
+    let grup, top, kEldiven = [], ox, hx, kL, kR, hedefL, hedefR, can, skor, seri, sure, sayac, sut, kurtardiT, golT, tutX, tutY;
     function sutAt() {
       const zr = Z(), zor = Math.min(1, sure * zr.rampa / 300);
       const tx = (Math.random() * 2 - 1) * 2.8, ty = 0.4 + Math.random() * 2.3, T_ = Math.max(0.8, (1.75 - zor * 0.7) / zr.hiz);
@@ -769,16 +868,40 @@ export default function oyunlar2Kur(O) {
         }
         grup.add(ag(l, false), ag(kule, false, mCelik), ag(lmb, false, mParlak));
         top = new THREE.Mesh(topGeo(0.32), mBoya); top.castShadow = true; grup.add(top);
+        // Spor kaleci eldivenleri (sol ve sağ el için aynalı: beyaz lateks avuç içi, neon yeşil dolgulu sırt, 4 parmak + başparmak ve cırtlı bilek bandı)
+        const eldivenYap = s => {
+          const neon = 0x5ef04a, koyu = 0x1e2640, avuc = 0xfafdff;
+          const parcalar = [
+            p(yKutu(0.21, 0.19, 0.115, 0.048), avuc, 0, -0.268, -0.015),                // beyaz lateks avuç içi
+            p(yKutu(0.2, 0.17, 0.06, 0.03), neon, 0, -0.265, 0.032),                    // neon sırt dolgusu
+            p(yKutu(0.16, 0.04, 0.04, 0.012), koyu, 0, -0.255, 0.058),                  // sırt darbe bandı
+            p(sil(16), koyu, 0, -0.17, 0, 0, 0, 0, 0.095, 0.095, 0.088),                // elastik bilek bandı
+            p(yKutu(0.18, 0.052, 0.045, 0.016), neon, 0, -0.17, -0.078),                // cırtlı bilek şeridi
+            // Başparmak (iç tarafa dönük)
+            p(kapsul(0.036, 0.062), avuc, -s * 0.115, -0.255, -0.04, 0.32, 0, s * 0.65),
+            p(kapsul(0.028, 0.046), neon, -s * 0.115, -0.252, -0.015, 0.32, 0, s * 0.65)
+          ];
+          for (let f = 0; f < 4; f++) {
+            const u = f - 1.5, boyF = 0.068 - Math.abs(u) * 0.008;
+            parcalar.push(
+              p(kapsul(0.028, boyF), avuc, s * u * 0.048, -0.375 - (1.5 - Math.abs(u)) * 0.009, -0.018, 0.14, 0, -s * u * 0.06),
+              p(kapsul(0.022, boyF * 0.72), neon, s * u * 0.048, -0.368 - (1.5 - Math.abs(u)) * 0.008, 0.006, 0.14, 0, -s * u * 0.06)
+            );
+          }
+          return ag(parcalar, true, mBoya);
+        };
+        kEldiven = [eldivenYap(-1), eldivenYap(1)];
       },
       ac() {
         grup.visible = true; O.zeminHarita(cimDoku(), 0.95);
         const k = O.karakter(); O.karakterTak(k, grup, 0, 0, KZ, OLCEK, PI);
+        k.solDirsek.add(kEldiven[0]); k.sagDirsek.add(kEldiven[1]);
         ox = hx = 0; kL = { a: -0.6, ab: -0.6 }; kR = { a: 0.6, ab: 0.6 }; hedefL = { a: -0.6, ab: -0.6 }; hedefR = { a: 0.6, ab: 0.6 };
         can = Z().kolay ? 6 : 4; skor = 0; seri = 0; sure = 0; sayac = 1.8; sut = null; kurtardiT = golT = 0;
         top.position.set(0, 0.32, 3.2);
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(50); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); const k = O.karakter(); k.solOmuz.scale.setScalar(1); k.sagOmuz.scale.setScalar(1); },
+      kapat() { grup.visible = false; O.zeminHarita(null); const k = O.karakter(); k.solOmuz.scale.setScalar(1); k.sagOmuz.scale.setScalar(1); kEldiven.forEach(e => e.removeFromParent()); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
@@ -818,11 +941,11 @@ export default function oyunlar2Kur(O) {
     const DUSUS = 4.0, SARKI = 90;      // nota düşüş süresi (iki kat yavaş), şarkı uzunluğu (sn)
     const GEC = 0.9;      // nota çizgiyi geçtikten sonra bu kadar süre içinde vurulursa kabul
     let geriKalan = 0;
-    let grup, notaAg, cubuklar = [], notalar = [], pedM = [], pedT = [0, 0, 0, 0], sure, beatT, bpm, can, skor, seri, kacan, kL, kR, hL, hR, sonSaniye;
+    let grup, notaAg, cubuklar = [], notalar = [], pedM = [], pedT = [0, 0, 0, 0], vurAnim = [0, 0], sure, beatT, bpm, can, skor, seri, kacan, kL, kR, hL, hR, sonSaniye;
     const L = izci(), Rr = izci(); let hazirL = true, hazirR = true;
     const m4 = new THREE.Matrix4();
     function vurus(i) {
-      pedT[i] = 0.15; O.cal(PED[i].ses, 0.9);
+      pedT[i] = 0.16; vurAnim[i < 2 ? 0 : 1] = 1.0; O.cal(PED[i].ses, 0.9);
       let en = null, enF = 9;
       const pencere = (Z().kolay ? 0.32 : Z().zor ? 0.18 : 0.24) + 0.3;      // +0,3 sn tolerans
       for (const n of notalar) if (n.serit === i && !n.vuruldu && !n.kacti && n.t > DUSUS - pencere && n.t < DUSUS + GEC) { const f = Math.abs(n.t - DUSUS); if (f < enF) { enF = f; en = n; } }
@@ -837,9 +960,25 @@ export default function oyunlar2Kur(O) {
     }
     function sahne_(dt) {
       const k = us(dt, 18); kolYumusat(kL, hL, k); kolYumusat(kR, hR, k);
-      O.durusSifir(D); kolYaz(D, kL, kR, true); D.kalcaY = -0.05;
-      cubuklar.forEach((c, i) => { c.rotation.x = 0.7 + (pedT[i ? 2 : 0] > 0 || pedT[i ? 3 : 1] > 0 ? 0.5 : 0); });
-      for (let i = 0; i < 4; i++) { if (pedT[i] > 0) pedT[i] -= dt; const s = 1 + Math.max(0, pedT[i]) * 1.2; pedM[i].scale.set(s, 1 / s, s); }
+      for (let s = 0; s < 2; s++) if (vurAnim[s] > 0) vurAnim[s] = Math.max(0, vurAnim[s] - dt / 0.24);
+      const darbe = s => { const u = 1 - vurAnim[s]; return vurAnim[s] <= 0 ? 0 : u < 0.35 ? Math.sin(u / 0.35 * PI / 2) : Math.cos((u - 0.35) / 0.65 * PI / 2); };
+      const vSol = darbe(0), vSag = darbe(1), ritim = Math.sin(O.zaman() * (bpm / 60) * PI);
+      O.durusSifir(D);
+      // Karakter bize dönük (rotation.y = PI): ekranın SOLU (kırmızı davul) = sagOmuz + cubuklar[1], ekranın SAĞI (mavi davul) = solOmuz + cubuklar[0]
+      if (O.kameraKontrol()) {
+        kolYaz(D, kL, kR, true);
+        D.rKolX = 0.72 - vSol * 0.48; D.lKolX = 0.72 - vSag * 0.48;
+        D.rDirX = 0.35 - vSol * 0.25; D.lDirX = 0.35 - vSag * 0.25;
+      } else {
+        // PC / dokunmatik: davulların üstünde hazır duruş + hızlı aşağı vuruş ve geri sekme
+        D.rKolX = 1.65 - vSol * 0.88 + Math.sin(O.zaman() * 4) * 0.04; D.rDirX = 0.62 - vSol * 0.45; D.rKolZ = 0.42 + vSol * 0.14;
+        D.lKolX = 1.65 - vSag * 0.88 - Math.sin(O.zaman() * 4) * 0.04; D.lDirX = 0.62 - vSag * 0.45; D.lKolZ = -0.42 - vSag * 0.14;
+      }
+      D.kalcaY = -0.05 - Math.abs(ritim) * 0.025 - (vSol + vSag) * 0.035;
+      D.govdeY = (vSol - vSag) * 0.18; D.govdeX = -0.06 - (vSol + vSag) * 0.08; D.basX = 0.08 + Math.abs(ritim) * 0.05;
+      cubuklar[1].rotation.x = 0.55 + vSol * 0.68;      // ekranın solu (kırmızı davul)
+      cubuklar[0].rotation.x = 0.55 + vSag * 0.68;      // ekranın sağı (mavi davul)
+      for (let i = 0; i < 4; i++) { if (pedT[i] > 0) pedT[i] -= dt; const s = 1 + Math.max(0, pedT[i]) * 1.25; pedM[i].scale.set(s, 1 / s, s); }
       let j = 0;
       for (const n of notalar) {
         if (j >= 60) break;
@@ -908,7 +1047,7 @@ export default function oyunlar2Kur(O) {
         grup.visible = true; O.susGoster(true); const kr = O.karakter(); O.karakterTak(kr, grup, 0, 0.25, 0.6, 1.25, PI);      // davullara yakın: kollar ve çubuklar davulların önüne gelir
         kr.solDirsek.add(cubuklar[0]); kr.sagDirsek.add(cubuklar[1]); cubuklar.forEach(c => c.position.set(0, -0.27, 0));      // çubuklar ellerde: davullara yetişir
         kL = { a: -0.6, ab: -1.8 }; kR = { a: 0.6, ab: 1.8 }; hL = { a: -0.6, ab: -1.8 }; hR = { a: 0.6, ab: 1.8 };
-        notalar = []; sure = 0; beatT = 1.2; bpm = Z().kolay ? 72 : Z().zor ? 100 : 86; can = 5; skor = 0; seri = 0; kacan = 0; geriKalan = 0; sonSaniye = -1;
+        notalar = []; vurAnim = [0, 0]; sure = 0; beatT = 1.2; bpm = Z().kolay ? 72 : Z().zor ? 100 : 86; can = 5; skor = 0; seri = 0; kacan = 0; geriKalan = 0; sonSaniye = -1;
         O.solYaz("0"); O.sagYaz("⏱ " + SARKI); O.fov(52); sahne_(0.001);
       },
       kapat() { grup.visible = false; notalar = []; O.susGoster(false); cubuklar.forEach(c => c.removeFromParent()); },
@@ -1043,7 +1182,7 @@ export default function oyunlar2Kur(O) {
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
         if (dokunulmaz > 0) dokunulmaz -= dt;
-        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); karT.offset.y = (karT.offset.y + adim / 12) % 1;
+        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); karT.offset.y = (karT.offset.y + adim / 6) % 1;
         if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.0 - zor * 0.8) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
           const n = nesneler[i]; n.z += adim; n.m.position.z = n.z;
@@ -1137,11 +1276,11 @@ export default function oyunlar2Kur(O) {
         { tr: "Rakiplerinden önce 50 metreye ulaş!", a: Pz("yukari"), b: Pz("duz"), efekt: "🏁", sonuc: "" }
       ],
       kur() {
-        grup = grupYap(); suDk = O.dokuYap(256, 256, (c, w, h) => {
+        grup = grupYap(); suDk = O.dokuYap(512, 512, (c, w, h) => {
           const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#14a8ff"); g.addColorStop(1, "#0a86f0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 26; i++) { c.strokeStyle = `rgba(160,235,255,${0.25 + Math.random() * 0.3})`; c.lineWidth = 2 + Math.random() * 2; c.beginPath(); const y = Math.random() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 16) c.lineTo(x, y + Math.sin(x / 20 + i) * 6); c.stroke(); }
-        }, 4, 12);
-        const karo = O.dokuYap(128, 128, (c, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? "#ffffff" : "#d9f1ff"; c.fillRect(x * 32, y * 32, 32, 32); } c.strokeStyle = "rgba(120,170,210,.4)"; c.lineWidth = 2; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 32, 0); c.lineTo(i * 32, h); c.moveTo(0, i * 32); c.lineTo(w, i * 32); c.stroke(); } }, 30, 60);
+          for (let i = 0; i < 48; i++) { c.strokeStyle = `rgba(170,240,255,${0.25 + Math.random() * 0.3})`; c.lineWidth = 2.5 + Math.random() * 2.5; c.beginPath(); const y = Math.random() * h; c.moveTo(0, y); for (let x = 0; x <= w; x += 16) c.lineTo(x, y + Math.sin(x / 24 + i) * 7); c.stroke(); }
+        }, 4, 16);
+        const karo = O.dokuYap(256, 256, (c, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? "#ffffff" : "#d9f1ff"; c.fillRect(x * 64, y * 64, 64, 64); } c.strokeStyle = "rgba(110,165,210,.45)"; c.lineWidth = 3; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke(); } }, 30, 60);
         const zeminK = new THREE.Mesh(new THREE.PlaneGeometry(60, 120), new THREE.MeshStandardMaterial({ map: karo, roughness: 0.6 }));
         zeminK.rotation.x = -PI / 2; zeminK.position.set(0, 0.0, -BOY / 2 + 5); zeminK.receiveShadow = true; grup.add(zeminK);
         // Kenarlar: çizgili şemsiyeler, minderli şezlonglar, hindistan cevizli palmiyeler, can simitleri, flamalar
@@ -1332,11 +1471,11 @@ export default function oyunlar2Kur(O) {
       ],
       kur() {
         grup = grupYap(); dekorG = new THREE.Group(); grup.add(dekorG);
-        const kumDk = O.dokuYap(256, 256, (c, w, h) => {
+        const kumDk = O.dokuYap(512, 512, (c, w, h) => {
           c.fillStyle = "#e8c896"; c.fillRect(0, 0, w, h);
-          c.fillStyle = "#d9b57c"; c.fillRect(0, 0, 18, h); c.fillRect(w - 18, 0, 18, h);
-          for (let i = 0; i < 2000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "255,244,218" : "150,108,60"},${0.08 + Math.random() * 0.14})`; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
-        }, 1, 10);
+          c.fillStyle = "#d4ad72"; c.fillRect(0, 0, 32, h); c.fillRect(w - 32, 0, 32, h);
+          for (let i = 0; i < 7500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "255,244,218" : "148,104,56"},${0.09 + Math.random() * 0.16})`; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+        }, 1, 14);
         yolM = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 50), new THREE.MeshStandardMaterial({ map: kumDk, roughness: 0.95 }));
         yolM.rotation.x = -PI / 2; yolM.position.y = 0.015; yolM.receiveShadow = true; grup.add(yolM);
         bitisG = new THREE.Group(); grup.add(bitisG);
@@ -1812,7 +1951,7 @@ export default function oyunlar2Kur(O) {
       kur() { karT = karDoku(); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; },
       ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); },
       kapat() { O.zeminHarita(null); O.susGoster(false); },
-      kaydir(adim) { karT.offset.y = (karT.offset.y + adim / 12) % 1; },
+      kaydir(adim) { karT.offset.y = (karT.offset.y + adim / 6) % 1; },
       aracYap(g, i) { const m = new THREE.Mesh(kayakGeo(i ? R.mavi : R.pembe), mPlastik); m.castShadow = true; g.add(m); g.userData.kayak = m; },
       karakterBagla(a, k) { O.karakterTak(k, a, 0, 0, 0, 1, 0); },
       aracDurus(a, s) { a.position.y = s.py; a.rotation.set(0, -s.yon * 0.35, -s.yon * 0.35); },

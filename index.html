@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.35";
+const SURUM = "5.36";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -674,7 +674,7 @@ function dokuYap(w, h, ciz, tx = 1, ty = 1) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tx, ty);
-  t.anisotropy = Math.min(4, cizer.capabilities.getMaxAnisotropy());
+  t.anisotropy = Math.min(16, cizer.capabilities.getMaxAnisotropy());
   return t;
 }
 
@@ -1083,10 +1083,15 @@ let bulutlar;
     tl.push(p(koni(7), dagR[i % 3], cx, ry * 0.42, cz, 0, tr() * 3, 0, rx, ry, rx * 0.85));
     if (ry > 42) tl.push(p(koni(7), 0xf2f8ff, cx, ry * 0.78, cz, 0, tr() * 3, 0, rx * 0.34, ry * 0.32, rx * 0.3));
   }
-  // Orta sıra: yumuşak yeşil tepeler
+  // Orta sıra: yumuşak yeşil tepeler + sırtlardaki uzak orman silüetleri
   for (let i = 0; i < 16; i++) {
     const az = (-98 + i * 13 + tr() * 7) * PI / 180, d = 148 + tr() * 48, rx = 36 + tr() * 32, ry = 13 + tr() * 15;
-    tl.push(p(kure(14), yesil[i % 5], Math.sin(az) * d, -ry * 0.28, -Math.cos(az) * d, 0, 0, 0, rx, ry, rx * 0.72));
+    const hx = Math.sin(az) * d, hz = -Math.cos(az) * d;
+    tl.push(p(kure(16), yesil[i % 5], hx, -ry * 0.28, hz, 0, 0, 0, rx, ry, rx * 0.72));
+    for (let k = -2; k <= 2; k++) {
+      const a2 = az + k * 0.055, d2 = d - 4 + (k % 2) * 3, th = 6.5 + tr() * 5.5;
+      tl.push(p(koni(8), k % 2 ? 0x62b86e : 0x54a862, Math.sin(a2) * d2, ry * 0.52 + th * 0.4, -Math.cos(a2) * d2, 0, 0, 0, th * 0.5, th, th * 0.5));
+    }
   }
   ufuk.add(new THREE.Mesh(birlestir(tl), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })));
   const bl = [];
@@ -1152,17 +1157,15 @@ const zemin = new THREE.Mesh(new THREE.PlaneGeometry(ZEMIN_EN, ZEMIN_BOY),
 zemin.rotation.x = -PI / 2; zemin.position.z = -ZEMIN_BOY / 2 + 22; zemin.receiveShadow = true;
 sahne.add(zemin);
 
-const yolDoku = dokuYap(256, 256, (c, w, h) => {      // dokulu keçe oyun halısı yolu
+const yolDoku = dokuYap(512, 512, (c, w, h) => {      // keskin dokulu keçe oyun halısı yolu
   const bg = c.createLinearGradient(0, 0, w, 0);
   bg.addColorStop(0, "#4c587a"); bg.addColorStop(0.5, "#606e94"); bg.addColorStop(1, "#4c587a");
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 3200; i++) { c.fillStyle = `rgba(${tr() > 0.5 ? "255,255,255" : "18,22,48"},${0.03 + tr() * 0.06})`; c.fillRect(tr() * w, tr() * h, 2, 2); }
-  // Hafif yatay dokuma şeritleri
-  c.fillStyle = "rgba(255,255,255,.03)"; for (let y = 0; y < h; y += 8) c.fillRect(0, y, w, 2);
-  // Kenar sarı şeritler + ince beyaz dikiş hattı
-  c.fillStyle = "#ffd23f"; c.fillRect(8, 0, 8, h); c.fillRect(w - 16, 0, 8, h);
-  c.fillStyle = "rgba(255,255,255,.55)"; for (let y = 4; y < h; y += 16) { c.fillRect(19, y, 2, 8); c.fillRect(w - 21, y, 2, 8); }
-  c.fillStyle = "#f8faff"; for (const u of [0.348, 0.652]) { c.fillRect(u * w - 3.5, 16, 7, h * 0.46); }
+  for (let i = 0; i < 9500; i++) { c.fillStyle = `rgba(${tr() > 0.5 ? "255,255,255" : "18,22,48"},${0.03 + tr() * 0.06})`; c.fillRect(tr() * w, tr() * h, 2, 2); }
+  c.fillStyle = "rgba(255,255,255,.035)"; for (let y = 0; y < h; y += 12) c.fillRect(0, y, w, 2);
+  c.fillStyle = "#ffd23f"; c.fillRect(14, 0, 14, h); c.fillRect(w - 28, 0, 14, h);
+  c.fillStyle = "rgba(255,255,255,.65)"; for (let y = 6; y < h; y += 24) { c.fillRect(34, y, 3, 12); c.fillRect(w - 37, y, 3, 12); }
+  c.fillStyle = "#f8faff"; for (const u of [0.348, 0.652]) { c.fillRect(u * w - 6, 32, 12, h * 0.46); }
 }, 1, ZEMIN_BOY / YOL_KARO);
 const yol = new THREE.Mesh(new THREE.PlaneGeometry(6.6, ZEMIN_BOY),
   new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.92, metalness: 0, envMapIntensity: 0.3 }));
