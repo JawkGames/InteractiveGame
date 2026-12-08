@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.22";
+const SURUM = "5.23";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1147,7 +1147,7 @@ function dinoYap() {
 const dino = dinoYap();
 // Dinozoru koşucunun arkasına yerleştirir: koşma adımları, sallanan kafa, yaklaştıkça hızlanan çene
 function dinoGuncelle(dt) {
-  const goster = aktif === KOSU && (durum === "oyun" || durum === "bitti") && kameraKontrol() && (dinoMes < DINO_GORUN || dino.isir > 0);
+  const goster = aktif === KOSU && (durum === "oyun" || durum === "bitti") && kosuModu() && (dinoMes < DINO_GORUN || dino.isir > 0);
   dino.kok.visible = goster; if (!goster) return;
   const t = zaman, yakin = sinirla(1 - (dinoMes - DINO_ISIR) / (DINO_GORUN - DINO_ISIR), 0, 1);
   dinoX += (ox - dinoX) * (1 - Math.exp(-dt * 3));
@@ -1276,6 +1276,10 @@ let hiz = HIZ_BAS, mesafe = 0, sonrakiSatir = 30, elmasSayi = 0, sure = 0, bitti
 let serit = 1, ox = 0, vxY = 0, py = 0, vy = 0, yerc = 30, havada = false, egik = false, egikK = 0, havaK = 0, kosuFaz = 0;
 // Kamerayla oynarken koşu yerinde koşmayla ilerler (durursan durur); yavaşlarsan arkadan dinozor yaklaşır, yetişirse ısırır
 const DINO_BAS = 11, DINO_MAX = 13, DINO_GORUN = 7.5, DINO_ISIR = 1.1;
+// Kamerasız: koşuda boşluk tuşuna seri basmak koşturur (basılınca bu mod açılır, dinozor da gelir); hiç basılmazsa koşu kendiliğinden ilerler
+const TUS_KOSU = 0.6, TUS_SONUM = 1.5;
+let tusKosu = false;
+const kosuModu = () => kameraKontrol() || tusKosu;
 const kosuEn = { onc: null, e: 0 }; let kosOran = 1, dinoMes = DINO_BAS, dinoUyari = false, dinoX = 0;
 let zamanOlcek = 1, egilTutT = 0, egilHedef = null, egilOnce = false, elmasSeri = 0, elmasSeriT = 0;
 let sonSkorYazi = -1, sonElmasYazi = -1, sonDurumYazi = "", duraklat = false, sarsinti = 0, olcumDevam = false;
@@ -1294,7 +1298,7 @@ function sifirla() {
   for (const n of nesneler) engelBirak(n);
   nesneler = []; elmaslar = []; elmasAg.count = 0;
   hiz = HIZ_BAS; mesafe = 0; sonrakiSatir = 30; elmasSayi = 0; sure = 0;
-  kosuEn.onc = null; kosuEn.e = 0; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
+  kosuEn.onc = null; kosuEn.e = 0; tusKosu = false; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
   serit = 1; girdi.serit = 1; girdi.zipla = false; girdi.egil = false;
   ox = 0; vxY = 0; py = 0; vy = 0; havada = false; egik = false; egikK = 0; havaK = 0; zamanOlcek = 1;
   egilHedef = null; egilTutT = 0; duraklat = false; sarsinti = 0; yildizlar.visible = false;
@@ -1681,6 +1685,7 @@ function pozIsle(v, tSn) {
 addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") girdi.serit = Math.max(0, girdi.serit - 1);
   else if (e.key === "ArrowRight") girdi.serit = Math.min(2, girdi.serit + 1);
+  else if (e.key === " " && aktif === KOSU) { if (!e.repeat && !kameraKontrol()) { if (!tusKosu) { tusKosu = true; kosOran = 0; } kosuEn.e = Math.min(4, kosuEn.e + TUS_KOSU); } e.preventDefault(); }      // koşu: boşluğa seri bas = koş
   else if (e.key === "ArrowUp" || e.key === " ") girdi.zipla = true;
   else if (e.key === "ArrowDown") girdi.egil = true;
   else if (e.key === "Enter" && durum === "bitti") olcumeGec();
@@ -2087,14 +2092,15 @@ function oyunGuncelle(dt) {
   sure += dtO;
   const zr = Z(), zorluk = Math.min(1, sure * zr.rampa / ZORLUK_SURE);
   const hizHedef = (HIZ_BAS + (HIZ_MAX - HIZ_BAS) * zorluk) * zr.hiz;
-  if (kameraKontrol()) kosOran += (Math.min(1, kosuEn.e / 2.5) - kosOran) * (1 - Math.exp(-dt * 4));
+  if (!kameraKontrol()) kosuEn.e *= Math.exp(-dt * TUS_SONUM);      // tuşla koşu: basmayı bırakınca söner
+  if (kosuModu()) kosOran += (Math.min(1, kosuEn.e / 2.5) - kosOran) * (1 - Math.exp(-dt * 4));
   else kosOran = 1;
   hiz = hizHedef * kosOran;
   const adim = hiz * dtO;
   mesafe += adim;
   if (mesafe >= sonrakiSatir) { satirUret(DOGMA_Z); sonrakiSatir = mesafe + hizHedef * (ARALIK_BAS + (ARALIK_SON - ARALIK_BAS) * zorluk) / zr.yogun; }      // aralık hedef hıza göre: yavaşlayınca engeller sıklaşmaz
   // Dinozor: koşma oranı eşiğin altındaysa yaklaşır, üstündeyse geride kalır
-  if (kameraKontrol()) {
+  if (kosuModu()) {
     dinoMes = Math.min(DINO_MAX, dinoMes + (kosOran - (zr.kolay ? 0.45 : zr.zor ? 0.72 : 0.6)) * 3.2 * dtO);
     if (dinoMes <= DINO_ISIR) { dinoYakaladi(); return adim; }
     if (!dinoUyari && dinoMes < 5) { dinoUyari = true; durumYaz("🦖 " + t("KOŞ!"), true); }
