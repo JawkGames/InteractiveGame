@@ -1558,7 +1558,7 @@ export default function oyunlar2Kur(O) {
         const sinir = (Z().kolay ? 2.2 : Z().zor ? 1.1 : 1.5) * O.has();
         for (let i = 0; i < n; i++) {
           if (yakalandiT[i] > 0) { yakalandiT[i] -= dt; z[i] = Math.max(0, z[i] - dt * 12); continue; }
-          const kosHiz = sinirla((enerji[i] - 0.35) / 2.65, 0, 1) * (4 + seviye * 0.4);      // kıpırdamayan oyuncu yerinde kalır
+          const kosHiz = sinirla((enerji[i] - 0.35) / 2.65, 0, 1) * 2 * (4 + seviye * 0.4);      // koşunca 2 kat hız      // kıpırdamayan oyuncu yerinde kalır
           if (isik !== "kirmizi") z[i] += kosHiz * dt;
           else if (enerji[i] > sinir && performance.now() - kirmiziBas > 350) {
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); O.durumYaz("😮 " + (iki ? AD[i] + " " : "") + T("Yakalandın!"));
