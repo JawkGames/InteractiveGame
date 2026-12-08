@@ -136,7 +136,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function kus() {
     let grup, dunya, kusG = {}, aktifKus, bulutDeniz, bulutDoku, ada, iz, izListe = [], nesneler = [], manzara = [];
-    const ALT_SINIR = 3.2, UYARI_Y = 18, YUKSEK_Y = 22, TAVAN_Y = 32;      // 22'nin üstü: kırmızı uyarı + can yavaşça azalır; 32 tavan
+    const ALT_SINIR = 3.2, UYARI_Y = 27, YUKSEK_Y = 33, TAVAN_Y = 48;      // 33'ün üstü: kırmızı uyarı + can yavaşça azalır; 48 tavan
     let yuksekT = 0, yuksekYazi = false;
     let by, vy, vx, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, halka, intro, sonraki, kanatT, cirp, suzul, izT;
     const L = izci(), Rr = izci(); let cirpHazir = true;
