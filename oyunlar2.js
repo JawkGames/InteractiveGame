@@ -1036,16 +1036,25 @@ export default function oyunlar2Kur(O) {
   function durKalk(iki = false) {
     const AD = ["Ponçik", "Zıpır"];
     let grup, bitisG, lamba, bekci, dekorG, yolM, bitis, isik, isikT, can, skor, seviye, sure, kutlamaT, kirmiziBas = 0, kazanan, ks, n;
+    let sarki = null, sarkiPerde = 1, sariSure = 0.75, basladi = false;
     let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], oncekiV = [null, null];
     const Db = O.yeniDurus(), D2 = O.yeniDurus(), DEK = {};
-    function isikDegis(yeni) {
+    function sarkiDur() { if (sarki) { sarki.dur(); sarki = null; } }
+    function isikDegis(yeni, sessiz = false) {
       const zr = Z(); isik = yeni;
-      if (yeni === "yesil") isikT = (zr.kolay ? 3.5 : 2.2) + Math.random() * 2.5 / Math.max(1, seviye * 0.3);
-      else if (yeni === "sari") isikT = zr.kolay ? 0.9 : zr.zor ? 0.45 : 0.6;
-      else { isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now(); }
+      if (yeni === "yesil") {
+        const taban = zr.kolay ? 4.3 : zr.zor ? 2.6 : 3.4;
+        const toplam = sinirla((taban * (0.78 + Math.random() * 0.44)) / Math.max(1, 1 + (seviye - 1) * 0.08), 2.1, 5.0);
+        sariSure = toplam * 0.22; isikT = toplam - sariSure; sarkiPerde = sinirla(3.6 / toplam, 0.72, 1.7);
+        sarkiDur(); if (!sessiz) sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde);
+      } else if (yeni === "sari") {
+        isikT = sariSure;
+      } else {
+        isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now();
+        sarkiDur(); if (!sessiz) O.cal("durKalkDur", 0.85);
+      }
       lamba.material.color.set(yeni === "yesil" ? 0x46d16a : yeni === "sari" ? 0xffd23f : 0xff4756); lamba.material.emissive.set(lamba.material.color);
       O.durumYaz(yeni === "yesil" ? "🟢 " + T("KOŞ!") : yeni === "sari" ? "🟡 " + T("Hazırlan…") : "🔴 " + T("DUR!"), true);
-      if (yeni === "kirmizi") O.cal("dudukUzun", 0.8); else if (yeni === "yesil") O.cal("dudukKisa", 0.7);
     }
     // Park süsleri: her seviyede yeniden dizilir, renkleri değişir
     function dekorYap() {
@@ -1112,14 +1121,16 @@ export default function oyunlar2Kur(O) {
         bekci = O.robot();      // dev kötü robot (eski boyun 2 katı)
         O.karakterTak(bekci, bitisG, 0, 0, -4, 6.5, 0);
         enerji = [0, 0]; yakalandiT = [0, 0]; oncekiV = [null, null]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
-        seviyeKur(); isikDegis("yesil");
+        sarkiDur(); basladi = false;
+        seviyeKur(); isikDegis("yesil", true);
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }
         O.fov(iki ? 60 : 56); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); },
+      kapat() { sarkiDur(); grup.visible = false; O.zeminHarita(null); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
+        if (!basladi) { basladi = true; if (isik === "yesil") sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde); }
         if (!O.kameraKontrol()) { enerji[0] = (O.tus.ArrowUp || O.tus[" "] || O.isaretci.basili) ? 3 : 0; if (iki) enerji[1] = O.tus.ArrowRight ? 3 : 0; }
         if (kutlamaT > 0) {         // seviye bitti: oyuncak zıplayıp sevinir, sonra yol %5 uzar, park yenilenir
           kutlamaT -= dt; if (Math.random() < 0.4) O.parAt((Math.random() - 0.5) * 3, 2 + Math.random(), -z[Math.max(0, kazanan)], 3, CANLI[rast(8)], 5, 0.12);
@@ -1140,11 +1151,11 @@ export default function oyunlar2Kur(O) {
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); O.durumYaz("😮 " + (iki ? AD[i] + " " : "") + T("Yakalandın!"));
             if (!iki) {
               can--; O.sagYaz(kalp(can));
-              if (can <= 0) { O.cal("kaybet"); O.bitir(skor, { baslik: "Yakalandın!", satir: T("Seviye") + " " + seviye }); return 0; }
+              if (can <= 0) { sarkiDur(); O.cal("kaybet"); O.bitir(skor, { baslik: "Yakalandın!", satir: T("Seviye") + " " + seviye }); return 0; }
               isikDegis("yesil");
             }
           }
-          if (z[i] >= bitis && kutlamaT <= 0) { z[i] = bitis; kazanan = i; skor += 100 * seviye; kutlamaT = 2.2; O.cal("kazan"); O.parAt(0, 1.5, -bitis, 30, 0xffe066, 7, 0.15); O.durumYaz(iki ? "🏆 " + AD[i] + " " + T("kazandı!") : "🏆 " + T("Seviye") + " " + seviye + " " + T("tamam!")); }
+          if (z[i] >= bitis && kutlamaT <= 0) { sarkiDur(); z[i] = bitis; kazanan = i; skor += 100 * seviye; kutlamaT = 2.2; O.cal("kazan"); O.parAt(0, 1.5, -bitis, 30, 0xffe066, 7, 0.15); O.durumYaz(iki ? "🏆 " + AD[i] + " " + T("kazandı!") : "🏆 " + T("Seviye") + " " + seviye + " " + T("tamam!")); }
         }
         if (iki) { O.solYaz(AD[0] + " " + Math.floor(z[0]) + " m"); O.sagYaz(AD[1] + " " + Math.floor(z[1]) + " m"); } else O.solYaz(String(skor + Math.floor(z[0])));
         sahne_(dt);
@@ -1158,7 +1169,7 @@ export default function oyunlar2Kur(O) {
         };
         if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { oncekiV[i] = null; enerji[i] *= 0.9; } }); else olc(0, P);
       },
-      onizle() { this.ac(); z = [14, 11]; enerji = [3, 3]; isikDegis("kirmizi"); bekci.kok.rotation.y = PI; sahne_(0.001); }
+      onizle() { this.ac(); z = [14, 11]; enerji = [3, 3]; isikDegis("kirmizi", true); bekci.kok.rotation.y = PI; sahne_(0.001); }
     };
   }
 
