@@ -76,7 +76,7 @@ export default function yarisIkili(O, c) {
           if (t.tur === "bonus") { t.alindi[j] = true; s.hizlanT = 1.2; O.cal("elmas", 0.8, 1.4); O.parAt(t.x, 1.2, t.z, 12, 0xffe066, 5, 0.12); return; }
           if (t.tur === "rampa") { t.alindi[j] = true; if (!s.havada) { s.havada = true; s.vy = 9; O.cal("zipla", 0.6); } return; }
           if (s.dok > 0 || (s.havada && s.py > 0.9)) return;
-          t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; if (c.kaza) O.cal(c.kaza); else { O.cal("carp"); O.cal("vur", 0.7); } O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
+          t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; if (c.kaza) O.cal(c.kaza); else { O.cal("carp"); } O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
           O.durumYaz("💥 " + AD[j]);
         });
         if (t.z > 16) { birak(t); trafik[i] = trafik[trafik.length - 1]; trafik.pop(); }

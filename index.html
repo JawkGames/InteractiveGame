@@ -337,7 +337,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.11";
+const SURUM = "5.12";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -473,7 +473,7 @@ const dokunmatik = matchMedia("(pointer: coarse)").matches;
 // Ses tablosu: ad → dosya (dizi verilirse her çalışta rastgele biri). Kodda sesin sadece adı kullanılır.
 const SES_YOL = {
   elmas: "assets/ses/elmaslar/elmas.mp3",
-  carp: "assets/ses/popeye/bastonVur.mp3", vur: "assets/ses/popeye/ayakVur.mp3",
+  carp: "assets/ses/popeye/bastonVur.mp3",
   adim1: "assets/ses/popeye/adim1.mp3", adim2: "assets/ses/popeye/adim2.mp3", adim3: "assets/ses/popeye/adim3.mp3",
   blok: "assets/ses/cevre/tahtaVur.mp3", kir: "assets/ses/cevre/tasKir.mp3",
   // genel: düğme, zıplama, kaybetme/kazanma, kalp, düdük
@@ -505,17 +505,36 @@ function sesleriYukle() {
     }
   } catch (e) { sesCtx = null; }
 }
-// Arka plan müziği (gilzoide, CC0, opengameart.org/content/party-and-gameover-loop): ana sayfada sakin parça, oyunda hızlı parça; aralarında yumuşak geçiş. Ayarlardan kapatılabilir.
-// MUZIK tablosu: parça adı → dosya. Dosyayı değiştirmek için sadece burası değişir.
-const MUZIK = { menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg" }, MUZIK_SES = 0.22;      // "Party and Gameover loop" — gilzoide, CC0
+// Arka plan müziği. MUZIK: parça adı → dosya; OYUN_MUZIK: oyun → parça (2 kişilik sürüm eşinin parçasını çalar).
+// Oyunda parça döngüde çalar. Ana sayfada (ve oyun sonunda) MENU_LISTE sırayla çalar: parça bitince sıradakine geçer,
+// her oyuna girip çıkışta da sıradaki parça gelir. Davulcu'nun kendi şarkısı olduğu için onda müzik yok. Ayarlardan kapatılabilir.
+// Parçalar: gilzoide (CC0) menu/oyun; diğerleri Pixabay (Pixabay lisansı).
+const MZ = "assets/ses/muzik/";
+const MUZIK = {
+  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg", dans: MZ + "dans.ogg",
+  dinozor: MZ + "dinozor.ogg", komik: MZ + "komik.ogg", komedi1: MZ + "komedi1.ogg", komedi2: MZ + "komedi2.ogg", esinti: MZ + "esinti.ogg", bebek: MZ + "bebek.ogg",
+  cocuk1: MZ + "cocuk1.ogg", cocuk2: MZ + "cocuk2.ogg", cocuk3: MZ + "cocuk3.ogg", cocuk4: MZ + "cocuk4.ogg", cocuk5: MZ + "cocuk5.ogg", cocuk6: MZ + "cocuk6.ogg"
+}, MUZIK_SES = 0.22;
+const OYUN_MUZIK = {
+  kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: "bebek", ip: "oyun", kano: "menu", davul: null
+};
+const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
+let menuSira = 0;
+try { menuSira = (parseInt(localStorage.getItem("ig_menuSira")) || 0) % MENU_LISTE.length; } catch (e) {}
 let muzikAcik = true; const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
 try { muzikAcik = localStorage.getItem("ig_muzik") !== "0"; } catch (e) {}
-// Ana sayfada ve oyun bitince (kaybedince) sakin parça; oyun başlayınca / yeniden başlayınca hızlı parça
 let muzikSon = "";
-const muzikIstenen = () => durum === "menu" || durum === "bitti" || (durum === "cift" && $("ciftSonuc").style.display === "flex") ? "menu" : "oyun";
+const menuMuzigi = () => durum === "menu" || durum === "bitti" || (durum === "cift" && $("ciftSonuc").style.display === "flex");
+function muzikIstenen() {
+  if (menuMuzigi()) return MENU_LISTE[menuSira];
+  const o = aktif || {}, ad = OYUN_MUZIK[o.esi || String(o.id).replace(/2$/, "")];
+  return ad === undefined ? "oyun" : ad;
+}
+function menuSiradaki() { menuSira = (menuSira + 1) % MENU_LISTE.length; try { localStorage.setItem("ig_menuSira", String(menuSira)); } catch (e) {} }
 function muzikGuncelle() {
   if (DIS || !sesCtx) return;
-  const istenen = muzikAcik ? muzikIstenen() : null, z = sesCtx.currentTime;
+  const istenen = muzikAcik ? muzikIstenen() : null, z = sesCtx.currentTime, menude = menuMuzigi();
   for (const ad in MUZIK) {
     const m = muzikParca[ad] || (muzikParca[ad] = {});
     if (!m.kazanc) { m.kazanc = sesCtx.createGain(); m.kazanc.gain.value = 0; m.kazanc.connect(sesAna); }
@@ -524,11 +543,20 @@ function muzikGuncelle() {
       fetch(MUZIK[ad]).then(r => r.arrayBuffer()).then(b => new Promise((tamam, hata) => sesCtx.decodeAudioData(b, tamam, hata)))
         .then(t => { m.tampon = t; muzikGuncelle(); }).catch(() => {}).finally(() => { m.yukleniyor = false; });
     }
-    if (ad === istenen && m.tampon && !m.kaynak) { m.kaynak = sesCtx.createBufferSource(); m.kaynak.buffer = m.tampon; m.kaynak.loop = true; m.kaynak.connect(m.kazanc); m.kaynak.start(); }
+    if (ad === istenen && m.tampon && !m.kaynak) {
+      const k = m.kaynak = sesCtx.createBufferSource(); k.buffer = m.tampon; k.loop = !menude; k.connect(m.kazanc); k.start();
+      if (menude) k.onended = () => { if (m.kaynak !== k) return; m.kaynak = null; menuSiradaki(); muzikSon = ""; };      // ana sayfada parça bitti: sıradaki
+    }
     m.kazanc.gain.cancelScheduledValues(z); m.kazanc.gain.setTargetAtTime(ad === istenen ? MUZIK_SES : 0, z, 0.35);
-    if (ad !== istenen && m.kaynak) { const k = m.kaynak; m.kaynak = null; setTimeout(() => { try { k.stop(); } catch (e) {} }, 1500); }      // susan parça baştan başlar
+    if (ad !== istenen && m.kaynak) {      // susan parça baştan başlar; çözülmüş ses bellekten atılır
+      const k = m.kaynak; m.kaynak = null; k.onended = null;
+      setTimeout(() => { try { k.stop(); } catch (e) {} if (!m.kaynak) m.tampon = null; }, 1500);
+    }
   }
 }
+// Oyunun çaldığı parçayı baştan başlatır (dans turları şarkıyla eş başlasın); süresini verir (yüklenmediyse null)
+function muzikBastan() { const ad = muzikIstenen(), m = ad && muzikParca[ad]; if (!m || !m.kaynak) return; const k = m.kaynak; m.kaynak = null; k.onended = null; try { k.stop(); } catch (e) {} muzikGuncelle(); }
+function muzikSure() { const ad = muzikIstenen(), m = ad && muzikParca[ad]; return m && m.tampon ? m.tampon.duration : null; }
 for (const olay of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(olay, () => {
   sesleriYukle(); if (sesCtx && sesCtx.state !== "running") sesCtx.resume().then(muzikGuncelle).catch(() => {}); else muzikGuncelle();
 }, true);
@@ -1222,7 +1250,7 @@ function geriSayGuncelle(dt) {
 }
 function oyunBitti(n) {
   durum = "bitti"; bittiSure = 0; zamanOlcek = 1; sarsinti = 0.45;
-  cal("carp"); cal("vur", 0.8); setTimeout(() => cal("kaybet", 0.9), 250);
+  cal("carp"); setTimeout(() => cal("kaybet", 0.9), 250);
   parAt(ox, py + 1.2, -0.3, 22, 0xffe066, 6, 0.14); parAt(ox, py + 1.0, -0.3, 10, 0xffffff, 5, 0.1);
   yildizlar.visible = true;
   bitisGoster(Math.floor(mesafe) + elmasSayi * ELMAS_PUAN, { baslik: "Çarptın!", satir: "💎 " + elmasSayi });
@@ -2294,7 +2322,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), sesDongu, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -2393,7 +2421,10 @@ function dongu(damga) {
   const dt = Math.min((damga - sonZamanDamga) / 1000 || 0.016, 0.05);
   sonZamanDamga = damga;
   if (rafPompa && video.currentTime !== sonVideoZaman) { sonVideoZaman = video.currentTime; kareIsle(); }
-  if (sesCtx && !DIS) { const m = muzikIstenen(); if (m !== muzikSon) { muzikSon = m; muzikGuncelle(); } }
+  if (sesCtx && !DIS) {
+    const m = muzikIstenen();
+    if (m !== muzikSon) { if (MENU_LISTE.includes(muzikSon) && !menuMuzigi()) menuSiradaki(); muzikSon = m; muzikGuncelle(); }      // oyuna girişte ana sayfa listesi bir ilerler
+  }
   if (engel || document.hidden || durum === "menu" || durum === "cift") return;      // ana ekranda / 2 Player'da ana sahne çizilmez (pil)
   zaman += dt;
 

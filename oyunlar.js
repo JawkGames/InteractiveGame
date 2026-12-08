@@ -336,18 +336,11 @@ export default function oyunlariKur(O) {
     { ad: "Pazı göster", L: [-1.57, -1.5], R: [1.57, 1.5] }, { ad: "Eller belde", L: [-0.75, 1.7], R: [0.75, -1.7] },
     { ad: "Disko sol", L: [-2.3, 0], R: [0.7, 0] }, { ad: "Disko sağ", L: [-0.7, 0], R: [2.3, 0] },
     { ad: "Sol el yukarı", L: [-2.95, 0], R: [0.15, 0] }, { ad: "Sağ el yukarı", L: [-0.15, 0], R: [2.95, 0] }];
-  const NOTA = [262, 330, 392, 330, 440, 392, 330, 294, 262, 392, 523, 392, 440, 330, 294, 330];
   function dans() {
-    let grup, karo, cubuk, ok, lider, hedef, hedefIdx = -1, t, aralik, sure, can, skor, seri, enIyi, vurusNo, sonucT, tusla;
+    // Turlar: her tur dans şarkısı bir kez çalar. Tur boyunca hız artar; sonraki tur kaldığı hızdan, bir öncekinin 2 katı (3. turda 3 katı…) artışla devam eder.
+    const TUR_ARTIS = 0.25, HIZ_MAKS = 2.7;
+    let grup, karo, cubuk, ok, lider, hedef, hedefIdx = -1, t, aralik, sure, can, skor, seri, enIyi, vurusNo, sonucT, tusla, tur, turT, turBas, hiz;
     const Dl = O.yeniDurus(), gos = { L: [0, 0], R: [0, 0] }, oyuncu = { var: false, L: [0, 0], R: [0, 0] }, renk = new THREE.Color();
-    function ses(tip, frek) {
-      const s = O.ses(); if (!s.ctx) return;
-      const c = s.ctx, z = c.currentTime, g = c.createGain(), o = c.createOscillator(); g.connect(s.ana); o.connect(g);
-      if (tip === "davul") { o.frequency.setValueAtTime(130, z); o.frequency.exponentialRampToValueAtTime(45, z + 0.12); g.gain.setValueAtTime(0.55, z); g.gain.exponentialRampToValueAtTime(0.001, z + 0.16); }
-      else if (tip === "zil") { o.type = "square"; o.frequency.value = 6200; g.gain.setValueAtTime(0.035, z); g.gain.exponentialRampToValueAtTime(0.001, z + 0.04); }
-      else { o.type = "triangle"; o.frequency.value = frek; g.gain.setValueAtTime(0.14, z); g.gain.exponentialRampToValueAtTime(0.001, z + 0.24); }
-      o.start(z); o.stop(z + 0.26);
-    }
     function karoBoya() { for (let i = 0; i < 30; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)]).multiplyScalar(0.55 + Math.random() * 0.45)); karo.instanceColor.needsUpdate = true; }
     function yeniPoz() { let i; do { i = rast(POZLAR.length); } while (i === hedefIdx); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = 9; tusla = false; O.durumYaz(hedef.ad); }
     function hata() {      // oyuncunun kolları ile hedef arasındaki ortalama açı farkı
@@ -389,7 +382,7 @@ export default function oyunlariKur(O) {
       ac() {
         grup.visible = true; lider = O.diger();
         O.karakterTak(lider, grup, 1.8, 0.1, 0, 1.6, PI); O.karakterTak(O.karakter(), grup, -1.8, 0.1, 0, 1.6, PI);
-        aralik = 2.7; sure = 0; can = 3; skor = 0; seri = 0; vurusNo = -1; sonucT = 0; hedef = null; hedefIdx = -1; t = 0; enIyi = 9; oyuncu.var = false;
+        aralik = 2.7; sure = 0; can = 3; skor = 0; seri = 0; vurusNo = -1; tur = 1; turT = 0; turBas = 1; hiz = 1; sonucT = 0; hedef = null; hedefIdx = -1; t = 0; enIyi = 9; oyuncu.var = false;
         for (const y of ["L", "R"]) gos[y][0] = gos[y][1] = 0;
         O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(52); sahne_(0.001);
       },
@@ -398,9 +391,17 @@ export default function oyunlariKur(O) {
       guncelle(dt) {
         if (!hedef) yeniPoz();
         const zr = Z(), tol = sinirla(O.has(), 0.5, 2);
-        sure += dt; t += dt; aralik = zr.kolay ? 2.7 : Math.max(zr.zor ? 1.4 : 1.6, 2.7 - sure * 0.012 * zr.rampa);
+        if (sure === 0) O.muzikBastan();      // 1. tur şarkıyla birlikte başlar
+        const turSure = O.muzikSure() || 47;
+        sure += dt; t += dt; turT += dt;
+        hiz = Math.min(HIZ_MAKS, turBas + TUR_ARTIS * tur * zr.rampa * Math.min(1, turT / turSure));
+        if (turT >= turSure) {      // şarkı bitti: sonraki tur
+          tur++; turBas = hiz; turT = 0; skor += 100 * (tur - 1); O.solYaz(String(skor)); O.muzikBastan();
+          O.cal("elmas", 1, 1.5); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15); O.durumYaz("🎉 🎵 " + tur + " 🎵 🎉");
+        }
+        aralik = zr.kolay ? 2.7 : Math.max(1.0, 2.7 / hiz);
         const vurus = aralik / 4, no = Math.floor(sure / vurus);
-        if (no !== vurusNo) { vurusNo = no; ses("davul"); ses("nota", NOTA[no % 16]); karoBoya(); } else if (Math.floor(sure / vurus * 2) % 2 === 1 && Math.floor((sure - dt) / vurus * 2) % 2 === 0) ses("zil");
+        if (no !== vurusNo) { vurusNo = no; karoBoya(); }
         if (zr.kolay) {          // kolay: süre yok, doğru duruşu yapana kadar bekler
           if (t > 0.6 && (O.kameraKontrol() ? hata() < 0.85 * tol : tusla)) {
             skor += 20; seri++; O.cal("elmas", 0.7, 1.3); O.solYaz(String(skor));
@@ -588,13 +589,6 @@ export default function oyunlariKur(O) {
     const TUR = 20;
     let grup, karo, ayi, ayiKol = {}, hedef = null, hedefIdx = -1, t, aralik, sure, vurusNo, tur_, puan = [0, 0], enIyi = [9, 9], bitti;
     const gos = { L: [0, 0], R: [0, 0] }, oyuncu = [{ var: false, L: [0, 0], R: [0, 0] }, { var: false, L: [0, 0], R: [0, 0] }], renk = new THREE.Color(), D2 = O.yeniDurus();
-    function ses(tip, frek) {
-      const s = O.ses(); if (!s.ctx) return;
-      const c = s.ctx, z = c.currentTime, g = c.createGain(), o = c.createOscillator(); g.connect(s.ana); o.connect(g);
-      if (tip === "davul") { o.frequency.setValueAtTime(130, z); o.frequency.exponentialRampToValueAtTime(45, z + 0.12); g.gain.setValueAtTime(0.55, z); g.gain.exponentialRampToValueAtTime(0.001, z + 0.16); }
-      else { o.type = "triangle"; o.frequency.value = frek; g.gain.setValueAtTime(0.14, z); g.gain.exponentialRampToValueAtTime(0.001, z + 0.24); }
-      o.start(z); o.stop(z + 0.26);
-    }
     function yeniPoz() { let i; do { i = rast(POZLAR.length); } while (i === hedefIdx); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = [9, 9]; O.durumYaz("🧸 " + O.t(hedef.ad)); }
     function hata(o) { if (!o.var || !hedef) return 9; let e = 0; for (const y of ["L", "R"]) e += Math.abs(sar(o[y][0] - hedef[y][0])) + Math.abs(sar(o[y][1] - (hedef[y][0] + hedef[y][1]))); return e / 4; }
     function ayiYap() {
@@ -652,7 +646,7 @@ export default function oyunlariKur(O) {
         const zr = Z(), tol = sinirla(O.has(), 0.5, 2);
         sure += dt; t += dt; aralik = zr.kolay ? 3.2 : Math.max(zr.zor ? 1.6 : 1.9, 2.7 - sure * 0.01 * zr.rampa);
         const vurus = aralik / 4, no = Math.floor(sure / vurus);
-        if (no !== vurusNo) { vurusNo = no; ses("davul"); ses("nota", NOTA[no % 16]); if (no % 4 === 0) { for (let i = 0; i < 42; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)]).multiplyScalar(0.55 + Math.random() * 0.45)); karo.instanceColor.needsUpdate = true; } }
+        if (no !== vurusNo) { vurusNo = no; if (no % 4 === 0) { for (let i = 0; i < 42; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)]).multiplyScalar(0.55 + Math.random() * 0.45)); karo.instanceColor.needsUpdate = true; } }
         if (t > aralik * 0.45) oyuncu.forEach((o, i) => { enIyi[i] = Math.min(enIyi[i], hata(o)); });
         if (t >= aralik) {
           const sonuc = enIyi.map(e => e < 0.5 * tol ? 30 : e < 0.85 * tol ? 15 : 0);
