@@ -1112,8 +1112,8 @@ export default function oyunlar2Kur(O) {
         grup.visible = true; O.zeminHarita(cimDoku(), 0.95);
         ks = iki ? O.oyuncular() : [O.karakter()]; n = ks.length;
         ks.forEach((k, i) => O.karakterTak(k, grup, iki ? (i ? 1.1 : -1.1) : 0, 0, 0, 1, 0));
-        bekci = iki ? O.ucuncu() : O.diger();
-        O.karakterTak(bekci, bitisG, 0, 0.6, -4, 1.8, 0);
+        bekci = O.robot();      // dev kötü robot (eski boyun 2 katı)
+        O.karakterTak(bekci, bitisG, 0, 0.6, -4, 3.6, 0);
         enerji = [0, 0]; yakalandiT = [0, 0]; oncekiV = [null, null]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
         seviyeKur(); isikDegis("yesil");
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }

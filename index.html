@@ -40,6 +40,8 @@
   #panel { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(94vw, 520px);
     max-height: 46vh; overflow: auto; box-sizing: border-box; padding: 8px 16px 10px; border-radius: 20px; text-align: center;
     background: rgba(255,255,255,.93); color: #4a2a6b; box-shadow: 0 10px 0 rgba(74,42,107,.14); z-index: 10; }
+  /* Oyun sonu / kazandın ekranı: ekranın tam ortasında, 1,5 kat büyük */
+  #panel.bitis { top: 50%; transform: translate(-50%, -50%) scale(1.5); width: min(62vw, 520px); max-height: 58vh; }
   #panel h1 { margin: 0 0 2px; font-size: 21px; color: #ff4f9a; line-height: 1.1; }
   #panel p { margin: 2px 0; font-size: 13px; line-height: 1.3; }
   #panel .buyuk { font-size: 28px; font-weight: 900; color: #ff8a00; margin: 0; line-height: 1.1; }
@@ -85,7 +87,7 @@
   #cift .e0 { left: 25%; transform: translateX(-50%); } #cift .e1 { left: 75%; transform: translateX(-50%); }
   #ciftEv { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; width: 42px; height: 42px; border: 0; border-radius: 14px; background: rgba(255,255,255,.9); font-size: 20px; }
   #ciftSonuc { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.45); }
-  #ciftSonuc .kutu { padding: 16px 24px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; font-weight: 800; }
+  #ciftSonuc .kutu { transform: scale(1.5); padding: 16px 24px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; font-weight: 800; }
   #ciftSonuc h2 { margin: 0 0 6px; color: #ff4f9a; font-size: 26px; }
   #ciftSonuc button { margin: 10px 6px 0; padding: 10px 22px; border: 0; border-radius: 16px; font-weight: 900; font-size: 16px; color: #fff; background: #ff4f9a; }
   #ciftSonuc button.ikinci { background: #8f5bff; }
@@ -335,7 +337,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.10";
+const SURUM = "5.11";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -647,6 +649,7 @@ sahne.add(gunes, gunes.target);
 // Malzemeler: tek "plastik" ve tek "kumaş" malzeme, renkler köşe rengiyle gelir (az çizim çağrısı)
 const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0, envMapIntensity: 0.75 });
 const mKumas = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.4 });
+const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.25, metalness: 1, envMapIntensity: 1.3 });
 const mElmas = new THREE.MeshStandardMaterial({ color: 0x0a9cff, roughness: 0.18, metalness: 0.2, flatShading: true,
   emissive: 0x0a6fe0, emissiveIntensity: 1.1, envMapIntensity: 0.8 });
@@ -958,6 +961,62 @@ function karakterYap(tip) {
       if (s < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
+  } else if (tip === "robot") {
+    // Dev kötü robot (Dur-Kalk bekçisi): kutu kafa, kırmızı parlayan gözler, kıskaç eller
+    const govdeR = 0x5b6478, levha = 0x8b95a8, koyu = 0x2a2233, kirmizi = 0xe63946, sari = 0xffd23f;
+    const isik = (parcalar, ebeveyn) => { const a = new THREE.Mesh(birlestir(parcalar), mParlak); ebeveyn.add(a); return a; };
+    ag([p(yKutu(0.66, 0.5, 0.46, 0.08), govdeR, 0, 0.3, 0), p(sil(16), levha, 0, 0.02, 0, 0, 0, 0, 0.25, 0.16, 0.22), p(yKutu(0.5, 0.14, 0.4, 0.05), govdeR, 0, -0.06, 0),
+      p(yKutu(0.34, 0.2, 0.03, 0.02), koyu, 0, 0.33, -0.235), p(sil(10), levha, 0, 0.58, 0, 0, 0, 0, 0.11, 0.1, 0.11),
+      ...[-0.2, -0.07, 0.06, 0.19].map(x => p(yKutu(0.07, 0.05, 0.03, 0.01), x < 0 ? sari : koyu, x, 0.1, -0.235, 0, 0, 0.5)),
+      p(yKutu(0.5, 0.3, 0.05, 0.03), levha, 0, 0.32, 0.24), ...[-1, 1].map(k => p(sil(10), koyu, k * 0.12, 0.32, 0.28, PI / 2, 0, 0, 0.06, 0.08, 0.06))], govde);
+    isik([p(kure(8), kirmizi, -0.08, 0.36, -0.25, 0, 0, 0, 0.035), p(kure(8), sari, 0.0, 0.36, -0.25, 0, 0, 0, 0.035), p(kure(8), 0x46d16a, 0.08, 0.36, -0.25, 0, 0, 0, 0.035)], govde);
+    const bp = [p(yKutu(0.58, 0.44, 0.48, 0.1), govdeR, 0, 0.03, 0), p(yKutu(0.48, 0.15, 0.04, 0.03), koyu, 0, 0.07, -0.24),
+      p(yKutu(0.28, 0.09, 0.03, 0.02), koyu, 0, -0.11, -0.24), ...[-0.08, 0, 0.08].map(x => p(yKutu(0.02, 0.07, 0.02, 0.005), levha, x, -0.11, -0.255)),
+      p(sil(8), levha, 0, 0.32, 0, 0, 0, 0, 0.025, 0.22, 0.025)];
+    for (const k of [-1, 1]) bp.push(p(sil(12), levha, k * 0.3, 0.03, 0, 0, 0, PI / 2, 0.09, 0.06, 0.09), p(yKutu(0.17, 0.04, 0.04, 0.01), kirmizi, k * 0.12, 0.17, -0.245, 0, 0, k * 0.4));
+    ag(bp, bas);
+    isik([p(kure(10), kirmizi, -0.12, 0.07, -0.26, 0, 0, 0, 0.065, 0.045, 0.03), p(kure(10), kirmizi, 0.12, 0.07, -0.26, 0, 0, 0, 0.065, 0.045, 0.03), p(kure(10), kirmizi, 0, 0.45, 0, 0, 0, 0, 0.065)], bas);
+    for (const k of [-1, 1]) {
+      const omuz = grup(govde, k * 0.38, 0.47, 0);
+      ag([p(kure(12), levha, 0, 0.0, 0, 0, 0, 0, 0.17, 0.15, 0.17), p(sil(10), govdeR, 0, -0.17, 0, 0, 0, 0, 0.08, 0.26, 0.08), p(kure(10), koyu, 0, -0.3, 0, 0, 0, 0, 0.09)], omuz);
+      const dirsek = grup(omuz, 0, -0.3, 0);
+      ag([p(yKutu(0.18, 0.24, 0.18, 0.04), govdeR, 0, -0.12, 0), p(yKutu(0.2, 0.05, 0.2, 0.02), sari, 0, -0.2, 0),
+        p(yKutu(0.05, 0.13, 0.12, 0.02), kirmizi, -0.06, -0.3, 0, 0, 0, 0.25), p(yKutu(0.05, 0.13, 0.12, 0.02), kirmizi, 0.06, -0.3, 0, 0, 0, -0.25)], dirsek);
+      const ust = grup(kalca, k * 0.17, 0, 0);
+      ag([p(sil(12), levha, 0, -0.18, 0, 0, 0, 0, 0.11, 0.34, 0.11), p(kure(10), koyu, 0, -0.4, 0, 0, 0, 0, 0.12)], ust);
+      const diz = grup(ust, 0, -0.4, 0);
+      ag([p(yKutu(0.24, 0.28, 0.26, 0.05), govdeR, 0, -0.16, 0), p(yKutu(0.3, 0.12, 0.42, 0.04), koyu, 0, -0.37, -0.06), p(yKutu(0.26, 0.04, 0.04, 0.01), sari, 0, -0.12, -0.135)], diz);
+      if (k < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
+      else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
+    }
+  } else if (tip === "kotu") {
+    // Kötü boksör (boks rakibi): kırmızı mohikan, siyah haydut maskesi, çatık kaş, asık surat, iri omuzlar
+    const ten = 0xe0a37a, cene = 0xc98c66, sac = 0xc0182a, atlet = 0x3a2a4a, sort = 0x1d1d26, bot = 0x1d1d26, kemer = 0xe63946;
+    ag([p(kure(18), atlet, 0, 0.3, 0, 0, 0, 0, 0.34, 0.32, 0.26), p(kure(14), ten, 0, 0.5, 0, 0, 0, 0, 0.2, 0.1, 0.16), p(kure(16), sort, 0, 0.03, 0, 0, 0, 0, 0.33, 0.2, 0.27),
+      p(simit(0.31, 0.04, PI * 2, 24), kemer, 0, 0.13, 0, PI / 2, 0, 0, 1, 1, 0.85), p(sil(10), ten, 0, 0.58, 0, 0, 0, 0, 0.1, 0.12, 0.1),
+      p(kure(10), 0xffffff, 0, 0.32, -0.255, 0, 0, 0, 0.07, 0.07, 0.03), p(kure(6), 0x1d1d26, -0.025, 0.33, -0.28, 0, 0, 0, 0.016), p(kure(6), 0x1d1d26, 0.025, 0.33, -0.28, 0, 0, 0, 0.016),
+      p(yKutu(0.08, 0.02, 0.02, 0.005), 0xffffff, 0, 0.26, -0.255)], govde);
+    const bp = [p(kure(22), ten, 0, 0.02, 0, 0, 0, 0, 0.33, 0.31, 0.31), p(kure(16), cene, 0, -0.13, -0.05, 0, 0, 0, 0.27, 0.19, 0.25),
+      p(simit(0.318, 0.05, PI * 2, 24), sort, 0, 0.05, 0, PI / 2, 0, 0, 1, 1, 1), p(yKutu(0.42, 0.12, 0.06, 0.03), sort, 0, 0.05, -0.29),
+      p(simit(0.075, 0.014, PI, 12), 0x7a2a22, 0, -0.17, -0.3, 0.2, 0, 0), p(kure(8), 0xd08a68, 0, -0.04, -0.33, 0, 0, 0, 0.05),
+      p(yKutu(0.1, 0.018, 0.02, 0.005), 0xff9aa8, 0.17, -0.06, -0.28, 0, -0.5, 0.9)];
+    for (const k of [-1, 1]) bp.push(p(kure(10), 0xffffff, k * 0.11, 0.05, -0.31, 0, 0, 0, 0.05, 0.035, 0.03), p(kure(8), 0x2a2233, k * 0.105, 0.045, -0.335, 0, 0, 0, 0.022),
+      p(yKutu(0.15, 0.04, 0.04, 0.012), sort, k * 0.11, 0.13, -0.3, 0, 0, k * 0.42), p(kure(8), ten, k * 0.32, 0, 0, 0, 0, 0, 0.05, 0.07, 0.06));
+    for (let i = 0; i < 6; i++) bp.push(p(kure(8), sac, 0, 0.3 - Math.abs(i - 2.5) * 0.012, -0.2 + i * 0.08, 0, 0, 0, 0.05, 0.11, 0.07));
+    ag(bp, bas);
+    for (const k of [-1, 1]) {
+      const omuz = grup(govde, k * 0.38, 0.46, 0);
+      ag([p(kure(12), ten, 0, -0.02, 0, 0, 0, 0, 0.15), p(kapsul(0.088, 0.19), ten, 0, -0.17, 0), p(simit(0.09, 0.02, PI * 2, 12), sort, 0, -0.12, 0, PI / 2, 0, 0)], omuz);
+      const dirsek = grup(omuz, 0, -0.3, 0);
+      ag([p(kapsul(0.082, 0.15), ten, 0, -0.105, 0), p(sil(10), 0xffffff, 0, -0.2, 0, 0, 0, 0, 0.085, 0.06, 0.085), p(kure(10), ten, 0, -0.27, 0, 0, 0, 0, 0.095)], dirsek);
+      const ust = grup(kalca, k * 0.16, 0, 0);
+      ag([p(sil(12), sort, 0, -0.1, 0, 0, 0, 0, 0.14, 0.22, 0.14), p(kapsul(0.105, 0.22), ten, 0, -0.26, 0), p(kure(10), ten, 0, -0.4, 0, 0, 0, 0, 0.1)], ust);
+      const diz = grup(ust, 0, -0.4, 0);
+      ag([p(kapsul(0.095, 0.16), ten, 0, -0.12, 0), p(sil(12), bot, 0, -0.27, 0, 0, 0, 0, 0.11, 0.16, 0.11), p(yKutu(0.2, 0.12, 0.36, 0.05), bot, 0, -0.36, -0.06),
+        p(yKutu(0.06, 0.1, 0.02, 0.005), kemer, 0, -0.28, -0.11)], diz);
+      if (k < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
+      else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
+    }
   } else {
     const ten = 0xffc9a0, kep = 0xe63946, sac = 0x6b3f1d, gomlek = 0xffc93c, tulum = 0x2f6fde, ayk = 0xff7b1c;
     const gp = [p(kure(18), gomlek, 0, 0.3, 0, 0, 0, 0, 0.285, 0.3, 0.235), p(kure(18), tulum, 0, 0.13, 0, 0, 0, 0, 0.3, 0.25, 0.25),
@@ -998,7 +1057,7 @@ function karakterYap(tip) {
   return K;
 }
 const KARAKTER = { kiz: karakterYap("kiz"), erkek: karakterYap("erkek") };
-let UCUNCU = null;      // 2 kişilik Dur-Kalk'ta bekçi (iki oyuncak da yarıştığı için)
+let UCUNCU = null, ROBOT = null, KOTU = null;      // ROBOT: Dur-Kalk bekçisi, KOTU: boks rakibi (ilk kullanımda yapılır)      // 2 kişilik Dur-Kalk'ta bekçi (iki oyuncak da yarıştığı için)
 let secili = "kiz";
 try { if (localStorage.getItem("igKarakter") === "erkek") secili = "erkek"; } catch (e) {}
 let K = KARAKTER[secili];
@@ -1810,7 +1869,7 @@ async function baslaTiklandi() {
   basladi = true; engel = dokunmatik;           // telefonda yatay + tam ekran olana kadar ölçüm başlamaz
   sesleriYukle();
   durum = "hazirlik"; muzikGuncelle();
-  panel.innerHTML = "<h1>" + t("Hazırlanıyor") + "</h1><p id='hazirYazi'>" + t("Kamera açılıyor…") + "</p>";
+  panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Hazırlanıyor") + "</h1><p id='hazirYazi'>" + t("Kamera açılıyor…") + "</p>";
   try {
     await kamerayiAc();
     const y = $("hazirYazi"); if (y) y.textContent = t("Hareket algılama yükleniyor…");
@@ -1818,7 +1877,7 @@ async function baslaTiklandi() {
     if (aktif.ogretici && !ogGoruldu(aktif.id)) { panel.style.display = "none"; await ogreticiGoster(t(aktif.ad), aktif.ogretici); ogKaydet(aktif.id); panel.style.display = "block"; }
   } catch (hata) {
     engelKontrol();
-    panel.innerHTML = "<h1>" + t("Kamera kullanılamıyor") + "</h1><p>" + (hata && hata.message || hata) + "</p>" +
+    panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Kamera kullanılamıyor") + "</h1><p>" + (hata && hata.message || hata) + "</p>" +
       "<p>" + t("Kaydırarak ya da ok tuşlarıyla oynayabilirsin.") + "</p><button class='ana' id='devam'>" + t("Devam") + "</button>";
     $("devam").addEventListener("click", () => olcumeGec());
     return;
@@ -2147,9 +2206,9 @@ async function ciftBaslat(o) {
   sonSecilen = o; ciftOyun = o; ciftSkor = [null, null];
   if (dokunmatik) tamEkranAc();
   sesleriYukle(); hub.style.display = "none"; durum = "hazirlik";
-  panel.innerHTML = "<h1>" + t("Hazırlanıyor") + "</h1><p>" + t("Kamera açılıyor…") + "</p>"; panel.style.display = "block";
+  panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Hazırlanıyor") + "</h1><p>" + t("Kamera açılıyor…") + "</p>"; panel.style.display = "block";
   try { await kamerayiAc(); await pozKur(); }
-  catch (h) { panel.innerHTML = "<h1>" + t("Kamera kullanılamıyor") + "</h1><p>" + t("2 Player kamerayla oynanır.") + "</p><button class='ana' id='devam'>" + t("Oyunlar") + "</button>"; $("devam").addEventListener("click", menuGoster); return; }
+  catch (h) { panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Kamera kullanılamıyor") + "</h1><p>" + t("2 Player kamerayla oynanır.") + "</p><button class='ana' id='devam'>" + t("Oyunlar") + "</button>"; $("devam").addEventListener("click", menuGoster); return; }
   panel.style.display = "none"; durum = "cift"; muzikGuncelle();
   const c = $("cift"), kar = [secili, secili === "kiz" ? "erkek" : "kiz"];
   c.querySelectorAll("iframe").forEach(f => f.remove());
@@ -2197,14 +2256,14 @@ function bitisGoster(skor, ek) {
   if (DIS) {      // 2 Player yarısı: rekor kaydetmez, sonucu ana sayfaya bildirir
     durum = "bitti"; bittiSure = 0; durumYaz("");
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1><p>" + t("Skor") + "</p><p class='buyuk'>" + skor + "</p><p>" + t("Diğer oyuncu bekleniyor…") + "</p>";
-    panel.style.display = "block"; parent.postMessage({ tip: "bitti", taraf: TARAF, skor }, "*"); return;
+    panel.classList.add("bitis"); panel.style.display = "block"; parent.postMessage({ tip: "bitti", taraf: TARAF, skor }, "*"); return;
   }
   durum = "bitti"; bittiSure = 0; durumYaz("");
   if (aktif.ikiKisi) {      // 2 kişilik: kazanan ekranı, rekor / yıldız yok
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1>" + (ek && ek.satir ? "<p class='buyuk' style='font-size:30px'>" + ek.satir + "</p>" : "") +
       (kameraKontrol() ? "<p>" + t("🙌 Kollarını tam yukarı uzat: tekrar oyna") + "<br>" + t("🙆 Taç pozu: ana menü") + "</p>" : "") +
       "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button>";
-    panel.style.display = "block"; $("tekrar").addEventListener("click", () => olcumeGec()); $("oyunlarD").addEventListener("click", menuGoster); return;
+    panel.classList.add("bitis"); panel.style.display = "block"; $("tekrar").addEventListener("click", () => olcumeGec()); $("oyunlarD").addEventListener("click", menuGoster); return;
   }
   const anahtar = rekorAnahtar(aktif); let en = 0;
   try { en = parseInt(localStorage.getItem(anahtar)) || 0; } catch (e) {}
@@ -2217,7 +2276,7 @@ function bitisGoster(skor, ek) {
     "<p>" + (ek && ek.satir ? ek.satir + " &nbsp;•&nbsp; " : "") + t("En yüksek") + ": <b>" + en + "</b></p>" +
     (kameraKontrol() ? "<p>" + t("🙌 Kollarını tam yukarı uzat: tekrar oyna") + "<br>" + t("🙆 Taç pozu: ana menü") + "</p>" : "") +
     "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button><button class='ikinci' id='paylasD'>📤 " + t("Paylaş") + "</button>";
-  panel.style.display = "block";
+  panel.classList.add("bitis"); panel.style.display = "block";
   $("paylasD").addEventListener("click", () => skorPaylas(skor));
   puanIste();
   $("tekrar").addEventListener("click", () => olcumeGec());
@@ -2232,7 +2291,7 @@ const KOSU = { id: "kosu", ad: "Oyuncak Koşusu", yerlesik: true, ipucu: "Sağa-
   } };
 const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mKumas, mMetal,
   rast, sinirla, yaklas, cal, parAt, durumYaz, solYaz, sagYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
-  oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), kameraKontrol, flas,
+  oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), sesDongu, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };

@@ -285,7 +285,7 @@ export default function oyunlariKur(O) {
         eller = [0, 1].map(i => { const m = new THREE.Mesh(g, mPlastik); m.rotation.set(-1.15, i ? PI : 0, 0); m.scale.setScalar(0.62); m.castShadow = true; grup.add(m); return m; });
       },
       ac() {
-        grup.visible = true; O.karakter().kok.visible = false; rakip = O.diger();
+        grup.visible = true; O.karakter().kok.visible = false; rakip = O.kotu();
         can = 100; skor = 0; kalkan = oncekiKalkan = false;
         el.forEach((e, i) => { Object.assign(e, yeniEl(i ? 0.6 : -0.6)); eller[i].position.set(e.x, e.y, 2.2); });
         yeniRakip(1); O.fov(56); sahne_(0.001);
