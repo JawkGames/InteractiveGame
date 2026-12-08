@@ -1045,7 +1045,7 @@ export default function oyunlar2Kur(O) {
       if (yeni === "yesil") {
         const taban = zr.kolay ? 4.3 : zr.zor ? 2.6 : 3.4;
         const toplam = sinirla((taban * (0.78 + Math.random() * 0.44)) / Math.max(1, 1 + (seviye - 1) * 0.08), 2.1, 5.0);
-        sariSure = toplam * 0.22; isikT = toplam - sariSure; sarkiPerde = sinirla(3.6 / toplam, 0.72, 1.7);
+        sariSure = toplam * 0.25; isikT = toplam - sariSure; sarkiPerde = sinirla(3.6 / toplam, 0.72, 1.7);
         sarkiDur(); if (!sessiz) sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde);
       } else if (yeni === "sari") {
         isikT = sariSure;
