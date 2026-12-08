@@ -4,7 +4,7 @@
 // Tank 3, helikopter 2, uçak 1 vuruşta düşer; ilk vuruşlarda hasar alıp geri savrulur, dumanlar içinde tekrar gelir.
 // Düşman türleri, patlama efektleri ve oyuncu vücudu tek veri tabanlı sistemle yönetilir (her şey havuzdan, oyun sırasında yeni nesne yok).
 export default function dusmanKur(O, Y) {
-  const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas } = O;
+  const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas, D } = O;
   const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"];
