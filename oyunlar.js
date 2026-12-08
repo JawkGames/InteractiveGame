@@ -904,27 +904,72 @@ export default function oyunlariKur(O) {
     const OLCEK = 1.8, UZAT = 1.25, OMUZ_X = 0.33 * OLCEK, OMUZ_Y = 0.1 + (0.84 + 0.47) * OLCEK, KOL1 = 0.3 * OLCEK * UZAT, KOL2 = 0.27 * OLCEK * UZAT;
     const MENZIL = 1.9, VURUS = 0.95;                 // nesne omuzdan bu kadar uzakta belirir; eldiven bu kadar yaklaşınca kırılır
     const SAAT = [8, 9, 10, 11, 12, 1, 2, 3, 4];      // 5-6-7 yok: gövdeye/bacaklara denk gelmesin
-    const TUR = [{ geo: null, renk: 0xd9763f }, { geo: null, renk: 0xff8fb3 }, { geo: null, renk: 0x5fd6c9 }, { geo: null, renk: 0xffd23f }, { geo: null, renk: 0x8f5bff }];
-    let grup, bomba, nesneler = [], can, skor, seri, sure, sayac;
-    const havuz = [], dolu = {}, kol = [{ a: -0.2, b: 0, x: 0, y: 0 }, { a: 0.2, b: 0, x: 0, y: 0 }], hedefKol = [{ a: -0.2, b: 0 }, { a: 0.2, b: 0 }];
+    const mSaydamCam = new THREE.MeshPhysicalMaterial({
+      vertexColors: true, roughness: 0.06, metalness: 0.04, transparent: true, opacity: 0.44,
+      clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.85, depthWrite: false, side: THREE.DoubleSide
+    });
+    const TUR = [
+      { ses: "saksiKir", renk: 0xd9723f, parcaRenk: [0xd9723c, 0xb85424, 0x5c3e26, R.yesil, R.pembe], camParca: false, yap: null },
+      { ses: "bardakKir", renk: 0xd9f3ff, parcaRenk: [0xe6f8ff, 0xfbfbfb, R.kirmizi, 0xa83214], camParca: true, yap: null },
+      { ses: "surahiKir", renk: 0x8be4ff, parcaRenk: [0xdcf6ff, 0x6fd8ff, R.turkuaz, 0xeefbff], camParca: true, yap: null },
+      { ses: "kutuKir", renk: 0xdba463, parcaRenk: [0xdba463, 0xb87b3f, 0x8c5729, 0x5e6775], camParca: false, yap: null }
+    ];
+    let grup, bomba, nesneler = [], kiriklar = [], can, skor, seri, sure, sayac;
+    const havuz = [], kirikHavuz = [], dolu = {}, kol = [{ a: -0.2, b: 0, x: 0, y: 0 }, { a: 0.2, b: 0, x: 0, y: 0 }], hedefKol = [{ a: -0.2, b: 0 }, { a: 0.2, b: 0 }];
     function yer(saat) {       // saat konumu → dünyadaki yer: o taraftaki omuzdan MENZIL kadar uzak (kolu iyice uzatmak gerekir)
       const aci = saat % 12 * PI / 6, yon = saat === 12 ? 0 : saat < 6 ? 1 : -1, m = MENZIL * (0.96 + Math.random() * 0.08);
       if (!yon) return { x: 0, y: OMUZ_Y + Math.sqrt(m * m - OMUZ_X * OMUZ_X) };
       return { x: yon * OMUZ_X + Math.sin(aci) * m, y: OMUZ_Y + Math.cos(aci) * m };
     }
     const uzak = q => Math.hypot(q.x - kol[0].x, q.y - kol[0].y) > 1.15 && Math.hypot(q.x - kol[1].x, q.y - kol[1].y) > 1.15;
+    function modelKur(hedef, turIdx, bmb) {
+      while (hedef.children.length) hedef.remove(hedef.children[0]);
+      if (bmb) {
+        const bm = new THREE.Mesh(bomba, mPlastik); bm.castShadow = true; hedef.add(bm);
+        return;
+      }
+      const u = TUR[turIdx].yap();
+      hedef.add(u);
+    }
     function belir() {
       const bos = SAAT.filter(s => !dolu[s]); if (!bos.length) return null;
       let saat = bos[rast(bos.length)], q = yer(saat);
       for (let d = 0; d < 5 && !uzak(q); d++) { saat = bos[rast(bos.length)]; q = yer(saat); }      // elin zaten durduğu yerde belirmesin
-      const zr = Z(), zs = sure * zr.rampa, bmb = Math.random() < (zr.kolay ? 0.06 : Math.min(0.3, 0.14 + zs * 0.002)), tur = TUR[rast(TUR.length)];
-      const m = havuz.pop() || (() => { const a = new THREE.Mesh(TUR[0].geo, mPlastik); a.castShadow = true; grup.add(a); return a; })();
-      m.geometry = bmb ? bomba : tur.geo; m.visible = true; m.position.set(q.x, q.y, 0.6); m.rotation.set(0, 0, 0); m.scale.setScalar(0.01);
+      const zr = Z(), zs = sure * zr.rampa, bmb = Math.random() < (zr.kolay ? 0.06 : Math.min(0.3, 0.14 + zs * 0.002)), turIdx = rast(TUR.length), tur = TUR[turIdx];
+      const m = havuz.pop() || (() => { const a = new THREE.Group(); grup.add(a); return a; })();
+      modelKur(m, turIdx, bmb);
+      m.visible = true; m.position.set(q.x, q.y, 0.6); m.rotation.set(0, 0, 0); m.scale.setScalar(0.01);
       dolu[saat] = true;
-      const n = { ag: m, bmb, renk: bmb ? 0x555a66 : tur.renk, x: q.x, y: q.y, saat, t: 0, omur: Math.max(1.3, 2.7 - zs * 0.012) * (zr.kolay ? 1.6 : 1), faz: Math.random() * 6 };
+      const n = { ag: m, bmb, turIdx, ses: tur.ses, renk: bmb ? 0x555a66 : tur.renk, x: q.x, y: q.y, saat, t: 0, omur: Math.max(1.3, 2.7 - zs * 0.012) * (zr.kolay ? 1.6 : 1), faz: Math.random() * 6 };
       nesneler.push(n); return n;
     }
-    function temizle() { for (const n of nesneler) { n.ag.visible = false; havuz.push(n.ag); } nesneler = []; for (const s of SAAT) dolu[s] = false; }
+    function kirikSac(n) {
+      const tur = TUR[n.turIdx], adet = n.turIdx === 3 ? 12 : 14;
+      for (let i = 0; i < adet; i++) {
+        const pm = kirikHavuz.pop() || (() => { const a = new THREE.Mesh(tur.parcaGeolar[0], mPlastik); a.castShadow = true; grup.add(a); return a; })();
+        pm.geometry = tur.parcaGeolar[i % tur.parcaGeolar.length];
+        pm.material = (tur.camParca && (i % tur.parcaGeolar.length) < 2) ? mSaydamCam : mPlastik;
+        pm.visible = true;
+        pm.position.set(n.x + (Math.random() - 0.5) * 0.35, n.y + (Math.random() - 0.5) * 0.35, 0.6 + (Math.random() - 0.5) * 0.25);
+        pm.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+        const s = (n.turIdx === 3 ? 0.85 : 0.75) + Math.random() * 0.65;
+        pm.scale.setScalar(s);
+        const aci = Math.random() * PI * 2, yatayHiz = 1.4 + Math.random() * 2.8;
+        kiriklar.push({
+          ag: pm, s,
+          vx: Math.cos(aci) * yatayHiz,
+          vy: 1.6 + Math.random() * 3.1,
+          vz: Math.sin(aci) * yatayHiz * 0.65 + (Math.random() - 0.5) * 0.8,
+          vrx: (Math.random() - 0.5) * 14, vry: (Math.random() - 0.5) * 14, vrz: (Math.random() - 0.5) * 14,
+          t: 0, omur: 1.25 + Math.random() * 0.45
+        });
+      }
+    }
+    function temizle() {
+      for (const n of nesneler) { n.ag.visible = false; havuz.push(n.ag); } nesneler = [];
+      for (const p0 of kiriklar) { p0.ag.visible = false; kirikHavuz.push(p0.ag); } kiriklar = [];
+      for (const s of SAAT) dolu[s] = false;
+    }
     function sahne_(dt) {
       const k = us(dt, 20);
       for (let i = 0; i < 2; i++) {
@@ -947,51 +992,130 @@ export default function oyunlariKur(O) {
           p(simit(2.35, 0.06, PI * 2, 32), R.sari, 0, 0.1, 0, PI / 2, 0, 0),
           p(sil(24), 0xa87cff, 0, 0.095, 0, 0, 0, 0, 1.65, 0.03, 1.65)
         ], false));
-        // 0) Çiçekli terracotta saksı: üst kenar bileziği, toprak, yapraklar, 6 yapraklı papatya
-        const saksi = new THREE.LatheGeometry([[0.001, -0.38], [0.3, -0.38], [0.43, 0.26], [0.51, 0.26], [0.51, 0.42], [0.4, 0.42]].map(a => new THREE.Vector2(a[0], a[1])), 20);
+
+        // 0) Detaylı çiçekli terracotta saksı: kademeli gövde, krem şerit, toprak+taşlar, damarlı yapraklar ve katmanlı papatya
+        const saksiProf = [[0.001, -0.4], [0.28, -0.4], [0.29, -0.34], [0.43, 0.23], [0.47, 0.25], [0.51, 0.27], [0.52, 0.42], [0.44, 0.42], [0.42, 0.34]];
+        const saksiGeo = new THREE.LatheGeometry(saksiProf.map(a => new THREE.Vector2(a[0], a[1])), 24);
         const cicekP = [
-          p(saksi, 0xd9723c), p(simit(0.48, 0.035, PI * 2, 20), 0xc05e2b, 0, 0.34, 0, PI / 2, 0, 0),
-          p(sil(16), 0x5c3e26, 0, 0.37, 0, 0, 0, 0, 0.41, 0.06, 0.41),
-          p(sil(8), 0x3ba852, 0, 0.64, 0, 0, 0, 0, 0.035, 0.52, 0.035),
-          p(kure(10), R.yesil, -0.15, 0.6, 0, 0, 0, 0.45, 0.11, 0.24, 0.05),
-          p(kure(10), R.yesil, 0.15, 0.58, 0, 0, 0, -0.45, 0.11, 0.24, 0.05),
-          p(kure(10), R.sari, 0, 0.92, 0, 0, 0, 0, 0.12, 0.12, 0.08)
+          p(saksiGeo, 0xd9723c),
+          p(simit(0.495, 0.026, PI * 2, 24), 0xc05e2b, 0, 0.34, 0, PI / 2, 0, 0),
+          p(simit(0.36, 0.018, PI * 2, 22), R.krem, 0, -0.05, 0, PI / 2, 0, 0),
+          p(simit(0.33, 0.014, PI * 2, 22), 0xb85222, 0, -0.17, 0, PI / 2, 0, 0),
+          p(sil(18), 0x563822, 0, 0.36, 0, 0, 0, 0, 0.41, 0.07, 0.41),
+          p(kure(8), 0x7d6552, -0.18, 0.4, 0.14, 0, 0, 0, 0.06, 0.035, 0.05),
+          p(kure(8), 0x6b5342, 0.16, 0.4, -0.1, 0, 0, 0, 0.05, 0.03, 0.05),
+          p(kapsul(0.028, 0.56), 0x35a24d, 0, 0.68, 0),
+          p(kapsul(0.018, 0.22), 0x35a24d, 0.09, 0.72, 0, 0, 0, -0.45),
+          p(kure(12), R.yesil, -0.18, 0.62, 0.02, 0.1, 0.2, 0.6, 0.13, 0.25, 0.045),
+          p(kure(12), R.yesil, 0.18, 0.57, -0.02, -0.1, -0.2, -0.65, 0.13, 0.24, 0.045),
+          p(kure(10), 0x5ae07d, -0.12, 0.78, -0.04, 0, 0, 0.45, 0.09, 0.16, 0.035),
+          p(kure(12), R.sari, 0, 0.99, 0.03, 0, 0, 0, 0.125, 0.125, 0.08),
+          p(kure(10), 0xffa62b, 0, 0.99, 0.07, 0, 0, 0, 0.075, 0.075, 0.045)
         ];
-        for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; cicekP.push(p(kure(8), R.pembe, Math.cos(a) * 0.18, 0.92 + Math.sin(a) * 0.18, 0, 0, 0, a, 0.11, 0.08, 0.05)); }
-        TUR[0].geo = birlestir(cicekP);
-        // 1) Sevimli kumbara: burun delikleri, parlak gözler, altın para, kıvrık kuyruk ve toynaklar
-        TUR[1].geo = birlestir([
-          p(kure(18), 0xff8fb3, 0, 0, 0, 0, 0, 0, 0.58, 0.49, 0.49),
-          p(sil(14), 0xff6b9b, 0.57, 0.02, 0, 0, 0, PI / 2, 0.17, 0.15, 0.17),
-          p(kure(6), 0xc43b68, 0.65, 0.04, 0.055, 0, 0, 0, 0.03), p(kure(6), 0xc43b68, 0.65, 0.04, -0.055, 0, 0, 0, 0.03),
-          p(kure(10), 0xff6f9c, 0.28, 0.43, 0.22, 0.2, 0, -0.2, 0.13, 0.17, 0.07), p(kure(10), 0xff6f9c, 0.28, 0.43, -0.22, -0.2, 0, -0.2, 0.13, 0.17, 0.07),
-          p(kure(8), R.siyah, 0.42, 0.18, 0.21, 0, 0, 0, 0.052), p(kure(8), R.siyah, 0.42, 0.18, -0.21, 0, 0, 0, 0.052),
-          p(kure(6), R.beyaz, 0.46, 0.2, 0.23, 0, 0, 0, 0.02), p(kure(6), R.beyaz, 0.46, 0.2, -0.23, 0, 0, 0, 0.02),
-          p(yKutu(0.28, 0.04, 0.08, 0.01), R.siyah, -0.05, 0.48, 0),
-          p(sil(12), R.sari, -0.05, 0.55, 0, PI / 2, 0, 0, 0.12, 0.03, 0.12),       // yarıktan taşan altın para
-          p(simit(0.09, 0.028, PI * 1.6, 12), 0xff6f9c, -0.6, 0.08, 0, 0, PI / 2, 0),
-          ...[[-0.28, 0.22], [-0.28, -0.22], [0.28, 0.22], [0.28, -0.22]].map(q => p(sil(10), 0xff6f9c, q[0], -0.46, q[1], 0, 0, 0, 0.095, 0.21, 0.095))
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * PI * 2;
+          cicekP.push(p(kure(10), i % 2 ? 0xff7eb3 : R.pembe, Math.cos(a) * 0.2, 0.99 + Math.sin(a) * 0.2, 0.01, 0, 0, a, 0.115, 0.072, 0.04));
+        }
+        cicekP.push(p(kure(8), 0xff9ec7, 0.2, 0.84, 0.02, 0, 0, -0.3, 0.065, 0.085, 0.065));
+        const saksigeo = birlestir(cicekP);
+        TUR[0].yap = () => { const m = new THREE.Mesh(saksigeo, mPlastik); m.castShadow = true; return m; };
+
+        // 1) Klasik saydam Türk çay bardağı + altın yaldızlı kırmızı-beyaz çay tabağı + demli çay + kaşık
+        const bardakProf = [[0.001, -0.26], [0.22, -0.26], [0.24, -0.22], [0.29, -0.06], [0.21, 0.12], [0.25, 0.34], [0.29, 0.48], [0.275, 0.48], [0.23, 0.33], [0.19, 0.12], [0.265, -0.06], [0.21, -0.2], [0.001, -0.2]];
+        const bardakCamGeo = birlestir([
+          p(new THREE.LatheGeometry(bardakProf.map(a => new THREE.Vector2(a[0], a[1])), 26), 0xe6f8ff),
+          p(simit(0.282, 0.014, PI * 2, 26), 0xffffff, 0, 0.48, 0, PI / 2, 0, 0)
         ]);
-        // 2) Kurdeleli bal/reçel kavanozu
-        TUR[2].geo = birlestir([
-          p(sil(18), 0x52d4c8, 0, -0.04, 0, 0, 0, 0, 0.42, 0.78, 0.42),
-          p(sil(18), 0xffc83b, 0, -0.06, 0, 0, 0, 0, 0.36, 0.62, 0.36),
-          p(sil(18), R.sari, 0, 0.44, 0, 0, 0, 0, 0.45, 0.16, 0.45),
-          p(simit(0.42, 0.04, PI * 2, 20), R.kirmizi, 0, 0.35, 0, PI / 2, 0, 0),
-          p(yKutu(0.52, 0.36, 0.04, 0.015), R.krem, 0, -0.02, 0.41),
-          p(yKutu(0.42, 0.1, 0.05, 0.01), R.kirmizi, 0, -0.02, 0.415)
+        const cayProf = [[0.001, -0.2], [0.21, -0.2], [0.262, -0.06], [0.188, 0.12], [0.225, 0.31], [0.001, 0.31]];
+        const tabakProf = [[0.001, -0.33], [0.24, -0.33], [0.36, -0.3], [0.54, -0.22], [0.56, -0.2], [0.53, -0.19], [0.35, -0.27], [0.22, -0.29], [0.001, -0.29]];
+        const bardakIcGeo = birlestir([
+          p(new THREE.LatheGeometry(cayProf.map(a => new THREE.Vector2(a[0], a[1])), 22), 0xa82a0c),
+          p(sil(20), 0xc94218, 0, 0.315, 0, 0, 0, 0, 0.225, 0.015, 0.225),
+          p(new THREE.LatheGeometry(tabakProf.map(a => new THREE.Vector2(a[0], a[1])), 28), R.beyaz),
+          p(simit(0.545, 0.016, PI * 2, 28), R.kirmizi, 0, -0.205, 0, PI / 2, 0, 0),
+          p(simit(0.41, 0.012, PI * 2, 24), R.kirmizi, 0, -0.245, 0, PI / 2, 0, 0),
+          p(simit(0.25, 0.012, PI * 2, 20), R.sari, 0, -0.285, 0, PI / 2, 0, 0)
         ]);
-        // 3) Detaylı oyuncak küp
-        const kl = []; kupEkle(kl, 0.85, -0.425, R.sari, R.krem); TUR[3].geo = birlestir(kl);
-        // 4) Yıldız şeritli oyuncak süs küresi
-        TUR[4].geo = birlestir([
-          p(kure(18), 0x8f5bff, 0, 0, 0, 0, 0, 0, 0.52),
-          p(simit(0.52, 0.065, PI * 2, 26), R.sari, 0, 0, 0, PI / 2, 0, 0),
-          p(simit(0.52, 0.03, PI * 2, 26), R.beyaz, 0, 0.14, 0, PI / 2, 0, 0),
-          p(simit(0.52, 0.03, PI * 2, 26), R.beyaz, 0, -0.14, 0, PI / 2, 0, 0),
-          p(sil(12), R.sari, 0, 0.54, 0, 0, 0, 0, 0.12, 0.12, 0.12),
-          p(simit(0.09, 0.025, PI * 2, 14), R.sari, 0, 0.66, 0)
+        const kasikGeo = birlestir([
+          p(kapsul(0.014, 0.62), 0xdce4f0, 0.13, 0.28, 0.02, 0, 0, -0.25),
+          p(kure(10), 0xeef4ff, 0.22, 0.59, 0.02, 0, 0, -0.25, 0.036, 0.022, 0.018),
+          p(kure(8), 0xdce4f0, 0.05, -0.04, 0.02, 0, 0, -0.25, 0.042, 0.06, 0.015)
         ]);
+        TUR[1].yap = () => {
+          const g = new THREE.Group();
+          const ic = new THREE.Mesh(bardakIcGeo, mBoya); ic.castShadow = true;
+          const ks = new THREE.Mesh(kasikGeo, mCelik); ks.castShadow = true;
+          const cam = new THREE.Mesh(bardakCamGeo, mSaydamCam);
+          g.add(ic, ks, cam); return g;
+        };
+
+        // 2) Saydam cam sürahi: ince belli gövde, kulp, dökme ağzı, içinde berrak su + buz ve turkuaz kapak
+        const surahiProf = [[0.001, -0.44], [0.36, -0.44], [0.41, -0.38], [0.43, -0.14], [0.27, 0.2], [0.25, 0.36], [0.31, 0.45], [0.29, 0.45], [0.23, 0.36], [0.25, 0.2], [0.4, -0.14], [0.37, -0.37], [0.001, -0.37]];
+        const surahiCamGeo = birlestir([
+          p(new THREE.LatheGeometry(surahiProf.map(a => new THREE.Vector2(a[0], a[1])), 24), 0xdcf6ff),
+          p(simit(0.24, 0.04, PI * 1.15, 18), 0xdcf6ff, 0.28, 0.07, 0, 0, 0, -1.65),
+          p(koni(12), 0xdcf6ff, -0.28, 0.44, 0, 0, 0, 0.85, 0.08, 0.14, 0.06)
+        ]);
+        const suProf = [[0.001, -0.37], [0.365, -0.37], [0.395, -0.14], [0.31, 0.08], [0.001, 0.08]];
+        const surahiIcGeo = birlestir([
+          p(new THREE.LatheGeometry(suProf.map(a => new THREE.Vector2(a[0], a[1])), 20), 0x5ed4ff),
+          p(sil(20), 0x8ae5ff, 0, 0.085, 0, 0, 0, 0, 0.31, 0.015, 0.31),
+          p(yKutu(0.11, 0.11, 0.11, 0.025), 0xeefbff, -0.1, 0.04, 0.06, 0.3, 0.5, 0.2),
+          p(yKutu(0.1, 0.1, 0.1, 0.02), 0xeefbff, 0.1, 0.02, -0.05, -0.2, 0.4, -0.3),
+          p(sil(18), R.turkuaz, 0, 0.46, 0, 0, 0, 0, 0.31, 0.09, 0.31),
+          p(kure(12), R.sari, 0, 0.54, 0, 0, 0, 0, 0.08, 0.07, 0.08)
+        ]);
+        TUR[2].yap = () => {
+          const g = new THREE.Group();
+          const ic = new THREE.Mesh(surahiIcGeo, mBoya); ic.castShadow = true;
+          const cam = new THREE.Mesh(surahiCamGeo, mSaydamCam);
+          g.add(ic, cam); return g;
+        };
+
+        // 3) Detaylı ahşap tahta kutu (sandık): çıtalı çerçeve, yatay kalaslar, çapraz destek ve metal çiviler
+        const b = 0.88, d = 0.44, tahtaP = [
+          p(yKutu(b - 0.08, b - 0.08, b - 0.08, 0.02), 0x8a5428, 0, 0, 0)
+        ];
+        for (let i = 0; i < 4; i++) {
+          const a = i * PI / 2, sn = Math.sin(a), cs = Math.cos(a);
+          // 3 yatay ahşap kalas
+          for (let k = -1; k <= 1; k++) {
+            tahtaP.push(p(yKutu(b - 0.14, 0.22, 0.055, 0.012), k === 0 ? 0xdba463 : 0xc98f4d, sn * (d - 0.015), k * 0.24, cs * (d - 0.015), 0, a, 0));
+          }
+          // Köşe dikey çıtalar & üst-alt yatay çerçeve
+          tahtaP.push(
+            p(yKutu(0.11, b, 0.08, 0.015), 0xb87b3f, sn * d + cs * (d - 0.055), 0, cs * d - sn * (d - 0.055), 0, a, 0),
+            p(yKutu(0.11, b, 0.08, 0.015), 0xb87b3f, sn * d - cs * (d - 0.055), 0, cs * d + sn * (d - 0.055), 0, a, 0),
+            p(yKutu(b, 0.1, 0.085, 0.015), 0xa86c33, sn * d, d - 0.05, cs * d, 0, a, 0),
+            p(yKutu(b, 0.1, 0.085, 0.015), 0xa86c33, sn * d, -d + 0.05, cs * d, 0, a, 0),
+            // Çapraz destek tahtası
+            p(yKutu(b * 0.96, 0.095, 0.05, 0.012), 0xd49b56, sn * (d + 0.012), 0, cs * (d + 0.012), 0, a, i % 2 ? 0.72 : -0.72)
+          );
+          // Köşe metal çiviler
+          for (const sx of [-0.36, 0.36]) for (const sy of [-0.36, 0.36]) {
+            tahtaP.push(p(kure(6), 0x4b5563, sn * (d + 0.045) + cs * sx, sy, cs * (d + 0.045) - sn * sx, 0, 0, 0, 0.028));
+          }
+        }
+        // Üst kapak kalasları
+        for (let k = -1; k <= 1; k++) tahtaP.push(p(yKutu(b - 0.04, 0.06, 0.24, 0.012), k === 0 ? 0xdba463 : 0xc98f4d, 0, d, k * 0.28));
+        const kutuGeo = birlestir(tahtaP);
+        TUR[3].yap = () => { const m = new THREE.Mesh(kutuGeo, mPlastik); m.castShadow = true; return m; };
+
+        // Kırık parça geometrileri (her türün renk paletine göre)
+        const parcaKalipCam = (rnk) => birlestir([
+          p(koni(3), rnk, 0, 0, 0, 0.4, 0.2, 0.6, 0.16, 0.28, 0.035)
+        ]);
+        const parcaKalipTas = (rnk) => birlestir([
+          p(yKutu(0.22, 0.16, 0.055, 0.015), rnk, 0, 0, 0, 0.2, 0.3, 0.4)
+        ]);
+        const parcaKalipTahta = (rnk) => birlestir([
+          p(yKutu(0.32, 0.09, 0.05, 0.01), rnk, 0, 0, 0, 0.1, 0.2, 0.1)
+        ]);
+        TUR[0].parcaGeolar = TUR[0].parcaRenk.map(rnk => parcaKalipTas(rnk));
+        TUR[1].parcaGeolar = TUR[1].parcaRenk.map((rnk, idx) => idx < 2 ? parcaKalipCam(rnk) : parcaKalipTas(rnk));
+        TUR[2].parcaGeolar = TUR[2].parcaRenk.map((rnk, idx) => idx < 2 ? parcaKalipCam(rnk) : parcaKalipTas(rnk));
+        TUR[3].parcaGeolar = TUR[3].parcaRenk.map(rnk => parcaKalipTahta(rnk));
+
         bomba = bombaGeo();
       },
       ac() {
@@ -1021,9 +1145,26 @@ export default function oyunlariKur(O) {
           if (!bitti && n.t > 0.3) for (let e = 0; e < 2 && !bitti; e++) if (Math.hypot(n.x - kol[e].x, n.y - kol[e].y) < vurus) {
             bitti = true;
             if (n.bmb) { can--; seri = 0; O.cal("patlama"); O.flas(); O.sarsinti(0.45); O.parAt(n.x, n.y, 0.65, 16, 0xff7b1c, 6, 0.15); O.parAt(n.x, n.y, 0.65, 8, 0x2a2233, 5, 0.13); O.sagYaz(kalp(can)); }
-            else { seri++; skor += 10 + Math.min(10, Math.floor(seri / 3)) * 2; O.cal("kir", 0.7, 0.85 + Math.random() * 0.4); O.parAt(n.x, n.y, 0.65, 12, n.renk, 5, 0.14); O.parAt(n.x, n.y, 0.65, 4, 0xffffff, 4, 0.09); }
+            else { seri++; skor += 10 + Math.min(10, Math.floor(seri / 3)) * 2; O.cal(n.ses, 0.8, 0.92 + Math.random() * 0.18); kirikSac(n); O.parAt(n.x, n.y, 0.65, 5, 0xffffff, 3.6, 0.08); }
           }
           if (bitti) { dolu[n.saat] = false; n.ag.visible = false; havuz.push(n.ag); nesneler[i] = nesneler[nesneler.length - 1]; nesneler.pop(); }
+        }
+        // Yere saçılan 3D kırık parçaları güncelle
+        for (let i = kiriklar.length - 1; i >= 0; i--) {
+          const p0 = kiriklar[i]; p0.t += dt;
+          p0.vy -= 17.5 * dt;
+          p0.ag.position.x += p0.vx * dt;
+          p0.ag.position.y += p0.vy * dt;
+          p0.ag.position.z += p0.vz * dt;
+          p0.ag.rotation.x += p0.vrx * dt; p0.ag.rotation.y += p0.vry * dt; p0.ag.rotation.z += p0.vrz * dt;
+          if (p0.ag.position.y < 0.09) {
+            p0.ag.position.y = 0.09;
+            if (p0.vy < -0.5) { p0.vy = -p0.vy * 0.34; p0.vx *= 0.62; p0.vz *= 0.62; p0.vrx *= 0.45; p0.vry *= 0.45; p0.vrz *= 0.45; }
+            else { p0.vy = 0; p0.vx *= 0.85; p0.vz *= 0.85; p0.vrx = p0.vry = p0.vrz = 0; }
+          }
+          const kalan = p0.omur - p0.t;
+          if (kalan < 0.35) p0.ag.scale.setScalar(Math.max(0.01, p0.s * (kalan / 0.35)));
+          if (kalan <= 0) { p0.ag.visible = false; kirikHavuz.push(p0.ag); kiriklar[i] = kiriklar[kiriklar.length - 1]; kiriklar.pop(); }
         }
         O.solYaz(String(skor));
         if (can <= 0) { O.cal("kaybet"); O.bitir(skor, { baslik: "Bum!", satir: "" }); }
@@ -1035,7 +1176,7 @@ export default function oyunlariKur(O) {
       },
       onizle() {
         this.ac(); hedefKol[0].a = -2.1; hedefKol[1].a = 1.2; sahne_(1); sure = 0;
-        for (let i = 0; i < 5; i++) { const n = belir(); if (n) { n.ag.scale.setScalar(1); if (i === 4) { n.bmb = true; n.ag.geometry = bomba; } else { n.bmb = false; n.ag.geometry = TUR[i].geo; } } }
+        for (let i = 0; i < 4; i++) { const n = belir(); if (n) { n.ag.scale.setScalar(1); modelKur(n.ag, i, i === 3); n.bmb = i === 3; } }
       }
     };
   }

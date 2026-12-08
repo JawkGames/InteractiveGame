@@ -24,7 +24,10 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `ipTakil` | `assets/ses/oyunlar/ipTakil.mp3` | https://opengameart.org/content/silly-sound-effects | CC0 1.0 | İpe takılıp tökezleme, komik efekt (`blung_0.mp3` + `plup.mp3` katmanlandı) |
 | `nakavt` | `assets/ses/oyunlar/nakavt.mp3` | https://opengameart.org/content/37-hitspunches + https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 1.0 | Son yumruk + yere düşme + seyirci tezahüratı (`hit12.mp3.flac` + `thwack-05.wav` + `applause-clapping-church-crowd-immersive.wav` katmanlandı) |
 | `boksHazir` | `assets/ses/oyunlar/boksHazir.mp3` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Rakip kol savurma uyarısı (`swosh-07.flac`) |
-| `kir` | `assets/ses/oyunlar/kir1.mp3`, `kir2.mp3`, `kir3.mp3` | https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Kır Geç oyuncak/şişme nesne patlaması, 3 varyasyon (`pop1..3.ogg`) |
+| `saksiKir` | `assets/ses/oyunlar/saksiKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç çiçekli saksı kırılma sesi |
+| `bardakKir` | `assets/ses/oyunlar/bardakKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç çay bardağı kırılma sesi |
+| `surahiKir` | `assets/ses/oyunlar/surahiKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç cam sürahi kırılma sesi |
+| `kutuKir` | `assets/ses/oyunlar/kutuKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç tahta kutu parçalanma sesi |
 | `davulKick` | `assets/ses/oyunlar/davulKick.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu kırmızı/sol davul gerçek kick örneği (`kick4.ogg`) |
 | `davulTom` | `assets/ses/oyunlar/davulTom.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu mavi/sağ davul gerçek tom örneği (`perc3.ogg`) |
 | `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu son 10 saniye geri sayım tik sesi (`ticking clock - tick1.wav`) |
