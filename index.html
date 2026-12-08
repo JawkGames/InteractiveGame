@@ -340,7 +340,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.16";
+const SURUM = "5.17";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -476,9 +476,9 @@ const dokunmatik = matchMedia("(pointer: coarse)").matches;
 // Ses tablosu: ad → dosya (dizi verilirse her çalışta rastgele biri). Kodda sesin sadece adı kullanılır.
 const SES_YOL = {
   elmas: "assets/ses/elmaslar/elmas.mp3",
-  carp: "assets/ses/popeye/bastonVur.mp3",
-  adim1: "assets/ses/popeye/adim1.mp3", adim2: "assets/ses/popeye/adim2.mp3", adim3: "assets/ses/popeye/adim3.mp3",
-  kir: "assets/ses/cevre/tasKir.mp3",
+  geriSayim: "assets/ses/genel/geriSayim.mp3",
+  adim: ["assets/ses/genel/adim1.mp3", "assets/ses/genel/adim2.mp3", "assets/ses/genel/adim3.mp3"],
+  kir: ["assets/ses/oyunlar/kir1.mp3", "assets/ses/oyunlar/kir2.mp3", "assets/ses/oyunlar/kir3.mp3"],
   // genel: düğme, zıplama, kaybetme/kazanma, kalp, düdük
   tikla: "assets/ses/genel/tikla.mp3", zipla: "assets/ses/genel/zipla.mp3", kaybet: "assets/ses/genel/kaybet.mp3", kazan: "assets/ses/genel/kazan.mp3",
   kalp: "assets/ses/genel/kalp.mp3", yanlis: "assets/ses/genel/yanlis.mp3", dogru: "assets/ses/genel/dogru.mp3", basari: "assets/ses/genel/basari.mp3", bonus: "assets/ses/genel/bonus.mp3", seviye: "assets/ses/genel/seviye.mp3", dudukKisa: "assets/ses/genel/dudukKisa.mp3", dudukUzun: "assets/ses/genel/dudukUzun.mp3",
@@ -488,6 +488,18 @@ const SES_YOL = {
   kurek: ["assets/ses/oyunlar/kurek1.mp3", "assets/ses/oyunlar/kurek2.mp3"],
   kulac: ["assets/ses/oyunlar/kulac1.mp3", "assets/ses/oyunlar/kulac2.mp3", "assets/ses/oyunlar/kulac3.mp3"],
   gol: ["assets/ses/oyunlar/gol1.mp3", "assets/ses/oyunlar/gol2.mp3", "assets/ses/oyunlar/gol3.mp3"],
+  kosuCarp: ["assets/ses/oyunlar/kosuCarp1.mp3", "assets/ses/oyunlar/kosuCarp2.mp3"],
+  halka: "assets/ses/oyunlar/halka.mp3", ruzgarItme: "assets/ses/oyunlar/ruzgarItme.mp3",
+  kusCarp: ["assets/ses/oyunlar/kusCarp1.mp3", "assets/ses/oyunlar/kusCarp2.mp3"],
+  topSek: ["assets/ses/oyunlar/topSek1.mp3", "assets/ses/oyunlar/topSek2.mp3"],
+  trambolin: "assets/ses/oyunlar/trambolin.mp3",
+  balonPatla: ["assets/ses/oyunlar/balonPatla1.mp3", "assets/ses/oyunlar/balonPatla2.mp3"],
+  duvarCarp: "assets/ses/oyunlar/duvarCarp.mp3", golYeme: "assets/ses/oyunlar/golYeme.mp3",
+  kayakCarp: "assets/ses/oyunlar/kayakCarp.mp3", rampa: "assets/ses/oyunlar/rampa.mp3", kayakInis: "assets/ses/oyunlar/kayakInis.mp3",
+  yakalandi: "assets/ses/oyunlar/yakalandi.mp3",
+  ipAtla: ["assets/ses/oyunlar/ipAtla1.mp3", "assets/ses/oyunlar/ipAtla2.mp3"],
+  ipTakil: "assets/ses/oyunlar/ipTakil.mp3", nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
+  davulKick: "assets/ses/oyunlar/davulKick.mp3", davulTom: "assets/ses/oyunlar/davulTom.mp3", metronom: "assets/ses/oyunlar/metronom.mp3",
   // döngü sesleri (sesDongu ile çalar)
   arabaMotor: "assets/ses/oyunlar/arabaMotor.ogg", motorMotor: "assets/ses/oyunlar/motorMotor.ogg", ruzgar: "assets/ses/oyunlar/ruzgar.ogg"
 };
@@ -1246,14 +1258,14 @@ function geriSayYaz(metin) {
 function geriSayGuncelle(dt) {
   geriSayT -= dt; const simdi = Math.ceil(Math.max(geriSayT, 0));
   if (simdi !== geriSayYazildi) {
-    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("tikla", 0.9, 0.9) : cal(aktif.baslaSes || "dudukKisa", 0.8);      // oyun kendi başlama sesini verebilir (boks: ring zili)
+    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("geriSayim", 0.9) : cal(aktif.baslaSes || "dudukKisa", 0.8);      // oyun kendi başlama sesini verebilir (boks: ring zili)
     if (simdi === 0) setTimeout(() => { if (geriSayT <= 0) geriSayYaz(""); }, 900);
   }
   if (!geriSayDevam) { if (aktif.yerlesik) bekleGuncelle(dt); else if (aktif.bekle) aktif.bekle(dt); }
 }
 function oyunBitti(n) {
   durum = "bitti"; bittiSure = 0; zamanOlcek = 1; sarsinti = 0.45;
-  cal("carp"); setTimeout(() => cal("kaybet", 0.9), 250);
+  cal("kosuCarp"); setTimeout(() => cal("kaybet", 0.9), 250);
   parAt(ox, py + 1.2, -0.3, 22, 0xffe066, 6, 0.14); parAt(ox, py + 1.0, -0.3, 10, 0xffffff, 5, 0.1);
   yildizlar.visible = true;
   bitisGoster(Math.floor(mesafe) + elmasSayi * ELMAS_PUAN, { baslik: "Çarptın!", satir: "💎 " + elmasSayi });
@@ -1996,7 +2008,7 @@ function oyunGuncelle(dt) {
   }
   if (havada) {
     vy -= yerc * dt; py += vy * dt;
-    if (py <= 0) { py = 0; vy = 0; havada = false; cal("adim" + (1 + rast(3)), 0.35); parAt(ox, 0.1, 0.2, 8, 0xfff2dc, 2.6, 0.11); }
+    if (py <= 0) { py = 0; vy = 0; havada = false; cal("adim", 0.35); parAt(ox, 0.1, 0.2, 8, 0xfff2dc, 2.6, 0.11); }
   }
 
   // Eğilme (yardımlı: yakındaki kiriş geçilene kadar eğik kalır)
@@ -2047,7 +2059,7 @@ function oyunGuncelle(dt) {
   // Koşu duruşu
   const oncekiAdim = Math.floor(kosuFaz / PI);
   kosuFaz += dtO * (6.5 + hiz * 0.5);
-  if (!havada && Math.floor(kosuFaz / PI) !== oncekiAdim) cal("adim" + (1 + rast(3)), 0.16);
+  if (!havada && Math.floor(kosuFaz / PI) !== oncekiAdim) cal("adim", 0.16);
   const s = Math.sin(kosuFaz), c = Math.cos(kosuFaz), wE = egikK, wH = havaK * (1 - wE), wK = 1 - wE - wH;
   D.kalcaY = wK * 0.06 * Math.abs(s) + wE * -0.37;
   D.govdeX = wK * -0.2 + wH * -0.05 + wE * -1.0; D.govdeY = wK * 0.14 * s;
@@ -2247,7 +2259,7 @@ async function ciftBaslat(o) {
   kar.forEach((k, i) => { const f = document.createElement("iframe"); f.src = "index.html?dis=1&taraf=" + i + "&oyun=" + o.id + "&k=" + k; f.style.left = i ? "50%" : "0"; f.setAttribute("allow", "autoplay"); c.prepend(f); });
   c.querySelector(".e0").textContent = "1P • " + (kar[0] === "kiz" ? "Ponçik" : "Zıpır"); c.querySelector(".e1").textContent = "2P • " + (kar[1] === "kiz" ? "Ponçik" : "Zıpır");
   $("ciftSonuc").style.display = "none"; c.style.display = "block";
-  durumYaz(""); cal("elmas", 0.6, 1.2);
+  durumYaz("");
 }
 function ciftKapat() { const c = $("cift"); c.querySelectorAll("iframe").forEach(f => f.remove()); c.style.display = "none"; ciftOyun = null; }
 function ciftTekrar() { ciftSkor = [null, null]; $("ciftSonuc").style.display = "none"; ciftCerceve().forEach(f => { f.src = f.src; }); cal("tikla", 0.7); }

@@ -1,0 +1,32 @@
+# Ses Efektleri Kaynak Listesi
+
+Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yolları, kaynak sayfaları ve lisans bilgileri yer alır. Tüm yeni sesler mono, 44.1 kHz, ~96 kbps MP3 biçiminde, başı/sonu kırpılmış ve yaklaşık -16 LUFS seviyesine normalize edilmiş olarak hazırlanmıştır.
+
+| Ses Adı (`SES_YOL`) | Dosya Yolu | Kaynak Sayfa Adresi | Lisans | Not |
+|---|---|---|---|---|
+| `elmas` | `assets/ses/elmaslar/elmas.mp3` | https://opengameart.org/content/gold-coin-6 | CC0 1.0 | Kısa ve parlak elmas/coin sesi (`coin.flac` kırpıldı) |
+| `geriSayim` | `assets/ses/genel/geriSayim.mp3` | https://opengameart.org/content/various-sound-effects-0 | CC0 1.0 | 3-2-1 yarış geri sayım bip sesi (`beep1.wav`) |
+| `adim` | `assets/ses/genel/adim1.mp3`, `adim2.mp3`, `adim3.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Oyuncak Koşusu için 3 hafif adım varyasyonu (`sfx100v2_footstep_wood_01..03`) |
+| `kosuCarp` | `assets/ses/oyunlar/kosuCarp1.mp3`, `kosuCarp2.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Engele çarpma / oyuncak devrilme bonk sesi, 2 varyasyon (`sfx100v2_wood_hit_01..02`) |
+| `halka` | `assets/ses/oyunlar/halka.mp3` | https://opengameart.org/content/swishes-sound-pack + https://opengameart.org/content/bell-dingschimes | CC0 1.0 | Halkadan geçme: hızlı vınn + parıltı çanı (`swish-7.wav` + `bell_ding1.wav` katmanlandı) |
+| `ruzgarItme` | `assets/ses/oyunlar/ruzgarItme.mp3` | https://opengameart.org/content/wind1 + https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Kuş uçuşunda rüzgâr yükseltme esintisi (`wind1.wav` + `swosh-05.flac` katmanlandı) |
+| `kusCarp` | `assets/ses/oyunlar/kusCarp1.mp3`, `kusCarp2.mp3` | https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | Çizgi film kuş çarpması + kısa tüy kabarması, 2 varyasyon (`thwack-02/05` + `swish-3/7`) |
+| `topSek` | `assets/ses/oyunlar/topSek1.mp3`, `topSek2.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Uzak Vuruş: çimde top sekmesi, 2 varyasyon (`sfx100v2_hit_01..02`, alçak geçiren filtreli) |
+| `trambolin` | `assets/ses/oyunlar/trambolin.mp3` | https://opengameart.org/content/boing | CC0 1.0 | Yaylı trambolin "boing" sesi (`boing.flac` kırpıldı) |
+| `balonPatla` | `assets/ses/oyunlar/balonPatla1.mp3`, `balonPatla2.mp3` | https://opengameart.org/content/balloon-sounds + https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Balon patlama "pop", 2 varyasyon (`balloon_pop.flac`, `pop1.ogg`) |
+| `duvarCarp` | `assets/ses/oyunlar/duvarCarp.mp3` | https://opengameart.org/content/squish-sounds-effects + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Şekil Duvarı köpük/plastik çarpma (`squishsplat_impact.mp3` + `plop_02.ogg` katmanlandı) |
+| `golYeme` | `assets/ses/oyunlar/golYeme.mp3` | https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/oooooooooooooo | CC0 1.0 | Topun ağlara girişi + seyirci "ooh" (`thwack-02.wav` + `oooooooooo.ogg` katmanlandı) |
+| `kayakCarp` | `assets/ses/oyunlar/kayakCarp.mp3` | https://opengameart.org/content/18-random-video-game-sound-effects + https://opengameart.org/content/9-wet-snow-steps | CC0 1.0 | Karda çarpma ve kar sıçraması (`thump.wav` + `snow_step_wet-09.flac` katmanlandı) |
+| `rampa` | `assets/ses/oyunlar/rampa.mp3` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Kayak rampasından uçuş "whoosh" (`swosh-03.flac`) |
+| `kayakInis` | `assets/ses/oyunlar/kayakInis.mp3` | https://opengameart.org/content/100-cc0-sfx-2 + https://opengameart.org/content/4-dry-snow-steps | CC0 1.0 | Karlı zemine yumuşak iniş (`sfx100v2_hit_02.ogg` + `snow_step_dry-02.flac` katmanlandı) |
+| `yakalandi` | `assets/ses/oyunlar/yakalandi.mp3` | https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc | CC0 1.0 | Dur-Kalk kıpırdama yakalanma sesi (`lowDown.mp3`) |
+| `ipAtla` | `assets/ses/oyunlar/ipAtla1.mp3`, `ipAtla2.mp3` | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | İpin havada geçişi "vınn/swish", 2 varyasyon (`swish-1.wav`, `swish-9.wav`) |
+| `ipTakil` | `assets/ses/oyunlar/ipTakil.mp3` | https://opengameart.org/content/silly-sound-effects | CC0 1.0 | İpe takılıp tökezleme, komik efekt (`blung_0.mp3` + `plup.mp3` katmanlandı) |
+| `nakavt` | `assets/ses/oyunlar/nakavt.mp3` | https://opengameart.org/content/37-hitspunches + https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 1.0 | Son yumruk + yere düşme + seyirci tezahüratı (`hit12.mp3.flac` + `thwack-05.wav` + `applause-clapping-church-crowd-immersive.wav` katmanlandı) |
+| `boksHazir` | `assets/ses/oyunlar/boksHazir.mp3` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Rakip kol savurma uyarısı (`swosh-07.flac`) |
+| `kir` | `assets/ses/oyunlar/kir1.mp3`, `kir2.mp3`, `kir3.mp3` | https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Kır Geç oyuncak/şişme nesne patlaması, 3 varyasyon (`pop1..3.ogg`) |
+| `davulKick` | `assets/ses/oyunlar/davulKick.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu kırmızı/sol davul gerçek kick örneği (`kick4.ogg`) |
+| `davulTom` | `assets/ses/oyunlar/davulTom.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu mavi/sağ davul gerçek tom örneği (`perc3.ogg`) |
+| `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu metronom ahşap tik sesi (`ticking clock - tick1.wav`) |
+
+> **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.

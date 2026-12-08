@@ -224,7 +224,7 @@ export default function oyunlariKur(O) {
       r.can--; skor += 10; r.sersem = 0.3; r.sersemBolge = bolge;
       if (r.durum === "hazirlan") { r.durum = "bekle"; r.t = 0; r.saldiriT = ara() * 0.6; }     // yumruk rakibin saldırısını böler
       O.cal("yumruk", 1, bolge === "kafa" ? 1.1 : 0.9); O.parAt(0, y, 0.5, 9, 0xffe066, 4, 0.12);
-      if (r.can <= 0) { r.durum = "ko"; r.t = 0; skor += 50 * r.seviye; can = Math.min(100, can + 25); O.cal("carp"); O.cal("kazan", 0.6); O.durumYaz("Nakavt! Sıradaki rakip geliyor"); }
+      if (r.can <= 0) { r.durum = "ko"; r.t = 0; skor += 50 * r.seviye; can = Math.min(100, can + 25); O.cal("nakavt", 1); O.durumYaz("Nakavt! Sıradaki rakip geliyor"); }
     }
     function sahne_(dt) {
       // Oyuncunun eldivenleri (birinci şahıs)
@@ -247,7 +247,7 @@ export default function oyunlariKur(O) {
       if (r.durum === "gir") { rakip.kok.position.z = yaklas(rakip.kok.position.z, 0, us(dt, 4)); if (r.t > 1.1) { r.durum = "bekle"; r.t = 0; } }
       else if (r.durum === "bekle") {
         if ((r.korumaT -= dt) <= 0) { r.koruma = ust ? "alt" : "ust"; r.korumaT = 1.2 + Math.random() * 1.6; }
-        if ((r.saldiriT -= dt) <= 0) { r.durum = "hazirlan"; r.t = 0; r.el = rast(2); O.cal("zipla", 0.45, 0.7); }
+        if ((r.saldiriT -= dt) <= 0) { r.durum = "hazirlan"; r.t = 0; r.el = rast(2); O.cal("boksHazir", 0.8); }
       } else if (r.durum === "hazirlan") {       // kolunu geri çeker: şimdi kalkan zamanı
         kol(-0.7, 1.9); Dr.govdeY = (r.el ? -1 : 1) * 0.45; Dr.govdeX = 0.15;
         if (r.t > (Z().kolay ? 0.95 : Z().zor ? 0.5 : 0.6)) { r.durum = "vur"; r.t = 0; r.vurdu = false; }      // kolayda kalkan için daha çok zaman
