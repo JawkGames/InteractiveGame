@@ -1,7 +1,7 @@
 // Hareket algılama iş parçacığı (modül worker).
 // Kamera karesini ana sayfadan alır, vücut noktalarını bulur, sadece gereken 13 noktayı geri yollar.
 // Böylece algılama oyunun çizimini hiç bekletmez.
-let alg = null;
+let alg = null, elAlg = null, elKuruluyor = false, kurulum = null;      // elAlg: el modeli (21 nokta), sadece isteyen oyunda kurulur
 // burun, omuzlar, dirsekler, bilekler, kalçalar | dizler, ayak bilekleri
 const NOKTA = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 
@@ -23,6 +23,15 @@ function paketle(sonuc) {
   return v;
 }
 
+// El paketi: en çok 2 el, her el 21 nokta (x, y) = 42 sayı, art arda
+function elPaketle(sonuc) {
+  const l = sonuc && sonuc.landmarks;
+  if (!l || !l.length) return new Float32Array(0);
+  const v = new Float32Array(42 * Math.min(2, l.length));
+  for (let k = 0; k < Math.min(2, l.length); k++) for (let i = 0; i < 21; i++) { v[k * 42 + i * 2] = l[k][i].x; v[k * 42 + i * 2 + 1] = l[k][i].y; }
+  return v;
+}
+
 self.onmessage = async (e) => {
   const m = e.data;
   if (m.tip === "kur") {
@@ -40,14 +49,25 @@ self.onmessage = async (e) => {
       const kur = (delege) => { self.ModuleFactory = fabrika; return v.PoseLandmarker.createFromOptions(fs, ayar(delege)); };
       try { alg = await kur("GPU"); }
       catch (h) { delege = "CPU"; alg = await kur("CPU"); }
+      kurulum = { v, fabrika, fs, delege };
       self.postMessage({ tip: "hazir", delege });
     } catch (h) {
       self.postMessage({ tip: "hata", mesaj: String((h && h.message) || h) });
     }
+  } else if (m.tip === "elKur") {      // el modeli: parmakla nişan alma gibi oyunlar ister; bir kez kurulur
+    if (elAlg || elKuruluyor || !kurulum) return;
+    elKuruluyor = true;
+    const { v, fabrika, fs, delege } = kurulum;
+    const ayar = d => ({ baseOptions: { modelAssetPath: m.model, delegate: d }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+    try { self.ModuleFactory = fabrika; elAlg = await v.HandLandmarker.createFromOptions(fs, ayar(delege)); }
+    catch (h) { try { self.ModuleFactory = fabrika; elAlg = await v.HandLandmarker.createFromOptions(fs, ayar("CPU")); } catch (h2) { self.postMessage({ tip: "elHata", mesaj: String((h2 && h2.message) || h2) }); } }
+    elKuruluyor = false;
   } else if (m.tip === "kare") {
-    let veri = null, hata = null;
+    let veri = null, hata = null, el = null;
     try { veri = paketle(alg.detectForVideo(m.bmp, m.zaman)); } catch (h) { hata = String((h && h.message) || h); }
+    if (m.el && elAlg) { try { el = elPaketle(elAlg.detectForVideo(m.bmp, m.zaman)); } catch (h) {} }
     try { m.bmp.close(); } catch (h) {}
-    self.postMessage({ tip: "sonuc", veri, hata, zaman: m.zaman }, veri ? [veri.buffer] : []);
+    const aktar = []; if (veri) aktar.push(veri.buffer); if (el) aktar.push(el.buffer);
+    self.postMessage({ tip: "sonuc", veri, el, hata, zaman: m.zaman }, aktar);
   }
 };

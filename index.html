@@ -344,10 +344,11 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.52";
+const SURUM = "5.53";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const EL_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";      // parmak okuyan oyunlar (Kovboy) için, istenince kurulur
 
 const SERIT_X = [-2, 0, 2];
 const ELMAS_PUAN = 10;      // her elmas yol puanına ek olarak bu kadar puan (tüm oyunlarda ortak)
@@ -400,7 +401,8 @@ const EN = {
   "sa": "h",
   "Müzik": "Music", "Uygulamadan çıkılsın mı?": "Exit the app?", "Başlamak için bir oyuna dokun!": "Tap a game to start!",
   "Doğum yılın hangisi?": "What year were you born?", "Oyunu sana uygun hale getirmek için doğum yılını seç.": "Choose your birth year so we can tailor the game to you.", "Çok yüksektesin! Alçal": "You're too high! Fly lower", "Çok yükseğe uçtun!": "You flew too high!", "Yerinde koş! Durursan dinozor yakalar. Sağa-sola adım at, zıpla, eğil": "Run in place! Stop and the dinosaur catches you. Step left/right, jump, duck",
-  "Düşman Savar": "Enemy Smasher", "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas": "Hit planes and helicopters with your arms, tanks with your feet! To crush a tank, lift your foot and stomp on it", "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!": "Defend the base together: hit planes with your arms and tanks with your feet!", "Uçağa ya da helikoptere elini değdir": "Touch a plane or helicopter with your hand", "Vurduğun yöne fırlayıp patlar": "It flies off the way you hit it and explodes", "Ayağını kaldır, tankın üstüne bas": "Lift your foot and stomp on the tank", "Tank ezilir": "The tank gets crushed", "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer": "You can kick too: a tank falls in 2 hits, helicopters and planes in 1", "İlk vuruşta geri savrulur, sonra tekrar gelir": "The first hits knock it back, then it comes again", "Düşman yanından geçerse can gider": "If an enemy gets past you, you lose a life", "Ezildi!": "Crushed!", "Yok edildi!": "Destroyed!", "Bir daha vur!": "Hit it again!", "Düşman geçti!": "An enemy got through!", "Üs düştü!": "The base has fallen!", "Yok edilen": "Destroyed"
+  "Düşman Savar": "Enemy Smasher", "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas": "Hit planes and helicopters with your arms, tanks with your feet! To crush a tank, lift your foot and stomp on it", "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!": "Defend the base together: hit planes with your arms and tanks with your feet!", "Uçağa ya da helikoptere elini değdir": "Touch a plane or helicopter with your hand", "Vurduğun yöne fırlayıp patlar": "It flies off the way you hit it and explodes", "Ayağını kaldır, tankın üstüne bas": "Lift your foot and stomp on the tank", "Tank ezilir": "The tank gets crushed", "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer": "You can kick too: a tank falls in 2 hits, helicopters and planes in 1", "İlk vuruşta geri savrulur, sonra tekrar gelir": "The first hits knock it back, then it comes again", "Düşman yanından geçerse can gider": "If an enemy gets past you, you lose a life", "Ezildi!": "Crushed!", "Yok edildi!": "Destroyed!", "Bir daha vur!": "Hit it again!", "Düşman geçti!": "An enemy got through!", "Üs düştü!": "The base has fallen!", "Yok edilen": "Destroyed",
+  "Kovboy Düellosu": "Cowboy Duel", "Okçu": "Archer", "Kung Fu": "Kung Fu", "Elini tabanca gibi tut, nişan al ve elini hızla yukarı sektir: ateş! Haydutları vur, dostları vurma": "Hold your hand like a pistol, aim and flick it up fast: fire! Shoot the bandits, not the friends", "Elini tabanca gibi tut ve hedefe doğrult": "Hold your hand like a pistol and point it at the target", "Nişangâh elini takip eder": "The crosshair follows your hand", "Elini hızla yukarı sektir (geri tepme)": "Flick your hand up fast (recoil)", "Tabanca ateşlenir": "The pistol fires", "Kameraya yakınsan başparmağını indirerek de ateş edebilirsin": "If you're close to the camera, you can also fire by dropping your thumb", "Haydutları vur, dostları vurma!": "Shoot the bandits, not the friends!", "Haydut seni vurursa can gider": "If a bandit shoots you, you lose a life", "Düelloda ÇEK! sesinden sonra ilk sen vur": "In a duel, shoot first after the DRAW! signal", "Erken çekersen can gider": "Draw too early and you lose a life", "Haydut seni vurdu!": "A bandit shot you!", "Kasabadan kovuldun!": "You were run out of town!", "Vurulan haydut": "Bandits hit", "Düello!": "Duel!", "Hazır ol…": "Get ready…", "ÇEK!": "DRAW!", "Daha hızlıydı!": "He was faster!", "Düelloyu kazandın!": "You won the duel!", "Erken çektin!": "You drew too early!", "Dostu vurma!": "Don't shoot friends!", "Haydut vuruldu!": "Bandit down!", "Havada vurdun!": "Hit in mid-air!", "Başparmağını indir: ateş!": "Drop your thumb: fire!", "Bir kolunu yaya uzat, öbür elinle kirişi çek ve bırak! Kaleye gelen balonları vur": "Stretch one arm out as the bow, pull the string with the other hand and let go! Shoot the balloons coming at the castle", "Bir kolunu yana uzat: yayın": "Stretch one arm to the side: that's your bow", "Kolun hangi açıdaysa ok oraya gider": "The arrow flies at the angle of your arm", "Öbür elinle kirişi göğsüne doğru çek": "Pull the string toward your chest with the other hand", "Ne kadar çekersen ok o kadar uzağa gider": "The farther you pull, the farther the arrow flies", "Elini bırak (öne aç)": "Let go (open your hand forward)", "Ok fırlar": "The arrow flies", "Altın balonu vur: bonus! Kuleye değen düşman can götürür": "Shoot the golden balloon: bonus! An enemy that reaches the tower costs a life", "Bir ok daha!": "One more arrow!", "Altın balon!": "Golden balloon!", "Vurdun!": "Hit!", "Kuleye çarptı!": "It hit the tower!", "Kale düştü!": "The castle has fallen!", "Vurulan": "Hit", "Zıplayan ninjaya yumruk, yuvarlanan ninjaya tekme! Uçan yıldıza eğilerek kaç": "Punch the jumping ninja, kick the rolling ninja! Duck to dodge the flying star", "👊 işaretli ninjaya yumruk at": "Punch the ninja marked 👊", "Ninja uçup gider": "The ninja goes flying", "🦵 işaretli yuvarlanan ninjaya tekme at": "Kick the rolling ninja marked 🦵", "⬇️ işaretinde dizlerini bük, eğil": "At the ⬇️ sign, bend your knees and duck", "Yıldız başının üstünden geçer": "The star flies over your head", "Yana adım at: oyuncak da yürür": "Step to the side: the toy walks too", "Seriler ekstra puan verir": "Streaks give extra points", "Pat!": "Pow!", "Kaçtın!": "Dodged!", "Eğilmeliydin!": "You should have ducked!", "Yumruk yedin!": "You got punched!", "Ayağına çarptı!": "It hit your feet!", "Ninjalar kazandı!": "The ninjas won!", "En uzun seri": "Longest streak", "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru": "Save the ball with your hands and feet. Walk sideways to guard the goal", "Alçak topa bacağını uzat": "Stretch your leg toward low balls", "Ayağınla kurtarırsın": "You save it with your foot", "Yana yürü": "Walk sideways", "Kaleci de yürüyerek kayar": "The keeper walks along with you", "Ayakla kurtarış!": "Foot save!"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -505,6 +507,10 @@ const SES_YOL = {
   duvarCarp: "assets/ses/oyunlar/duvarCarp.mp3", golYeme: "assets/ses/oyunlar/golYeme.mp3",
   kayakCarp: "assets/ses/oyunlar/kayakCarp.mp3", rampa: "assets/ses/oyunlar/rampa.mp3", kayakInis: "assets/ses/oyunlar/kayakInis.mp3",
   yakalandi: "assets/ses/oyunlar/yakalandi.mp3",
+  // Kovboy, Okçu, Kung Fu
+  silah: ["assets/ses/oyunlar/silah1.mp3", "assets/ses/oyunlar/silah2.mp3"], teneke: "assets/ses/oyunlar/teneke.mp3", duelloZil: "assets/ses/oyunlar/duelloZil.mp3",
+  yayGer: "assets/ses/oyunlar/yayGer.mp3", okAt: "assets/ses/oyunlar/okAt.mp3", okSapla: "assets/ses/oyunlar/okSapla.mp3",
+  savur: "assets/ses/oyunlar/savur.mp3", tekme: "assets/ses/oyunlar/tekme.mp3", kungfuSavur: "assets/ses/oyunlar/kungfuSavur.mp3",
   ipAtla: ["assets/ses/oyunlar/ipAtla1.mp3", "assets/ses/oyunlar/ipAtla2.mp3"],
   ipTakil: "assets/ses/oyunlar/ipTakil.mp3", nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
   davulKick: "assets/ses/oyunlar/davulKick.mp3", davulTom: "assets/ses/oyunlar/davulTom.mp3", metronom: "assets/ses/oyunlar/metronom.mp3",
@@ -548,7 +554,7 @@ const MUZIK = {
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1"
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
@@ -2189,6 +2195,15 @@ function oyunBitti(n) {
 // =====================================================================================================
 let pozDurum = "yok", pozMod = null, pozSoz = null, isci = null, anaAlg = null, kameraVar = false;
 let isciHataSay = 0, isciMesgul = false, isciGonderT = 0, sonAnaT = 0, gecikme = 0.06, sonVideoZaman = -1, rafPompa = false;
+// El modeli: sadece "elModeli" isteyen oyun açıkken her 2. karede çalışır (pil ve hız için)
+let elVeri = null, elT = 0, elIstendi = false, anaElAlg = null, elKare = 0;
+const elIste = () => !!(aktif && aktif.elModeli && (durum === "oyun" || durum === "olcum"));
+function elListe() {      // taze el verisi → [{ x: [21], y: [21] }] (x ayna: oyundaki P ile aynı düzlem)
+  if (!elVeri || performance.now() - elT > 300) return [];
+  const l = [];
+  for (let k = 0; k + 42 <= elVeri.length; k += 42) { const x = new Array(21), y = new Array(21); for (let i = 0; i < 21; i++) { x[i] = 1 - elVeri[k + i * 2]; y[i] = elVeri[k + i * 2 + 1]; } l.push({ x, y }); }
+  return l;
+}
 const kameraKontrol = () => kameraVar && pozDurum === "hazir";
 const NOKTA = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 
@@ -2212,6 +2227,13 @@ async function anaKur() {
   const ayar = delege => ({ baseOptions: { modelAssetPath: POZ_MODEL, delegate: delege }, runningMode: "VIDEO", numPoses: 3 });
   try { anaAlg = await v.PoseLandmarker.createFromOptions(fs, ayar("GPU")); }
   catch (e) { anaAlg = await v.PoseLandmarker.createFromOptions(fs, ayar("CPU")); }
+}
+async function anaElKur() {
+  try {
+    const v = await import(POZ_KUTUPHANE), fs = await v.FilesetResolver.forVisionTasks(POZ_WASM);
+    const ayar = d => ({ baseOptions: { modelAssetPath: EL_MODEL, delegate: d }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+    try { anaElAlg = await v.HandLandmarker.createFromOptions(fs, ayar("GPU")); } catch (e) { anaElAlg = await v.HandLandmarker.createFromOptions(fs, ayar("CPU")); }
+  } catch (e) { console.warn("El modeli kurulamadı:", e.message); }
 }
 function pozKur() {
   if (pozSoz) return pozSoz;
@@ -2237,6 +2259,7 @@ function isciSonuc(e) {
     return;
   }
   isciHataSay = 0;
+  if (m.el) { elVeri = m.el; elT = performance.now(); }
   gecikme += ((performance.now() - m.zaman) / 1000 - gecikme) * 0.1;
   if (durum === "cift") ciftDagit(m.veri, m.zaman / 1000); else pozIsle(kisiAyir(m.veri), m.zaman / 1000);
 }
@@ -2247,7 +2270,9 @@ function kareIsle() {
     if (isciMesgul) { if (t - isciGonderT > 1500) isciMesgul = false; else return; }
     if (t - isciGonderT < 30) return;
     isciMesgul = true; isciGonderT = t;
-    createImageBitmap(video).then(bmp => isci.postMessage({ tip: "kare", bmp, zaman: t }, [bmp])).catch(() => { isciMesgul = false; });
+    const el = elIste() && (++elKare % 2 === 0);
+    if (el && !elIstendi) { elIstendi = true; isci.postMessage({ tip: "elKur", model: EL_MODEL }); }
+    createImageBitmap(video).then(bmp => isci.postMessage({ tip: "kare", bmp, zaman: t, el }, [bmp])).catch(() => { isciMesgul = false; });
   } else if (pozMod === "ana") {
     if (t - sonAnaT < 45) return;                 // ana iş parçacığında çizimi korumak için saniyede en çok ~22 kare
     sonAnaT = t;
@@ -2257,6 +2282,10 @@ function kareIsle() {
       if (l && l.length) { veri = new Float32Array(52 * l.length); l.forEach((n, k) => { const o = k * 52; for (let i = 0; i < 13; i++) { const q = n[NOKTA[i]], g = q.visibility === undefined ? 1 : q.visibility;
         if (i < 9) { veri[o + i * 3] = q.x; veri[o + i * 3 + 1] = q.y; veri[o + i * 3 + 2] = g; veri[o + 27 + i] = q.z || 0; } else { const j = i - 9; veri[o + 36 + j * 3] = q.x; veri[o + 37 + j * 3] = q.y; veri[o + 38 + j * 3] = g; veri[o + 48 + j] = q.z || 0; } } }); }
     } catch (e) {}
+    if (elIste() && (++elKare % 2 === 0)) {
+      if (!elIstendi) { elIstendi = true; anaElKur(); }
+      if (anaElAlg) try { const l = anaElAlg.detectForVideo(video, t).landmarks || []; elVeri = new Float32Array(42 * Math.min(2, l.length)); l.slice(0, 2).forEach((n, k) => n.forEach((q, i) => { elVeri[k * 42 + i * 2] = q.x; elVeri[k * 42 + i * 2 + 1] = q.y; })); elT = performance.now(); } catch (e) {}
+    }
     gecikme += ((performance.now() - t) / 1000 - gecikme) * 0.1;
     if (durum === "cift") ciftDagit(veri, t / 1000); else pozIsle(kisiAyir(veri), t / 1000);
   }
@@ -3189,10 +3218,11 @@ function elmasCiz() {
   }
   elmasAg.count = elmaslar.length; elmasAg.instanceMatrix.needsUpdate = true;
 }
-const OTURARAK = ["kus", "kano", "davul", "kaleci", "boks", "dans", "kirma", "duvar"];      // sadece kollarla oynanabilenler
+const OTURARAK = ["kus", "kano", "davul", "kaleci", "boks", "dans", "kirma", "duvar", "kovboy", "okcu"];      // sadece kollarla oynanabilenler
 const YILDIZ = { kosu: [300, 1000, 2500], araba: [200, 600, 1500], motor: [200, 600, 1500], boks: [150, 500, 1200], dans: [200, 600, 1500], kirma: [150, 500, 1200],
   kus: [200, 600, 1500], vurus: [120, 300, 550], duvar: [150, 500, 1200], kaleci: [100, 300, 700], davul: [200, 600, 1500], kayak: [200, 600, 1500],
-  yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500] };
+  yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500],
+  kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500] };
 const yildizSay = (o, s) => (YILDIZ[o.id] || [200, 600, 1500]).filter(e => s >= e).length;
 const yildizYaz = n => "★".repeat(n) + "☆".repeat(3 - n);
 const rekorAl = o => { try { return parseInt(localStorage.getItem(rekorAnahtar(o))) || 0; } catch (e) { return 0; } };
@@ -3376,7 +3406,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -3526,6 +3556,25 @@ function dongu(damga) {
   }
 }
 
+// Geliştirici: adres ?ikonCek ile açılırsa oyun kartı resimleri oyunun kendi sahnesinden çekilir (normal açılışı etkilemez)
+if (new URLSearchParams(location.search).has("ikonCek")) window.ikonCek = (id, k, boy = 512) => {
+  const o = OYUNLAR.find(x => x.id === id); if (!o) return null;
+  karakterSec(k); modGec(o); o.onizle();
+  kamera.position.copy(hPoz); kamera.lookAt(hBak); kamera.fov = hFov; kamera.aspect = 1; kamera.updateProjectionMatrix();
+  cizer.setSize(boy, boy, false); sahne.updateMatrixWorld(true); cizer.render(sahne, kamera);
+  return tuval.toDataURL("image/png");
+};
+if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)
+  const o = OYUNLAR.find(x => x.id === id); modGec(o); durum = "oyun";
+  const nk = (x, y) => ({ x, y, g: 0.9, z: 0 }), kol = (s, i) => ({ sx: 0.5 + s * 0.08, sy: 0.4, sz: 0, ex: 0.5 + s * 0.2, ey: 0.42 + Math.sin(i * 0.2) * 0.05, x: 0.5 + s * 0.3, y: 0.35 - Math.max(0, Math.sin(i * 0.3)) * 0.1, z: 0, g: 0.9 });
+  const sahteP = i => ({ oran: 1.33, gen: 0.16, govde: 0.25, ox: 0.5 + Math.sin(i * 0.02) * 0.1, oy: 0.4, tx: 0.5, ty: 0.4, tgen: 0.16, tgovde: 0.25, bx: 0.5, by: 0.3, sol: kol(-1, i), sag: kol(1, i + 3), kalcaX: 0.5, kalcaY: 0.65, kalcaG: 0.9,
+    dizSol: nk(0.46, 0.8), dizSag: nk(0.54 + Math.sin(i * 0.1) * 0.05, 0.8), ayakSol: nk(0.46, 0.95), ayakSag: nk(0.56, 0.93 - Math.max(0, Math.sin(i * 0.1)) * 0.1) });
+  const eskiK = kameraVar, eskiD = pozDurum; kameraVar = true; pozDurum = "hazir";
+  for (let i = 0; i < n; i++) { o.poz(sahteP(i), 0.033); o.guncelle(0.033); }
+  kameraVar = eskiK; pozDurum = eskiD;
+  for (let i = 0; i < n; i++) { isaretci.x = 0.5 + Math.sin(i * 0.05) * 0.4; isaretci.y = 0.45 + Math.cos(i * 0.07) * 0.3; isaretci.basili = i % 50 < 30; if (i % 25 === 0 && o.dokun) o.dokun(isaretci.x, isaretci.y); o.guncelle(0.033); }
+  durum = "menu"; return "ok";
+};
 window.oyunBilgi = () => ({ oyun: aktif && aktif.id, durum, kalite, pozDurum, pozMod, gecikme, hiz, mesafe, elmasSayi, cizim: cizer.info.render.calls, ucgen: cizer.info.render.triangles });
 // İkon ve mağaza görseli üretimi için (oyunda kullanılmaz): iki oyuncak yan yana, bize el sallar
 window.ikonCiz = (w, h, kamZ, kamY, bakY) => {
@@ -3540,6 +3589,17 @@ window.ikonCiz = (w, h, kamZ, kamY, bakY) => {
   kamera.position.set(0, kamY, kamZ); kamera.lookAt(0, bakY, 0); arka.position.copy(kamera.position); ufuk.position.set(0, 0, kamZ);
   cizer.render(sahne, kamera);
   return tuval.toDataURL("image/png");
+};
+if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)
+  const o = OYUNLAR.find(x => x.id === id); modGec(o); durum = "oyun";
+  const nk = (x, y) => ({ x, y, g: 0.9, z: 0 }), kol = (s, i) => ({ sx: 0.5 + s * 0.08, sy: 0.4, sz: 0, ex: 0.5 + s * 0.2, ey: 0.42 + Math.sin(i * 0.2) * 0.05, x: 0.5 + s * 0.3, y: 0.35 - Math.max(0, Math.sin(i * 0.3)) * 0.1, z: 0, g: 0.9 });
+  const sahteP = i => ({ oran: 1.33, gen: 0.16, govde: 0.25, ox: 0.5 + Math.sin(i * 0.02) * 0.1, oy: 0.4, tx: 0.5, ty: 0.4, tgen: 0.16, tgovde: 0.25, bx: 0.5, by: 0.3, sol: kol(-1, i), sag: kol(1, i + 3), kalcaX: 0.5, kalcaY: 0.65, kalcaG: 0.9,
+    dizSol: nk(0.46, 0.8), dizSag: nk(0.54 + Math.sin(i * 0.1) * 0.05, 0.8), ayakSol: nk(0.46, 0.95), ayakSag: nk(0.56, 0.93 - Math.max(0, Math.sin(i * 0.1)) * 0.1) });
+  const eskiK = kameraVar, eskiD = pozDurum; kameraVar = true; pozDurum = "hazir";
+  for (let i = 0; i < n; i++) { o.poz(sahteP(i), 0.033); o.guncelle(0.033); }
+  kameraVar = eskiK; pozDurum = eskiD;
+  for (let i = 0; i < n; i++) { isaretci.x = 0.5 + Math.sin(i * 0.05) * 0.4; isaretci.y = 0.45 + Math.cos(i * 0.07) * 0.3; isaretci.basili = i % 50 < 30; if (i % 25 === 0 && o.dokun) o.dokun(isaretci.x, isaretci.y); o.guncelle(0.033); }
+  durum = "menu"; return "ok";
 };
 window.oyunTest = id => { modGec(OYUNLAR.find(o => o.id === id)); hub.style.display = "none"; elSkor.style.display = elElmas.style.display = ""; oyunuBaslat(false); };
 karakterSec(secili); secimZip = 0;

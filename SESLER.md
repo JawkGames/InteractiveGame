@@ -38,4 +38,14 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `heliPervane` | `assets/ses/oyunlar/heliPervane.ogg` | Pixabay (freesound_community, helicopter sound 41975) | Pixabay License | Düşman Savar: yaklaşan helikopter (döngü, mono) |
 | `ucakGecis` | `assets/ses/oyunlar/ucakGecis.mp3` | Pixabay (freesound_community, airplane fly by 26222) | Pixabay License | Düşman Savar: uçağın yaklaşıp geçişi (kırpılmış, mono) |
 
+| `silah` | `assets/ses/oyunlar/silah1.mp3`, `silah2.mp3` | https://opengameart.org/content/the-free-firearm-sound-library | CC0 1.0 | Kovboy: altıpatlar atışı, 2 varyasyon (Ruger Single Six `S_11P.wav`, `S_14P.wav`, kuyruğu kısaltıldı) |
+| `teneke` | `assets/ses/oyunlar/teneke.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy: vurulan teneke kutu (`mechanical-latch-light`) |
+| `duelloZil` | `assets/ses/oyunlar/duelloZil.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy düellosunda "ÇEK!" zili (`props-shop-bell`) |
+| `yayGer` | `assets/ses/oyunlar/yayGer.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: kiriş gerilmesi (`English Longbow Draw.wav`) |
+| `okAt` | `assets/ses/oyunlar/okAt.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: ok bırakma (`English Longbow Shoot.wav`) |
+| `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
+| `savur` | `assets/ses/oyunlar/savur.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kung Fu: yıldızdan kaçış "vınn" (`swish-hard`) |
+| `tekme` | `assets/ses/oyunlar/tekme.mp3` | https://opengameart.org/content/37-hitspunches | CC0 1.0 | Kung Fu tekme / düşen balon sepeti (`hit03.mp3.flac`) |
+| `kungfuSavur` | `assets/ses/oyunlar/kungfuSavur.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Kung Fu: uçan dev yıldız (`Katana Swing.wav`) |
+
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.

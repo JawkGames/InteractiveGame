@@ -3,6 +3,8 @@
 // oyuncağa aynen yansır; yumrukla / tekmeyle değdiğin düşman vurduğun yöne fırlar, ayağını kaldırıp tankın üstüne basınca ezilir.
 // Tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer; ilk vuruşlarda hasar alıp geri savrulur, dumanlar içinde tekrar gelir.
 // Düşman türleri, patlama efektleri ve oyuncu vücudu tek veri tabanlı sistemle yönetilir (her şey havuzdan, oyun sırasında yeni nesne yok).
+import efektYap from "./efekt.js";
+import vucutKur from "./vucut.js";
 export default function dusmanKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas, D } = O;
   const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
@@ -100,156 +102,15 @@ export default function dusmanKur(O, Y) {
   }
   const MODEL = { tank: tankYap, heli: heliYap, ucak: ucakYap };
 
-  // ---------------------------------- PATLAMA / DUMAN / ENKAZ (havuzlu efekt sistemi) ----------------------------------
-  const FX = { ates: [], duman: [], halka: [], parca: [], isik: null, pm: null, renk: new THREE.Color(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3() };
-  const ATES_R = [new THREE.Color(0xfff6c8), new THREE.Color(0xffa52a), new THREE.Color(0xd2401a), new THREE.Color(0x3a2620)];
-  function fxKur(grup) {
-    const kg = new THREE.SphereGeometry(1, 16, 12), dg = new THREE.SphereGeometry(1, 10, 8);
-    for (let i = 0; i < 18; i++) {
-      const m = new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ color: 0xffa52a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      m.visible = false; grup.add(m); FX.ates.push({ m, t: 1, omur: 1, boy: 1, vy: 0 });
-    }
-    for (let i = 0; i < 56; i++) {
-      const m = new THREE.Mesh(dg, new THREE.MeshStandardMaterial({ color: 0x55555f, roughness: 1, transparent: true, opacity: 0, depthWrite: false }));
-      m.visible = false; grup.add(m); FX.duman.push({ m, t: 1, omur: 1, boy: 1, gec: 0, vx: 0, vy: 0, vz: 0, koyu: 0.3 });
-    }
-    const hg = new THREE.RingGeometry(0.7, 1, 40);
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-      m.rotation.x = -PI / 2; m.visible = false; grup.add(m); FX.halka.push({ m, t: 1, omur: 1, boy: 1 });
-    }
-    const PN = 110;
-    FX.pm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 }), PN);
-    FX.pm.castShadow = true; FX.pm.frustumCulled = false; grup.add(FX.pm);
-    for (let i = 0; i < PN; i++) { FX.parca.push({ t: 1, omur: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, boy: 0.1 }); FX.pm.setColorAt(i, FX.renk.set(0x555555)); FX.pm.setMatrixAt(i, FX.m4.makeScale(0, 0, 0)); }
-    FX.isik = new THREE.PointLight(0xff9a3a, 0, 16, 1.6); grup.add(FX.isik);
-  }
-  let atesI = 0, dumanI = 0, halkaI = 0, parcaI = 0;
-  function ates(x, y, z, boy, omur) { const a = FX.ates[atesI++ % FX.ates.length]; a.m.position.set(x, y, z); a.t = 0; a.omur = omur; a.boy = boy; a.vy = 0.8 * boy; a.m.visible = true; }
-  function duman(x, y, z, boy, omur, gec = 0, koyu = 0.3) {
-    const d = FX.duman[dumanI++ % FX.duman.length]; d.m.position.set(x, y, z); d.t = -gec; d.omur = omur; d.boy = boy; d.koyu = koyu;
-    d.vx = (Math.random() - 0.5) * 0.7 * boy; d.vy = (0.8 + Math.random() * 0.8) * boy; d.vz = (Math.random() - 0.5) * 0.7 * boy; d.m.visible = false;
-  }
-  function parcaAt(x, y, z, adet, guc, renkler, boy) {
-    for (let i = 0; i < adet; i++) {
-      const q = FX.parca[parcaI], j = parcaI; parcaI = (parcaI + 1) % FX.parca.length;
-      const a = Math.random() * PI * 2, h = guc * (0.5 + Math.random() * 0.7);
-      Object.assign(q, { t: 0, omur: 1.3 + Math.random() * 0.8, x, y, z, vx: Math.cos(a) * h, vy: guc * (0.6 + Math.random() * 0.9), vz: Math.sin(a) * h, rx: Math.random() * 6, ry: Math.random() * 6, rz: 0, wx: (Math.random() - 0.5) * 18, wy: (Math.random() - 0.5) * 18, boy: boy * (0.5 + Math.random() * 0.9) });
-      FX.pm.setColorAt(j, FX.renk.set(renkler[rast(renkler.length)]));
-    }
-    FX.pm.instanceColor.needsUpdate = true;
-  }
-  // Büyük patlama: ateş topları, kalkan duman, uçuşan enkaz, kıvılcım, yerde şok halkası, anlık ışık, ses ve sarsıntı
-  function patla(x, y, z, boy, renkler, yerde) {
-    ates(x, y, z, boy * 1.15, 0.5); for (let i = 0; i < 3; i++) ates(x + (Math.random() - 0.5) * boy * 0.8, y + Math.random() * boy * 0.5, z + (Math.random() - 0.5) * boy * 0.8, boy * (0.55 + Math.random() * 0.35), 0.36 + Math.random() * 0.2);
-    const nd = Math.round(5 + boy * 5);
-    for (let i = 0; i < nd; i++) duman(x + (Math.random() - 0.5) * boy, y + Math.random() * boy * 0.4, z + (Math.random() - 0.5) * boy, boy * (0.55 + Math.random() * 0.5), 1.3 + Math.random() * 0.7, 0.06 + Math.random() * 0.22, 0.18 + Math.random() * 0.25);
-    parcaAt(x, y, z, Math.round(8 + boy * 9), 4.5 + boy * 3.5, renkler || [0x3a3a44, 0x6c7a38, R.turuncu], 0.13 * Math.sqrt(boy));
-    O.parAt(x, y, z, Math.round(8 + boy * 6), 0xffd23f, 6 + boy * 3, 0.11);
-    if (yerde) { const h = FX.halka[halkaI++ % FX.halka.length]; h.m.position.set(x, 0.05, z); h.t = 0; h.omur = 0.55; h.boy = boy; h.m.visible = true; }
-    FX.isik.position.set(x, y + 0.6, z); FX.isik.intensity = Math.max(FX.isik.intensity, 7 * boy);
-    O.cal("patlama", Math.min(1, 0.55 + 0.3 * boy), 0.88 + Math.random() * 0.24); O.sarsinti(Math.min(0.55, 0.12 + 0.17 * boy));
-  }
-  function fxGuncelle(dt) {
-    for (const a of FX.ates) {
-      if (!a.m.visible) continue;
-      a.t += dt; const f = a.t / a.omur;
-      if (f >= 1) { a.m.visible = false; continue; }
-      a.m.scale.setScalar(a.boy * (0.3 + 1.05 * (1 - Math.pow(1 - f, 3)))); a.m.position.y += a.vy * dt;
-      const c = f * 3, i = Math.min(2, Math.floor(c)); a.m.material.color.copy(ATES_R[i]).lerp(ATES_R[i + 1], c - i);
-      a.m.material.opacity = 0.95 * Math.pow(1 - f, 1.4);
-    }
-    for (const d of FX.duman) {
-      if (d.t >= d.omur) continue;
-      d.t += dt; if (d.t < 0) continue;
-      const f = d.t / d.omur;
-      if (f >= 1) { d.m.visible = false; continue; }
-      d.m.visible = true; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; d.vy *= Math.exp(-dt * 0.8);
-      d.m.scale.setScalar(d.boy * (0.45 + f * 1.0)); const g = d.koyu + f * 0.4; d.m.material.color.setRGB(g, g, g * 1.06);
-      d.m.material.opacity = 0.62 * Math.min(1, f * 6) * (1 - f);
-    }
-    for (const h of FX.halka) {
-      if (!h.m.visible) continue;
-      h.t += dt; const f = h.t / h.omur; if (f >= 1) { h.m.visible = false; continue; }
-      h.m.scale.setScalar(h.boy * (0.4 + f * 3.4)); h.m.material.opacity = 0.8 * (1 - f);
-    }
-    let degisti = false;
-    for (let i = 0; i < FX.parca.length; i++) {
-      const q = FX.parca[i]; if (q.t >= q.omur) continue;
-      q.t += dt; degisti = true;
-      q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rx += q.wx * dt; q.ry += q.wy * dt;
-      if (q.y < q.boy * 0.5) { q.y = q.boy * 0.5; q.vy = Math.abs(q.vy) * 0.32; q.vx *= 0.55; q.vz *= 0.55; q.wx *= 0.5; q.wy *= 0.5; }
-      const s = q.boy * Math.min(1, (q.omur - q.t) * 2.5);
-      FX.pm.setMatrixAt(i, FX.m4.compose(FX.v.set(q.x, q.y, q.z), FX.q.setFromEuler(FX.e.set(q.rx, q.ry, 0)), FX.s.set(s * 1.4, s * 0.7, s)));
-    }
-    if (degisti) FX.pm.instanceMatrix.needsUpdate = true;
-    FX.isik.intensity *= Math.exp(-dt * 9);
-  }
-  function fxSifirla() {
-    FX.ates.forEach(a => { a.m.visible = false; }); FX.duman.forEach(d => { d.t = d.omur = 1; d.m.visible = false; }); FX.halka.forEach(h => { h.m.visible = false; });
-    FX.parca.forEach((q, i) => { q.t = q.omur = 1; FX.pm.setMatrixAt(i, FX.m4.makeScale(0, 0, 0)); }); FX.pm.instanceMatrix.needsUpdate = true; FX.isik.intensity = 0;
-  }
+  // ---------------------------------- PATLAMA / DUMAN / ENKAZ (ortak efekt havuzu: efekt.js) ----------------------------------
+  const { kur: fxKur, ates, duman, parcaAt, patla, guncelle: fxGuncelle, sifirla: fxSifirla } = efektYap(O);
+  const V = vucutKur(O, Y);      // ortak tüm vücut aynası (vucut.js)
 
   // ---------------------------------- OYUN ----------------------------------
   function dusmanSavar(iki) {
     let grup, toprakM, can, sure, sayac, ilk, bitti, dusmanlar = [], oy = [], durT = 0;
     const tmp = new THREE.Vector3(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duzlem = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), kesis = new THREE.Vector3();
-    const DUZ_L = { a: -0.15, ab: -0.15 }, DUZ_R = { a: 0.15, ab: 0.15 }, BOS = { za: 0, xa: 0, zs: 0, xk: 0 };
-    const bacak = () => ({ za: 0, xa: 0, zs: 0, xk: 0, gor: false });
-    const UZ = [["solDirsek", -0.3, true], ["sagDirsek", -0.3, true], ["solDiz", -0.4, false], ["sagDiz", -0.4, false], ["solDirsek", -0.1, true], ["sagDirsek", -0.1, true]];      // eklem, eklemden uzaklık, el mi
-    const uzuv = el => ({ el, p: new THREE.Vector3(), o: new THREE.Vector3(), v: new THREE.Vector3(), ilk: true, kalkT: 0 });
-    function oyuncuYap(k, x, S) {
-      return { k, x0: x, x, S, D: k === O.karakter() ? D : O.yeniDurus(),      // motor her karede ana karaktere ortak D'yi yazar: ana karakter onu kullanmalı
-        var: false, hL: { a: -0.15, ab: -0.15 }, hR: { a: 0.15, ab: 0.15 }, kL: { a: -0.15, ab: -0.15 }, kR: { a: 0.15, ab: 0.15 },
-        bL: bacak(), bR: bacak(), lL: bacak(), lR: bacak(), refU: 0, refA: 0, cokY: 0, cok: 0, kayX: 0, uz: UZ.map(u => uzuv(u[2])), skor: 0, yok: 0, tekmeT: 0 };
-    }
-    // Kalçadan dize, dizden bileğe vektörlerden bacak açıları: ekran düzleminde yana açılış (z) + kısalmadan öne kaldırma (x)
-    function bacakOku(H, diz, ayak, yon, b, o, kalk) {
-      if (!(diz.g > 0.35 && ayak.g > 0.35)) { b.gor = false; return; }
-      const w = 1 / (H.oran || 1), hx = H.kalcaX + yon * 0.28 * H.gen, hy = H.kalcaY;
-      const tx = diz.x - hx, ty = (diz.y - hy) * w, sx = ayak.x - diz.x, sy = (ayak.y - diz.y) * w, Lt = Math.hypot(tx, ty), Ls = Math.hypot(sx, sy);
-      if (Lt > o.refU) o.refU = Lt; if (Ls > o.refA) o.refA = Ls;
-      b.gor = true; b.za = sinirla(Math.atan2(tx, ty), -1.5, 1.5);
-      b.xa = Math.acos(sinirla(Lt / (o.refU * 0.92), 0, 1));      // %8 ölü bölge: dik dururken titremez
-      b.zs = sinirla(sar(Math.atan2(sx, sy) - b.za), -1.3, 1.3);
-      b.xk = sinirla(Math.acos(sinirla(Ls / (o.refA * 0.92), 0, 1)) - b.xa, -2.3, 0);
-      b.adim = kalk < 0.12;      // ayak yerde ama bacak kısa görünüyor: öne adım (ayak yere basar)
-      if (b.adim) { b.xa = Math.min(b.xa, 0.6); b.xk = Math.max(b.xk, -0.15); }
-    }
-    function vucutOku(H, o) {
-      o.var = H.sol.g > 0.3 && H.sag.g > 0.3;
-      kolAci(H.sol, H.oran, o.hL); kolAci(H.sag, H.oran, o.hR);
-      const w = 1 / (H.oran || 1), ref0 = 0.72 * (H.tgovde || 0.25) * w;
-      o.refU = Math.max(o.refU * 0.9993, ref0); o.refA = Math.max(o.refA * 0.9993, ref0);
-      const ikiAyak = H.ayakSol.g > 0.35 && H.ayakSag.g > 0.35, kalkL = ikiAyak ? (H.ayakSag.y - H.ayakSol.y) / (H.tgovde || 0.25) : 1;      // + : sol ayak diğerinden yukarıda
-      bacakOku(H, H.dizSol, H.ayakSol, -1, o.bL, o, kalkL); bacakOku(H, H.dizSag, H.ayakSag, 1, o.bR, o, ikiAyak ? -kalkL : 1);
-      o.kayX = sinirla((H.ox - H.tx) / (H.tgen || 0.2), iki ? -6 : -2.5, iki ? 6 : 2.5);
-      o.cok = sinirla(-(H.oy - H.ty) / (H.tgovde || 0.25) * 0.47, -0.4, 0.3);
-    }
-    // Oyuncağı oyuncunun duruşuna getirir, el / ayak dünya konumlarını ve hızlarını izler
-    function oyuncuCiz(o, dt) {
-      const k = o.k, Dd = o.D, s = us(dt, 16), sb = us(dt, 13);
-      kolYumusat(o.kL, o.var ? o.hL : DUZ_L, s); kolYumusat(o.kR, o.var ? o.hR : DUZ_R, s);
-      for (const [l, b] of [[o.lL, o.bL], [o.lR, o.bR]]) { const h = b.gor ? b : BOS; l.za += (h.za - l.za) * sb; l.xa += (h.xa - l.xa) * sb; l.zs += (h.zs - l.zs) * sb; l.xk += (h.xk - l.xk) * sb; }
-      if (o.tekmeT > 0) { o.tekmeT -= dt; const f = Math.sin(Math.min(1, 1 - o.tekmeT / 0.45) * PI); o.lR.xa = 1.4 * f; o.lR.xk = -1.2 * f; }      // tuşla ezme animasyonu
-      o.cokY += (o.cok - o.cokY) * sb;
-      o.x += (sinirla(o.x0 + o.kayX * 0.66 * o.S, -4.6, 4.6) - o.x) * us(dt, 8);      // bir omuz genişliği kayma = oyuncağın bir omuz genişliği
-      O.durusSifir(Dd); kolYaz(Dd, o.kL, o.kR, false);
-      let dus = 0;
-      if (o.bL.adim !== o.bR.adim && (o.bL.gor && o.bR.gor)) { const on = o.bL.adim ? o.lL : o.lR, ark = o.bL.adim ? o.lR : o.lL, a = Math.max(0, on.xa); ark.xa = yaklas(ark.xa, -a * 0.8, sb); ark.xk = yaklas(ark.xk, 0, sb); dus = 0.82 * (1 - Math.cos(a)); }
-      Dd.kalcaY = o.cokY - dus; Dd.lUst = o.lL.xa; Dd.lAlt = o.lL.xk; Dd.rUst = o.lR.xa; Dd.rAlt = o.lR.xk; Dd.govdeX = -0.04;
-      O.durusUygula(k, Dd);
-      k.solKalca.rotation.z = o.lL.za; k.solDiz.rotation.z = o.lL.zs; k.sagKalca.rotation.z = o.lR.za; k.sagDiz.rotation.z = o.lR.zs;
-      k.kok.position.set(o.x, 0, 0);
-      k.kok.updateMatrixWorld(true);
-      const d = Math.max(dt, 0.016);
-      UZ.forEach(([ek, boy, el], i) => {
-        const u = o.uz[i]; k[ek].localToWorld(u.p.set(0, boy, el ? 0 : 0.06));
-        if (u.ilk) { u.o.copy(u.p); u.ilk = false; }
-        tmp.subVectors(u.p, u.o).divideScalar(d); u.v.lerp(tmp, 0.55); u.o.copy(u.p);
-        if (!u.el) u.kalkT = u.p.y > 0.3 * o.S ? 0.8 : u.kalkT - dt;
-      });
-    }
+    const oyuncuYap = (k, x, S) => V.oyuncuYap(k, x, S, { kayMax: iki ? 6 : 2.5 }), vucutOku = V.vucutOku, oyuncuCiz = V.oyuncuCiz;
     // ---------------- düşmanlar ----------------
     function dusmanAl(tur) {
       let e = dusmanlar.find(d => d.tur === tur && !d.aktif);
@@ -443,7 +304,7 @@ export default function dusmanKur(O, Y) {
       },
       kapat() {
         grup.visible = false; O.zeminHarita(null); dusmanlar.forEach(sesSus);
-        for (const o of oy) { const k = o.k; k.solOmuz.scale.setScalar(1); k.sagOmuz.scale.setScalar(1); k.solKalca.rotation.set(0, 0, 0); k.sagKalca.rotation.set(0, 0, 0); k.solDiz.rotation.z = 0; k.sagDiz.rotation.z = 0; }
+        for (const o of oy) V.sifirla(o.k);
       },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {

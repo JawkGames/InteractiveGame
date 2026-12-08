@@ -3,6 +3,10 @@
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle, ogretici (adımlar).
 import yarisIkili from "./ikili.js";
 import dusmanKur from "./dusman.js";
+import vucutKur from "./vucut.js";
+import kovboyKur from "./kovboy.js";
+import okcuKur from "./okcu.js";
+import kungfuKur from "./kungfu.js";
 export default function oyunlar2Kur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const T = s => O.t(s);
@@ -785,38 +789,50 @@ export default function oyunlar2Kur(O) {
   }
 
   // ===================================================================================================
-  //  4. KALECİ — toplar kaleye gelir; ellerinle ve gövdenle kurtar, yana kayarak kaleyi koru
+  //  4. KALECİ — toplar kaleye gelir; ellerinle, ayaklarınla ve gövdenle kurtar. Tüm vücut oyuncağa yansır (vucut.js):
+  //     yana yürüdükçe oyuncak da yürüyerek kayar, bacağını açınca / kaldırınca oyuncağın bacağı da açılır.
   // ===================================================================================================
   function kaleci() {
-    const OLCEK = 1.6, UZAT = 1.35, KZ = -12;       // kaleci kalenin önünde, bize dönük; top kamera tarafından kaleye fırlar
-    let grup, top, kEldiven = [], ox, hx, kL, kR, hedefL, hedefR, can, skor, seri, sure, sayac, sut, kurtardiT, golT, tutX, tutY;
+    const OLCEK = 1.6, UZAT = 1.35, KZ = -12, TR = 0.32;      // kaleci kalenin önünde, bize dönük; top kamera tarafından kaleye fırlar
+    const KX = 4.2, KY = 3.3;      // kale: direkler ±KX, üst direk KY (eskisinden biraz büyük)
+    const V = vucutKur(O, { kolAci, kolYumusat, kolYaz, us, sar });
+    let grup, top, kEldiven = [], o, can, skor, seri, sure, sayac, sut, kurtardiT, golT, tutX, tutY, sekV = null;
+    const w1 = new THREE.Vector3(), w2 = new THREE.Vector3();
     function sutAt() {
-      const zr = Z(), zor = Math.min(1, sure * zr.rampa / 300);
-      const tx = (Math.random() * 2 - 1) * 2.8, ty = 0.4 + Math.random() * 2.3, T_ = Math.max(0.8, (1.75 - zor * 0.7) / zr.hiz);
-      sut = { x0: top.position.x, y0: 0.32, z0: 3.2, tx, ty, t: 0, T: T_, egri: (Math.random() - 0.5) * 2.2 };
+      const zr = Z(), zor = Math.min(1, sure * zr.rampa / 300), alcak = Math.random() < 0.38;      // alçak toplar: ayakla kurtarılır
+      const tx = (Math.random() * 2 - 1) * (KX - 0.6), ty = alcak ? 0.3 + Math.random() * 0.45 : 0.8 + Math.random() * (KY - 1.1), T_ = Math.max(0.8, (1.75 - zor * 0.7) / zr.hiz);
+      sut = { x0: top.position.x, y0: 0.32, z0: 3.2, tx, ty, t: 0, T: T_, egri: (Math.random() - 0.5) * 2.2, yay: alcak ? 0.5 : 1.4 };
       O.cal("topVur", 0.8); O.parAt(top.position.x, 0.3, 3.2, 8, 0xffffff, 3, 0.1); O.sarsinti(0.08);
     }
-    const eller = () => [elYeri(ox, -1, kL, OLCEK, UZAT), elYeri(ox, 1, kR, OLCEK, UZAT)];
-    const segUzak = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = sinirla(((px - ax) * dx + (py - ay) * dy) / Math.max(1e-6, dx * dx + dy * dy), 0, 1); return Math.hypot(px - ax - dx * t, py - ay - dy * t); };
-    function govdeTutar(x, y) {      // geniş vuruş kutusu: kafa + saç, gövde, bacaklar, iki kolun tamamı (top yarıçapı dahil)
-      const S = OLCEK, TR = 0.32;
-      if (Math.hypot(x - ox, y - (0.1 + 1.98 * S)) < 0.55 * S + TR) return true;                    // kafa ve saç
-      if (Math.abs(x - ox) < 0.48 * S + TR && y < 0.1 + 1.55 * S + TR) return true;                  // gövde ve bacaklar
-      for (const [yon, k] of [[-1, kL], [1, kR]]) {
-        const ax = ox + yon * 0.33 * S, ay = 0.1 + 1.31 * S, K1 = 0.3 * S * UZAT, ex = ax + K1 * Math.sin(k.a), ey = ay - K1 * Math.cos(k.a), h = elYeri(ox, yon, k, OLCEK, UZAT);
-        if (segUzak(x, y, ax, ay, ex, ey) < 0.17 * S + TR || segUzak(x, y, ex, ey, h.x, h.y) < 0.17 * S + TR) return true;
+    const segUzak = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = sinirla(((px - a.x) * dx + (py - a.y) * dy) / Math.max(1e-6, dx * dx + dy * dy), 0, 1); return Math.hypot(px - a.x - dx * t, py - a.y - dy * t); };
+    // Topu tutan uzuv: kafa, gövde, iki kol ve iki bacağın gerçek (dünyadaki) konumlarıyla. Döner: null | "el" | "ayak" | "govde"
+    function kimTutar(x, y) {
+      const k = o.k, S = OLCEK;
+      k.bas.getWorldPosition(w1); if (Math.hypot(x - w1.x, y - (w1.y + 0.04 * S)) < 0.42 * S + TR) return "govde";      // kafa ve saç
+      k.govde.getWorldPosition(w1); if (Math.abs(x - w1.x) < 0.42 * S + TR && Math.abs(y - (w1.y + 0.3 * S)) < 0.45 * S + TR) return "govde";
+      for (const [om, dr, el] of [["solOmuz", "solDirsek", o.uz[0]], ["sagOmuz", "sagDirsek", o.uz[1]]]) {
+        if (Math.hypot(x - el.p.x, y - el.p.y) < 0.62 + TR) return "el";      // eldiven geniş tutar
+        k[om].getWorldPosition(w1); k[dr].getWorldPosition(w2);
+        if (segUzak(x, y, w1, w2) < 0.17 * S + TR || segUzak(x, y, w2, el.p) < 0.17 * S + TR) return "el";
       }
-      return false;
+      for (const [kl, dz, ay] of [["solKalca", "solDiz", o.uz[2]], ["sagKalca", "sagDiz", o.uz[3]]]) {
+        if (Math.hypot(x - ay.p.x, y - ay.p.y) < 0.38 + TR) return "ayak";
+        k[kl].getWorldPosition(w1); k[dz].getWorldPosition(w2);
+        if (segUzak(x, y, w1, w2) < 0.17 * S + TR || segUzak(x, y, w2, ay.p) < 0.15 * S + TR) return "ayak";
+      }
+      return null;
     }
+    // Bacaklar kadrajda değilse (yakından / oturarak oynuyorsa) kaleci hazır duruşta dizlerini hafif büker
+    const hazirDurus = (Dd, oy) => { if (!oy.bL.gor && !oy.bR.gor) { Dd.lUst += 0.35; Dd.rUst += 0.35; Dd.lAlt -= 0.6; Dd.rAlt -= 0.6; Dd.kalcaY -= 0.12; } };
     function sahne_(dt) {
-      const k = us(dt, 18); kolYumusat(kL, hedefL, k); kolYumusat(kR, hedefR, k);
-      ox += (hx - ox) * us(dt, 10);
-      const kar = O.karakter(); kar.kok.position.set(ox, 0, KZ);
-      O.durusSifir(D); kolYaz(D, kL, kR, true); D.lUst = D.rUst = 0.35; D.lAlt = D.rAlt = -0.6; D.kalcaY = -0.12; D.govdeX = 0.1;
-      kar.solOmuz.scale.setScalar(UZAT); kar.sagOmuz.scale.setScalar(UZAT);
+      V.oyuncuCiz(o, dt);
       if (sut) {
-        const f = sut.t / sut.T, x = yaklas(sut.x0, sut.tx, f) + Math.sin(f * PI) * sut.egri, y = yaklas(sut.y0, sut.ty, f) + Math.sin(f * PI) * 1.4, zz = yaklas(sut.z0, KZ + 0.7, f);
+        const f = sut.t / sut.T, x = yaklas(sut.x0, sut.tx, f) + Math.sin(f * PI) * sut.egri, y = yaklas(sut.y0, sut.ty, f) + Math.sin(f * PI) * sut.yay, zz = yaklas(sut.z0, KZ + 0.7, f);
         top.position.set(x, y, zz); top.rotation.x -= dt * 14;
+      } else if (sekV) {      // ayakla / yumrukla uzaklaştırılan top geri seker
+        sekV.y -= 14 * dt; top.position.addScaledVector(sekV, dt); top.rotation.x += dt * 12;
+        if (top.position.y < 0.32) { top.position.y = 0.32; sekV.y = Math.abs(sekV.y) * 0.45; sekV.x *= 0.7; sekV.z *= 0.7; }
+        kurtardiT -= dt; if (kurtardiT <= 0) { sekV = null; top.position.set((Math.random() - 0.5) * 2, 0.32, 3.2); }
       } else if (kurtardiT > 0) {           // kurtarış: top eldivende kısa durur, sonra öne düşer
         kurtardiT -= dt; if (kurtardiT < 0.5) { top.position.z += dt * 5; top.position.y = Math.max(0.3, top.position.y - dt * 4); } else top.position.set(tutX, tutY, KZ + 0.7);
         if (kurtardiT <= 0) top.position.set((Math.random() - 0.5) * 2, 0.32, 3.2);
@@ -824,30 +840,31 @@ export default function oyunlar2Kur(O) {
         golT -= dt; top.position.z = Math.max(top.position.z - dt * 6, KZ - 2.0); top.position.y = Math.max(0.3, top.position.y - dt * 2);
         if (golT <= 0) top.position.set((Math.random() - 0.5) * 2, 0.32, 3.2);
       }
-      O.hPoz.set(0, 2.2, 7.2); O.hBak.set(0, 1.8, KZ);
+      O.hPoz.set(o.x * 0.15, 2.4, 7.4); O.hBak.set(o.x * 0.2, 1.75, KZ);
     }
     return {
-      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle topu kurtar. Yana kayarak kaleyi koru",
+      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru",
       ogretici: [
         { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Oyuncağın topu tutar" },
-        { tr: "Yana adım at", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️🥅", sonuc: "Kaleci yana kayar" },
+        { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz"), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
+        { tr: "Yana yürü", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️🥅", sonuc: "Kaleci de yürüyerek kayar" },
         { tr: "Kaçırırsan gol olur, can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],
       kur() {
         grup = grupYap();
-        const gz = KZ - 0.8, l = [
-          p(sil(14), R.beyaz, -3.7, 1.5, gz, 0, 0, 0, 0.14, 3.0, 0.14), p(sil(14), R.beyaz, 3.7, 1.5, gz, 0, 0, 0, 0.14, 3.0, 0.14),
-          p(sil(14), R.beyaz, 0, 3.0, gz, 0, 0, PI / 2, 0.14, 7.6, 0.14),
-          p(kure(12), R.beyaz, -3.7, 3.0, gz, 0, 0, 0, 0.16), p(kure(12), R.beyaz, 3.7, 3.0, gz, 0, 0, 0, 0.16),
+        const gz = KZ - 0.8, DR = 1.6, l = [
+          p(sil(14), R.beyaz, -KX, KY / 2, gz, 0, 0, 0, 0.14, KY, 0.14), p(sil(14), R.beyaz, KX, KY / 2, gz, 0, 0, 0, 0.14, KY, 0.14),
+          p(sil(14), R.beyaz, 0, KY, gz, 0, 0, PI / 2, 0.14, KX * 2 + 0.2, 0.14),
+          p(kure(12), R.beyaz, -KX, KY, gz, 0, 0, 0, 0.16), p(kure(12), R.beyaz, KX, KY, gz, 0, 0, 0, 0.16),
           // Arka kale destek direkleri
-          p(sil(10), 0xdbe3ee, -3.7, 1.5, gz - 1.6, 0, 0, 0, 0.07, 3.0, 0.07), p(sil(10), 0xdbe3ee, 3.7, 1.5, gz - 1.6, 0, 0, 0, 0.07, 3.0, 0.07),
-          p(sil(10), 0xdbe3ee, 0, 3.0, gz - 1.6, 0, 0, PI / 2, 0.07, 7.4, 0.07),
-          p(sil(10), 0xdbe3ee, -3.7, 3.0, gz - 0.8, PI / 2, 0, 0, 0.07, 1.6, 0.07), p(sil(10), 0xdbe3ee, 3.7, 3.0, gz - 0.8, PI / 2, 0, 0, 0.07, 1.6, 0.07)
+          p(sil(10), 0xdbe3ee, -KX, KY / 2, gz - DR, 0, 0, 0, 0.07, KY, 0.07), p(sil(10), 0xdbe3ee, KX, KY / 2, gz - DR, 0, 0, 0, 0.07, KY, 0.07),
+          p(sil(10), 0xdbe3ee, 0, KY, gz - DR, 0, 0, PI / 2, 0.07, KX * 2, 0.07),
+          p(sil(10), 0xdbe3ee, -KX, KY, gz - DR / 2, PI / 2, 0, 0, 0.07, DR, 0.07), p(sil(10), 0xdbe3ee, KX, KY, gz - DR / 2, PI / 2, 0, 0, 0.07, DR, 0.07)
         ];
-        for (let i = -6; i <= 6; i++) l.push(p(sil(4), 0xe8eef8, i * 0.6, 1.5, gz - 1.6, 0, 0, 0, 0.022, 3.0, 0.022), p(sil(4), 0xe8eef8, i * 0.6, 3.0, gz - 0.8, PI / 2, 0, 0, 0.02, 1.6, 0.02));
-        for (let j = 0; j < 5; j++) l.push(p(sil(4), 0xe8eef8, 0, 0.3 + j * 0.65, gz - 1.6, 0, 0, PI / 2, 0.022, 7.4, 0.022));
-        for (const sx of [-3.7, 3.7]) for (let j = 0; j < 5; j++) l.push(p(sil(4), 0xe8eef8, sx, 0.3 + j * 0.65, gz - 0.8, PI / 2, 0, 0, 0.022, 1.6, 0.022));
-        l.push(p(yKutu(18, 0.03, 0.14, 0.01), R.beyaz, 0, 0.02, gz), p(yKutu(11, 0.03, 0.14, 0.01), R.beyaz, 0, 0.02, KZ + 5), p(yKutu(0.14, 0.03, 5.8, 0.01), R.beyaz, -5.5, 0.02, KZ + 2.1), p(yKutu(0.14, 0.03, 5.8, 0.01), R.beyaz, 5.5, 0.02, KZ + 2.1),
+        for (let i = -7; i <= 7; i++) l.push(p(sil(4), 0xe8eef8, i * 0.58, KY / 2, gz - DR, 0, 0, 0, 0.022, KY, 0.022), p(sil(4), 0xe8eef8, i * 0.58, KY, gz - DR / 2, PI / 2, 0, 0, 0.02, DR, 0.02));
+        for (let j = 0; j < 6; j++) l.push(p(sil(4), 0xe8eef8, 0, 0.3 + j * 0.6, gz - DR, 0, 0, PI / 2, 0.022, KX * 2, 0.022));
+        for (const sx of [-KX, KX]) for (let j = 0; j < 6; j++) l.push(p(sil(4), 0xe8eef8, sx, 0.3 + j * 0.6, gz - DR / 2, PI / 2, 0, 0, 0.022, DR, 0.022));
+        l.push(p(yKutu(19, 0.03, 0.14, 0.01), R.beyaz, 0, 0.02, gz), p(yKutu(12.4, 0.03, 0.14, 0.01), R.beyaz, 0, 0.02, KZ + 5), p(yKutu(0.14, 0.03, 5.8, 0.01), R.beyaz, -6.2, 0.02, KZ + 2.1), p(yKutu(0.14, 0.03, 5.8, 0.01), R.beyaz, 6.2, 0.02, KZ + 2.1),
           p(kure(12), R.beyaz, 0, 0.02, 2.2, 0, 0, 0, 0.22, 0.02, 0.22));
         // Tribün, baş+formalı seyirciler ve şeritli reklam panoları
         for (let sira = 0; sira < 5; sira++) {
@@ -898,30 +915,38 @@ export default function oyunlar2Kur(O) {
       ac() {
         grup.visible = true; O.zeminHarita(cimDoku(), 0.95);
         const k = O.karakter(); O.karakterTak(k, grup, 0, 0, KZ, OLCEK, PI);
-        k.solDirsek.add(kEldiven[0]); k.sagDirsek.add(kEldiven[1]);
-        ox = hx = 0; kL = { a: -0.6, ab: -0.6 }; kR = { a: 0.6, ab: 0.6 }; hedefL = { a: -0.6, ab: -0.6 }; hedefR = { a: 0.6, ab: 0.6 };
-        can = Z().kolay ? 6 : 4; skor = 0; seri = 0; sure = 0; sayac = 1.8; sut = null; kurtardiT = golT = 0;
+        k.solDirsek.add(kEldiven[0]); k.sagDirsek.add(kEldiven[1]); k.solOmuz.scale.setScalar(UZAT); k.sagOmuz.scale.setScalar(UZAT);
+        o = V.oyuncuYap(k, 0, OLCEK, { bize: true, z: KZ, kayMax: 2.6, kayOlcek: 0.72, xMax: KX - 1.2, durus: hazirDurus });
+        o.hL.a = o.hL.ab = o.kL.a = o.kL.ab = -0.6; o.hR.a = o.hR.ab = o.kR.a = o.kR.ab = 0.6;
+        can = Z().kolay ? 6 : 4; skor = 0; seri = 0; sure = 0; sayac = 1.8; sut = null; sekV = null; kurtardiT = golT = 0;
         top.position.set(0, 0.32, 3.2);
-        O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(50); sahne_(0.001);
+        O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(54); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); const k = O.karakter(); k.solOmuz.scale.setScalar(1); k.sagOmuz.scale.setScalar(1); kEldiven.forEach(e => e.removeFromParent()); },
+      kapat() { grup.visible = false; O.zeminHarita(null); V.sifirla(O.karakter()); kEldiven.forEach(e => e.removeFromParent()); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
         if (!O.kameraKontrol()) {      // fare/dokunma: işaretçiye en yakın el uzanır; ok tuşları kaleciyi kaydırır
-          hx = sinirla(hx + ((O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0)) * dt * 5, -2.2, 2.2);
-          const yariY = (7.2 - KZ) * Math.tan(25 * PI / 180), px = (O.isaretci.x - 0.5) * 2 * yariY * O.kamera.aspect, py = 1.8 + (0.5 - O.isaretci.y) * 2 * yariY;
-          const i = px < ox ? 0 : 1, yon = i ? 1 : -1, OX = 0.33 * OLCEK, OY = 0.1 + 1.31 * OLCEK, a = Math.atan2(px - (ox + yon * OX), -(py - OY));
-          const h = i ? hedefR : hedefL, d = i ? hedefL : hedefR; h.a = h.ab = a; d.a = d.ab = -yon * 0.6;
+          o.kayX = sinirla(o.kayX + ((O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0)) * dt * 3, -2.6, 2.6);
+          const yariY = (7.4 - KZ) * Math.tan(27 * PI / 180), px = (O.isaretci.x - 0.5) * 2 * yariY * O.kamera.aspect, py = 1.75 + (0.5 - O.isaretci.y) * 2 * yariY;
+          V.isaretciKol(o, px, py, OLCEK);
         }
-        if (!sut && kurtardiT <= 0 && golT <= 0) { sayac -= dt; if (sayac <= 0) sutAt(); }
+        if (!sut && !sekV && kurtardiT <= 0 && golT <= 0) { sayac -= dt; if (sayac <= 0) sutAt(); }
         if (sut) {
           sut.t += dt;
           if (sut.t >= sut.T) {
-            const x = top.position.x, y = top.position.y, [e1, e2] = eller();
-            const tuttu = govdeTutar(x, y) || Math.hypot(e1.x - x, e1.y - y) < 0.95 || Math.hypot(e2.x - x, e2.y - y) < 0.95;
+            const x = top.position.x, y = top.position.y, kim = kimTutar(x, y);
             sut = null;
-            if (tuttu) { seri++; skor += 10 + Math.min(seri, 10) * 2; kurtardiT = 0.9; tutX = x; tutY = y; O.cal("topYakala", 1); O.parAt(x, y, KZ + 0.8, 16, 0xffe066, 5, 0.12); O.durumYaz("🧤 " + T("Kurtarış!")); }
+            if (kim) {
+              seri++; skor += 10 + Math.min(seri, 10) * 2 + (kim === "ayak" ? 5 : 0);
+              const ayak = kim === "ayak" ? (o.uz[2].v.length() > o.uz[3].v.length() ? o.uz[2] : o.uz[3]) : null;
+              if (ayak || kim === "govde") {      // ayakla / gövdeyle kurtarış: top sahaya geri seker
+                const v = ayak ? Math.max(4, ayak.v.length()) : 3;
+                sekV = new THREE.Vector3((x - o.x) * 0.6 + (ayak ? ayak.v.x * 0.3 : 0), 3 + v * 0.35, 6 + v * 0.8); kurtardiT = 1.4;
+                O.cal(ayak ? "topVur" : "topYakala", 1); O.durumYaz((ayak ? "🦵 " + T("Ayakla kurtarış!") : "💪 " + T("Kurtarış!")));
+              } else { kurtardiT = 0.9; tutX = x; tutY = y; O.cal("topYakala", 1); O.durumYaz("🧤 " + T("Kurtarış!")); }
+              O.parAt(x, y, KZ + 0.8, 16, 0xffe066, 5, 0.12);
+            }
             else { can--; seri = 0; golT = 0.9; O.cal("golYeme", 0.95); O.flas(); O.sarsinti(0.3); O.durumYaz("⚽ " + T("Gol!")); O.sagYaz(kalp(can)); if (can <= 0) { O.cal("dudukUzun", 0.8); O.cal("kaybet"); O.bitir(skor, { baslik: "Maç bitti!", satir: "" }); return 0; } }
             sayac = Math.max(0.6, 1.6 - sure * Z().rampa * 0.006) / Z().yogun;
             O.solYaz(String(skor));
@@ -930,8 +955,11 @@ export default function oyunlar2Kur(O) {
         sahne_(dt);
         return 0;
       },
-      poz(P) { kolAci(P.sol, P.oran, hedefL); kolAci(P.sag, P.oran, hedefR); hx = sinirla((P.ox - P.tx) / P.tgen * 1.3, -2.3, 2.3); },
-      onizle() { this.ac(); hedefL.a = hedefL.ab = kL.a = kL.ab = -2.2; sutAt(); sut.t = sut.T * 0.7; sut.tx = -2.4; sut.ty = 2.2; sahne_(0.001); }
+      poz(P) { V.vucutOku(P, o); },
+      onizle() {
+        this.ac(); o.hL.a = o.hL.ab = o.kL.a = o.kL.ab = -2.2; o.var = true; o.bR.gor = true; o.bR.za = o.lR.za = 0.7; o.bR.xa = o.lR.xa = 0.3;
+        sutAt(); sut.t = sut.T * 0.7; sut.tx = -2.6; sut.ty = 2.3; sahne_(0.001);
+      }
     };
   }
 
@@ -1997,6 +2025,7 @@ export default function oyunlar2Kur(O) {
     });
   }
 
+  const ORTAK = { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp };      // ayrı dosyadaki oyunların ortak yardımcıları
   return [kus(), vurus(), duvar(), kaleci(), davulcu(), kayak(), yuzme(), durKalk(), ipAtlama(), kano(), kosuIkili(), kayakIkili(), yuzme(true), durKalk(true), kano(true),
-    ...dusmanKur(O, { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp })];
+    ...[dusmanKur, kovboyKur, okcuKur, kungfuKur].flatMap(kur => kur(O, ORTAK))];
 }
