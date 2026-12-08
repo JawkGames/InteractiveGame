@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.44";
+const SURUM = "5.45";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2364,13 +2364,32 @@ const P = { oran: 1, gen: 0.2, govde: 0.25, ox: 0.5, oy: 0.4, bx: 0.5, by: 0.3, 
   sol: { x: 0, y: 0, z: 0, g: 0, ex: 0, ey: 0, sx: 0, sy: 0, sz: 0 }, sag: { x: 0, y: 0, z: 0, g: 0, ex: 0, ey: 0, sx: 0, sy: 0, sz: 0 },
   kalcaX: 0.5, kalcaY: 0.7, kalcaG: 0, dizSol: { x: 0, y: 0, z: 0, g: 0 }, dizSag: { x: 0, y: 0, z: 0, g: 0 }, ayakSol: { x: 0, y: 0, z: 0, g: 0 }, ayakSag: { x: 0, y: 0, z: 0, g: 0 } };
 const PANA = P;
-// Yerinde koşma / hızlı hareket enerjisi: bilekler ve dizler kareden kareye ne kadar yer değiştirdi (omuz genişliği / sn).
+// Yerinde koşma / hızlı hareket enerjisi (ortak): bilekler ve dizler GÖVDEYE GÖRE ne kadar hızlı hareket ediyor (omuz genişliği / sn).
+// Gürültüye dayanıklı: noktalar önce yumuşatılır, gövdenin toptan kayması çıkarılır, az güvenilir nokta sayılmaz,
+// ve her noktanın küçük titremesi (ölü bölge) atılır → hiç kıpırdamayan oyuncuda enerji 0 kalır.
 // d = { onc: null, e: 0 } her oyuncu için ayrı tutulur; e ≈ 2.5–3 tam hızda koşma demektir.
+const EN_OLU = 0.9, EN_CARP = 0.75;      // ölü bölge (omuz gen./sn) ve ölçek
 function hareketEnerji(d, H, dt) {
-  const v = [H.sol.x, H.sol.y, H.sag.x, H.sag.y, H.dizSol.x, H.dizSol.y, H.dizSag.x, H.dizSag.y], o = d.onc; d.onc = v;
-  if (!o || dt <= 0) return d.e;
-  let t = 0; for (let k = 0; k < v.length; k++) t += Math.abs(v[k] - o[k]);
-  d.e += (t / Math.max(dt, 0.02) / (H.tgen || 0.2) / 3 - d.e) * 0.35; return d.e;
+  const w = Math.max(H.tgen || 0.2, 0.03), oran = H.oran || 1;
+  const mx = (H.sol.sx + H.sag.sx) / 2, my = (H.sol.sy + H.sag.sy) / 2;      // omuz ortası: gövde kayması çıkarılır
+  const nok = [H.sol, H.sag, H.dizSol, H.dizSag], v = [];
+  for (const h of nok) v.push(h.g > 0.5 ? [(h.x - mx) / w, (h.y - my) / oran / w] : null);
+  const o = d.onc, f = d.f || (d.f = []);
+  d.onc = v;
+  if (!o || dt <= 0) { for (let k = 0; k < 4; k++) f[k] = v[k] && v[k].slice(); return d.e; }
+  let top = 0, say = 0;
+  for (let k = 0; k < 4; k++) {
+    if (!v[k]) { f[k] = null; continue; }
+    if (!f[k]) { f[k] = v[k].slice(); continue; }
+    const ox = f[k][0], oy = f[k][1];
+    f[k][0] += (v[k][0] - ox) * 0.55; f[k][1] += (v[k][1] - oy) * 0.55;      // titremeyi yumuşat
+    const hiz = Math.hypot(f[k][0] - ox, f[k][1] - oy) / Math.max(dt, 0.02);
+    top += Math.max(0, hiz - EN_OLU); say++;
+  }
+  const hedef = say ? (top / say) * EN_CARP : 0;
+  d.e += (hedef - d.e) * (hedef > d.e ? 0.35 : 0.25);
+  if (d.e < 0.02) d.e = 0;
+  return d.e;
 }
 // 2 kişilik oyunlar: kadrajdaki en büyük iki kişi oyuncudur (arkadan geçen küçük kişi yer kapamaz).
 // Her oyuncu kendi izini korur: önceki karedeki konumuna en yakın kişi odur (yan yana geçseler de kontroller yer değiştirmez).

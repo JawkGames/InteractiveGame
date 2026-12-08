@@ -1419,7 +1419,7 @@ export default function oyunlar2Kur(O) {
     const AD = ["Ponçik", "Zıpır"];
     let grup, bitisG, lamba, bekci, dekorG, yolM, bitis, isik, isikT, can, skor, seviye, sure, kutlamaT, kirmiziBas = 0, kazanan, ks, n;
     let sarki = null, sarkiPerde = 1, sariSure = 0.75, basladi = false;
-    let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], oncekiV = [null, null];
+    let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }];
     const Db = O.yeniDurus(), D2 = O.yeniDurus(), DEK = {};
     function sarkiDur() { if (sarki) { sarki.dur(); sarki = null; } }
     function isikDegis(yeni, sessiz = false) {
@@ -1456,7 +1456,7 @@ export default function oyunlar2Kur(O) {
       dekorYap();
     }
     function kosDurus(k, Dd, i, faz) {
-      const kos = Math.min(1, enerji[i] / 3), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
+      const kos = sinirla((enerji[i] - 0.35) / 2.65, 0, 1), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
       k.kok.position.set(x, sev ? Math.abs(Math.sin(kutlamaT * 9)) * 0.6 : 0, -z[i]);
       O.durusSifir(Dd);
       if (sev) { Dd.lKolZ = -2.7 + Math.sin(faz) * 0.3; Dd.rKolZ = 2.7 - Math.sin(faz) * 0.3; Dd.lUst = 0.4; Dd.rUst = 0.4; }
@@ -1533,7 +1533,7 @@ export default function oyunlar2Kur(O) {
         ks.forEach((k, i) => O.karakterTak(k, grup, iki ? (i ? 1.1 : -1.1) : 0, 0, 0, 1, 0));
         bekci = O.robot();      // dev kötü robot (eski boyun 2 katı)
         O.karakterTak(bekci, bitisG, 0, 0, -4, 6.5, 0);
-        enerji = [0, 0]; yakalandiT = [0, 0]; oncekiV = [null, null]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
+        enerji = [0, 0]; yakalandiT = [0, 0]; enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
         sarkiDur(); basladi = false;
         seviyeKur(); isikDegis("yesil", true);
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }
@@ -1558,7 +1558,7 @@ export default function oyunlar2Kur(O) {
         const sinir = (Z().kolay ? 2.2 : Z().zor ? 1.1 : 1.5) * O.has();
         for (let i = 0; i < n; i++) {
           if (yakalandiT[i] > 0) { yakalandiT[i] -= dt; z[i] = Math.max(0, z[i] - dt * 12); continue; }
-          const kosHiz = Math.min(1, enerji[i] / 3) * (4 + seviye * 0.4);
+          const kosHiz = sinirla((enerji[i] - 0.35) / 2.65, 0, 1) * (4 + seviye * 0.4);      // kıpırdamayan oyuncu yerinde kalır
           if (isik !== "kirmizi") z[i] += kosHiz * dt;
           else if (enerji[i] > sinir && performance.now() - kirmiziBas > 350) {
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); O.durumYaz("😮 " + (iki ? AD[i] + " " : "") + T("Yakalandın!"));
@@ -1575,12 +1575,8 @@ export default function oyunlar2Kur(O) {
         return 0;
       },
       poz(P, dt) {
-        const olc = (i, H) => {
-          const v = [H.sol.x, H.sol.y, H.sag.x, H.sag.y, H.sol.sx, H.sol.sy, H.sag.sx, H.sag.sy, H.dizSol.x, H.dizSol.y, H.dizSag.x, H.dizSag.y];
-          if (oncekiV[i] && dt > 0) { let t = 0; for (let k = 0; k < v.length; k++) t += Math.abs(v[k] - oncekiV[i][k]); const e = t / Math.max(dt, 0.02) / H.tgen / 3; enerji[i] += (e - enerji[i]) * 0.35; }
-          oncekiV[i] = v;
-        };
-        if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { oncekiV[i] = null; enerji[i] *= 0.9; } }); else olc(0, P);
+        const olc = (i, H) => { enerji[i] = O.hareketEnerji(enD[i], H, dt); };      // ortak, titremeye dayanıklı hareket ölçümü
+        if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { enD[i].onc = null; enerji[i] = enD[i].e *= 0.9; } }); else olc(0, P);
       },
       onizle() { this.ac(); z = [14, 11]; enerji = [3, 3]; isikDegis("kirmizi", true); bekci.kok.rotation.y = PI; sahne_(0.001); }
     };
