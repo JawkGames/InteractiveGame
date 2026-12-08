@@ -673,7 +673,7 @@ export default function oyunlar2Kur(O) {
     const DUSUS = 4.0, SARKI = 90;      // nota düşüş süresi (iki kat yavaş), şarkı uzunluğu (sn)
     const GEC = 0.9;      // nota çizgiyi geçtikten sonra bu kadar süre içinde vurulursa kabul
     let geriKalan = 0;
-    let grup, notaAg, cubuklar = [], notalar = [], pedM = [], pedT = [0, 0, 0, 0], sure, beatT, bpm, can, skor, seri, kacan, kL, kR, hL, hR;
+    let grup, notaAg, cubuklar = [], notalar = [], pedM = [], pedT = [0, 0, 0, 0], sure, beatT, bpm, can, skor, seri, kacan, kL, kR, hL, hR, sonSaniye;
     const L = izci(), Rr = izci(); let hazirL = true, hazirR = true;
     const m4 = new THREE.Matrix4();
     function vurus(i) {
@@ -730,7 +730,7 @@ export default function oyunlar2Kur(O) {
         grup.visible = true; O.susGoster(true); const kr = O.karakter(); O.karakterTak(kr, grup, 0, 0.25, 0.6, 1.25, PI);      // davullara yakın: kollar ve çubuklar davulların önüne gelir
         kr.solDirsek.add(cubuklar[0]); kr.sagDirsek.add(cubuklar[1]); cubuklar.forEach(c => c.position.set(0, -0.27, 0));      // çubuklar ellerde: davullara yetişir
         kL = { a: -0.6, ab: -1.8 }; kR = { a: 0.6, ab: 1.8 }; hL = { a: -0.6, ab: -1.8 }; hR = { a: 0.6, ab: 1.8 };
-        notalar = []; sure = 0; beatT = 1.2; bpm = Z().kolay ? 72 : Z().zor ? 100 : 86; can = 5; skor = 0; seri = 0; kacan = 0; geriKalan = 0;
+        notalar = []; sure = 0; beatT = 1.2; bpm = Z().kolay ? 72 : Z().zor ? 100 : 86; can = 5; skor = 0; seri = 0; kacan = 0; geriKalan = 0; sonSaniye = -1;
         O.solYaz("0"); O.sagYaz("⏱ " + SARKI); O.fov(52); sahne_(0.001);
       },
       kapat() { grup.visible = false; notalar = []; O.susGoster(false); cubuklar.forEach(c => c.removeFromParent()); },
@@ -742,11 +742,13 @@ export default function oyunlar2Kur(O) {
           sahne_(dt); return 0;
         }
         sure += dt; bpm = Math.min(130, (zr.kolay ? 72 : zr.zor ? 100 : 86) + sure * zr.rampa * 0.08);
-        O.sagYaz("⏱ " + Math.max(0, Math.ceil(SARKI - sure)));
+        const kalan = Math.max(0, Math.ceil(SARKI - sure));
+        O.sagYaz("⏱ " + kalan);
+        if (kalan <= 10 && kalan > 0 && kalan !== sonSaniye) { sonSaniye = kalan; O.cal("metronom", 0.45); }
         if (sure >= SARKI) { O.cal("kazan"); O.bitir(skor, { baslik: "Şarkı bitti!", satir: "" }); return 0; }
         beatT -= dt;
         if (beatT <= 0) {      // her vuruşta (dörtlükte) nota üret
-          beatT += 60 / bpm; O.cal("metronom", 0.45);
+          beatT += 60 / bpm;
           const olas = zr.kolay ? 0.5 : zr.zor ? 0.85 : 0.7;
           if (Math.random() < olas) { const s = Math.random() < 0.5 ? 0 : 3; notalar.push({ serit: s, t: 0, vuruldu: false }); if (!zr.kolay && Math.random() < 0.15) notalar.push({ serit: 3 - s, t: 0, vuruldu: false }); }
         }

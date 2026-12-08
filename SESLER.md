@@ -27,6 +27,7 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `kir` | `assets/ses/oyunlar/kir1.mp3`, `kir2.mp3`, `kir3.mp3` | https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Kır Geç oyuncak/şişme nesne patlaması, 3 varyasyon (`pop1..3.ogg`) |
 | `davulKick` | `assets/ses/oyunlar/davulKick.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu kırmızı/sol davul gerçek kick örneği (`kick4.ogg`) |
 | `davulTom` | `assets/ses/oyunlar/davulTom.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu mavi/sağ davul gerçek tom örneği (`perc3.ogg`) |
-| `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu metronom ahşap tik sesi (`ticking clock - tick1.wav`) |
+| `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu son 10 saniye geri sayım tik sesi (`ticking clock - tick1.wav`) |
+| `davul` (müzik) | `assets/ses/muzik/davul.ogg` | https://opengameart.org/content/childrens-march-theme | CC0 1.0 | Davulcu arka plan müziği (`Children's March Theme.wav`, stereo 44.1 kHz ~64 kbps OGG) |
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.

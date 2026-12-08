@@ -341,7 +341,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.18";
+const SURUM = "5.19";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -523,17 +523,17 @@ function sesleriYukle() {
 }
 // Arka plan müziği. MUZIK: parça adı → dosya; OYUN_MUZIK: oyun → parça (2 kişilik sürüm eşinin parçasını çalar).
 // Oyunda parça döngüde çalar. Ana sayfada (ve oyun sonunda) MENU_LISTE sırayla çalar: parça bitince sıradakine geçer,
-// her oyuna girip çıkışta da sıradaki parça gelir. Davulcu'nun kendi şarkısı olduğu için onda müzik yok. Ayarlardan kapatılabilir.
-// Parçalar: gilzoide (CC0) menu/oyun; diğerleri Pixabay (Pixabay lisansı).
+// her oyuna girip çıkışta da sıradaki parça gelir. Ayarlardan kapatılabilir.
+// Parçalar: gilzoide (CC0) menu/oyun; childrens-march-theme (CC0) davul; diğerleri Pixabay (Pixabay lisansı).
 const MZ = "assets/ses/muzik/";
 const MUZIK = {
-  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg", dans: MZ + "dans.ogg",
+  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg", dans: MZ + "dans.ogg", davul: MZ + "davul.ogg",
   dinozor: MZ + "dinozor.ogg", komik: MZ + "komik.ogg", komedi1: MZ + "komedi1.ogg", komedi2: MZ + "komedi2.ogg", esinti: MZ + "esinti.ogg", bebek: MZ + "bebek.ogg",
   cocuk1: MZ + "cocuk1.ogg", cocuk2: MZ + "cocuk2.ogg", cocuk3: MZ + "cocuk3.ogg", cocuk4: MZ + "cocuk4.ogg", cocuk5: MZ + "cocuk5.ogg", cocuk6: MZ + "cocuk6.ogg"
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: "bebek", ip: "oyun", kano: "menu", davul: null
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: "bebek", ip: "oyun", kano: "menu", davul: "davul"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
