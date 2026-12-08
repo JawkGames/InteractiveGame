@@ -62,8 +62,10 @@ export default [
 "Segure os punhos como um volante", "Gire: punho direito para baixo = direita",
 /*300*/ "O carro vira suavemente", "Segure um guidão imaginário e incline o corpo", "A moto se inclina para esse lado", "Gancho: balance o punho de lado para dentro", "A luva acerta o adversário", "Levante o punho e abaixe",
 "Ele cai na cabeça do adversário", "Cubra o rosto com os dois punhos", "Defesa: você não sofre dano", "Copie a pose do brinquedo da direita",
-/*310*/ "Estenda a mão e acerte o objeto", "O objeto quebra", "Não toque nas bombas!", "Este jogo está bloqueado", "🎬 Assista a um anúncio, desbloqueie por 24 h", "⭐ Desbloquear todos os jogos", "Desbloqueado para sempre, e os anúncios também saem",
+/*310*/ "Estenda a mão e acerte o objeto", "O objeto quebra", "Não toque nas bombas!", "Este jogo está bloqueado", "🎬 Assista a um anúncio, desbloqueie por 12 h", "⭐ Desbloquear todos os jogos", "Desbloqueado para sempre, e os anúncios também saem",
 "Restaurar compra", "Fechar", "Não foi possível carregar o anúncio, tente de novo em instantes",
 /*320*/ "O anúncio foi fechado antes do fim", "As compras só funcionam na versão da Play Store", "Obrigado! Todos os jogos desbloqueados", "Nenhuma compra encontrada", "Não foi possível concluir a compra", "Aguarde…", "Mão direita para cima", "h", "Música", "Sair do aplicativo?",
-/*330*/ "Toque em um jogo para começar!", "Em que ano você nasceu?", "Escolha seu ano de nascimento para adaptarmos o jogo a você.", "Você está alto demais! Desça", "Você voou alto demais!", "Corra no lugar! Se parar, o dinossauro te pega. Passo para os lados, pule, abaixe"
+/*330*/ "Toque em um jogo para começar!", "Em que ano você nasceu?", "Escolha seu ano de nascimento para adaptarmos o jogo a você.", "Você está alto demais! Desça", "Você voou alto demais!", "Corra no lugar! Se parar, o dinossauro te pega. Passo para os lados, pule, abaixe", "Esmaga Inimigos", "Acerte aviões e helicópteros com os braços e tanques com os pés! Para esmagar um tanque, levante o pé e pise nele", "Defendam a base juntos: acertem aviões com os braços e tanques com os pés!", "Toque um avião ou helicóptero com a mão",
+/*340*/ "Ele voa na direção do golpe e explode", "Levante o pé e pise no tanque", "O tanque é esmagado", "Você também pode chutar: um tanque cai com 3 golpes, um helicóptero com 2 e um avião com 1", "Os primeiros golpes o empurram para trás, depois ele volta", "Se um inimigo passar, você perde uma vida", "Esmagado!", "Destruído!", "Acerte de novo!", "Um inimigo passou!",
+/*350*/ "A base caiu!", "Destruídos"
 ];

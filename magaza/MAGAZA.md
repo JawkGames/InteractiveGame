@@ -52,7 +52,7 @@ Great for kids and families, for a quick workout break, or for playing together 
 PRIVACY
 The camera is used only to detect your movements. Images are processed on your device in real time and are never recorded, stored or sent anywhere.
 
-Toy Run is free. Unlock the other games for 24 hours by watching a short ad, or unlock all games forever with a one-time purchase that also removes ads.
+Toy Run is free. Unlock the other games for 12 hours by watching a short ad, or unlock all games forever with a one-time purchase that also removes ads.
 ```
 
 ---
@@ -99,7 +99,7 @@ HAREKET ETMENİN EĞLENCELİ YOLU
 GİZLİLİK
 Kamera sadece hareketlerini algılamak için kullanılır. Görüntüler cihazında anında işlenir; asla kaydedilmez, saklanmaz, hiçbir yere gönderilmez.
 
-Oyuncak Koşusu ücretsizdir. Diğer oyunları kısa bir reklam izleyerek 24 saat açabilir ya da tek seferlik satın almayla hepsini kalıcı açıp reklamları da kaldırabilirsin.
+Oyuncak Koşusu ücretsizdir. Diğer oyunları kısa bir reklam izleyerek 12 saat açabilir ya da tek seferlik satın almayla hepsini kalıcı açıp reklamları da kaldırabilirsin.
 ```
 
 ---

@@ -62,8 +62,10 @@ export default [
 "Nắm tay như cầm vô lăng", "Xoay: nắm đấm phải hạ xuống = phải",
 /*300*/ "Xe rẽ mượt mà", "Nắm tay lái tưởng tượng và nghiêng người", "Xe máy nghiêng theo hướng đó", "Móc: vung nắm đấm từ bên hông vào trong", "Găng tay đấm trúng đối thủ", "Nhấc nắm đấm lên rồi hạ xuống",
 "Đáp xuống đầu đối thủ", "Che mặt bằng hai nắm đấm", "Đỡ đòn: bạn không bị thương", "Làm theo dáng của món đồ chơi bên phải",
-/*310*/ "Với tới và đập vật", "Vật vỡ tan", "Đừng chạm vào bom!", "Game này đang bị khóa", "🎬 Xem quảng cáo, mở khóa trong 24 giờ", "⭐ Mở khóa tất cả game", "Mở khóa vĩnh viễn, cũng không còn quảng cáo",
+/*310*/ "Với tới và đập vật", "Vật vỡ tan", "Đừng chạm vào bom!", "Game này đang bị khóa", "🎬 Xem quảng cáo, mở khóa trong 12 giờ", "⭐ Mở khóa tất cả game", "Mở khóa vĩnh viễn, cũng không còn quảng cáo",
 "Khôi phục giao dịch mua", "Đóng", "Không tải được quảng cáo, hãy thử lại sau ít phút",
 /*320*/ "Quảng cáo bị đóng trước khi hoàn tất", "Giao dịch mua chỉ hoạt động ở phiên bản Play Store", "Cảm ơn bạn! Tất cả game đã được mở khóa", "Không tìm thấy giao dịch mua", "Không thể hoàn tất giao dịch mua", "Vui lòng đợi…", "Giơ tay phải lên", "giờ", "Âm nhạc", "Thoát ứng dụng?",
-/*330*/ "Chạm vào một trò chơi để bắt đầu!", "Bạn sinh năm nào?", "Chọn năm sinh để trò chơi phù hợp với bạn.", "Bạn bay quá cao! Hạ xuống", "Bạn bay quá cao rồi!", "Chạy tại chỗ! Dừng lại là khủng long bắt được. Bước trái/phải, nhảy, cúi"
+/*330*/ "Chạm vào một trò chơi để bắt đầu!", "Bạn sinh năm nào?", "Chọn năm sinh để trò chơi phù hợp với bạn.", "Bạn bay quá cao! Hạ xuống", "Bạn bay quá cao rồi!", "Chạy tại chỗ! Dừng lại là khủng long bắt được. Bước trái/phải, nhảy, cúi", "Đánh Bay Kẻ Thù", "Dùng tay đánh máy bay và trực thăng, dùng chân đánh xe tăng! Muốn giẫm bẹp xe tăng, hãy nhấc chân rồi giẫm lên", "Cùng nhau bảo vệ căn cứ: dùng tay đánh máy bay, dùng chân đánh xe tăng!", "Chạm tay vào máy bay hoặc trực thăng",
+/*340*/ "Nó bay theo hướng bạn đánh và nổ tung", "Nhấc chân lên và giẫm lên xe tăng", "Xe tăng bị giẫm bẹp", "Bạn cũng có thể đá: xe tăng rơi sau 3 cú, trực thăng 2, máy bay 1", "Những cú đầu làm nó bật lùi, rồi nó quay lại", "Nếu kẻ thù lọt qua, bạn mất một mạng", "Bẹp dí!", "Tiêu diệt!", "Đánh lần nữa!", "Kẻ thù lọt qua!",
+/*350*/ "Căn cứ thất thủ!", "Đã tiêu diệt"
 ];

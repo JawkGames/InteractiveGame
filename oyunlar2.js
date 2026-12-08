@@ -2,6 +2,7 @@
 // İp Atlama, Hava Ressamı, Kano. Hepsi index.html'deki ortak motoru (O) kullanır; görseller tamamen kodla çizilir.
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle, ogretici (adımlar).
 import yarisIkili from "./ikili.js";
+import dusmanKur from "./dusman.js";
 export default function oyunlar2Kur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const T = s => O.t(s);
@@ -1996,5 +1997,6 @@ export default function oyunlar2Kur(O) {
     });
   }
 
-  return [kus(), vurus(), duvar(), kaleci(), davulcu(), kayak(), yuzme(), durKalk(), ipAtlama(), kano(), kosuIkili(), kayakIkili(), yuzme(true), durKalk(true), kano(true)];
+  return [kus(), vurus(), duvar(), kaleci(), davulcu(), kayak(), yuzme(), durKalk(), ipAtlama(), kano(), kosuIkili(), kayakIkili(), yuzme(true), durKalk(true), kano(true),
+    ...dusmanKur(O, { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp })];
 }

@@ -62,8 +62,10 @@ export default [
 "Pegang kepalan seperti setir", "Putar: kepalan kanan turun = kanan",
 /*300*/ "Mobil berbelok dengan halus", "Pegang stang bayangan dan miringkan badan", "Motor miring ke arah itu", "Hook: ayunkan kepalan dari samping ke dalam", "Sarung tinju mengenai lawan", "Angkat kepalan lalu turunkan",
 "Mendarat di kepala lawan", "Tutup wajah dengan kedua kepalan", "Tangkisan: kamu tidak terkena kerusakan", "Tiru pose mainan di kanan",
-/*310*/ "Raih dan pukul bendanya", "Bendanya pecah", "Jangan sentuh bom!", "Game ini terkunci", "🎬 Tonton iklan, buka selama 24 jam", "⭐ Buka semua game", "Terbuka selamanya, iklan juga hilang",
+/*310*/ "Raih dan pukul bendanya", "Bendanya pecah", "Jangan sentuh bom!", "Game ini terkunci", "🎬 Tonton iklan, buka selama 12 jam", "⭐ Buka semua game", "Terbuka selamanya, iklan juga hilang",
 "Pulihkan pembelian", "Tutup", "Iklan gagal dimuat, coba lagi sebentar lagi",
 /*320*/ "Iklan ditutup sebelum selesai", "Pembelian hanya berfungsi di versi Play Store", "Terima kasih! Semua game terbuka", "Pembelian tidak ditemukan", "Pembelian tidak dapat diselesaikan", "Mohon tunggu…", "Tangan kanan ke atas", "j", "Musik", "Keluar dari aplikasi?",
-/*330*/ "Ketuk sebuah game untuk mulai!", "Kamu lahir tahun berapa?", "Pilih tahun lahirmu agar permainan sesuai untukmu.", "Terlalu tinggi! Turun", "Kamu terbang terlalu tinggi!", "Lari di tempat! Kalau berhenti, dinosaurus menangkapmu. Melangkah ke kiri/kanan, lompat, menunduk"
+/*330*/ "Ketuk sebuah game untuk mulai!", "Kamu lahir tahun berapa?", "Pilih tahun lahirmu agar permainan sesuai untukmu.", "Terlalu tinggi! Turun", "Kamu terbang terlalu tinggi!", "Lari di tempat! Kalau berhenti, dinosaurus menangkapmu. Melangkah ke kiri/kanan, lompat, menunduk", "Penghalau Musuh", "Pukul pesawat dan helikopter dengan lengan, tank dengan kaki! Untuk menginjak tank, angkat kakimu lalu injak", "Lindungi markas bersama: pukul pesawat dengan lengan dan tank dengan kaki!", "Sentuh pesawat atau helikopter dengan tanganmu",
+/*340*/ "Terlempar ke arah pukulanmu dan meledak", "Angkat kakimu dan injak tanknya", "Tank jadi gepeng", "Kamu juga bisa menendang: tank jatuh dengan 3 pukulan, helikopter 2, pesawat 1", "Pukulan pertama membuatnya terpental, lalu datang lagi", "Jika musuh lolos, nyawamu berkurang", "Gepeng!", "Hancur!", "Pukul lagi!", "Musuh lolos!",
+/*350*/ "Markas jatuh!", "Dihancurkan"
 ];
