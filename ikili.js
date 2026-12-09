@@ -82,7 +82,7 @@ export default function yarisIkili(O, c) {
           if (t.tur === "rampa") { t.alindi[j] = true; if (!s.havada) { s.havada = true; s.vy = 9; O.cal("rampa", 0.8); } return; }
           if (s.dok > 0 || (s.havada && s.py > 0.9)) return;
           t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; O.cal(c.kaza || "kosuCarp"); O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
-          O.durumYaz("💥 " + AD[j]);
+          O.oyuncuYaz(j, "💥 " + T("Çarptın!"));      // yazı çarpan oyuncunun ekran yarısında
         });
         if (t.z > 16) { birak(t); trafik[i] = trafik[trafik.length - 1]; trafik.pop(); }
       }

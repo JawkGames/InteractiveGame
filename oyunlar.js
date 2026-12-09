@@ -1213,7 +1213,7 @@ export default function oyunlariKur(O) {
         }
         bordurAg = ag(bordur, false); g.add(bordurAg);
       },
-      ac() { O.susGoster(true, yolOrtak.sus); O.zeminHarita(yolOrtak.cim, 0.95); },
+      ac() { O.susGoster(true, yolOrtak.sus, YARI - 3.4); O.zeminHarita(yolOrtak.cim, 0.95); },      // geniş yol: evler / ağaçlar yolun dışında kalsın
       kapat() { O.susGoster(false); O.zeminHarita(null); },
       kaydir(adim) { yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; yolOrtak.cim.offset.y = (yolOrtak.cim.offset.y + adim / 8) % 1; bordurAg.position.z = (bordurAg.position.z + adim) % 8; },
       aracYap(g, i) { g.add(araba ? arabaYap(i ? R.mavi : R.pembe) : motorYap(i ? R.mavi : R.pembe)); },

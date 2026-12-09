@@ -37,6 +37,9 @@
   #durum { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); max-width: 86vw; padding: 8px 18px;
     border-radius: 999px; background: rgba(60,36,90,.6); color: #fff; font-weight: 800; font-size: 26px;
     text-align: center; pointer-events: none; display: none; }
+  .oyuncuYazi { position: fixed; top: 42%; transform: translate(-50%, -50%) scale(.6); max-width: 44vw; padding: 10px 22px; border-radius: 18px; background: rgba(20,24,40,.72); color: #fff; font: 800 34px/1.15 system-ui, sans-serif; text-align: center; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 30; }
+  #oyuncuYazi0 { left: 25%; } #oyuncuYazi1 { left: 75%; }
+  .oyuncuYazi.goster { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #durum.buyuk { font-size: 54px; padding: 10px 38px; top: 52px; }
   #panel { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(94vw, 520px);
     max-height: 46vh; overflow: auto; box-sizing: border-box; padding: 8px 16px 10px; border-radius: 20px; text-align: center;
@@ -289,7 +292,7 @@
 <div class="rozet" id="skor">0</div><div id="artiPuan"></div>
 <div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
-<div id="durum"></div>
+<div id="durum"></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
 <div id="geriSay"><span></span></div>
 <div id="flas"></div>
 <div id="bolucu"></div>
@@ -344,7 +347,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.66";
+const SURUM = "5.67";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1213,13 +1216,14 @@ let kenarAg;
 // Kenar süsleri: sabit sayıda yuva, geçen süs ileride başka bir oyuncak olarak geri gelir
 const susler = [], SUS_ADET = 26, SUS_ARALIK = 4.6, SUS_TUR = SUS_ADET * SUS_ARALIK;
 let susListe = SUS;
+let susEkX = 0;      // geniş yollu oyunlarda (2 kişilik yarış) kenar süsleri yoldan bu kadar dışarı itilir
 function susYerlestir(s, z) {
   const yon = s.yon, bacak = susListe === SUS && Math.random() < 0.1;
   s.ag.geometry = bacak ? BACAK_GEO : susListe[rast(susListe.length)];
   const olcek = bacak ? 1 : 0.8 + Math.random() * 0.7;
   s.ag.scale.setScalar(olcek);
   s.ag.rotation.y = bacak ? 0 : (Math.random() - 0.5) * 1.6 - yon * 0.5;
-  s.ag.position.set(yon * (bacak ? 10 + Math.random() * 9 : 5.6 + olcek * 0.6 + Math.random() * 8.5), 0, z);
+  s.ag.position.set(yon * (susEkX + (bacak ? 10 + Math.random() * 9 : 5.6 + olcek * 0.6 + Math.random() * 8.5)), 0, z);
 }
 for (let i = 0; i < SUS_ADET; i++) {
   const ag = new THREE.Mesh(SUS[0], mPlastik); ag.castShadow = true; ag.receiveShadow = true; sahne.add(ag);
@@ -2145,6 +2149,13 @@ const girdi = { serit: 1, egil: false, zipla: false, elHavada: false };
 let hasDeger = 1;      // hassasiyet çarpanı: her oyun için ayrı saklanır
 let aktif = null, ipucuT = 0, susGorunur = true, sonSol = null, sonSag = null;
 
+// 2 kişilik oyunlarda bir oyuncuya ait yazı (hasar vb.) o oyuncunun ekran yarısının ortasında çıkar, kısa süre sonra kaybolur
+const oyuncuYaziT = [0, 0];
+function oyuncuYaz(i, yazi, sure = 1.4) {
+  const el = document.getElementById("oyuncuYazi" + i); if (!el) return;
+  el.textContent = t(yazi); el.classList.add("goster"); clearTimeout(oyuncuYaziT[i]);
+  oyuncuYaziT[i] = setTimeout(() => el.classList.remove("goster"), sure * 1000);
+}
 function durumYaz(yazi, buyuk) {      // buyuk: önemli komut (ör. Dur-Kalk'ta DUR / KOŞ) iri yazılır
   yazi = t(yazi); elDurum.classList.toggle("buyuk", !!buyuk);
   if (yazi === sonDurumYazi) return;
@@ -3185,9 +3196,9 @@ function elmasPuanGoster(n = 1) {
 }
 function sagYaz(y) { if (y !== sonSag) { sonSag = y; elElmas.textContent = y; } }
 function flas() { const f = $("flas"); f.style.transition = "none"; f.style.opacity = "0.45"; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = "0"; }); }
-function susGoster(b, liste) {      // liste verilirse kenar süsleri o oyunun kendi takımına döner (ör. yarışta ağaçlar)
+function susGoster(b, liste, ekX = 0) {      // liste verilirse kenar süsleri o oyunun kendi takımına döner (ör. yarışta ağaçlar)
   susGorunur = b; const l = liste || SUS;
-  if (l !== susListe) { susListe = l; for (const s of susler) susYerlestir(s, s.ag.position.z); }
+  if (l !== susListe || ekX !== susEkX) { susListe = l; susEkX = ekX; for (const s of susler) susYerlestir(s, s.ag.position.z); }
   for (const s of susler) s.ag.visible = b;
 }
 // Zemin haritasını (kar, çim…) kendi karo boyuna göre yolla aynı hızda kaydırır
@@ -3414,7 +3425,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
