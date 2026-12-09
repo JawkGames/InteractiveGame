@@ -1,0 +1,124 @@
+// Interactive Game — DALGA SÖRFÜ (1 kişi) ve SÖRF YARIŞI (2 kişi)
+// Sonsuz dalgalarda sörf tahtasıyla kay. Yerinde yürü: hızlan. Yumruklar sağa sola yönlendirir. Ellerini hızla kaldır: zıpla.
+// Kayaların, köpekbalığı yüzgeçlerinin ve şamandıraların üstünden atla, istiridyeleri topla. 2 kişi: ayrı şeritlerde aynı pist, süre bitince çok puan alan kazanır.
+import ortakKur from "./yeniOrtak.js";
+export default function sorfKur(O) {
+  const K = ortakKur(O);
+  const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const T = s => O.t(s);
+  const AD = ["Ponçik", "Zıpır"], SLOT = 26, SERIT = 9;
+  const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  function tahtaYap(renk) {
+    const g = new THREE.Group(), l = [];
+    kureL(l, renk, 0, 0.12, 0, 0.5, 0.1, 1.5, 10); kureL(l, R.beyaz, 0, 0.17, 0, 0.12, 0.06, 1.3, 8); koniL(l, R.siyah, 0, 0.1, -1.4, 0.12, 0.35, 4);
+    g.add(ag(l)); return g;
+  }
+  function slotYap() {
+    const g = new THREE.Group(), a = [], b = [], c = [], d = [];
+    kureL(a, 0x7d8590, 0, 0.55, 0, 0.9, 0.7, 0.9, 7); kureL(a, 0xdff4ff, 0, 0.02, 0, 1.6, 0.06, 1.6, 10);
+    l_fin(b); silL(c, R.kirmizi, 0, 0.5, 0, 0.4, 0.9, 0, 0, 8); silL(c, R.beyaz, 0, 0.55, 0, 0.42, 0.25, 0, 0, 8); kureL(c, R.sari, 0, 1.05, 0, 0.1, 0.1, 0.1, 5);
+    kureL(d, 0xffd1e6, 0, 0.65, 0, 0.4, 0.3, 0.3, 8); kutu(d, 0xff8fbf, 0, 0.65, 0, 0.5, 0.05, 0.3);
+    const ms = [a, b, c, d].map((q, i) => { const m = ag(q, false, i === 3 ? O.mParlak : O.mPlastik); m.visible = false; g.add(m); return m; });
+    g.userData.ms = ms; return g;
+  }
+  function l_fin(l) { koniL(l, 0x6b7380, 0, 0.7, 0, 0.5, 1.4, 4); kutu(l, 0x6b7380, 0, 0.1, 0, 0.5, 0.2, 1.4); l.push(p(sil(10), 0xdff4ff, 0, 0.02, 0, 0, 0, 0, 1.1, 0.04, 1.1)); }
+  function palmYap() { const l = []; silL(l, R.koyuAhsap, 0, 2.2, 0, 0.18, 4.4, 0, 0, 6); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; kutu(l, 0x3da251, Math.cos(a) * 0.8, 4.5, Math.sin(a) * 0.8, 0.2, 0.08, 1.8, -a + PI / 2 + 0.0, 0, 0.0); } kureL(l, R.kirmizi, 0, 4.3, 0, 0.2, 0.2, 0.2, 5); return ag(l); }
+
+  function oyun(iki) {
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
+    function dunya(g) {
+      doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#1fa6d8"; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { c.strokeStyle = i % 3 ? "rgba(255,255,255,.3)" : "rgba(10,90,150,.25)"; c.lineWidth = 3; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 40, y - 12, x + 80, y); c.stroke(); } });
+      doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 6);
+      const taban = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: 0x1b9fd0, roughness: 0.4 })); taban.rotation.x = -PI / 2; taban.position.y = -0.2; g.add(taban);
+      const gok = new THREE.Mesh(new THREE.SphereGeometry(230, 16, 10), new THREE.MeshBasicMaterial({ color: 0xaee4ff, side: THREE.BackSide, fog: false })); g.add(gok);
+    }
+    function yeniSerit(i) {
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? 14 : -14) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
+      s.g = tahtaYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
+      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.35, metalness: 0.1 })); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
+      s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
+      s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
+      return s;
+    }
+    function yerles(s) {
+      while (s.nz < s.z + 95) {
+        const sl = s.slots[s.slot++ % SLOT], r = s.rng(), tip = r < 0.34 ? 0 : r < 0.54 ? 1 : r < 0.68 ? 2 : 3;
+        sl.tip = tip; sl.x = s.cx + (s.rng() - 0.5) * 2 * (SERIT - 1); sl.z = s.nz; sl.alinan = false; sl.g.position.set(sl.x, 0, sl.z); sl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; });
+        s.nz += 5 + s.rng() * 6;
+      }
+    }
+    function yaz() {
+      const sn = Math.max(0, Math.ceil(sure)), pu = k => Math.round(k.mesafe) + k.inci * 15;
+      if (iki) { O.solYaz(AD[0] + " 🏄 " + pu(ks[0])); O.sagYaz(AD[1] + " 🏄 " + pu(ks[1])); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🏄 " + Math.round(ks[0].mesafe) + " m   🐚 " + ks[0].inci);
+    }
+    function sahne_(dt) {
+      const zm = O.zaman();
+      ks.forEach((s, i) => {
+        s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
+        s.su.position.set(s.cx, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;
+        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = q % 2 ? 1 : -1; m.position.set(s.cx + side * (iki ? 11.6 : 24 + (q % 3) * 3), 0, base); });
+      });
+      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
+      if (!iki) { kamAyarla(kamB[0], ks[0], 7.5, 4.2, 8, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 7.5, 4.2, 8, 0.4)); O.hPoz.set(0, 8, ks[0].z - 14); O.hBak.set(0, 0, ks[0].z + 10); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 5, geri: 7.5, ileri: 8, hep: true, kameralar: kamB }); }
+    }
+    return {
+      id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Dalga Sörfü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      ipucu: iki ? "Yerinde yürüyüp hızlanın, yumruklarla sağa sola kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Yerinde yürü: hızlan, yumruklarınla sağa sola kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
+      ogretici: [
+        { tr: "Yerinde yürü: sörf hızlanır", a: PZ.onde, b: PZ.onde, efekt: "🏄💨", sonuc: "" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Sağa sola kayarsın" },
+        { tr: "Ellerini hızla kaldır: zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌊", sonuc: "Engellerin üstünden atla" },
+        { tr: "İstiridyeleri topla", a: PZ.onde, b: PZ.onde, efekt: "🐚✨", sonuc: "Kayalara ve yüzgeçlere çarpma" }
+      ],
+      kur() {
+        grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(yeniSerit(i));
+      },
+      ac() {
+        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        ks.forEach((s, i) => { Object.assign(s, { x: s.cx, z: 0, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, zipT: 0, mesafe: 0, inci: 0, nz: 25, slot: 0, rng: tohum(7777), en: { onc: null, e: 0 } }); s.slots.forEach(q => { q.tip = -1; q.g.userData.ms.forEach(m => { m.visible = false; }); }); yerles(s); });
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.2, 0, 0.42, PI));
+        const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(68); sahne_(0.016); yaz();
+      },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); },
+      bekle(dt) { sahne_(dt); },
+      guncelle(dt) {
+        const pu = k => Math.round(k.mesafe) + k.inci * 15;
+        if (bitti) {
+          bitisT += dt; sahne_(dt);
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("ruzgar", 0); if (iki) { const k = pu(ks[0]) === pu(ks[1]) ? -1 : pu(ks[0]) > pu(ks[1]) ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🏄 " + pu(ks[0]) + "  •  🏄 " + pu(ks[1]) }); } else O.bitir(pu(ks[0]), { baslik: T("Süre doldu!"), satir: "🏄 " + Math.round(ks[0].mesafe) + " m  •  🐚 " + ks[0].inci }); }
+          return 0;
+        }
+        sure -= dt;
+        ks.forEach((s, i) => {
+          s.sersem = Math.max(0, s.sersem - dt);
+          const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0 }, iki);
+          s.a = 0; s.x = ox; s.z = oz + Math.max(s.v, 4.2) * (s.sersem > 0 ? 0.45 : 1) * dt;
+          s.x = sinirla(s.x + s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
+          s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("zipla", 0.5, 0.9); }
+          if (s.y > 0 || s.vy > 0) { s.vy -= 15 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.2, s.z, 5, 0xffffff, 2, 0.1); } }
+          yerles(s);
+          s.slots.forEach(q => {
+            if (q.tip < 0 || q.alinan) return; const dx = s.x - q.x, dz = s.z - q.z;
+            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("elmas", 0.45, 0.9 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 0.8, q.z, 6, 0xffd1e6, 3, 0.1); } }
+            else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("kaza", 0.5); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
+          });
+          if (Math.random() < dt * 20) O.parAt(s.x, 0.1, s.z - 1.2, 1, 0xffffff, 1, 0.1);
+        });
+        O.sesDongu("ruzgar", 0.12, 0.8 + ks[0].v * 0.03);
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        sahne_(dt); if (!bitti) yaz();
+        return 0;
+      },
+      tus() {}, dokun() {},
+      poz(P, dt) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
+        else girdiOku(ks[0], P, dt || 0.033);
+      },
+      onizle() { this.ac(); const a = ks[0]; a.z = 12; a.x = 1; a.y = 0.7; a.vy = 1.5; a.dir = 0.4; ks.forEach(s => { s.nz = s.z + 10; yerles(s); }); sahne_(0.05); yaz(); }
+    };
+  }
+  return [oyun(false), oyun(true)];
+}
