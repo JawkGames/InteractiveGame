@@ -561,7 +561,7 @@ export default function tankKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function tank() {
-    let zeminDoku = null, grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null, degirmen = null, uzakBalon = null;
+    let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null, degirmen = null, uzakBalon = null;
     let can, skor, ezilen, sure, sayac, ilk, bitti, yukleT, hasarT, egzozT = 0;
     const S = { x: 0, z: 0, yon: 0, hiz: 0, donus: 0, adim: 0, iler: 0, geri: 0 };      // tank: konum, yön (rad, +z ileri), hız
     const G = { dir: 0, adim: 0, onc: null, basY: 0, basV: 0, basOnc: null, basHazir: true, gor: false };      // kamera girdisi
@@ -770,8 +770,55 @@ export default function tankKur(O, Y) {
       O.hPoz.set(S.x - fx * 7.5, 5.2, S.z - fz * 7.5); O.hBak.set(S.x + fx * 9, 1.6, S.z + fz * 9);
     }
 
+    function araziKur() {
+      const doku = O.dokuYap(1024, 1024, (c, w, h) => {      // toprak-kum arena: katmanlı ton, ışık-gölgeli çakıllar, çatlaklar, çim tutamları
+        const g0 = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.7); g0.addColorStop(0, "#ab9c80"); g0.addColorStop(1, "#8e816b"); c.fillStyle = g0; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "226,196,140" : "160,118,70"},${0.05 + Math.random() * 0.08})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 60, 12 + Math.random() * 40, Math.random() * 3, 0, 7); c.fill(); }      // geniş ton lekeleri
+        for (let i = 0; i < 38000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "244,218,166" : "128,90,50"},${0.07 + Math.random() * 0.16})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 1.5, 1.5 + Math.random() * 1.5); }      // kum taneleri
+        for (let i = 0; i < 26; i++) { c.strokeStyle = "rgba(110,78,44,.28)"; c.lineWidth = 1.2; c.beginPath(); let x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30; c.lineTo(x, y); } c.stroke(); }      // ince çatlaklar
+        for (let i = 0; i < 260; i++) {      // çakıllar: gölge + taş + parlak üst
+          const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() * 4.5, t = 120 + Math.random() * 60;
+          c.fillStyle = "rgba(70,50,30,.35)"; c.beginPath(); c.ellipse(x + 1.5, y + 1.5, r, r * 0.75, 0, 0, 7); c.fill();
+          c.fillStyle = `rgb(${t},${t * 0.86 | 0},${t * 0.7 | 0})`; c.beginPath(); c.ellipse(x, y, r, r * 0.75, 0, 0, 7); c.fill();
+          c.fillStyle = "rgba(255,240,210,.45)"; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.28, 0, 0, 7); c.fill();
+        }
+        for (let i = 0; i < 90; i++) {      // çim tutamları: koyu taban + tek tek yaprak çizgileri
+          const x = Math.random() * w, y = Math.random() * h, n = 6 + (Math.random() * 8 | 0);
+          c.fillStyle = "rgba(80,130,58,.35)"; c.beginPath(); c.ellipse(x, y, 10, 6, 0, 0, 7); c.fill();
+          for (let j = 0; j < n; j++) { const a = -PI / 2 + (Math.random() - 0.5) * 1.6, l = 6 + Math.random() * 10; c.strokeStyle = Math.random() > 0.5 ? "rgba(98,168,70,.85)" : "rgba(132,196,90,.85)"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + (Math.random() - 0.5) * 8, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+        }
+      }, 20, 20);
+      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(360, 360),
+        new THREE.MeshStandardMaterial({ map: doku, roughness: 0.95, envMapIntensity: 0.2 }));
+      zemin.rotation.x = -PI / 2;
+      zemin.receiveShadow = true;
+      grup.add(zemin);
+
+      // Vadinin tabanı ve iki sırt aynı kapalı ağda birleşir.
+      const noktalar = [], renkler = [], yuzler = [];
+      const tonlar = [0xb3b9a6, 0x8fa79d, 0xacbec2, 0xb7cbd3];
+      const dilim = 120;
+      for (let i = 0; i < dilim; i++) {
+        const a = i * 2 * PI / dilim;
+        const tepe = 6 * Math.sin(5 * a) + 3 * Math.cos(13 * a) + 1.4 * Math.sin(23 * a);
+        const yukseklik = [-0.5, 7 + 0.45 * tepe, 4, 19 + tepe + 6 * Math.cos(3 * a)];
+        for (const [j, r] of [65, 86, 108, 145].entries()) {
+          noktalar.push(r * Math.sin(a), yukseklik[j], r * Math.cos(a));
+          new THREE.Color(tonlar[j]).multiplyScalar(0.96 + 0.04 * Math.cos(7 * a)).toArray(renkler, renkler.length);
+          if (j === 3) continue;
+          const n = 4 * i + j, m = 4 * ((i + 1) % dilim) + j;
+          yuzler.push(n, n + 1, m, m, n + 1, m + 1);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(noktalar, 3));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3));
+      geo.setIndex(yuzler);
+      grup.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+    }
+
     function sahneKur() {
-      grup = grupYap(); izKur(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
+      grup = grupYap(); araziKur(); izKur(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
       tk = tankYap(); tk.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); grup.add(tk.g);
       const mg = mermiGeo();
       for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(mg, mBoya); m.visible = false; grup.add(m); mermiler.push({ m, aktif: false }); }
@@ -1017,30 +1064,14 @@ export default function tankKur(O, Y) {
       ac() {
         grup.visible = true; FX.sifirla();
         izSira = 0; izler.count = 0; izKalan.fill(0);
-        O.zeminHarita(zeminDoku || (zeminDoku = O.dokuYap(1024, 1024, (c, w, h) => {      // toprak-kum arena: katmanlı ton, ışık-gölgeli çakıllar, çatlaklar, çim tutamları
-          const g0 = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.7); g0.addColorStop(0, "#ab9c80"); g0.addColorStop(1, "#8e816b"); c.fillStyle = g0; c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "226,196,140" : "160,118,70"},${0.05 + Math.random() * 0.08})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 60, 12 + Math.random() * 40, Math.random() * 3, 0, 7); c.fill(); }      // geniş ton lekeleri
-          for (let i = 0; i < 38000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "244,218,166" : "128,90,50"},${0.07 + Math.random() * 0.16})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 1.5, 1.5 + Math.random() * 1.5); }      // kum taneleri
-          for (let i = 0; i < 26; i++) { c.strokeStyle = "rgba(110,78,44,.28)"; c.lineWidth = 1.2; c.beginPath(); let x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30; c.lineTo(x, y); } c.stroke(); }      // ince çatlaklar
-          for (let i = 0; i < 260; i++) {      // çakıllar: gölge + taş + parlak üst
-            const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() * 4.5, t = 120 + Math.random() * 60;
-            c.fillStyle = "rgba(70,50,30,.35)"; c.beginPath(); c.ellipse(x + 1.5, y + 1.5, r, r * 0.75, 0, 0, 7); c.fill();
-            c.fillStyle = `rgb(${t},${t * 0.86 | 0},${t * 0.7 | 0})`; c.beginPath(); c.ellipse(x, y, r, r * 0.75, 0, 0, 7); c.fill();
-            c.fillStyle = "rgba(255,240,210,.45)"; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.28, 0, 0, 7); c.fill();
-          }
-          for (let i = 0; i < 90; i++) {      // çim tutamları: koyu taban + tek tek yaprak çizgileri
-            const x = Math.random() * w, y = Math.random() * h, n = 6 + (Math.random() * 8 | 0);
-            c.fillStyle = "rgba(80,130,58,.35)"; c.beginPath(); c.ellipse(x, y, 10, 6, 0, 0, 7); c.fill();
-            for (let j = 0; j < n; j++) { const a = -PI / 2 + (Math.random() - 0.5) * 1.6, l = 6 + Math.random() * 10; c.strokeStyle = Math.random() > 0.5 ? "rgba(98,168,70,.85)" : "rgba(132,196,90,.85)"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + (Math.random() - 0.5) * 8, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
-          }
-        }, 8, 8)), 0.95);
+        O.zeminGoster(false);
         const k = O.karakter(); O.karakterTak(k, tk.kule, 0, -0.22, -0.04, 0.42, PI);      // kapaktan belinden yukarısı çıkar
         dusmanlar.forEach(kapatD); mermiler.forEach(m => { m.aktif = false; m.m.visible = false; });
         Object.assign(S, { x: 0, z: -6, yon: 0, hiz: 0, donus: 0, iler: 0, geri: 0 }); Object.assign(G, { dir: 0, adim: 0, onc: null, basV: 0, basOnc: null, basHazir: true });
         can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; egzozT = 0;
         skorYaz(); O.fov(62); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt; yukleT -= dt; hasarT -= dt;
