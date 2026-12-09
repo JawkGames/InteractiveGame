@@ -1,0 +1,144 @@
+// Interactive Game — AY ARACI (1 kişi) ve AY YARIŞI (2 kişi)
+// Ay yüzeyinde oyuncak keşif aracıyla parlayan kristalleri topla. Yerinde yürü: araç gider. Yumruklar direksiyondur.
+// Ellerini hızla yukarı kaldır: araç zıplar (Ay'da yerçekimi az!). Kraterlere düşme, meteor gölgelerinden kaç.
+// 2 kişi: aynı kristalleri paylaşırsınız, süre bitince çok kristal toplayan kazanır.
+import ortakKur from "./yeniOrtak.js";
+export default function ayKur(O) {
+  const K = ortakKur(O);
+  const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const T = s => O.t(s);
+  const SINIR = 56, AD = ["Ponçik", "Zıpır"];
+  const KRATER = [[-10, -14, 3.2], [14, -8, 2.8], [-22, 8, 3.4], [8, 16, 3.0], [26, 20, 2.8], [-12, 30, 3.2], [30, -26, 3.4], [-34, -22, 3.0], [0, -34, 3.2], [-4, 2, 2.6], [20, 38, 3.0], [-40, 20, 2.8]];
+
+  function aracYap(renk) {
+    const g = new THREE.Group(), l = [], par = [];
+    kutu(l, R.beyaz, 0, 0.9, 0, 1.5, 0.45, 2.7); kutu(l, renk, 0, 1.18, -0.2, 1.4, 0.16, 1.8); kutu(l, R.gri, 0, 0.7, 0, 1.2, 0.2, 3.0);
+    kutu(l, 0x2a4a8a, -1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, 0.35); kutu(l, 0x2a4a8a, 1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, -0.35); silL(l, R.gri, -0.8, 1.2, -0.5, 0.04, 0.7, 0, PI / 2 - 0.35, 5); silL(l, R.gri, 0.8, 1.2, -0.5, 0.04, 0.7, 0, -PI / 2 + 0.35, 5);
+    silL(l, R.gri, 0.5, 1.6, -1.0, 0.04, 0.9, 0, 0, 5); kureL(l, R.beyaz, 0.5, 2.1, -1.0, 0.35, 0.12, 0.35, 8);
+    silL(l, R.gri, -0.5, 1.5, 0.9, 0.03, 1.0, 0, 0, 5); kutu(l, renk, -0.35, 1.9, 0.9, 0.5, 0.3, 0.04);
+    for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { teker(l, sx * 0.95, 0.4, z, 0.4, 0.34); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
+    kureL(par, 0xfff6c0, -0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8); kureL(par, 0xfff6c0, 0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8);
+    g.add(ag(l), ag(par, false, O.mParlak)); return g;
+  }
+  function kristalYap() {
+    const l = []; l.push(p(koni(5), 0x7ff3ff, 0, 0.75, 0, 0, 0, 0, 0.32, 1.0, 0.32)); l.push(p(koni(5), 0x4fd0f0, 0, 0.75, 0, PI, 0, 0, 0.32, 0.7, 0.32)); l.push(p(koni(5), 0xbafaff, 0.28, 0.5, 0.1, 0, 0, -0.4, 0.18, 0.6, 0.18));
+    return new THREE.Mesh(birlestir(l), O.mParlak);
+  }
+  function oyun(iki) {
+    let grup, araclar = [], kamB = [kamYeni(), kamYeni()], kris = [], met = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, metT, nokta = [];
+    const rastgele = () => { for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 12), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8)) return [x, z]; } return [5, 5]; };
+    function dunya(g) {
+      const doku = O.dokuYap(512, 512, (c, w, h) => {
+        c.fillStyle = "#9a9ca3"; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 2600; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(60,62,70,.22)" : "rgba(220,222,230,.2)"; c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2 + Math.random() * 4); }
+        for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 18; c.strokeStyle = "rgba(60,62,70,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.fillStyle = "rgba(60,62,70,.12)"; c.fill(); }
+      });
+      doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(12, 12);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); m.rotation.x = -PI / 2; m.receiveShadow = true; g.add(m);
+      const sk = O.dokuYap(512, 256, (c, w, h) => { c.fillStyle = "#05061a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = "rgba(255,255,255," + (0.4 + Math.random() * 0.6) + ")"; c.fillRect(Math.random() * w, Math.random() * h * 0.8, 1.4, 1.4); } });
+      const gok = new THREE.Mesh(new THREE.SphereGeometry(240, 24, 14), new THREE.MeshBasicMaterial({ map: sk, side: THREE.BackSide, fog: false })); g.add(gok);
+      const dn = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 16), new THREE.MeshBasicMaterial({ color: 0x4a8fe0, fog: false })); dn.position.set(-120, 90, -170); g.add(dn);
+      const k = []; for (let i = 0; i < 6; i++) kureL(k, i % 2 ? 0xffffff : 0x4aa84a, -120 + Math.cos(i * 1.3) * 12, 90 + Math.sin(i * 2.1) * 12, -150 + (i % 3), 9 - i % 3, 5, 3, 6); g.add(ag(k, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+      const o = [];
+      for (const [x, z, r] of KRATER) {
+        silL(o, 0x2c2e36, x, 0.03, z, r * 0.92, 0.06, 0, 0, 20); silL(o, 0x50525c, x, 0.02, z, r * 1.2, 0.04, 0, 0, 20);
+        for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; kureL(o, i % 2 ? 0xb4b6be : 0xa0a2aa, x + Math.cos(a) * r * 1.08, 0.18, z + Math.sin(a) * r * 1.08, 0.5, 0.32, 0.5, 6); }
+      }
+      for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; kureL(o, i % 3 ? 0x8b8d95 : 0x75777f, x, 0.25, z, 0.5 + (i % 4) * 0.25, 0.35 + (i % 3) * 0.15, 0.5 + (i % 5) * 0.15, 6); }
+      // üs: kubbe + bayrak
+      kureL(o, R.beyaz, -4, 0, -50, 5, 3.4, 5, 14); silL(o, R.gri, -4, 4.8, -50, 0.06, 3, 0, 0, 5); kutu(o, R.kirmizi, -3.4, 5.9, -50, 1.2, 0.7, 0.05); kutu(o, R.mavi, -4, 0.9, -45.2, 1.6, 1.8, 0.4);
+      for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 2), 0.3, Math.sin(a) * (SINIR + 2), 0.35, 0.8, 0, 0, 6); }
+      g.add(ag(o));
+    }
+    function yaz() {
+      const sn = Math.max(0, Math.ceil(sure));
+      if (iki) { O.solYaz(AD[0] + " 💎 " + puan[0]); O.sagYaz(AD[1] + " 💎 " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   💎 " + puan[0]);
+    }
+    function sahne_(dt) {
+      const zm = O.zaman();
+      araclar.forEach((s, i) => { s.g.position.set(s.x, s.y + (s.y < 0.01 ? Math.abs(s.v) > 0.5 ? Math.sin(zm * 22 + i) * 0.02 : 0 : 0), s.z); s.g.rotation.set(s.y > 0.02 ? -s.vy * 0.04 : 0, s.a, s.sal * 0.5); });
+      kris.forEach((k, i) => { k.m.rotation.y = zm * 1.6 + i; k.m.position.y = 0.2 + Math.sin(zm * 2.4 + i) * 0.12; k.m.visible = k.canli; });
+      met.forEach(m => { m.m.visible = m.t > 0; if (m.t > 0) { const k = 1 - m.t / 1.4; m.m.scale.setScalar(0.5 + k * 2.5); m.m.material.opacity = 0.2 + k * 0.4; m.roket.position.y = Math.max(0.6, m.t * 22); m.roket.visible = true; } else m.roket.visible = false; });
+      const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => surucuDurus(k, araclar[i], i ? araclar[i].D : O.D, araclar[i].sersem > 0 ? 1 : 0));
+      if (!iki) { kamAyarla(kamB[0], araclar[0], 9, 6.8, 6, 0.8); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { kamAyarla(kamB[0], araclar[0], 9, 7.2, 5, 0.8); kamAyarla(kamB[1], araclar[1], 9, 7.2, 5, 0.8); O.hPoz.set(0, 36, 30); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8.5, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
+    }
+    function kristalKoy(k) { const [x, z] = rastgele(); k.x = x; k.z = z; k.canli = true; k.m.position.x = x; k.m.position.z = z; k.bekle = 0; }
+    function meteorKur(m) {
+      const hd = araclar[Math.floor(Math.random() * araclar.length)], a = Math.random() * 6.28, r = 3 + Math.random() * 12;
+      m.x = sinirla(hd.x + Math.cos(a) * r, -SINIR + 3, SINIR - 3); m.z = sinirla(hd.z + Math.sin(a) * r, -SINIR + 3, SINIR - 3); m.t = 1.4; m.m.position.set(m.x, 0.06, m.z); m.roket.position.x = m.x; m.roket.position.z = m.z;
+    }
+    return {
+      id: iki ? "ay2" : "ay", esi: iki ? "ay" : undefined, ad: iki ? "Ay Yarışı" : "Ay Aracı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi hızla kaldırıp zıplayın. Parlayan kristalleri paylaşıyorsunuz: çok toplayan kazanır" : "Yerinde yürü: araç gider, yumruklarınla dön. Ellerini hızla kaldır: zıpla. Kristalleri topla, kraterlere ve meteor gölgelerine dikkat",
+      ogretici: [
+        { tr: "Yerinde yürü: Ay aracı gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Araç sağa sola döner" },
+        { tr: "Ellerini hızla kaldır: araç zıplar", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌑", sonuc: "Kraterlerin üstünden atla" },
+        { tr: "Parlayan kristalleri topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok kristal toplayan kazanır" : "Meteor gölgelerinden kaç" }
+      ],
+      kur() {
+        grup = grupYap(); dunya(grup); araclar = []; const n = iki ? 2 : 1;
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = aracYap(i ? R.mavi : R.kirmizi); grup.add(s.g); araclar.push(s); }
+        kris = []; for (let i = 0; i < 13; i++) { const m = kristalYap(); grup.add(m); kris.push({ m, x: 0, z: 0, canli: true, bekle: 0 }); }
+        met = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.4, depthWrite: false })); m.rotation.x = -PI / 2; const rl = []; kureL(rl, 0x7a5b46, 0, 0, 0, 0.9, 0.9, 0.9, 7); kureL(rl, 0xff8a3d, 0, 0.7, 0, 0.5, 1.2, 0.5, 6); const rk = ag(rl, false); grup.add(m, rk); met.push({ m, roket: rk, t: 0, x: 0, z: 0 }); }
+      },
+      ac() {
+        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -36, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 1.15, -0.1, 0.5, PI));
+        kris.forEach(kristalKoy); met.forEach(m => { m.t = 0; }); puan = [0, 0]; metT = 3;
+        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+      },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      bekle(dt) { sahne_(dt); },
+      guncelle(dt) {
+        if (bitti) {
+          bitisT += dt; sahne_(dt);
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "💎 " + puan[0] + "  •  💎 " + puan[1] }); } else O.bitir(puan[0] * 10, { baslik: T("Süre doldu!"), satir: "💎 " + puan[0] }); }
+          return 0;
+        }
+        sure -= dt;
+        araclar.forEach((s, i) => {
+          s.sersem = Math.max(0, s.sersem - dt);
+          if (s.sersem > 0) { s.v *= Math.exp(-dt * 6); s.don = 0; s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt; }
+          else surus(s, dt, { vmax: iki ? 7.6 : 8.2, don: 1.6 }, iki);
+          // zıplama
+          s.zipT -= dt;
+          if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.4; s.zipT = 0.6; O.cal("zipla", 0.5, 0.7); }
+          if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
+          s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 5);
+          // krater
+          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0) { s.sersem = 1.4; s.v *= 0.2; O.cal("kaza", 0.5); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
+          const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
+          if (Math.abs(s.v) > 1 && s.y < 0.05 && Math.random() < dt * 14) O.parAt(s.x - Math.sin(s.a) * 1.6, 0.1, s.z - Math.cos(s.a) * 1.6, 1, 0xc4c6ce, 1, 0.1);
+        });
+        if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.6 && Math.abs(a.y - b.y) < 1) { const it = (2.6 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
+        kris.forEach(k => {
+          if (!k.canli) { k.bekle += dt; if (k.bekle > 1.5) kristalKoy(k); return; }
+          araclar.forEach((s, i) => { if (k.canli && Math.hypot(s.x - k.x, s.z - k.z) < 2.0 && s.y < 1.4) { k.canli = false; k.bekle = 0; puan[i]++; O.cal("elmas", 0.5, 0.9 + Math.min(puan[i], 12) * 0.03); O.parAt(k.x, 0.8, k.z, 8, 0x7ff3ff, 3.5, 0.1); } });
+        });
+        metT -= dt; if (metT <= 0) { const m = met.find(q => q.t <= 0); if (m) { meteorKur(m); metT = (iki ? 2.2 : 2.6) * (O.Z().zor ? 0.7 : 1); } else metT = 0.5; }
+        met.forEach(m => { if (m.t <= 0) return; m.t -= dt; if (m.t <= 0) { O.parAt(m.x, 0.4, m.z, 14, 0xff8a3d, 5, 0.14); O.sarsinti && O.sarsinti(0.25); O.cal("patlama", 0.4); araclar.forEach(s => { if (s.y < 0.5 && Math.hypot(s.x - m.x, s.z - m.z) < 3.0 && s.sersem <= 0) { s.sersem = 1.6; s.v = 0; } }); } });
+        O.sesDongu("arabaMotor", 0.15, 0.45 + Math.abs(araclar[0].v) * 0.05);
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        sahne_(dt); if (!bitti) yaz();
+        return 0;
+      },
+      tus() {}, dokun() {},
+      poz(P, dt) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033); }); }
+        else girdiOku(araclar[0], P, dt || 0.033);
+      },
+      onizle() {
+        this.ac(); const a = araclar[0]; a.x = -8; a.z = -26; a.a = 0.35; a.y = 1.3; a.v = 6;
+        kris.forEach((k, i) => { const t = i / kris.length * 6.28; k.x = -8 + Math.cos(t) * (6 + i % 3 * 4) + 6; k.z = -18 + Math.sin(t) * 8; k.m.position.x = k.x; k.m.position.z = k.z; });
+        if (iki) { const b = araclar[1]; b.x = 6; b.z = -24; b.a = -0.3; }
+        met[0].x = -2; met[0].z = -14; met[0].t = 0.8; met[0].m.position.set(-2, 0.06, -14); met[0].roket.position.x = -2; met[0].roket.position.z = -14;
+        puan = [3, iki ? 2 : 0]; sahne_(0.05); yaz();
+      }
+    };
+  }
+  return [oyun(false), oyun(true)];
+}
