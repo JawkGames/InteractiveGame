@@ -173,7 +173,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function kus() {
     let grup, dunya, kusG = {}, aktifKus, bulutDeniz, bulutDoku, ada, iz, izListe = [], nesneler = [], manzara = [];
-    const ALT_SINIR = 3.2, UYARI_Y = 27, YUKSEK_Y = 33, TAVAN_Y = 48;      // 33'ün üstü: kırmızı uyarı + can yavaşça azalır; 48 tavan
+    const ALT_SINIR = 3.2, UYARI_Y = 40, YUKSEK_Y = 50, TAVAN_Y = 70;      // 50'nin üstü: kırmızı uyarı + can yavaşça azalır; 70 tavan (1,5 kat yükseltildi)
     let yuksekT = 0, yuksekYazi = false;
     let by, vy, vx, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, halka, intro, sonraki, kanatT, cirp, suzul, izT;
     const L = izci(), Rr = izci(); let cirpHazir = true;
@@ -300,7 +300,7 @@ export default function oyunlar2Kur(O) {
               p(yKutu(0.32, 1.15, 0.035, 0.015), R.sari, Math.sin(i * PI / 2) * 0.96 + Math.cos(i * PI / 2) * 0.14, 2.55 + Math.cos(i * PI / 2) * 0.96 - Math.sin(i * PI / 2) * 0.14, 0.57, 0, 0, -i * PI / 2)
             ])
           ]);
-        for (let i = 0; i < 76; i++) { const g = i % 10 === 0 ? dGeo : i % 5 === 0 ? eGeo : i % 2 === 0 ? cGeo : tGeo, m = new THREE.Mesh(g, mPlastik); m.castShadow = true; m.scale.setScalar(((g === tGeo || g === cGeo) ? 1.25 + Math.random() * 0.8 : 1.15) * 2); m.rotation.y = Math.random() * 6; dunya.add(m); manzara.push(m); }
+        for (let i = 0; i < 38; i++) { const g = i % 10 === 0 ? dGeo : i % 5 === 0 ? eGeo : i % 2 === 0 ? cGeo : tGeo, m = new THREE.Mesh(g, mPlastik); m.castShadow = true; m.scale.setScalar(((g === tGeo || g === cGeo) ? 1.25 + Math.random() * 0.8 : 1.15) * 2); m.rotation.y = Math.random() * 6; dunya.add(m); manzara.push(m); }
         bulutDeniz = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: bulutDoku, roughness: 1, metalness: 0, envMapIntensity: 0.3 }));
         bulutDeniz.rotation.x = -PI / 2; bulutDeniz.receiveShadow = true; grup.add(bulutDeniz);
         for (let i = 0; i < 6; i++) { const b_ = ag([p(kure(12), 0xe6f1ff, 0, -0.35, 0, 0, 0, 0, 3.4, 0.7, 2.2), p(kure(12), R.beyaz, 0, 0.1, 0, 0, 0, 0, 2.8, 1.35, 2.0), p(kure(12), R.beyaz, 2.2, 0.35, 0.3, 0, 0, 0, 2.1, 1.1, 1.6), p(kure(12), R.beyaz, -2.1, 0.25, -0.2, 0, 0, 0, 2.0, 1.0, 1.5)]); b_.position.set((Math.random() - 0.5) * 120, 24 + Math.random() * 20, -40 - i * 25); dunya.add(b_); manzara.push(b_); b_.userData.bulut = true; }
