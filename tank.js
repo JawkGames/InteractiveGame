@@ -7,16 +7,16 @@
 // Düşmanlar, mermiler ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
 export default function tankKur(O, Y) {
-  const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mParlak, mMetal, mCelik, rast, sinirla, yaklas } = O;
-  const { Pz, agac, cam, us, sar, ag, grupYap, kalp } = Y;
+  const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mParlak, mMetal, mCelik, rast, sinirla, yaklas } = O;
+  const { Pz, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const FX = efektYap(O);
   const ARENA = 30, OL = 2.6;      // arena yarıçapı, tank ölçeği
   const TANK_EN = 0.62 * OL, TANK_BOY = 0.78 * OL;      // ezme kutusu (yarı genişlik / yarı uzunluk)
 
-  // Orijinal kalıp yeşil plastik oyuncak asker materyali (hafif parlak, tek parça enjeksiyon plastik görünümü)
+  // Orijinal kalıp yeşil plastik oyuncak asker materyali (enjeksiyon-kalıp zeytin yeşili plastik parıltısı)
   const mAsker = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.27, metalness: 0.03, clearcoat: 0.34, clearcoatRoughness: 0.28, envMapIntensity: 0.95
+    vertexColors: true, roughness: 0.25, metalness: 0.03, clearcoat: 0.38, clearcoatRoughness: 0.26, envMapIntensity: 1.0
   });
 
   // ---------------------------------- DÜŞMAN TÜRLERİ (tek tablo) ----------------------------------
@@ -28,275 +28,383 @@ export default function tankKur(O, Y) {
   };
   const ILK_SIRA = ["asker", "asker", "robot", "asker", "dev"];
 
-  // ---------------------------------- MODELLER (çok malzemeli detaylı oyuncak 3D) ----------------------------------
-  // Oyuncu tankı: zırh plakaları, kamuflaj, perçinler, parlayan farlar, yan etekler, çelik egzoz/çekme halkaları,
-  // mühimmat sandığı, yakıt bidonu, branda rulosu, detaylı namlu frenli kule, sis havanları ve dalgalanan flama
+  // 5 köşeli kabartmalı 3D yıldız yardımcısı
+  function yildizEkle(l, rnk, x, y, z, r, kal, rx = 0, ry = 0, rz = 0) {
+    for (let i = 0; i < 5; i++) {
+      const a = i * PI * 2 / 5;
+      const sx = Math.sin(a) * r * 0.48, sy = Math.cos(a) * r * 0.48;
+      if (Math.abs(rx - PI / 2) < 0.1) l.push(p(koni(4), rnk, x + sx, y, z + sy, rx, 0, -a, r * 0.32, r * 0.72, kal));
+      else l.push(p(koni(4), rnk, x + sx * Math.cos(ry), y + sy, z - sx * Math.sin(ry), rx, ry, rz - a, r * 0.32, r * 0.72, kal));
+    }
+    l.push(p(kure(8), rnk, x, y, z, 0, 0, 0, r * 0.36, Math.abs(rx - PI / 2) < 0.1 ? kal : r * 0.36, Math.abs(rx - PI / 2) < 0.1 ? r * 0.36 : kal));
+  }
+
+  // ---------------------------------- MODELLER (sinema-kalite oyuncak 3D) ----------------------------------
   function tankYap() {
-    const g = new THREE.Group(), YS = 0x4e9c38, KY = 0x2d6423, AC = 0x82c95c, PAL = 0x26242e, TEK = 0x67707d;
+    const g = new THREE.Group(), YS = 0x4b9936, KY = 0x2b6121, AC = 0x82ca5c, PAL = 0x24222c, TEK = 0x5c6673;
     const ekle = (parcalar, hedef, mat = mPlastik, golge = true) => {
       const a = new THREE.Mesh(O.birlestir(parcalar), mat); a.castShadow = golge; a.receiveShadow = true; hedef.add(a); return a;
     };
 
-    // 1) Ana zırhlı gövde (parlak oyuncak boya + mat plastik detaylar)
+    // 1) Parlak boyalı ana zırhlı gövde + eğimli plakalar + yan zırh etekleri + gerçek 5 köşeli yıldız
     const boya = [
-      p(yKutu(0.84, 0.25, 1.24, 0.065), YS, 0, 0.36, 0),
-      p(yKutu(0.78, 0.15, 0.38, 0.05), YS, 0, 0.31, 0.68, -0.48, 0, 0),       // eğimli ön zırh
-      p(yKutu(0.74, 0.15, 0.28, 0.05), YS, 0, 0.32, -0.66, 0.42, 0, 0),       // eğimli arka zırh
-      p(yKutu(0.68, 0.05, 0.9, 0.02), KY, 0, 0.495, -0.04),                   // üst zırh güvertesi
-      // Ön şerit + büyük ordu yıldızı arması
-      p(yKutu(0.54, 0.022, 0.09, 0.01), R.sari, 0, 0.502, 0.44),
-      p(sil(16), R.beyaz, 0, 0.506, 0.27, 0, 0, 0, 0.105, 0.014, 0.105),
-      p(koni(5), R.kirmizi, 0, 0.516, 0.27, 0, 0, 0, 0.072, 0.014, 0.072),
+      p(yKutu(0.86, 0.25, 1.26, 0.065), YS, 0, 0.36, 0),
+      p(yKutu(0.8, 0.15, 0.4, 0.05), YS, 0, 0.31, 0.69, -0.46, 0, 0),          // ön eğimli zırh
+      p(yKutu(0.76, 0.15, 0.3, 0.05), YS, 0, 0.32, -0.67, 0.42, 0, 0),         // arka eğimli zırh
+      p(yKutu(0.7, 0.05, 0.92, 0.02), KY, 0, 0.495, -0.04),                    // üst güverte
+      // Sürücü periskop kalkanı + ön gövde makineli tüfek yuvası
+      p(yKutu(0.22, 0.08, 0.14, 0.025), KY, -0.17, 0.47, 0.56),
+      p(kure(10), KY, 0.18, 0.39, 0.72, 0, 0, 0, 0.075),
+      // Sarı-siyah tampon şeritleri + ön beyaz şerit
+      p(yKutu(0.56, 0.022, 0.085, 0.01), R.sari, 0, 0.503, 0.45),
+      p(yKutu(0.18, 0.05, 0.06, 0.012), R.sari, -0.34, 0.29, 0.85),
+      p(yKutu(0.18, 0.05, 0.06, 0.012), R.sari, 0.34, 0.29, 0.85),
       // Kamuflaj benekleri
-      ...([[-0.22, 0.32, 0.13], [0.23, -0.22, 0.16], [0.06, -0.5, 0.1], [-0.26, -0.32, 0.09], [0.25, 0.22, 0.09]]
+      ...([[-0.22, 0.3, 0.13], [0.24, -0.22, 0.16], [0.06, -0.5, 0.1], [-0.26, -0.32, 0.09], [0.25, 0.22, 0.09]]
         .map(([x, z, r]) => p(kure(10), AC, x, 0.495, z, 0, 0, 0, r, 0.022, r * 1.25))),
-      // Yan çamurluk etekleri (side skirts)
+      // Yan çamurluk etekleri (side skirts) + segment çizgileri
       ...[-1, 1].flatMap(s => [
-        p(yKutu(0.31, 0.045, 1.48, 0.016), YS, s * 0.48, 0.33, 0),
-        p(yKutu(0.045, 0.13, 1.38, 0.014), KY, s * 0.625, 0.27, 0)
+        p(yKutu(0.32, 0.045, 1.5, 0.016), YS, s * 0.48, 0.335, 0),
+        p(yKutu(0.048, 0.14, 1.4, 0.014), KY, s * 0.63, 0.27, 0),
+        ...[-0.42, -0.14, 0.14, 0.42].map(z => p(yKutu(0.058, 0.135, 0.02, 0.006), 0x1e4518, s * 0.635, 0.27, z))
       ])
     ];
+    yildizEkle(boya, R.beyaz, 0, 0.51, 0.27, 0.115, 0.015, PI / 2);
     ekle(boya, g, mBoya);
 
-    // 2) Palet yuvaları, tekerlekler, ahşap sandık, kırmızı yakıt bidonu, sarılı branda, motor ızgarası
+    // 2) Gövde mat/plastik aksesuarları: palet yuvaları, motor ızgarası, kürek, mühimmat sandığı, yakıt bidonu, branda rulosu, çekme halatı
     const plastik = [
-      // Motor ızgara plakaları (arka güverte)
-      ...[-0.14, 0, 0.14].map(x => p(yKutu(0.1, 0.03, 0.28, 0.008), 0x262933, x, 0.52, -0.44)),
-      // Ahşap mühimmat sandığı + kırmızı yedek yakıt bidonu + branda rulosu
-      p(yKutu(0.24, 0.1, 0.17, 0.02), 0xb87e42, -0.22, 0.55, -0.32),
-      p(yKutu(0.25, 0.025, 0.18, 0.008), 0x7a4c22, -0.22, 0.55, -0.32),
-      p(yKutu(0.14, 0.14, 0.12, 0.025), R.kirmizi, 0.24, 0.57, -0.33),
-      p(sil(8), R.sari, 0.24, 0.65, -0.33, 0, 0, 0, 0.025, 0.03, 0.025),
-      p(sil(12), 0xd4be92, 0, 0.55, -0.62, 0, 0, PI / 2, 0.06, 0.44, 0.06),
-      p(simit(0.062, 0.012, PI * 2, 12), 0x6e4426, -0.14, 0.55, -0.62, 0, PI / 2, 0),
-      p(simit(0.062, 0.012, PI * 2, 12), 0x6e4426, 0.14, 0.55, -0.62, 0, PI / 2, 0),
-      // Yedek palet baklaları (ön zırhta)
-      p(yKutu(0.18, 0.03, 0.1, 0.008), PAL, 0, 0.34, 0.81, -0.48, 0, 0)
+      ...[-0.18, -0.06, 0.06, 0.18].map(x => p(yKutu(0.085, 0.032, 0.3, 0.008), 0x222630, x, 0.522, -0.44)),
+      // Ahşap mühimmat sandığı (metal kuşaklı) + kırmızı yakıt bidonu + sarılı branda rulosu
+      p(yKutu(0.25, 0.11, 0.18, 0.02), 0xb87e42, -0.23, 0.555, -0.32),
+      p(yKutu(0.26, 0.024, 0.19, 0.008), 0x6e4420, -0.23, 0.555, -0.32),
+      p(yKutu(0.14, 0.15, 0.12, 0.025), R.kirmizi, 0.24, 0.575, -0.33),
+      p(yKutu(0.11, 0.02, 0.04, 0.006), R.kirmizi, 0.24, 0.66, -0.33),          // bidon taşıma sapı
+      p(sil(8), R.sari, 0.27, 0.66, -0.33, 0, 0, 0, 0.022, 0.03, 0.022),
+      p(sil(14), 0xd4be92, 0, 0.555, -0.63, 0, 0, PI / 2, 0.065, 0.46, 0.065),
+      p(simit(0.067, 0.013, PI * 2, 12), 0x6e4426, -0.15, 0.555, -0.63, 0, PI / 2, 0),
+      p(simit(0.067, 0.013, PI * 2, 12), 0x6e4426, 0.15, 0.555, -0.63, 0, PI / 2, 0),
+      // Sol çamurluk üstü kürek (ahşap sap) + ön zırhta yedek palet baklaları
+      p(sil(6), 0xa86c33, -0.52, 0.375, 0.15, PI / 2, 0, 0, 0.014, 0.42, 0.014),
+      p(yKutu(0.2, 0.032, 0.11, 0.008), PAL, 0, 0.34, 0.82, -0.46, 0, 0),
+      // Sağ çamurluk üstü sarılı çekme halatı
+      p(simit(0.085, 0.018, PI * 2, 14), 0x8f7a5a, 0.52, 0.37, 0.18, PI / 2, 0, 0),
+      ...[-1, 1].map(s => p(yKutu(0.24, 0.26, 1.46, 0.11), PAL, s * 0.48, 0.17, 0))
     ];
-    for (const s of [-1, 1]) {
-      plastik.push(p(yKutu(0.24, 0.26, 1.44, 0.11), PAL, s * 0.48, 0.17, 0));
-      for (let i = 0; i < 6; i++) {
-        plastik.push(
-          p(sil(14), TEK, s * 0.555, 0.14, -0.55 + i * 0.22, 0, 0, PI / 2, 0.09, 0.055, 0.09),
-          p(sil(10), 0x3b404d, s * 0.585, 0.14, -0.55 + i * 0.22, 0, 0, PI / 2, 0.042, 0.035, 0.042)
-        );
-      }
-      for (const z of [-0.69, 0.69]) plastik.push(p(sil(14), 0x454b59, s * 0.555, 0.2, z, 0, 0, PI / 2, 0.08, 0.06, 0.08));
-    }
     ekle(plastik, g, mPlastik);
 
-    // 3) Çelik parçalar: ön far çerçeveleri, çekme halkaları, ikiz egzoz susturucuları, yan perçinler
-    const celik = [
-      ...[-1, 1].flatMap(s => [
-        p(simit(0.058, 0.014, PI * 2, 12), 0, s * 0.29, 0.42, 0.69),
-        p(simit(0.045, 0.012, PI * 2, 12), 0, s * 0.26, 0.28, 0.83, PI / 2, 0, 0),
-        p(sil(10), 0, s * 0.31, 0.48, -0.68, 0.3, 0, 0, 0.042, 0.22, 0.042),
-        p(simit(0.044, 0.01, PI * 2, 10), 0, s * 0.31, 0.58, -0.71, PI / 2 + 0.3, 0, 0)
-      ]),
-      // Çamurluk üstü perçinler
-      ...[-1, 1].flatMap(s => [-0.5, -0.25, 0, 0.25, 0.5].map(z => p(kure(6), 0, s * 0.635, 0.29, z, 0, 0, 0, 0.016)))
-    ];
-    ekle(celik, g, mCelik);
+    // 3) Dönen gerçekçi yol tekerlekleri + ön/arka dişli tahrik çarkları
+    const tekerGeo = O.birlestir([
+      p(sil(16), 0x1d1b24, 0, 0, 0, 0, 0, PI / 2, 0.095, 0.052, 0.095),        // kauçuk lastik çemberi
+      p(sil(14), TEK, 0, 0, 0, 0, 0, PI / 2, 0.072, 0.062, 0.072),             // metal jant
+      p(sil(10), 0x3b404d, 0.025, 0, 0, 0, 0, PI / 2, 0.032, 0.04, 0.032),
+      ...[0, 1, 2, 3, 4].map(i => p(kure(6), 0x9aa3b2, 0.035, Math.sin(i * 1.256) * 0.05, Math.cos(i * 1.256) * 0.05, 0, 0, 0, 0.012))
+    ]);
+    const tekerler = [];
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const tm = new THREE.Mesh(tekerGeo, mPlastik);
+        tm.position.set(s * 0.56, 0.14, -0.55 + i * 0.22);
+        if (s < 0) tm.scale.x = -1;
+        tm.castShadow = true; g.add(tm); tekerler.push(tm);
+      }
+      for (const z of [-0.7, 0.7]) {
+        const tm = new THREE.Mesh(tekerGeo, mPlastik);
+        tm.position.set(s * 0.56, 0.205, z); tm.scale.set(s * 0.88, 0.88, 0.88);
+        tm.castShadow = true; g.add(tm); tekerler.push(tm);
+      }
+    }
 
-    // 4) Parlayan ön farlar ve arka stop lambaları
+    // 4) Çelik & cam detayları: ön gövde makineli namlusu, kürek ucu, far çerçeveleri, çekme halkaları, ikiz egzoz, perçinler
     ekle([
-      p(kure(10), 0xfff5b8, -0.29, 0.42, 0.69, 0, 0, 0, 0.05),
-      p(kure(10), 0xfff5b8, 0.29, 0.42, 0.69, 0, 0, 0, 0.05),
-      p(yKutu(0.08, 0.04, 0.03, 0.01), 0xff4252, -0.32, 0.38, -0.74),
-      p(yKutu(0.08, 0.04, 0.03, 0.01), 0xff4252, 0.32, 0.38, -0.74)
+      p(sil(8), 0, 0.18, 0.39, 0.83, PI / 2, 0, 0, 0.016, 0.2, 0.016),         // ön gövde MG
+      p(yKutu(0.08, 0.016, 0.12, 0.006), 0, -0.52, 0.375, 0.4),                // kürek ucu
+      ...[-1, 1].flatMap(s => [
+        p(simit(0.06, 0.014, PI * 2, 12), 0, s * 0.29, 0.425, 0.7),
+        p(simit(0.048, 0.013, PI * 2, 12), 0, s * 0.26, 0.28, 0.84, PI / 2, 0, 0),
+        p(sil(10), 0, s * 0.32, 0.48, -0.69, 0.3, 0, 0, 0.044, 0.24, 0.044),
+        p(simit(0.046, 0.01, PI * 2, 10), 0, s * 0.32, 0.59, -0.72, PI / 2 + 0.3, 0, 0)
+      ]),
+      ...[-1, 1].flatMap(s => [-0.55, -0.28, 0, 0.28, 0.55].map(z => p(kure(6), 0, s * 0.64, 0.295, z, 0, 0, 0, 0.017)))
+    ], g, mCelik);
+
+    // Sürücü periskop camı
+    ekle([p(yKutu(0.16, 0.036, 0.04, 0.008), 0x76e0ff, -0.17, 0.475, 0.625)], g, mCam, false);
+
+    // Parlayan ön farlar ve arka stop lambaları
+    ekle([
+      p(kure(10), 0xfff5b8, -0.29, 0.425, 0.7, 0, 0, 0, 0.052),
+      p(kure(10), 0xfff5b8, 0.29, 0.425, 0.7, 0, 0, 0, 0.052),
+      p(yKutu(0.085, 0.042, 0.032, 0.01), 0xff4252, -0.32, 0.38, -0.75),
+      p(yKutu(0.085, 0.042, 0.032, 0.01), 0xff4252, 0.32, 0.38, -0.75)
     ], g, mParlak, false);
 
     // 5) Akan palet dişleri
     const paletler = [-1, 1].map(s => {
       const pl = new THREE.Group(); pl.position.x = s * 0.48;
       for (let i = 0; i < 13; i++) {
-        const m = new THREE.Mesh(O.birlestir([p(yKutu(0.25, 0.024, 0.055, 0.006), 0x1a1820, 0, 0, 0)]), mPlastik);
+        const m = new THREE.Mesh(O.birlestir([p(yKutu(0.255, 0.025, 0.056, 0.006), 0x1a1820, 0, 0, 0)]), mPlastik);
         m.position.set(0, 0.308, -0.62 + i * 0.105); pl.add(m);
       }
       g.add(pl); return pl;
     });
 
-    // 6) Detaylı kule (taret + namlu freni + sis havanları + açık kapak + anten + dalgalanan bayrak)
+    // 6) Süper detaylı kule (taret + koaksiyel MG + zafer şeritli namlu + çift odalı namlu freni + yedek teker + sis havanları + kafes sepet + periskop + dalgalanan flama)
     const kule = new THREE.Group(); kule.position.set(0, 0.5, -0.06); g.add(kule);
     ekle([
-      p(kure(20), YS, 0, 0.07, 0, 0, 0, 0, 0.39, 0.185, 0.45),
-      p(sil(20), KY, 0, 0, 0, 0, 0, 0, 0.37, 0.06, 0.37),
-      // Komutan kapağı + açık kapak kalkanı (önde: karakteri kapatmaz)
-      p(simit(0.145, 0.028, PI * 2, 18), KY, 0, 0.215, -0.04, PI / 2, 0, 0),
-      p(yKutu(0.27, 0.03, 0.23, 0.012), KY, 0, 0.29, 0.21, 1.15, 0, 0),
-      // Namlu zırh kalkanı (mantlet) + kademeli namlu + duman tahliye silindiri + namlu freni
-      p(yKutu(0.24, 0.16, 0.16, 0.045), KY, 0, 0.08, 0.39),
-      p(sil(14), 0x3b6e28, 0, 0.08, 0.72, PI / 2, 0, 0, 0.048, 0.64, 0.048),
-      p(sil(14), YS, 0, 0.08, 0.66, PI / 2, 0, 0, 0.064, 0.18, 0.064),          // fume extractor
-      p(yKutu(0.11, 0.1, 0.14, 0.022), 0x2c521e, 0, 0.08, 1.06),               // muzzle brake
-      p(sil(10), 0x1b1922, 0, 0.08, 1.135, PI / 2, 0, 0, 0.036, 0.02, 0.036),
-      // Arka kule sepeti / çanta
-      p(yKutu(0.38, 0.11, 0.14, 0.025), KY, 0, 0.08, -0.44),
+      p(kure(22), YS, 0, 0.075, 0, 0, 0, 0, 0.4, 0.19, 0.46),
+      p(sil(22), KY, 0, 0, 0, 0, 0, 0, 0.38, 0.06, 0.38),
+      // Komutan kapağı + açık kapak kalkanı + kilit mandalı + komutan periskopu
+      p(simit(0.15, 0.03, PI * 2, 18), KY, 0, 0.22, -0.04, PI / 2, 0, 0),
+      p(yKutu(0.28, 0.032, 0.24, 0.012), KY, 0, 0.295, 0.21, 1.15, 0, 0),
+      p(yKutu(0.1, 0.07, 0.08, 0.015), KY, 0.18, 0.22, 0.16),
+      // Namlu zırh kalkanı (mantlet) + kademeli namlu + zafer şeritleri + fume extractor + çift odalı namlu freni
+      p(yKutu(0.26, 0.17, 0.17, 0.048), KY, 0, 0.08, 0.4),
+      p(sil(16), 0x3b6e28, 0, 0.08, 0.74, PI / 2, 0, 0, 0.048, 0.68, 0.048),
+      p(sil(16), YS, 0, 0.08, 0.66, PI / 2, 0, 0, 0.068, 0.19, 0.068),
+      p(sil(14), R.beyaz, 0, 0.08, 0.84, PI / 2, 0, 0, 0.051, 0.025, 0.051),
+      p(sil(14), R.sari, 0, 0.08, 0.89, PI / 2, 0, 0, 0.051, 0.025, 0.051),
+      p(yKutu(0.125, 0.105, 0.155, 0.022), 0x2a4f1c, 0, 0.08, 1.09),
+      p(yKutu(0.135, 0.04, 0.035, 0.008), 0x1a1822, 0, 0.08, 1.06),
+      p(yKutu(0.135, 0.04, 0.035, 0.008), 0x1a1822, 0, 0.08, 1.12),
+      p(sil(10), 0x18161f, 0, 0.08, 1.175, PI / 2, 0, 0, 0.036, 0.02, 0.036),
+      // Arka kule sepeti + içinde renkli malzeme rulosu & kutu + yan yedek tekerlek
+      p(yKutu(0.42, 0.12, 0.16, 0.025), KY, 0, 0.08, -0.46),
+      p(sil(10), R.turuncu, -0.09, 0.15, -0.47, 0, 0, PI / 2, 0.042, 0.18, 0.042),
+      p(yKutu(0.12, 0.09, 0.1, 0.015), 0xb87e42, 0.1, 0.15, -0.47),
+      p(sil(14), 0x1d1b24, -0.39, 0.09, -0.18, 0, 0, PI / 2, 0.085, 0.045, 0.085),
+      p(sil(10), TEK, -0.4, 0.09, -0.18, 0, 0, PI / 2, 0.055, 0.05, 0.055),
       // Anten direği
-      p(sil(6), 0x2d2a33, -0.26, 0.4, -0.24, 0, 0, 0, 0.012, 0.54, 0.012)
+      p(sil(6), 0x2d2a33, -0.27, 0.42, -0.25, 0, 0, 0, 0.012, 0.58, 0.012)
     ], kule, mBoya);
 
-    // Kule çelik detayları: iki yanda 3'lü sis havanı tüpleri + namlu halkası
+    // Kule çelik detayları: koaksiyel MG, 3'lü sis havanları, namlu bileziği, kule tutamakları
     ekle([
-      p(simit(0.052, 0.01, PI * 2, 12), 0, 0, 0.08, 0.96),
-      ...[-1, 1].flatMap(s => [-0.04, 0.02, 0.08].map((dz, i) => p(sil(8), 0, s * 0.34, 0.12 + i * 0.018, 0.16 + dz, 0.5, s * 0.35, 0, 0.022, 0.11, 0.022)))
+      p(sil(8), 0, 0.11, 0.08, 0.54, PI / 2, 0, 0, 0.015, 0.22, 0.015),         // koaksiyel MG
+      p(simit(0.052, 0.01, PI * 2, 12), 0, 0, 0.08, 0.98),
+      ...[-1, 1].flatMap(s => [-0.04, 0.02, 0.08].map((dz, i) => p(sil(8), 0, s * 0.35, 0.125 + i * 0.018, 0.16 + dz, 0.5, s * 0.35, 0, 0.022, 0.12, 0.022)))
     ], kule, mCelik);
 
-    // Kule yan altın yıldız armaları
-    ekle([
-      p(sil(14), 0, 0.385, 0.08, 0, 0, 0, PI / 2, 0.085, 0.014, 0.085),
-      p(sil(14), 0, -0.385, 0.08, 0, 0, 0, PI / 2, 0.085, 0.014, 0.085)
-    ], kule, mMetal);
+    // Komutan periskop camı
+    ekle([p(yKutu(0.08, 0.032, 0.03, 0.006), 0x76e0ff, 0.18, 0.23, 0.2)], kule, mCam, false);
 
-    // Dalgalanan kule flaması (ayrı mesh)
+    // Kule iki yanda kabartmalı altın 5 köşeli yıldızlar
+    const yld = [];
+    yildizEkle(yld, 0, 0.398, 0.085, 0.02, 0.09, 0.014, 0, -PI / 2);
+    yildizEkle(yld, 0, -0.398, 0.085, 0.02, 0.09, 0.014, 0, PI / 2);
+    ekle(yld, kule, mMetal);
+
+    // Dalgalanan kule flaması (iki şeritli)
     const bayrak = new THREE.Mesh(O.birlestir([
-      p(yKutu(0.18, 0.11, 0.01, 0.004), R.kirmizi, 0.09, 0, 0),
-      p(kure(6), R.sari, 0.09, 0, 0.008, 0, 0, 0, 0.028)
+      p(yKutu(0.2, 0.12, 0.01, 0.004), R.kirmizi, 0.1, 0, 0),
+      p(yKutu(0.2, 0.028, 0.012, 0.003), R.sari, 0.1, 0, 0)
     ]), mPlastik);
-    bayrak.position.set(-0.26, 0.61, -0.24); kule.add(bayrak);
+    bayrak.position.set(-0.27, 0.65, -0.25); kule.add(bayrak);
 
     g.scale.setScalar(OL);
-    return { g, kule, paletler, bayrak };
+    return { g, kule, paletler, tekerler, bayrak };
   }
 
-  // Düşman modelleri: gövde tek parça, kollar / bacaklar ayrı gruplar (yürürken sallanır). tur: asker | robot | dev
+  // Düşman modelleri: 3 farklı klasik yeşil plastik asker pozu (tüfekli / bazukalı / telsizli komutan),
+  // akordeon uzuvlu kurmalı teneke robot ve jetpack'li-roket podlu dev süper oyuncak robot
+  let askerSayac = 0;
   function dusmanYap(tur) {
     const g = new THREE.Group();
     const uzuv = (x, y, parcalar, mat = mPlastik) => {
       const e = new THREE.Group(); e.position.set(x, y, 0);
       const m = new THREE.Mesh(O.birlestir(parcalar), mat); m.castShadow = true; e.add(m); g.add(e); return e;
     };
-    let kollar, bacaklar, anahtar = null;
+    let kollar, bacaklar, anahtar = null, vizor = null;
 
     if (tur === "asker") {
-      // ORİJİNAL YEŞİL PLASTİK OYUNCAK ASKER (Classic Green Army Man):
-      // Tek renk enjeksiyon-kalıp zeytin yeşili plastik, oval taban kaidesi, M1 geniş siperli miğfer,
-      // yaka/cep/palaska/matara/sırt çantası+uyku tulumu, iki elle nişan alınan uzun namlulu süngülü tüfek
-      const YS = 0x4f7f2c, KY = 0x446f25, AC = 0x5c8f36;
+      // ORİJİNAL KLASİK YEŞİL PLASTİK OYUNCAK ASKER — 3 ikonik figür çeşidi: 0=tüfekli, 1=bazukalı, 2=telsizli/dürbünlü komutan
+      const tip = askerSayac++ % 3;
+      const YS = 0x4e7f2b, KY = 0x436f24, AC = 0x5d9237;
       const l = [
-        // İkonik oval pahlı plastik asker kaidesi (taban)
-        p(sil(22), YS, 0, 0.032, 0.02, 0, 0, 0, 0.36, 0.064, 0.28),
-        p(simit(0.32, 0.022, PI * 2, 22), KY, 0, 0.048, 0.02, PI / 2, 0, 0, 1.0, 0.78, 1),
-        // Üniforma ceketi: gövde, omuz apoletleri, yakalık, göğüs cepleri, çapraz fişeklik kayışı
-        p(yKutu(0.36, 0.44, 0.23, 0.075), YS, 0, 0.84, 0),
-        p(yKutu(0.11, 0.1, 0.04, 0.015), AC, -0.09, 0.91, 0.115),
-        p(yKutu(0.11, 0.1, 0.04, 0.015), AC, 0.09, 0.91, 0.115),
-        p(yKutu(0.41, 0.055, 0.06, 0.015), KY, 0, 0.86, 0.11, 0, 0, 0.72),       // çapraz kayış
+        // İkonik kalıp kenarlı oval plastik asker tabanı
+        p(sil(24), YS, 0, 0.032, 0.02, 0, 0, 0, 0.37, 0.064, 0.29),
+        p(simit(0.33, 0.022, PI * 2, 24), KY, 0, 0.048, 0.02, PI / 2, 0, 0, 1.0, 0.78, 1),
+        // Üniforma ceketi, düğme patı, cepler, omuz apoletleri, çapraz kayış, yaka
+        p(yKutu(0.36, 0.45, 0.23, 0.075), YS, 0, 0.84, 0),
+        p(yKutu(0.04, 0.38, 0.03, 0.008), AC, 0, 0.84, 0.115),
+        p(yKutu(0.11, 0.1, 0.04, 0.014), AC, -0.095, 0.91, 0.115),
+        p(yKutu(0.11, 0.1, 0.04, 0.014), AC, 0.095, 0.91, 0.115),
+        p(yKutu(0.1, 0.03, 0.05, 0.008), KY, -0.15, 1.06, 0, 0, 0, 0.18),       // omuz apoleti
+        p(yKutu(0.1, 0.03, 0.05, 0.008), KY, 0.15, 1.06, 0, 0, 0, -0.18),
+        p(yKutu(0.41, 0.055, 0.06, 0.015), KY, 0, 0.86, 0.11, 0, 0, 0.72),
         p(yKutu(0.41, 0.055, 0.06, 0.015), KY, 0, 0.86, -0.11, 0, 0, -0.72),
-        p(simit(0.11, 0.028, PI * 2, 14), AC, 0, 1.06, 0, PI / 2, 0, 0),          // ceket yakası
-        // Kalın palaska kemeri + ön toka + yan matara ve fişek kılıfları
-        p(yKutu(0.39, 0.075, 0.26, 0.02), KY, 0, 0.63, 0),
-        p(yKutu(0.08, 0.085, 0.05, 0.012), AC, 0, 0.63, 0.13),
-        p(kure(10), KY, -0.21, 0.61, -0.03, 0, 0, 0, 0.065, 0.085, 0.055),        // matara
-        p(yKutu(0.08, 0.1, 0.06, 0.015), KY, 0.21, 0.62, 0.04),                   // mühimmat cebi
-        // Büyük asker sırt çantası + üstte uyku tulumu rulosu + katlanır kürek detayı
-        p(yKutu(0.28, 0.32, 0.14, 0.045), KY, 0, 0.85, -0.18),
-        p(yKutu(0.26, 0.07, 0.15, 0.02), AC, 0, 0.97, -0.18),
-        p(sil(12), AC, 0, 1.05, -0.19, 0, 0, PI / 2, 0.062, 0.3, 0.062),          // uyku tulumu
-        // Baş + boyun + hafif kabartmalı monokrom plastik yüz (burun, kaş, çene — boyalı göz yok!)
-        p(sil(10), YS, 0, 1.09, 0, 0, 0, 0, 0.075, 0.1, 0.075),
+        p(simit(0.11, 0.028, PI * 2, 14), AC, 0, 1.065, 0, PI / 2, 0, 0),
+        // Palaska kemeri, toka, matara, fişek kılıfı ve el bombası
+        p(yKutu(0.395, 0.078, 0.265, 0.02), KY, 0, 0.63, 0),
+        p(yKutu(0.082, 0.088, 0.05, 0.012), AC, 0, 0.63, 0.132),
+        p(kure(10), KY, -0.215, 0.61, -0.03, 0, 0, 0, 0.065, 0.085, 0.055),
+        p(yKutu(0.08, 0.1, 0.06, 0.015), KY, 0.215, 0.62, 0.04),
+        p(kure(8), AC, -0.14, 0.61, 0.135, 0, 0, 0, 0.04, 0.052, 0.04),          // kemerde plastik el bombası
+        // Baş + boyun + kalıp yüz kabartmaları (burun, kaş, çene, kulaklar)
+        p(sil(10), YS, 0, 1.095, 0, 0, 0, 0, 0.075, 0.1, 0.075),
         p(kure(16), YS, 0, 1.2, 0.01, 0, 0, 0, 0.145, 0.165, 0.15),
-        p(kure(8), AC, 0, 1.195, 0.155, 0, 0, 0, 0.028, 0.038, 0.03),             // burun
-        p(yKutu(0.13, 0.024, 0.03, 0.008), KY, 0, 1.24, 0.14),                    // kaş çıkıntısı
-        p(yKutu(0.075, 0.02, 0.02, 0.006), KY, 0, 1.135, 0.14),                   // çene çizgisi
-        // Klasik M1 geniş kenarlı Amerikan asker miğferi + miğfer bandı + yan çene kayışları
-        p(kure(18), KY, 0, 1.29, -0.01, 0, 0, 0, 0.205, 0.145, 0.215),
-        p(sil(20), KY, 0, 1.255, -0.005, 0.06, 0, 0, 0.235, 0.028, 0.245),        // kavisli miğfer kenarı
-        p(simit(0.2, 0.018, PI * 2, 18), AC, 0, 1.295, -0.01, PI / 2, 0, 0),      // miğfer bandı
+        p(kure(8), AC, 0, 1.195, 0.155, 0, 0, 0, 0.028, 0.038, 0.03),
+        p(yKutu(0.135, 0.024, 0.032, 0.008), KY, 0, 1.24, 0.14),
+        p(yKutu(0.075, 0.02, 0.022, 0.006), KY, 0, 1.135, 0.14),
+        p(kure(6), YS, -0.14, 1.19, 0.01, 0, 0, 0, 0.026, 0.04, 0.02),
+        p(kure(6), YS, 0.14, 1.19, 0.01, 0, 0, 0, 0.026, 0.04, 0.02),
+        // İkonik M1 geniş kenarlı asker miğferi + çapraz file şeritleri + miğfer bandı + çene kayışı
+        p(kure(18), KY, 0, 1.29, -0.01, 0, 0, 0, 0.205, 0.148, 0.218),
+        p(sil(20), KY, 0, 1.255, -0.005, 0.06, 0, 0, 0.238, 0.028, 0.248),
+        p(simit(0.202, 0.018, PI * 2, 18), AC, 0, 1.295, -0.01, PI / 2, 0, 0),
+        p(simit(0.198, 0.01, PI, 14), AC, 0, 1.295, -0.01, 0, 0, 0),
+        p(simit(0.198, 0.01, PI, 14), AC, 0, 1.295, -0.01, 0, PI / 2, 0),
         p(kapsul(0.012, 0.11), KY, -0.14, 1.18, 0.04, 0, 0, 0.22),
         p(kapsul(0.012, 0.11), KY, 0.14, 1.18, 0.04, 0, 0, -0.22)
       ];
-      // Hücum duruşunda botlu bacaklar (tabana basan)
+      // Sırt teçhizatı: komutan telsiz+uzun anten, diğerleri sırt çantası+uyku tulumu+kürek
+      if (tip === 2) {
+        l.push(
+          p(yKutu(0.28, 0.38, 0.15, 0.035), KY, 0, 0.87, -0.19),
+          p(sil(8), AC, 0.1, 1.38, -0.2, 0, 0, -0.08, 0.014, 0.72, 0.014),       // uzun telsiz anteni
+          p(kure(6), AC, 0.13, 1.74, -0.2, 0, 0, 0, 0.026)
+        );
+      } else {
+        l.push(
+          p(yKutu(0.28, 0.32, 0.14, 0.045), KY, 0, 0.85, -0.18),
+          p(yKutu(0.26, 0.07, 0.15, 0.02), AC, 0, 0.97, -0.18),
+          p(sil(12), AC, 0, 1.05, -0.19, 0, 0, PI / 2, 0.062, 0.3, 0.062),
+          p(yKutu(0.11, 0.14, 0.03, 0.01), AC, 0, 0.78, -0.26)                   // katlanır kürek
+        );
+      }
+      // Botlu & paçalı hücum bacakları
       bacaklar = [
         uzuv(-0.1, 0.6, [
-          p(kapsul(0.072, 0.26), YS, 0, -0.15, 0.04, -0.25, 0, 0),
-          p(kapsul(0.064, 0.24), KY, 0, -0.37, 0.03, 0.18, 0, 0),
-          p(yKutu(0.11, 0.09, 0.2, 0.03), KY, 0, -0.5, 0.08)                      // asker botu
+          p(kapsul(0.074, 0.26), YS, 0, -0.15, 0.04, -0.25, 0, 0),
+          p(simit(0.068, 0.018, PI * 2, 10), AC, 0, -0.28, 0.04, PI / 2, 0, 0),
+          p(kapsul(0.065, 0.24), KY, 0, -0.37, 0.03, 0.18, 0, 0),
+          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, 0.08)
         ], mAsker),
         uzuv(0.1, 0.6, [
-          p(kapsul(0.072, 0.26), YS, 0, -0.15, -0.05, 0.25, 0, 0),
-          p(kapsul(0.064, 0.24), KY, 0, -0.37, -0.08, -0.15, 0, 0),
-          p(yKutu(0.11, 0.09, 0.2, 0.03), KY, 0, -0.5, -0.04)
+          p(kapsul(0.074, 0.26), YS, 0, -0.15, -0.05, 0.25, 0, 0),
+          p(simit(0.068, 0.018, PI * 2, 10), AC, 0, -0.28, -0.07, PI / 2, 0, 0),
+          p(kapsul(0.065, 0.24), KY, 0, -0.37, -0.08, -0.15, 0, 0),
+          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, -0.04)
         ], mAsker)
       ];
-      // Kollar + sağ elde uzun namlulu, dipçikli, şarjörlü ve süngülü klasik plastik piyade tüfeği
-      kollar = [
-        uzuv(-0.21, 0.99, [
-          p(kapsul(0.058, 0.22), YS, 0, -0.14, 0.04, -0.3, 0, 0.2),
-          p(kure(8), AC, 0.07, -0.28, 0.12, 0, 0, 0, 0.055)
-        ], mAsker),
-        uzuv(0.21, 0.99, [
-          p(kapsul(0.058, 0.22), YS, 0, -0.14, 0.02, -0.2, 0, -0.15),
-          p(kure(8), AC, -0.05, -0.27, 0.08, 0, 0, 0, 0.055),
-          // Klasik M1 / M16 plastik tüfek: dipçik + gövde + şarjör + uzun namlu + arpacık + plastik süngü
-          p(yKutu(0.05, 0.095, 0.22, 0.015), KY, -0.06, -0.3, -0.06, 0.1, 0, 0),  // dipçik
-          p(yKutu(0.055, 0.085, 0.34, 0.015), KY, -0.06, -0.28, 0.18),            // gövde
-          p(yKutu(0.036, 0.12, 0.065, 0.01), AC, -0.06, -0.36, 0.22, 0.25, 0, 0), // şarjör
-          p(sil(8), AC, -0.06, -0.26, 0.52, PI / 2, 0, 0, 0.022, 0.38, 0.022),    // uzun namlu
-          p(yKutu(0.018, 0.055, 0.02, 0.005), AC, -0.06, -0.22, 0.66),            // arpacık
-          p(koni(4), AC, -0.06, -0.295, 0.72, PI / 2, 0, 0, 0.024, 0.16, 0.012)   // süngü
-        ], mAsker)
-      ];
-      kollar.forEach(k => { k.rotation.x = -1.15; });
+      // Silah/ekipman pozu
+      if (tip === 1) {
+        // Bazukalı asker: omzunda büyük plastik bazuka tüpü!
+        kollar = [
+          uzuv(-0.21, 0.99, [p(kapsul(0.058, 0.24), YS, 0, -0.15, 0.06, -0.3, 0, 0.35), p(kure(8), AC, 0.1, -0.28, 0.15, 0, 0, 0, 0.055)], mAsker),
+          uzuv(0.21, 0.99, [
+            p(kapsul(0.058, 0.22), YS, 0, -0.14, 0.04, -0.25, 0, -0.1),
+            p(kure(8), AC, -0.02, -0.26, 0.1, 0, 0, 0, 0.055),
+            p(sil(12), KY, 0.02, -0.22, 0.06, PI / 2, 0, 0, 0.068, 1.05, 0.068), // bazuka tüpü
+            p(koni(12), AC, 0.02, -0.22, -0.5, -PI / 2, 0, 0, 0.095, 0.16, 0.095),
+            p(simit(0.072, 0.015, PI * 2, 12), AC, 0.02, -0.22, 0.56),
+            p(yKutu(0.03, 0.09, 0.04, 0.008), AC, 0.02, -0.13, 0.32)             // nişangâh
+          ], mAsker)
+        ];
+        kollar.forEach(k => { k.rotation.x = -1.38; });
+      } else if (tip === 2) {
+        // Komutan asker: bir eliyle "ileri!" işareti, diğer elinde tabanca
+        kollar = [
+          uzuv(-0.21, 0.99, [p(kapsul(0.058, 0.26), YS, 0, -0.16, 0, 0, 0, 0.15), p(kure(8), AC, 0.04, -0.32, 0, 0, 0, 0, 0.056)], mAsker),
+          uzuv(0.21, 0.99, [
+            p(kapsul(0.058, 0.24), YS, 0, -0.15, 0.02),
+            p(kure(8), AC, 0, -0.29, 0.04, 0, 0, 0, 0.055),
+            p(yKutu(0.042, 0.07, 0.22, 0.01), KY, 0, -0.29, 0.15),               // tabanca namlusu
+            p(yKutu(0.038, 0.1, 0.05, 0.01), AC, 0, -0.35, 0.07, 0.25, 0, 0)
+          ], mAsker)
+        ];
+        kollar[0].rotation.x = -2.35; kollar[1].rotation.x = -1.1;
+      } else {
+        // Klasik tüfekli hücum askeri (dipçik, gövde, şarjör, uzun namlu, arpacık, süngü)
+        kollar = [
+          uzuv(-0.21, 0.99, [p(kapsul(0.058, 0.22), YS, 0, -0.14, 0.04, -0.3, 0, 0.2), p(kure(8), AC, 0.07, -0.28, 0.12, 0, 0, 0, 0.055)], mAsker),
+          uzuv(0.21, 0.99, [
+            p(kapsul(0.058, 0.22), YS, 0, -0.14, 0.02, -0.2, 0, -0.15),
+            p(kure(8), AC, -0.05, -0.27, 0.08, 0, 0, 0, 0.055),
+            p(yKutu(0.05, 0.095, 0.22, 0.015), KY, -0.06, -0.3, -0.06, 0.1, 0, 0),
+            p(yKutu(0.055, 0.085, 0.34, 0.015), KY, -0.06, -0.28, 0.18),
+            p(yKutu(0.036, 0.12, 0.065, 0.01), AC, -0.06, -0.36, 0.22, 0.25, 0, 0),
+            p(sil(8), AC, -0.06, -0.26, 0.52, PI / 2, 0, 0, 0.022, 0.38, 0.022),
+            p(yKutu(0.018, 0.055, 0.02, 0.005), AC, -0.06, -0.22, 0.66),
+            p(koni(4), AC, -0.06, -0.295, 0.72, PI / 2, 0, 0, 0.024, 0.16, 0.012)
+          ], mAsker)
+        ];
+        kollar.forEach(k => { k.rotation.x = -1.15; });
+      }
       const govde = new THREE.Mesh(O.birlestir(l), mAsker); govde.castShadow = true; g.add(govde);
-      return { g, govde, kollar, bacaklar, bar: null, anahtar: null };
+      return { g, govde, kollar, bacaklar, bar: null, anahtar: null, vizor: null };
     }
 
-    // KURMALI TENEKE ROBOT (robot) veya DEV OYUNCAK ROBOT (dev)
-    const dev = tur === "dev", GV = dev ? 0x3b5998 : 0xb8c2d1, KY = dev ? 0x243866 : 0x7a8599, VZ = dev ? 0xff3b4d : 0x5be8ff;
+    // KURMALI TENEKE ROBOT (robot) veya DEV OYUNCAK SÜPER ROBOT (dev)
+    const dev = tur === "dev", GV = dev ? 0x355496 : 0xbcc6d4, KY = dev ? 0x1f325e : 0x768296, VZ = dev ? 0xff3044 : 0x5be8ff;
     const l = [
-      // Gövde + bel kuşağı + omuz halkaları + boyun
-      p(yKutu(0.54, 0.52, 0.38, 0.065), GV, 0, 0.84, 0),
-      p(yKutu(0.56, 0.085, 0.4, 0.025), KY, 0, 0.59, 0),
-      p(yKutu(0.36, 0.22, 0.04, 0.02), KY, 0, 0.88, 0.19),
-      p(sil(10), KY, 0, 1.12, 0, 0, 0, 0, 0.095, 0.12, 0.095),
-      // Baş + vida başı kulaklar + ağız ızgarası + anten
-      p(yKutu(0.42, 0.34, 0.36, 0.065), GV, 0, 1.32, 0),
-      p(yKutu(0.34, 0.11, 0.03, 0.03), 0x1a1e2b, 0, 1.35, 0.18),
-      p(yKutu(0.22, 0.065, 0.025, 0.015), KY, 0, 1.22, 0.18),
-      p(sil(12), KY, -0.24, 1.32, 0, 0, 0, PI / 2, 0.07, 0.055, 0.07),
-      p(sil(12), KY, 0.24, 1.32, 0, 0, 0, PI / 2, 0.07, 0.055, 0.07),
-      p(sil(8), KY, 0, 1.56, 0, 0, 0, 0, 0.018, 0.18, 0.018)
+      p(yKutu(0.56, 0.54, 0.4, 0.065), GV, 0, 0.85, 0),
+      p(yKutu(0.58, 0.09, 0.42, 0.025), KY, 0, 0.59, 0),
+      p(yKutu(0.38, 0.24, 0.045, 0.02), KY, 0, 0.89, 0.2),
+      p(sil(10), KY, 0, 1.14, 0, 0, 0, 0, 0.095, 0.12, 0.095),
+      // Baş + vida başı kulaklar + hoparlör ağız ızgarası + anten
+      p(yKutu(0.44, 0.35, 0.38, 0.065), GV, 0, 1.34, 0),
+      p(yKutu(0.36, 0.12, 0.035, 0.03), 0x171b26, 0, 1.37, 0.19),
+      ...[-0.08, -0.03, 0.02, 0.07].map(x => p(yKutu(0.022, 0.06, 0.025, 0.006), KY, x, 1.24, 0.195)),
+      p(sil(12), KY, -0.25, 1.34, 0, 0, 0, PI / 2, 0.075, 0.06, 0.075),
+      p(sil(12), KY, 0.25, 1.34, 0, 0, 0, PI / 2, 0.075, 0.06, 0.075),
+      p(sil(8), KY, 0, 1.58, 0, 0, 0, 0, 0.018, 0.2, 0.018)
     ];
     const parlakP = [
-      p(yKutu(0.3, 0.075, 0.025, 0.02), VZ, 0, 1.35, 0.195),                      // parlayan göz/vizör
-      p(kure(8), dev ? R.sari : R.kirmizi, 0, 1.67, 0, 0, 0, 0, 0.052),           // parlayan anten ucu
-      p(kure(8), R.kirmizi, -0.1, 0.92, 0.215, 0, 0, 0, 0.035),
-      p(kure(8), R.sari, 0, 0.92, 0.215, 0, 0, 0, 0.035),
-      p(kure(8), R.yesil, 0.1, 0.92, 0.215, 0, 0, 0, 0.035)
+      p(kure(8), dev ? R.sari : R.kirmizi, 0, 1.7, 0, 0, 0, 0, 0.055),
+      p(kure(8), R.kirmizi, -0.11, 0.94, 0.225, 0, 0, 0, 0.036),
+      p(kure(8), R.sari, 0, 0.94, 0.225, 0, 0, 0, 0.036),
+      p(kure(8), R.yesil, 0.11, 0.94, 0.225, 0, 0, 0, 0.036)
     ];
     if (dev) {
-      // Dev oyuncak robot: geniş zırhlı omuzlar, omuz füzeleri, altın taç/boynuzlar ve göğüs enerji çekirdeği
+      // Dev Süper Oyuncak Robot: omuz zırhları + 3'lü mini roket podları + sırt jetpack'i + altın V-taç + tarayıcı kırmızı vizör + enerji reaktörü
       l.push(
-        p(yKutu(0.22, 0.16, 0.44, 0.045), R.kirmizi, -0.37, 1.1, 0),
-        p(yKutu(0.22, 0.16, 0.44, 0.045), R.kirmizi, 0.37, 1.1, 0),
-        p(koni(8), R.sari, -0.37, 1.24, 0.14, PI / 2, 0, 0, 0.055, 0.14, 0.055),
-        p(koni(8), R.sari, 0.37, 1.24, 0.14, PI / 2, 0, 0, 0.055, 0.14, 0.055),
-        p(koni(6), R.sari, -0.15, 1.56, 0.04, 0, 0, 0.35, 0.06, 0.18, 0.06),
-        p(koni(6), R.sari, 0.15, 1.56, 0.04, 0, 0, -0.35, 0.06, 0.18, 0.06),
-        p(simit(0.11, 0.025, PI * 2, 16), R.sari, 0, 0.82, 0.21)
+        p(yKutu(0.24, 0.18, 0.46, 0.045), R.kirmizi, -0.39, 1.12, 0),
+        p(yKutu(0.24, 0.18, 0.46, 0.045), R.kirmizi, 0.39, 1.12, 0),
+        ...[-1, 1].flatMap(s => [-0.05, 0, 0.05].map(dx => p(koni(8), R.sari, s * 0.39 + dx, 1.25, 0.16, PI / 2, 0, 0, 0.032, 0.12, 0.032))),
+        p(koni(6), R.sari, -0.17, 1.59, 0.05, 0, 0, 0.4, 0.065, 0.2, 0.065),
+        p(koni(6), R.sari, 0.17, 1.59, 0.05, 0, 0, -0.4, 0.065, 0.2, 0.065),
+        p(simit(0.12, 0.028, PI * 2, 16), R.sari, 0, 0.82, 0.22),
+        // Sırt jetpack ikiz iticileri
+        p(sil(12), KY, -0.14, 0.9, -0.27, 0, 0, 0, 0.1, 0.38, 0.1),
+        p(sil(12), KY, 0.14, 0.9, -0.27, 0, 0, 0, 0.1, 0.38, 0.1)
       );
-      parlakP.push(p(kure(10), 0xffae2b, 0, 0.82, 0.21, 0, 0, 0, 0.085, 0.085, 0.03));
+      parlakP.push(
+        p(kure(10), 0xffae2b, 0, 0.82, 0.22, 0, 0, 0, 0.09, 0.09, 0.032),
+        p(koni(8), 0x5be8ff, -0.14, 0.65, -0.27, PI, 0, 0, 0.075, 0.18, 0.075),
+        p(koni(8), 0x5be8ff, 0.14, 0.65, -0.27, PI, 0, 0, 0.075, 0.18, 0.075)
+      );
+      // Kayan kırmızı tarayıcı göz ışığı (Cylon/Mecha efekti!)
+      vizor = new THREE.Mesh(O.birlestir([p(kure(8), VZ, 0, 0, 0, 0, 0, 0, 0.065, 0.045, 0.03)]), mParlak);
+      vizor.position.set(0, 1.37, 0.21); g.add(vizor);
     } else {
-      // Kurmalı teneke robot: sırtta ayrı dönen altın kurma anahtarı!
+      // Teneke robot: göğüs cam paneli, çift parlayan göz, dönen altın kurma anahtarı
+      parlakP.push(
+        p(kure(8), VZ, -0.09, 1.37, 0.205, 0, 0, 0, 0.045),
+        p(kure(8), VZ, 0.09, 1.37, 0.205, 0, 0, 0, 0.045)
+      );
+      g.add(new THREE.Mesh(O.birlestir([p(yKutu(0.32, 0.12, 0.02, 0.01), 0x7ce3ff, 0, 0.84, 0.225)]), mCam));
       anahtar = new THREE.Mesh(O.birlestir([
-        p(sil(8), 0, 0, 0, -0.07, PI / 2, 0, 0, 0.024, 0.14, 0.024),
-        p(simit(0.085, 0.022, PI * 2, 14), 0, -0.085, 0, -0.15),
-        p(simit(0.085, 0.022, PI * 2, 14), 0, 0.085, 0, -0.15)
+        p(sil(8), 0, 0, 0, -0.075, PI / 2, 0, 0, 0.024, 0.15, 0.024),
+        p(simit(0.09, 0.024, PI * 2, 14), 0, -0.09, 0, -0.16),
+        p(simit(0.09, 0.024, PI * 2, 14), 0, 0.09, 0, -0.16)
       ]), mMetal);
-      anahtar.position.set(0, 0.86, -0.2); anahtar.castShadow = true; g.add(anahtar);
+      anahtar.position.set(0, 0.86, -0.21); anahtar.castShadow = true; g.add(anahtar);
     }
 
-    kollar = [-1, 1].map(s_ => uzuv(s_ * (dev ? 0.36 : 0.32), 0.99, [
-      p(kure(10), KY, 0, 0, 0, 0, 0, 0, dev ? 0.095 : 0.07),
+    // Akordeon/boğumlu kollar ve dizlikli bacaklar
+    kollar = [-1, 1].map(s_ => uzuv(s_ * (dev ? 0.37 : 0.33), 1.0, [
+      p(kure(10), KY, 0, 0, 0, 0, 0, 0, dev ? 0.1 : 0.072),
       p(sil(10), KY, 0, -0.15, 0, 0, 0, 0, dev ? 0.075 : 0.055, 0.28, dev ? 0.075 : 0.055),
+      ...[-0.08, -0.16, -0.24].map(yy => p(simit(dev ? 0.08 : 0.06, 0.016, PI * 2, 12), GV, 0, yy, 0, PI / 2, 0, 0)),
       dev
-        ? p(yKutu(0.24, 0.22, 0.24, 0.05), R.kirmizi, 0, -0.35, 0)
-        : p(simit(0.08, 0.026, PI * 1.45, 14), R.kirmizi, 0, -0.34, 0, 0, PI / 2, -0.8)      // kıskaç el
+        ? p(yKutu(0.25, 0.23, 0.25, 0.05), R.kirmizi, 0, -0.36, 0)
+        : p(simit(0.082, 0.026, PI * 1.45, 14), R.kirmizi, 0, -0.35, 0, 0, PI / 2, -0.8)
     ], mBoya));
-    bacaklar = [-1, 1].map(s_ => uzuv(s_ * 0.14, 0.58, [
-      p(sil(10), KY, 0, -0.19, 0, 0, 0, 0, dev ? 0.09 : 0.072, 0.36, dev ? 0.09 : 0.072),
-      p(yKutu(dev ? 0.22 : 0.17, 0.1, dev ? 0.3 : 0.25, 0.035), dev ? R.kirmizi : GV, 0, -0.4, 0.04)
+    bacaklar = [-1, 1].map(s_ => uzuv(s_ * 0.145, 0.58, [
+      p(sil(10), KY, 0, -0.19, 0, 0, 0, 0, dev ? 0.092 : 0.072, 0.36, dev ? 0.092 : 0.072),
+      p(simit(dev ? 0.098 : 0.078, 0.018, PI * 2, 12), R.sari, 0, -0.19, 0, PI / 2, 0, 0),
+      p(yKutu(dev ? 0.23 : 0.17, 0.11, dev ? 0.32 : 0.26, 0.035), dev ? R.kirmizi : GV, 0, -0.4, 0.04)
     ], mBoya));
     kollar.forEach(k => { k.rotation.x = -0.9; });
 
@@ -305,12 +413,12 @@ export default function tankKur(O, Y) {
 
     let bar = null;      // can çubuğu (sadece dev)
     if (dev) {
-      bar = new THREE.Group(); bar.position.y = 2.08;
+      bar = new THREE.Group(); bar.position.y = 2.15;
       const a = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.11), new THREE.MeshBasicMaterial({ color: 0x222222, depthWrite: false }));
       const b = new THREE.Mesh(new THREE.PlaneGeometry(0.89, 0.075), new THREE.MeshBasicMaterial({ color: 0xff4756, depthWrite: false }));
       b.position.z = 0.001; bar.add(a, b); bar.dolu = b; g.add(bar);
     }
-    return { g, govde, kollar, bacaklar, bar, anahtar };
+    return { g, govde, kollar, bacaklar, bar, anahtar, vizor };
   }
 
   function mermiGeo() {
@@ -324,7 +432,7 @@ export default function tankKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function tank() {
-    let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null;
+    let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null, degirmen = null, uzakBalon = null;
     let can, skor, ezilen, sure, sayac, ilk, bitti, yukleT, hasarT, egzozT = 0;
     const S = { x: 0, z: 0, yon: 0, hiz: 0, donus: 0, adim: 0, iler: 0, geri: 0 };      // tank: konum, yön (rad, +z ileri), hız
     const G = { dir: 0, adim: 0, onc: null, basY: 0, basV: 0, basOnc: null, basHazir: true, gor: false };      // kamera girdisi
@@ -353,7 +461,7 @@ export default function tankKur(O, Y) {
     const skorYaz = () => { O.solYaz(String(skor)); O.sagYaz(kalp(can)); };
     // tankın yerel çerçevesinde nokta: (yan, ileri)
     function tankYerel(x, z) { const dx = x - S.x, dz = z - S.z, [fx, fz] = ileri(); return [dx * fz - dz * fx, dx * fx + dz * fz]; }
-    const PARCA = { asker: [0x4f7f2c, 0x446f25, 0x5c8f36], robot: [0xb8c2d1, 0x7a8599, 0xffcf3a, R.kirmizi], dev: [0x3b5998, 0x243866, R.kirmizi, R.sari] };
+    const PARCA = { asker: [0x4e7f2b, 0x436f24, 0x5d9237], robot: [0xbcc6d4, 0x768296, 0xffcf3a, R.kirmizi], dev: [0x355496, 0x1f325e, R.kirmizi, R.sari] };
     function ezildi(e) {      // oyuncak ezilmesi: yassılaşır, plastik / teneke parçalar ve yıldızlar saçılır
       e.durum = "ez"; e.ezT = 0; ezilen++; skor += TUR[e.tur].puan; skorYaz();
       O.cal("tekme", 0.8, 0.8 + Math.random() * 0.3); O.sarsinti(0.06);
@@ -369,7 +477,7 @@ export default function tankKur(O, Y) {
       if (hasarT > 0 || bitti) return;
       can -= n; hasarT = 1.1; O.flas(); O.sarsinti(0.35); O.cal("kaza", 0.8); skorYaz();
       if (e) { const [fx, fz] = [S.x - e.x, S.z - e.z], d = Math.hypot(fx, fz) || 1; S.x += fx / d * (e.tur === "dev" ? 1.6 : 0.4); S.z += fz / d * (e.tur === "dev" ? 1.6 : 0.4); }
-      if (can <= 0) { bitti = true; O.cal("kaybet"); FX.patla(S.x, 1.5, S.z, 2.2, [0x4e9c38, 0x26242e, R.sari], true);
+      if (can <= 0) { bitti = true; O.cal("kaybet"); FX.patla(S.x, 1.5, S.z, 2.2, [0x4b9936, 0x24222c, R.sari], true);
         setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Oyuncaklar tankı sardı!", satir: "🪖 " + ezilen }); }, 1300); }
     }
     function dusmanGuncelle(e, dt) {
@@ -387,7 +495,7 @@ export default function tankKur(O, Y) {
             if (od < r && od > 1e-3) { e.x += ox / od * (r - od) * 0.5; e.z += oz / od * (r - od) * 0.5; }
           }
         }
-        // yürüyüş: plastik asker tabanıyla zıplayıp hafif yalpalar; robotlar kurma anahtarını döndürerek tıkır tıkır yürür
+        // yürüyüş: plastik asker tabanıyla zıplayıp hafif yalpalar; robotlar kurma anahtarını/vizörü oynatarak yürür
         const s = Math.sin(e.t * (4 + e.hiz * 2) + e.faz);
         if (TR_.zipla) {
           const hop = Math.sin(e.t * 5.2 + e.faz);
@@ -397,6 +505,7 @@ export default function tankKur(O, Y) {
           e.bacaklar[0].rotation.x = s * 0.52; e.bacaklar[1].rotation.x = -s * 0.52;
           e.kollar[0].rotation.x = -0.9 - s * 0.38; e.kollar[1].rotation.x = -0.9 + s * 0.38;
           if (e.anahtar) e.anahtar.rotation.z += dt * 7.5;
+          if (e.vizor) e.vizor.position.x = Math.sin(e.t * 4.5 + e.faz) * 0.11;
           e.g.position.set(e.x, Math.abs(s) * 0.05 * TR_.ol, e.z);
           e.g.rotation.set(0, Math.atan2(dx, dz), Math.sin(e.t * 14) * 0.05);
         }
@@ -414,10 +523,11 @@ export default function tankKur(O, Y) {
     // ---------------- tank topu ----------------
     function ates() {
       if (yukleT > 0 || bitti) return; yukleT = 1.0;
-      const [fx, fz] = ileri(); tk.kule.updateMatrixWorld(true); tk.kule.localToWorld(tmp.set(0, 0.08, 1.18));
+      const [fx, fz] = ileri(); tk.kule.updateMatrixWorld(true); tk.kule.localToWorld(tmp.set(0, 0.08, 1.22));
       let m = mermiler.find(q => !q.aktif); if (!m) m = mermiler[0];
       Object.assign(m, { aktif: true, x: tmp.x, y: tmp.y, z: tmp.z, vx: fx * 30, vz: fz * 30, vy: 0.6, t: 0 }); m.m.visible = true; m.m.rotation.set(0, S.yon, 0);
-      FX.ates(tmp.x, tmp.y, tmp.z, 0.78, 0.2); FX.duman(tmp.x, tmp.y, tmp.z, 0.65, 0.9, 0, 0.5); O.cal("patlama", 0.55, 1.35); O.sarsinti(0.18); S.geri = 0.28;
+      FX.ates(tmp.x, tmp.y, tmp.z, 0.82, 0.2); FX.duman(tmp.x, tmp.y, tmp.z, 0.65, 0.9, 0, 0.5); FX.isik(tmp.x, tmp.y, tmp.z, 6);
+      O.cal("patlama", 0.55, 1.35); O.sarsinti(0.18); S.geri = 0.28;
     }
     function mermiGuncelle(m, dt) {
       m.t += dt; m.vy -= 4 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.z += m.vz * dt; m.m.position.set(m.x, m.y, m.z);
@@ -464,22 +574,27 @@ export default function tankKur(O, Y) {
       const k = O.karakter(), zm = O.zaman();
       tk.g.position.set(S.x, Math.abs(S.hiz) > 0.3 ? Math.sin(zm * 24) * 0.018 : 0, S.z);
       tk.g.rotation.y = S.yon;
-      S.geri = Math.max(0, (S.geri || 0) - dt); tk.kule.position.z = -0.06 - S.geri * 0.32;      // atışta kule geri teper
+      S.geri = Math.max(0, (S.geri || 0) - dt); tk.kule.position.z = -0.06 - S.geri * 0.32;
       tk.bayrak.rotation.y = Math.sin(zm * 5 + S.hiz) * 0.35;
       tk.paletler.forEach(pl => pl.children.forEach((m, j) => { m.position.z = -0.62 + (((j * 0.105 + S.iler) % 1.365) + 1.365) % 1.365; }));
-      // Giderken arka egzozlardan hafif duman pufu
+      for (const tm of tk.tekerler) tm.rotation.x += S.hiz * dt * 1.65;
+      // Giderken arka egzozlardan duman + paletlerden kum tozu
       if (Math.abs(S.hiz) > 1.2) {
         egzozT -= dt;
         if (egzozT <= 0) {
-          egzozT = 0.22;
-          const [fx, fz] = ileri();
-          FX.duman(S.x - fx * 1.85, 1.5, S.z - fz * 1.85, 0.28, 0.55, 0, 0.72);
+          egzozT = 0.2;
+          const [fx, fz] = ileri(), rx = -fz, rz = fx;
+          FX.duman(S.x - fx * 1.9, 1.5, S.z - fz * 1.9, 0.26, 0.55, 0, 0.72);
+          FX.duman(S.x - fx * 1.7 + rx * 1.2, 0.2, S.z - fz * 1.7 + rz * 1.2, 0.34, 0.5, 0, 0.6, 0xc9a468);
+          FX.duman(S.x - fx * 1.7 - rx * 1.2, 0.2, S.z - fz * 1.7 - rz * 1.2, 0.34, 0.5, 0, 0.6, 0xc9a468);
         }
       }
-      // Çevre animasyonları: kale flamaları, dönen radar ve süzülen bulutlar
+      // Çevre animasyonları: kale flamaları, radar, yel değirmeni, uzak sıcak hava balonu ve bulutlar
       for (let i = 0; i < flamalar.length; i++) flamalar[i].rotation.y = Math.sin(zm * 3.2 + i * 1.1) * 0.32;
       if (radar) radar.rotation.y += dt * 0.85;
-      for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 85) b.m.position.x = -85; }
+      if (degirmen) degirmen.rotation.z -= dt * 0.9;
+      if (uzakBalon) { uzakBalon.position.y = 19 + Math.sin(zm * 0.55) * 1.6; uzakBalon.rotation.y += dt * 0.18; }
+      for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 88) b.m.position.x = -88; }
       // oyuncak kapaktan çıkmış: kollar direksiyonu tutar gibi dönüşe göre, baş ileri bakar
       const Dd = O.D; O.durusSifir(Dd);
       Dd.lKolX = 1.1 - G.dir * 0.5; Dd.rKolX = 1.1 + G.dir * 0.5; Dd.lDirX = Dd.rDirX = 0.6; Dd.lKolZ = -0.15; Dd.rKolZ = 0.15; Dd.basY = -G.dir * 0.3; Dd.govdeY = -G.dir * 0.15;
@@ -492,65 +607,70 @@ export default function tankKur(O, Y) {
     }
 
     function sahneKur() {
-      grup = grupYap(); FX.kur(grup, { duman: 75, parca: 130, ates: 20 });
+      grup = grupYap(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
       tk = tankYap(); tk.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); grup.add(tk.g);
       const mg = mermiGeo();
       for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(mg, mBoya); m.visible = false; grup.add(m); mermiler.push({ m, aktif: false }); }
 
-      // ARENA & ÇEVRE: çift katmanlı dev LEGO duvarı, mazgallı kale kuleleri + dalgalanan flamalar,
-      // parlayan stadyum projektörleri, kum torbası siperleri, detaylı mühimmat sandıkları, variller, bariyerler,
-      // komuta çadırları + dönen radar, pencereli-bacalı oyuncak şehir, ağaç kuşağı, tepeler ve süzülen bulutlar
+      // DİORAMA SEVİYESİNDE OYUNCAK SAVAŞ ARENASI VE ÇEVRE
       const l = [], parlakL = [], kaba = [], RENK = [R.kirmizi, R.sari, R.mavi, R.yesil, R.turuncu, R.mor];
 
-      // 1) Arena ortasında ince boyalı kum/toprak merkez halkası
+      // 1) Arena merkezi boyalı pist halkaları + 4 köşe taş işareti
       kaba.push(
-        p(simit(5.4, 0.16, PI * 2, 42), 0xe8d5a8, 0, 0.02, 0, PI / 2, 0, 0),
-        p(simit(ARENA - 0.8, 0.24, PI * 2, 64), 0xdfd0a6, 0, 0.02, 0, PI / 2, 0, 0)
+        p(simit(5.5, 0.18, PI * 2, 44), 0xead7aa, 0, 0.02, 0, PI / 2, 0, 0),
+        p(simit(4.6, 0.08, PI * 2, 44), R.kirmizi, 0, 0.022, 0, PI / 2, 0, 0),
+        p(simit(ARENA - 0.8, 0.25, PI * 2, 64), 0xe2d0a2, 0, 0.02, 0, PI / 2, 0, 0)
       );
 
-      // 2) Çift katmanlı renkli dev LEGO blok çit duvarı (üstte 2'li çıkıntılarla)
+      // 2) Çift katmanlı renkli dev LEGO duvarı (3'lü LEGO çıtçıtlı)
       for (let i = 0; i < 72; i++) {
-        const a = i / 72 * PI * 2, x = Math.sin(a) * (ARENA + 1.05), z = Math.cos(a) * (ARENA + 1.05), rnk = RENK[i % 6];
+        const a = i / 72 * PI * 2, x = Math.sin(a) * (ARENA + 1.05), z = Math.cos(a) * (ARENA + 1.05), rnk = RENK[i % 6], rnk2 = RENK[(i + 2) % 6];
         l.push(
-          p(yKutu(2.55, 0.96, 0.68, 0.1), rnk, x, 0.48, z, 0, a, 0),
-          p(yKutu(2.45, 0.34, 0.62, 0.08), RENK[(i + 2) % 6], x, 1.12, z, 0, a, 0),
-          p(sil(12), RENK[(i + 2) % 6], x + Math.cos(a) * 0.55, 1.36, z - Math.sin(a) * 0.55, 0, 0, 0, 0.19, 0.14, 0.19),
-          p(sil(12), RENK[(i + 2) % 6], x - Math.cos(a) * 0.55, 1.36, z + Math.sin(a) * 0.55, 0, 0, 0, 0.19, 0.14, 0.19)
+          p(yKutu(2.58, 0.96, 0.7, 0.1), rnk, x, 0.48, z, 0, a, 0),
+          p(yKutu(2.48, 0.36, 0.64, 0.08), rnk2, x, 1.13, z, 0, a, 0)
         );
+        for (const off of [-0.72, 0, 0.72]) {
+          l.push(p(sil(10), rnk2, x + Math.cos(a) * off, 1.38, z - Math.sin(a) * off, 0, 0, 0, 0.18, 0.14, 0.18));
+        }
       }
 
-      // 3) 6 adet detaylı oyuncak kale kulesi + dalgalanan flamalar + 6 adet parlayan projektör direği
+      // 3) 6 detaylı oyuncak kale kulesi (balkonlu, ışıklı pencereli, dalgalanan flamalı) + 6 kafesli projektör kulesi
       for (let i = 0; i < 6; i++) {
         const a = i / 6 * PI * 2 + 0.26, x = Math.sin(a) * (ARENA + 3.6), z = Math.cos(a) * (ARENA + 3.6);
         l.push(
-          p(sil(18), 0x8f96a6, x, 0.35, z, 0, 0, 0, 1.52, 0.7, 1.52),
-          p(sil(18), 0xc2c8d4, x, 2.6, z, 0, 0, 0, 1.32, 4.8, 1.32),
-          p(sil(18), 0x8f96a6, x, 5.05, z, 0, 0, 0, 1.5, 0.24, 1.5),
-          p(koni(18), RENK[i], x, 5.95, z, 0, 0, 0, 1.68, 1.65, 1.68),
-          p(yKutu(0.42, 0.6, 0.16, 0.08), 0x262233, x - Math.sin(a) * 1.28, 3.2, z - Math.cos(a) * 1.28, 0, a, 0),
-          p(sil(8), 0x4b5563, x, 7.15, z, 0, 0, 0, 0.055, 1.35, 0.055),
-          p(kure(8), R.sari, x, 7.85, z, 0, 0, 0, 0.11)
+          p(sil(18), 0x8b92a3, x, 0.38, z, 0, 0, 0, 1.56, 0.76, 1.56),
+          p(sil(18), 0xc4cad6, x, 2.7, z, 0, 0, 0, 1.32, 4.9, 1.32),
+          p(sil(18), 0x8b92a3, x, 5.15, z, 0, 0, 0, 1.55, 0.28, 1.55),
+          p(koni(18), RENK[i], x, 6.1, z, 0, 0, 0, 1.72, 1.7, 1.72),
+          p(yKutu(0.46, 0.66, 0.16, 0.08), 0x4b5563, x - Math.sin(a) * 1.28, 3.25, z - Math.cos(a) * 1.28, 0, a, 0),
+          p(sil(8), 0x4b5563, x, 7.35, z, 0, 0, 0, 0.055, 1.4, 0.055),
+          p(kure(8), R.sari, x, 8.05, z, 0, 0, 0, 0.12)
         );
-        const fl = new THREE.Mesh(O.birlestir([p(koni(3), RENK[(i + 3) % 6], 0.42, 0, 0, 0, 0, -PI / 2, 0.24, 0.84, 0.04)]), mPlastik);
-        fl.position.set(x, 7.55, z); grup.add(fl); flamalar.push(fl);
+        parlakL.push(p(yKutu(0.32, 0.5, 0.08, 0.05), 0xffe485, x - Math.sin(a) * 1.33, 3.25, z - Math.cos(a) * 1.33, 0, a, 0));
+        const fl = new THREE.Mesh(O.birlestir([p(koni(3), RENK[(i + 3) % 6], 0.48, 0, 0, 0, 0, -PI / 2, 0.26, 0.96, 0.04)]), mPlastik);
+        fl.position.set(x, 7.75, z); grup.add(fl); flamalar.push(fl);
 
-        // Stadyum projektör direği (parlayan ışık panelli)
-        const pa = a + 0.52, px = Math.sin(pa) * (ARENA + 2.3), pz = Math.cos(pa) * (ARENA + 2.3);
+        // Stadyum projektör direği (çift ayak + 3'lü parlayan lamba)
+        const pa = a + 0.52, px = Math.sin(pa) * (ARENA + 2.35), pz = Math.cos(pa) * (ARENA + 2.35);
         l.push(
-          p(sil(10), 0x6b7280, px, 0.25, pz, 0, 0, 0, 0.34, 0.5, 0.34),
-          p(sil(8), 0x9aa0ab, px, 4.3, pz, 0, 0, 0, 0.13, 8.2, 0.13),
-          p(yKutu(1.6, 0.62, 0.42, 0.08), 0x3b404d, px, 8.5, pz, 0, pa, 0)
+          p(sil(10), 0x6b7280, px, 0.25, pz, 0, 0, 0, 0.36, 0.5, 0.36),
+          p(sil(8), 0x9aa0ab, px + Math.cos(pa) * 0.14, 4.4, pz - Math.sin(pa) * 0.14, 0, 0, 0, 0.08, 8.4, 0.08),
+          p(sil(8), 0x9aa0ab, px - Math.cos(pa) * 0.14, 4.4, pz + Math.sin(pa) * 0.14, 0, 0, 0, 0.08, 8.4, 0.08),
+          p(yKutu(1.75, 0.65, 0.44, 0.08), 0x3b404d, px, 8.65, pz, 0, pa, 0)
         );
-        parlakL.push(p(yKutu(1.36, 0.42, 0.1, 0.04), 0xfff6c2, px - Math.sin(pa) * 0.2, 8.5, pz - Math.cos(pa) * 0.2, 0, pa, 0));
+        for (const ox of [-0.52, 0, 0.52]) {
+          parlakL.push(p(yKutu(0.42, 0.42, 0.1, 0.04), 0xfff6c2, px - Math.sin(pa) * 0.21 + Math.cos(pa) * ox, 8.65, pz - Math.cos(pa) * 0.21 - Math.sin(pa) * ox, 0, pa, 0));
+        }
       }
 
-      // 4) Arena kenarı detayları: kum torbası barikatları, çapraz çıtalı mühimmat sandıkları, metal kuşaklı variller, çizgili bariyerler
+      // 4) Arena kenarı aksesuarları: kum torbası siperleri, yıldızlı mühimmat sandıkları, variller, çizgili bariyerler
       const sandik = (x, z, s, ry) => {
         l.push(
           p(yKutu(1.15 * s, 1.15 * s, 1.15 * s, 0.06), 0xc98f4d, x, 0.58 * s, z, 0, ry, 0),
           p(yKutu(1.22 * s, 0.12 * s, 1.22 * s, 0.025), 0x855226, x, 1.08 * s, z, 0, ry, 0),
           p(yKutu(1.22 * s, 0.12 * s, 1.22 * s, 0.025), 0x855226, x, 0.08 * s, z, 0, ry, 0),
-          p(yKutu(1.18 * s, 0.11 * s, 0.08 * s, 0.02), 0xa86c33, x + Math.sin(ry) * 0.56 * s, 0.58 * s, z + Math.cos(ry) * 0.56 * s, 0, ry, 0.72)
+          p(yKutu(1.18 * s, 0.11 * s, 0.08 * s, 0.02), 0xa86c33, x + Math.sin(ry) * 0.56 * s, 0.58 * s, z + Math.cos(ry) * 0.56 * s, 0, ry, 0.72),
+          p(kure(6), R.sari, x - Math.sin(ry) * 0.58 * s, 0.58 * s, z - Math.cos(ry) * 0.58 * s, 0, 0, 0, 0.16 * s, 0.16 * s, 0.04 * s)
         );
       };
       const varil = (x, z, rnk) => l.push(
@@ -573,7 +693,6 @@ export default function tankKur(O, Y) {
           sandik(Math.sin(a) * r, Math.cos(a) * r, 0.9, a + 0.3);
           sandik(Math.sin(a + 0.06) * (r - 0.1), Math.cos(a + 0.06) * (r - 0.1), 0.65, a - 0.2);
         } else {
-          // Kırmızı-beyaz çizgili oyuncak bariyer + 2 trafik konisi
           const bx = Math.sin(a) * r, bz = Math.cos(a) * r;
           l.push(
             p(yKutu(1.9, 0.24, 0.14, 0.03), R.kirmizi, bx, 0.65, bz, 0, a, 0),
@@ -584,25 +703,56 @@ export default function tankKur(O, Y) {
         }
       }
 
-      // 5) Arena dışında askeri komuta çadırları + dönen radar çanağı
+      // 5) Arena dışında askeri komuta çadırları, ahşap gözetleme kulesi, park halinde oyuncak askeri kamyonlar ve dönen radar
       for (let i = 0; i < 4; i++) {
         const a = i * PI / 2 + 0.65, cx = Math.sin(a) * (ARENA + 7.5), cz = Math.cos(a) * (ARENA + 7.5);
         l.push(
-          p(yKutu(4.2, 1.8, 3.2, 0.1), 0x5c7d42, cx, 0.9, cz, 0, a, 0),
-          p(koni(4), 0x4a6933, cx, 2.55, cz, 0, a + PI / 4, 0, 3.4, 1.7, 2.8),
-          p(yKutu(1.1, 1.35, 0.12, 0.06), 0x262922, cx - Math.sin(a) * 1.58, 0.68, cz - Math.cos(a) * 1.58, 0, a, 0)
+          p(yKutu(4.4, 1.85, 3.3, 0.1), 0x5c7d42, cx, 0.92, cz, 0, a, 0),
+          p(koni(4), 0x486631, cx, 2.6, cz, 0, a + PI / 4, 0, 3.55, 1.75, 2.9),
+          p(yKutu(1.15, 1.4, 0.12, 0.06), 0x262922, cx - Math.sin(a) * 1.62, 0.7, cz - Math.cos(a) * 1.62, 0, a, 0),
+          p(yKutu(0.55, 0.55, 0.08, 0.02), R.beyaz, cx, 2.45, cz, 0, a, 0)
         );
       }
+      // Park halinde 2 oyuncak askeri kamyon (brandalı, tekerlekli, farlı)
+      for (const a of [1.75, 4.85]) {
+        const kx = Math.sin(a) * (ARENA + 7.8), kz = Math.cos(a) * (ARENA + 7.8), ka = a + PI / 2;
+        const cs = Math.cos(ka), sn = Math.sin(ka);
+        const kpt = (lx, ly, lz) => [kx + lx * cs + lz * sn, ly, kz - lx * sn + lz * cs];
+        l.push(
+          p(yKutu(1.9, 1.0, 4.2, 0.12), 0x4e7f2b, ...kpt(0, 0.95, 0), 0, ka, 0),
+          p(yKutu(1.85, 1.15, 1.4, 0.14), 0x436f24, ...kpt(0, 1.65, 1.15), 0, ka, 0),
+          p(yKutu(1.95, 1.5, 2.5, 0.25), 0xd4be92, ...kpt(0, 1.85, -0.75), 0, ka, 0)
+        );
+        for (const sx of [-0.95, 0.95]) for (const sz of [-1.25, 1.25]) {
+          l.push(p(sil(12), 0x22202a, ...kpt(sx, 0.45, sz), 0, ka, PI / 2, 0.45, 0.34, 0.45));
+        }
+        parlakL.push(
+          p(kure(8), 0xfff5b8, ...kpt(-0.6, 1.05, 2.12), 0, 0, 0, 0.14),
+          p(kure(8), 0xfff5b8, ...kpt(0.6, 1.05, 2.12), 0, 0, 0, 0.14)
+        );
+      }
+      // Ahşap gözetleme kulesi
+      const gx = Math.sin(3.3) * (ARENA + 7.2), gz = Math.cos(3.3) * (ARENA + 7.2);
+      for (const sx of [-0.95, 0.95]) for (const sz of [-0.95, 0.95]) {
+        l.push(p(sil(8), 0x855226, gx + sx, 2.4, gz + sz, 0, 0, 0, 0.12, 4.8, 0.12));
+      }
+      l.push(
+        p(yKutu(2.4, 0.22, 2.4, 0.04), 0xb87e42, gx, 4.8, gz),
+        p(yKutu(2.4, 0.16, 0.12, 0.03), 0x855226, gx, 5.5, gz + 1.1),
+        p(yKutu(2.4, 0.16, 0.12, 0.03), 0x855226, gx, 5.5, gz - 1.1),
+        p(koni(4), 0x486631, gx, 6.7, gz, 0, PI / 4, 0, 2.1, 1.1, 2.1)
+      );
+      // Dönen radar kulesi
       const rX = Math.sin(0.95) * (ARENA + 6.5), rZ = Math.cos(0.95) * (ARENA + 6.5);
       l.push(p(sil(12), 0x6b7280, rX, 1.5, rZ, 0, 0, 0, 0.55, 3.0, 0.55));
       radar = new THREE.Mesh(O.birlestir([
-        p(kure(14), 0xdce4f0, 0, 0.25, 0.2, -0.35, 0, 0, 1.25, 1.25, 0.28),
+        p(kure(14), 0xdce4f0, 0, 0.25, 0.2, -0.35, 0, 0, 1.3, 1.3, 0.28),
         p(sil(8), R.kirmizi, 0, 0.25, 0.55, PI / 2 - 0.35, 0, 0, 0.06, 0.65, 0.06),
         p(kure(8), R.sari, 0, 0.45, 0.85, 0, 0, 0, 0.14)
       ]), mCelik);
       radar.position.set(rX, 3.25, rZ); radar.castShadow = true; grup.add(radar);
 
-      // 6) Dış dünya: pencereli, kapılı, bacalı oyuncak şehir evleri + ağaç kuşağı + katmanlı tepeler + süzülen bulutlar
+      // 6) Dış dünya: ışıklı pencereli oyuncak şehir + dönen yel değirmeni + ağaç/kaya kuşağı + tepeler + bulutlar + uzak sıcak hava balonu
       for (let i = 0; i < 24; i++) {
         const a = i / 24 * PI * 2 + (i % 2) * 0.08, r = ARENA + 14 + (i % 3) * 8, w = 3.2 + (i % 3) * 1.2, h = 3.4 + (i % 4) * 1.6, d = 3.0 + (i % 2) * 1.0;
         const hx = Math.sin(a) * r, hz = Math.cos(a) * r;
@@ -610,15 +760,39 @@ export default function tankKur(O, Y) {
           p(yKutu(w, h, d, 0.16), [0xfff0d2, 0xffe4c4, 0xe8f4ff, 0xfce8f3][i % 4], hx, h / 2, hz, 0, a, 0),
           p(koni(4), RENK[i % 6], hx, h + 1.2, hz, 0, a + PI / 4, 0, w * 0.82, 2.4, d * 0.82),
           p(yKutu(0.55, 1.1, 0.55, 0.06), 0x8a5233, hx + Math.cos(a) * 0.8, h + 1.5, hz - Math.sin(a) * 0.8, 0, a, 0),
-          p(yKutu(0.8, 0.8, 0.12, 0.06), 0x7ce3ff, hx - Math.sin(a) * (d / 2 + 0.02), h * 0.55, hz - Math.cos(a) * (d / 2 + 0.02), 0, a, 0)
+          p(yKutu(0.85, 0.85, 0.14, 0.06), 0x7ce3ff, hx - Math.sin(a) * (d / 2 + 0.02), h * 0.55, hz - Math.cos(a) * (d / 2 + 0.02), 0, a, 0)
         );
       }
-      const agacGeo = agac(), camGeo = cam();
-      for (let i = 0; i < 30; i++) {
-        const a = i / 30 * PI * 2 + 0.05, r = ARENA + 10 + (i % 4) * 5.5;
+      // Dönen yel değirmeni (uzak tepede)
+      const dx = Math.sin(2.55) * (ARENA + 18), dz = Math.cos(2.55) * (ARENA + 18);
+      kaba.push(p(sil(14), 0xfff0d2, dx, 4.2, dz, 0, 0, 0, 1.8, 8.4, 1.8), p(koni(14), R.kirmizi, dx, 9.6, dz, 0, 0, 0, 2.1, 2.6, 2.1));
+      degirmen = new THREE.Mesh(O.birlestir([
+        p(kure(10), 0x855226, 0, 0, 0, 0, 0, 0, 0.45),
+        ...[0, 1, 2, 3].map(i => p(yKutu(0.75, 4.4, 0.14, 0.04), R.beyaz, Math.sin(i * PI / 2) * 2.2, Math.cos(i * PI / 2) * 2.2, 0, 0, 0, -i * PI / 2))
+      ]), mPlastik);
+      degirmen.position.set(dx - Math.sin(2.55) * 1.9, 7.6, dz - Math.cos(2.55) * 1.9);
+      degirmen.rotation.y = 2.55; grup.add(degirmen);
+
+      // Uzakta süzülen renkli oyuncak sıcak hava balonu
+      uzakBalon = new THREE.Mesh(O.birlestir([
+        p(kure(16), R.kirmizi, 0, 1.8, 0, 0, 0, 0, 2.2, 2.5, 2.2),
+        p(simit(2.22, 0.16, PI * 2, 20), R.sari, 0, 1.8, 0, PI / 2, 0, 0),
+        p(simit(2.22, 0.14, PI * 2, 20), R.mavi, 0, 2.6, 0, PI / 2, 0, 0),
+        p(yKutu(1.1, 0.9, 1.1, 0.12), 0xa8743c, 0, -1.6, 0)
+      ]), mPlastik);
+      uzakBalon.position.set(-26, 19, 44); grup.add(uzakBalon);
+
+      const agacGeo = agac(), camGeo = cam(), kayaGeo = kaya ? kaya(1.5) : null;
+      for (let i = 0; i < 32; i++) {
+        const a = i / 32 * PI * 2 + 0.05, r = ARENA + 10 + (i % 4) * 5.5;
         const m = new THREE.Mesh(i % 2 ? agacGeo : camGeo, mPlastik);
         m.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
-        m.scale.setScalar(1.1 + (i % 3) * 0.4); m.castShadow = true; grup.add(m);
+        m.scale.setScalar(1.15 + (i % 3) * 0.4); m.castShadow = true; grup.add(m);
+        if (kayaGeo && i % 4 === 0) {
+          const km = new THREE.Mesh(kayaGeo, mPlastik);
+          km.position.set(Math.sin(a + 0.03) * (r - 1.5), 0, Math.cos(a + 0.03) * (r - 1.5));
+          km.scale.setScalar(0.8 + (i % 3) * 0.35); grup.add(km);
+        }
       }
       for (let i = 0; i < 12; i++) {
         const a = i / 12 * PI * 2;
@@ -648,9 +822,9 @@ export default function tankKur(O, Y) {
         grup.visible = true; FX.sifirla();
         O.zeminHarita(O.dokuYap(512, 512, (c, w, h) => {      // keskin toprak-kum arena: taş dokusu, palet izleri ve canlı çim adacıkları
           c.fillStyle = "#c9a468"; c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 8500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "240,212,158" : "136,96,54"},${0.09 + Math.random() * 0.18})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-          for (let i = 0; i < 55; i++) { c.fillStyle = "rgba(104,162,74,.42)"; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 5 + Math.random() * 11, 3 + Math.random() * 6, Math.random() * 3, 0, 7); c.fill(); }
-          for (let i = 0; i < 30; i++) { c.fillStyle = "rgba(110,82,48,.32)"; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 0, 7); c.fill(); }
+          for (let i = 0; i < 9500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "242,214,160" : "134,94,52"},${0.09 + Math.random() * 0.18})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+          for (let i = 0; i < 55; i++) { c.fillStyle = "rgba(104,162,74,.44)"; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 5 + Math.random() * 11, 3 + Math.random() * 6, Math.random() * 3, 0, 7); c.fill(); }
+          for (let i = 0; i < 35; i++) { c.fillStyle = "rgba(108,80,46,.34)"; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 0, 7); c.fill(); }
         }, 10, 10), 0.95);
         const k = O.karakter(); O.karakterTak(k, tk.kule, 0, -0.22, -0.04, 0.42, PI);      // kapaktan belinden yukarısı çıkar
         dusmanlar.forEach(kapatD); mermiler.forEach(m => { m.aktif = false; m.m.visible = false; });
