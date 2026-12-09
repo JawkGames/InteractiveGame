@@ -55,3 +55,4 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `kungfuSavur` | `assets/ses/oyunlar/kungfuSavur.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Kung Fu: uçan dev yıldız (`Katana Swing.wav`) |
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.
+| `ipucuBoing` | `assets/ses/oyunlar/ipucuBoing.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Saklambaç: saklananın "hapşu" ipucu (`move-spring`) |

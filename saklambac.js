@@ -12,6 +12,9 @@ export default function saklambac(O) {
   const kameralar = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
   const bulutlar = [];
   let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, cToggle = false;
+  // İpucu sistemi: arayana sıcak-soğuk ve arama süresinin 2/3 ve 1/3'ünde saklananın "hapşu"su (yön oku)
+  let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set();
+  const SICAKLIK = [[6, "🔥 Çok sıcak!"], [12, "♨️ Sıcak"], [22, "🌤 Ilık"], [Infinity, "❄️ Soğuk"]];
 
   const kutu = (l, renk, x, y, z, w, h, d, r = 0.06) => l.push(p(yKutu(w, h, d, Math.min(r, w * 0.4, h * 0.4, d * 0.4)), renk, x, y, z));
   const ekleEngel = (x, z, w, d, h, y0 = 0, ekstra = {}) => {
@@ -42,11 +45,22 @@ export default function saklambac(O) {
       ekleEngel(ox, girisZ - T / 2, onSolW, T, h);
       kutu(B.plastik, 0x5c4332, ox, 1.85, girisZ + 0.04, Math.min(1.25, onSolW - 0.35), 1.05, 0.12, 0.03);
       kutu(B.cam, 0x8be2ff, ox, 1.85, girisZ + 0.06, Math.min(1.06, onSolW - 0.5), 0.86, 0.08, 0.02);
+      // pencere kayıtları (artı şeklinde) + altında çiçek kutusu
+      const pw = Math.min(1.06, onSolW - 0.5);
+      kutu(B.plastik, 0xfff6e6, ox, 1.85, girisZ + 0.11, 0.06, 0.86, 0.04, 0.01); kutu(B.plastik, 0xfff6e6, ox, 1.85, girisZ + 0.11, pw, 0.06, 0.04, 0.01);
+      kutu(B.plastik, 0x8a5a2a, ox, 1.22, girisZ + 0.24, pw + 0.2, 0.22, 0.3, 0.04);
+      for (let i = 0; i < 5; i++) { const fx = ox - pw / 2 + 0.1 + i * (pw - 0.2) / 4; B.plastik.push(p(kure(12), [R.kirmizi, R.sari, R.pembe, R.mor, R.turuncu][(i + Math.round(x)) % 5], fx, 1.42, girisZ + 0.26, 0, 0, 0, 0.085)); B.plastik.push(p(kure(10), 0x4f9a3a, fx + 0.06, 1.36, girisZ + 0.3, 0, 0, 0, 0.07, 0.05, 0.07)); }
+      // yan pencere kayıtları
+      kutu(B.plastik, 0xfff6e6, x + s * (w / 2 + 0.1), 1.85, z, 0.04, 0.96, 0.06, 0.01); kutu(B.plastik, 0xfff6e6, x + s * (w / 2 + 0.1), 1.85, z, 0.04, 0.06, 1.32, 0.01);
     }
+    // süpürgelik (duvar dibi koyu şerit) + kapı önü taş basamak + paspas
+    kutu(B.plastik, 0x6e5a4a, x, 0.12, z - d / 2 - 0.02, w + 0.04, 0.24, 0.06, 0.02);
+    for (const s of [-1, 1]) kutu(B.plastik, 0x6e5a4a, x + s * (w / 2 + 0.02), 0.12, z, 0.06, 0.24, d + 0.04, 0.02);
+    kutu(B.plastik, 0xb9bfcc, x, 0.08, girisZ + 0.55, kapiEn + 0.6, 0.16, 0.7, 0.04); kutu(B.plastik, 0xc0392b, x, 0.17, girisZ + 0.5, kapiEn * 0.6, 0.02, 0.5, 0.01);
     // Kapı üstü lento + sundurma + sıcak kapı feneri
     kutu(B.plastik, duvarRenk, x, h - 0.38, girisZ - T / 2, kapiEn + 0.1, 0.76, T);
     kutu(B.boya, catiRenk, x, h - 0.65, girisZ + 0.45, kapiEn + 0.8, 0.16, 0.9, 0.04);
-    B.parlak.push(p(kure(8), 0xffe485, x + kapiEn / 2 + 0.28, 2.35, girisZ + 0.16, 0, 0, 0, 0.13));
+    B.parlak.push(p(kure(14), 0xffe485, x + kapiEn / 2 + 0.28, 2.35, girisZ + 0.16, 0, 0, 0, 0.13));
 
     // Menteşeli açılır ev kapısı (yaklaşınca otomatik açılır, içeri serbestçe girilir!)
     const kapiG = new THREE.Group();
@@ -54,7 +68,7 @@ export default function saklambac(O) {
     kutu(kp, 0x7c4f2b, kapiEn / 2, 1.32, 0, kapiEn - 0.06, 2.64, 0.12, 0.03);
     kutu(kp, 0x5c381c, kapiEn / 2, 0.65, 0.05, kapiEn * 0.72, 0.95, 0.06, 0.02);
     kutu(kp, 0x8be2ff, kapiEn / 2, 1.9, 0.04, kapiEn * 0.58, 0.72, 0.06, 0.02);
-    kp.push(p(kure(8), R.sari, kapiEn - 0.24, 1.25, 0.11, 0, 0, 0, 0.08));
+    kp.push(p(kure(14), R.sari, kapiEn - 0.24, 1.25, 0.11, 0, 0, 0, 0.08));
     const km = new THREE.Mesh(birlestir(kp), mPlastik); km.castShadow = true;
     kapiG.add(km); kapiG.position.set(x - kapiEn / 2, 0, girisZ - 0.08); grup.add(kapiG);
     kapilar.push({ kapi: kapiG, x, z: girisZ, y: 0, acikAci: -1.65 });
@@ -72,7 +86,7 @@ export default function saklambac(O) {
     kutu(B.boya, R.sari, x - w * 0.32, 0.6, z - d * 0.3 + 0.51, 0.24, 0.2, 0.06, 0.02);
     ekleEngel(x - w * 0.32, z - d * 0.3, 1.25, 1.0, 1.16);
     // Tavan lambası
-    B.parlak.push(p(kure(8), 0xfff3b8, x, h - 0.26, z, 0, 0, 0, 0.18));
+    B.parlak.push(p(kure(14), 0xfff3b8, x, h - 0.26, z, 0, 0, 0, 0.18));
 
     // ÇATI TERASI (üstüne çıkılabilen zemin + eğilerek saklanılacak parapet duvarlar, baca ve çatı sandıkları!)
     kutu(B.boya, catiRenk, x, h + 0.08, z, w + 0.42, 0.22, d + 0.42, 0.06);
@@ -85,6 +99,8 @@ export default function saklambac(O) {
     ekleEngel(x - w / 2, z, 0.26, d + 0.2, py + pH, py);
     kutu(B.plastik, duvarRenk, x, py + pH / 2, z + d / 2, w + 0.2, pH, 0.26);
     ekleEngel(x, z + d / 2, w + 0.2, 0.26, py + pH, py);
+    // parapet üst taşı (açık renk kapak şeridi)
+    kutu(B.plastik, 0xf3ead8, x, py + pH + 0.05, z - d / 2, w + 0.32, 0.1, 0.36, 0.03); kutu(B.plastik, 0xf3ead8, x - w / 2, py + pH + 0.05, z, 0.36, 0.1, d + 0.32, 0.03); kutu(B.plastik, 0xf3ead8, x, py + pH + 0.05, z + d / 2, w + 0.32, 0.1, 0.36, 0.03);
     // Çatı üstü baca + çatı sandığı + saksılı çalı (çatıdaki saklanma noktaları!)
     kutu(B.plastik, 0x8f4d3a, x - w * 0.28, py + 0.95, z - d * 0.25, 1.1, 1.9, 1.1, 0.05);
     kutu(B.plastik, 0x5c362c, x - w * 0.28, py + 1.92, z - d * 0.25, 1.28, 0.18, 1.28, 0.04);
@@ -109,12 +125,15 @@ export default function saklambac(O) {
       ekleEngel(x + s * (w / 2 - T / 2), z, T, d, h);
       for (let dz = -d / 2 + 0.35; dz < d / 2 - 0.2; dz += 0.62) kutu(B.boya, renk, x + s * (w / 2 + 0.04), h / 2, z + dz, 0.12, h * 0.92, 0.14, 0.03);
     }
+    // köşe dökümleri (8 köşe) + ön yüzde sarı-siyah uyarı şeridi
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const yy of [0.12, h - 0.12]) kutu(B.celik, 0, x + sx * (w / 2 - 0.08), yy, z + sz * (d / 2 - 0.08), 0.26, 0.24, 0.26, 0.03);
+    for (let i = 0; i < 6; i++) kutu(B.boya, i % 2 ? 0x222222 : R.sari, x - w * 0.42 + i * w * 0.168, 0.28, girisZ + 0.1, w * 0.16, 0.14, 0.04, 0.01);
     // Tavan + üstte saklanılacak 2 ahşap kasa ve varil
     kutu(B.boya, renk, x, h - 0.1, z, w + 0.08, 0.2, d + 0.08, 0.04);
     ekleEngel(x, z, w, d, h, h - 0.2, { ustZemin: true });
     kutu(B.plastik, 0xb87e42, x - w * 0.2, h + 0.65, z - d * 0.18, 1.4, 1.3, 1.3, 0.05);
     ekleEngel(x - w * 0.2, z - d * 0.18, 1.4, 1.3, h + 1.3, h);
-    B.boya.push(p(sil(14), R.sari, x + w * 0.24, h + 0.62, z - d * 0.2, 0, 0, 0, 0.5, 1.24, 0.5));
+    B.boya.push(p(sil(22), R.sari, x + w * 0.24, h + 0.62, z - d * 0.2, 0, 0, 0, 0.5, 1.24, 0.5));
     ekleEngel(x + w * 0.24, z - d * 0.2, 1.0, 1.0, h + 1.24, h);
     // Konteyner içi zemin + arka köşede saklanma sandığı
     kutu(B.plastik, 0x5c4a38, x, 0.06, z, w - 0.3, 0.12, d - 0.3, 0.02);
@@ -125,6 +144,8 @@ export default function saklambac(O) {
     const kp = [];
     kutu(kp, renk, w * 0.45, h / 2, 0, w * 0.9, h - 0.14, 0.14, 0.04);
     kutu(kp, 0xdce4f0, w * 0.8, h * 0.5, 0.1, 0.12, h * 0.72, 0.08, 0.02);
+    for (const xx of [0.25, 0.6]) { kutu(kp, 0xaab3bf, w * xx, h * 0.5, 0.12, 0.07, h * 0.86, 0.06, 0.02); kutu(kp, 0x3a3a44, w * xx, h * 0.5, 0.17, 0.16, 0.1, 0.06, 0.02); }      // kilit kolları + kollar
+    for (let yy = 0.45; yy < h - 0.2; yy += 0.42) kutu(kp, renk, w * 0.45, yy, 0.09, w * 0.86, 0.08, 0.04, 0.02);      // oluklu kapı yüzeyi
     const km = new THREE.Mesh(birlestir(kp), mBoya); km.castShadow = true;
     kapiG.add(km); kapiG.position.set(x - w * 0.45, 0, girisZ); grup.add(kapiG);
     kapilar.push({ kapi: kapiG, x, z: girisZ, y: 0, acikAci: -1.75 });
@@ -144,13 +165,13 @@ export default function saklambac(O) {
     kutu(B.boya, renk, x, h - 0.08, z, w + 0.16, 0.18, d + 0.16, 0.06);
     if (kulubeTipi) {
       kutu(B.boya, renk, x, h + 0.14, z, w * 0.86, 0.24, d * 0.86, 0.08);
-      B.parlak.push(p(kure(8), 0xfff2a8, x, h + 0.3, z, 0, 0, 0, 0.16));
+      B.parlak.push(p(kure(14), 0xfff2a8, x, h + 0.3, z, 0, 0, 0, 0.16));
     }
     e.kapi = new THREE.Group();
     const kap = [];
     kutu(kap, renk, w / 2, h / 2, 0, w, h - 0.06, 0.12, 0.04);
     kutu(kap, kulubeTipi ? 0x9de6ff : 0x5c3e26, w / 2, h * 0.56, 0.04, w * 0.62, h * 0.52, 0.06, 0.02);
-    kap.push(p(kure(8), R.sari, w * 0.86, h * 0.48, 0.12, 0, 0, 0, 0.09));
+    kap.push(p(kure(14), R.sari, w * 0.86, h * 0.48, 0.12, 0, 0, 0, 0.09));
     const km = new THREE.Mesh(birlestir(kap), mBoya); km.castShadow = true;
     e.kapi.add(km); e.kapi.position.set(x - w / 2, 0, girisZ); grup.add(e.kapi);
   }
@@ -166,10 +187,10 @@ export default function saklambac(O) {
     kutu(B.cam, 0x8be2ff, x, h + kabinH * 0.52, z - d * 0.47, w * 0.78, kabinH * 0.62, 0.1, 0.03);
     kutu(B.celik, 0, x, 0.55, z - d * 0.51, w + 0.1, 0.26, 0.22, 0.05);
     for (const s of [-1, 1]) {
-      B.parlak.push(p(kure(8), 0xfff5b8, x + s * w * 0.34, 0.95, z - d * 0.51, 0, 0, 0, 0.22));
+      B.parlak.push(p(kure(14), 0xfff5b8, x + s * w * 0.34, 0.95, z - d * 0.51, 0, 0, 0, 0.22));
       for (const t of [-1, 1]) {
-        B.plastik.push(p(sil(16), 0x24222c, x + s * (w / 2 + 0.02), 0.52, z + t * d * 0.32, 0, 0, PI / 2, 0.52, 0.34, 0.52));
-        B.celik.push(p(sil(12), 0, x + s * (w / 2 + 0.1), 0.52, z + t * d * 0.32, 0, 0, PI / 2, 0.28, 0.24, 0.28));
+        B.plastik.push(p(sil(24), 0x24222c, x + s * (w / 2 + 0.02), 0.52, z + t * d * 0.32, 0, 0, PI / 2, 0.52, 0.34, 0.52));
+        B.celik.push(p(sil(20), 0, x + s * (w / 2 + 0.1), 0.52, z + t * d * 0.32, 0, 0, PI / 2, 0.28, 0.24, 0.28));
       }
     }
     if (kamyon) {
@@ -191,7 +212,7 @@ export default function saklambac(O) {
   function kuleKur(B, x, z, h = 3.2) {
     const w = 4.4, d = 4.4;
     for (const sx of [-1.85, 1.85]) for (const sz of [-1.85, 1.85]) {
-      B.plastik.push(p(sil(10), 0x7c4e28, x + sx, (h + 2.4) / 2, z + sz, 0, 0, 0, 0.18, h + 2.4, 0.18));
+      B.plastik.push(p(sil(18), 0x7c4e28, x + sx, (h + 2.4) / 2, z + sz, 0, 0, 0, 0.18, h + 2.4, 0.18));
       ekleEngel(x + sx, z + sz, 0.45, 0.45, h);
     }
     // Platform döşemesi
@@ -261,8 +282,8 @@ export default function saklambac(O) {
     for (let x = -54; x <= 54; x += 9) {
       if (Math.abs(x) < 5) continue;
       const dz = x % 2 ? 15.5 : 28.5;
-      B.plastik.push(p(kure(10), 0x8b929e, x, arazi(x, dz) + 0.35, dz, 0, 0, 0, 0.9, 0.55, 0.75));
-      for (let k = -1; k <= 1; k++) B.plastik.push(p(sil(6), 0x4b8f42, x + k * 0.25, arazi(x, dz) + 0.85, dz + 0.5, 0, 0, k * 0.15, 0.05, 1.4, 0.05));
+      B.plastik.push(p(kure(18), 0x8b929e, x, arazi(x, dz) + 0.35, dz, 0, 0, 0, 0.9, 0.55, 0.75));
+      for (let k = -1; k <= 1; k++) B.plastik.push(p(sil(10), 0x4b8f42, x + k * 0.25, arazi(x, dz) + 0.85, dz + 0.5, 0, 0, k * 0.15, 0.05, 1.4, 0.05));
     }
     // Köprü altı gizli saklanma sandıkları
     for (const [sx, sz] of [[-2.1, 18.5], [2.1, 25.5]]) {
@@ -281,7 +302,7 @@ export default function saklambac(O) {
         kutu(B.plastik, 0x73695e, x, (1.2 + dip) / 2, z, 0.28, 1.25 - dip, 0.28, 0.04);
         if (z === 10 || z === 22 || z === 34) {
           kutu(B.celik, 0, x, 1.55, z, 0.14, 0.55, 0.14, 0.02);
-          B.parlak.push(p(kure(8), 0xffe485, x, 1.85, z, 0, 0, 0, 0.18));
+          B.parlak.push(p(kure(14), 0xffe485, x, 1.85, z, 0, 0, 0, 0.18));
         }
       }
     }
@@ -290,16 +311,16 @@ export default function saklambac(O) {
     B.plastik.push(
       p(sil(20), 0xc4cad6, 0, 0.42, -10, 0, 0, 0, 2.35, 0.84, 2.35),
       p(simit(2.25, 0.16, PI * 2, 22), 0xd8dde8, 0, 0.84, -10, PI / 2, 0, 0),
-      p(sil(16), 0xb0b8c8, 0, 1.35, -10, 0, 0, 0, 0.45, 1.9, 0.45),
-      p(sil(16), 0xd8dde8, 0, 2.15, -10, 0, 0, 0, 1.05, 0.22, 1.05)
+      p(sil(24), 0xb0b8c8, 0, 1.35, -10, 0, 0, 0, 0.45, 1.9, 0.45),
+      p(sil(24), 0xd8dde8, 0, 2.15, -10, 0, 0, 0, 1.05, 0.22, 1.05)
     );
     B.cam.push(p(sil(18), 0x52d4ff, 0, 0.72, -10, 0, 0, 0, 2.05, 0.12, 2.05));
     ekleEngel(0, -10, 4.4, 4.4, 0.9);
 
     // Sokak lambaları & park bankları (meydan ve yollar boyunca)
     for (const [lx, lz] of [[-6, -4], [6, -4], [-6, -16], [6, -16], [-18, -10], [18, -10], [-7, 42], [7, 42]]) {
-      B.celik.push(p(sil(8), 0, lx, 2.3, lz, 0, 0, 0, 0.09, 4.6, 0.09), p(sil(10), 0, lx, 0.22, lz, 0, 0, 0, 0.24, 0.44, 0.24));
-      B.parlak.push(p(kure(10), 0xfff0a8, lx, 4.72, lz, 0, 0, 0, 0.26));
+      B.celik.push(p(sil(14), 0, lx, 2.3, lz, 0, 0, 0, 0.09, 4.6, 0.09), p(sil(18), 0, lx, 0.22, lz, 0, 0, 0, 0.24, 0.44, 0.24));
+      B.parlak.push(p(kure(18), 0xfff0a8, lx, 4.72, lz, 0, 0, 0, 0.26));
     }
 
     // Siper/sandık yardımcısı
@@ -310,7 +331,7 @@ export default function saklambac(O) {
       const x = -52 + (i % 4) * 5.2, z = -38 + Math.floor(i / 4) * 7.2, h = 1.65 + (i % 3) * 0.6;
       siper(x, z, 3.4, 2.7, h, 0xb8844c);
       for (const dx of [-1.15, 1.15]) kutu(B.plastik, 0x6b4828, x + dx, h / 2, z, 0.16, h + 0.06, 2.76, 0.03);
-      if (i % 2 === 0) B.boya.push(p(sil(14), [R.kirmizi, R.mavi, R.sari][i % 3], x + 2.2, 0.58, z, 0, 0, 0, 0.45, 1.16, 0.45));
+      if (i % 2 === 0) B.boya.push(p(sil(22), [R.kirmizi, R.mavi, R.sari][i % 3], x + 2.2, 0.58, z, 0, 0, 0, 0.45, 1.16, 0.45));
     }
 
     // Doğu Renkli Pazar Meydanı: çizgili tenteli tezgâhlar, meyve-sebze kasaları (arkasına eğilerek saklan!)
@@ -319,7 +340,7 @@ export default function saklambac(O) {
       siper(x, z, 5.0, 2.0, 1.25, 0xa87648);
       for (const dx of [-2.35, 2.35]) kutu(B.plastik, 0x5c422c, x + dx, 2.15, z, 0.15, 2.4, 0.15, 0.02);
       for (let j = 0; j < 7; j++) kutu(B.boya, j % 2 ? 0xfff2d2 : [R.kirmizi, R.turkuaz, R.mavi][i % 3], x + (j - 3) * 0.78, 3.35, z, 0.79, 0.18, 3.6, 0.04);
-      for (let j = 0; j < 6; j++) B.boya.push(p(kure(10), [R.kirmizi, R.turuncu, R.yesil, R.sari][(i + j) % 4], x - 1.7 + j * 0.68, 1.48, z, 0, 0, 0, 0.3));
+      for (let j = 0; j < 6; j++) B.boya.push(p(kure(18), [R.kirmizi, R.turuncu, R.yesil, R.sari][(i + j) % 4], x - 1.7 + j * 0.68, 1.48, z, 0, 0, 0, 0.3));
     }
 
     // Ormanlık alan: katmanlı gür ağaçlar + çamlar + EĞİLEREK SAKLANILABİLEN YOĞUN ÇALI ÖBEKLERİ + çiçekler!
@@ -330,21 +351,21 @@ export default function saklambac(O) {
       if (camMi) {
         siper(x, z, 0.75, 0.75, 2.4, 0x6e4a2e);
         B.plastik.push(
-          p(koni(10), 0x2f7d42, x, 3.1, z, 0, a, 0, 2.3, 2.6, 2.3),
-          p(koni(10), 0x3b9650, x, 4.7, z, 0, a + 0.5, 0, 1.85, 2.3, 1.85),
-          p(koni(10), 0x4db062, x, 6.1, z, 0, a + 1.0, 0, 1.25, 1.9, 1.25)
+          p(koni(18), 0x2f7d42, x, 3.1, z, 0, a, 0, 2.3, 2.6, 2.3),
+          p(koni(18), 0x3b9650, x, 4.7, z, 0, a + 0.5, 0, 1.85, 2.3, 1.85),
+          p(koni(18), 0x4db062, x, 6.1, z, 0, a + 1.0, 0, 1.25, 1.9, 1.25)
         );
       } else {
         siper(x, z, 0.85, 0.85, 3.0, 0x6e4a2e);
-        for (let j = 0; j < 6; j++) B.plastik.push(p(kure(12), [0x458f42, 0x5aa84d, 0x73bf5a][j % 3], x + Math.sin(j * 1.9) * 1.2, 3.6 + (j % 3) * 0.55, z + Math.cos(j * 1.9) * 1.2, 0, a, 0, 1.65, 1.4, 1.65));
+        for (let j = 0; j < 6; j++) B.plastik.push(p(kure(20), [0x458f42, 0x5aa84d, 0x73bf5a][j % 3], x + Math.sin(j * 1.9) * 1.2, 3.6 + (j % 3) * 0.55, z + Math.cos(j * 1.9) * 1.2, 0, a, 0, 1.65, 1.4, 1.65));
       }
     }
     // Eğilip içine/arkasına saklanabileceğin 28 adet büyük çalı öbeği (çarpışmasız — içine girip eğilebilirsin!)
     for (let i = 0; i < 28; i++) {
       const a = i * 2.15 + 0.4, r = 11 + (i % 6) * 8.2, bx = Math.sin(a) * r, bz = Math.cos(a) * r;
       if (Math.abs(bz - 22) < 12 || Math.abs(bx) < 4.5) continue;
-      for (let k = 0; k < 4; k++) B.plastik.push(p(kure(10), k % 2 ? 0x4ca346 : 0x3b8a39, bx + Math.sin(k * 1.6) * 0.65, 0.62 + (k % 2) * 0.25, bz + Math.cos(k * 1.6) * 0.65, 0, 0, 0, 0.92, 0.78, 0.92));
-      B.boya.push(p(kure(6), [R.pembe, R.sari, R.beyaz][i % 3], bx, 1.22, bz, 0, 0, 0, 0.14));
+      for (let k = 0; k < 4; k++) B.plastik.push(p(kure(18), k % 2 ? 0x4ca346 : 0x3b8a39, bx + Math.sin(k * 1.6) * 0.65, 0.62 + (k % 2) * 0.25, bz + Math.cos(k * 1.6) * 0.65, 0, 0, 0, 0.92, 0.78, 0.92));
+      B.boya.push(p(kure(12), [R.pembe, R.sari, R.beyaz][i % 3], bx, 1.22, bz, 0, 0, 0, 0.14));
     }
 
     // Güney piknik alanı: piknik masaları + kamp çadırları
@@ -365,15 +386,15 @@ export default function saklambac(O) {
       kutu(B.plastik, 0xb2b8c7, s * 66, 2.3, 0, 1.05, 0.25, 134, 0.05);
     }
     for (const sx of [-66, 66]) for (const sz of [-66, 66]) {
-      B.plastik.push(p(sil(16), 0x9aa0b0, sx, 3.4, sz, 0, 0, 0, 2.4, 6.8, 2.4));
-      B.boya.push(p(koni(16), R.kirmizi, sx, 8.2, sz, 0, 0, 0, 3.0, 3.2, 3.0));
+      B.plastik.push(p(sil(24), 0x9aa0b0, sx, 3.4, sz, 0, 0, 0, 2.4, 6.8, 2.4));
+      B.boya.push(p(koni(24), R.kirmizi, sx, 8.2, sz, 0, 0, 0, 3.0, 3.2, 3.0));
     }
     // Dönen uzak yel değirmeni
     const dx = -76, dz = -44;
-    B.plastik.push(p(sil(14), 0xfff0d2, dx, 5.5, dz, 0, 0, 0, 2.4, 11, 2.4));
-    B.boya.push(p(koni(14), R.kirmizi, dx, 12.6, dz, 0, 0, 0, 2.8, 3.4, 2.8));
+    B.plastik.push(p(sil(22), 0xfff0d2, dx, 5.5, dz, 0, 0, 0, 2.4, 11, 2.4));
+    B.boya.push(p(koni(22), R.kirmizi, dx, 12.6, dz, 0, 0, 0, 2.8, 3.4, 2.8));
     degirmen = new THREE.Mesh(birlestir([
-      p(kure(10), 0x855226, 0, 0, 0, 0, 0, 0, 0.6),
+      p(kure(18), 0x855226, 0, 0, 0, 0, 0, 0, 0.6),
       ...[0, 1, 2, 3].map(i => p(yKutu(0.95, 5.8, 0.16, 0.04), R.beyaz, Math.sin(i * PI / 2) * 2.9, Math.cos(i * PI / 2) * 2.9, 0, 0, 0, -i * PI / 2))
     ]), mPlastik);
     degirmen.position.set(dx + 2.5, 9.6, dz + 0.5); degirmen.rotation.y = PI / 2; grup.add(degirmen);
@@ -385,7 +406,7 @@ export default function saklambac(O) {
     }
     for (let i = 0; i < 10; i++) {
       const bp = [];
-      for (let k = 0; k < 4; k++) bp.push(p(kure(10), 0xffffff, k * 2.6 - 3.9, Math.sin(k * 2) * 0.7, 0, 0, 0, 0, 2.6 + (k % 2) * 0.9, 1.6 + (k % 2) * 0.5, 2.0));
+      for (let k = 0; k < 4; k++) bp.push(p(kure(18), 0xffffff, k * 2.6 - 3.9, Math.sin(k * 2) * 0.7, 0, 0, 0, 0, 2.6 + (k % 2) * 0.9, 1.6 + (k % 2) * 0.5, 2.0));
       const bm = new THREE.Mesh(birlestir(bp), mPlastik);
       bm.position.set(-90 + i * 20, 28 + (i % 3) * 5, -60 + (i % 4) * 38);
       grup.add(bm); bulutlar.push({ m: bm, hiz: 0.75 + (i % 3) * 0.28 });
@@ -400,7 +421,8 @@ export default function saklambac(O) {
   }
 
   function turBaslat() {
-    evre = "saklan"; sure = SAKLANMA; cToggle = false;
+    evre = "saklan"; sure = SAKLANMA; cToggle = false; ipucuSira = 0; ipucuT = 0; if (ipucuOku) ipucuOku.visible = false;
+    O.cal("dudukKisa", 0.7);
     oyuncular.forEach((s, i) => Object.assign(s, {
       x: i === saklanan ? 0 : -4, y: 0, z: i === saklanan ? 3 : -4,
       yon: 0, yuruyor: 0, adim: 0, egim: 0, egik: false, dikY: null, once: null, tirman: false, iceri: null, merdiven: null
@@ -412,7 +434,8 @@ export default function saklambac(O) {
   function bitir(kazanan) {
     skor[kazanan]++;
     oyuncular.forEach(s => { s.yuruyor = 0; });
-    evre = "sonuc"; sure = 3;
+    evre = "sonuc"; sure = 3; if (ipucuOku) ipucuOku.visible = false;
+    O.cal(kazanan === saklanan ? "kazan" : "yakalandi", 0.9); O.parAt(oyuncular[saklanan].x, oyuncular[saklanan].y + 1.5 + grup.position.y, oyuncular[saklanan].z, 24, 0xffd23f, 6, 0.12);
     O.durumYaz(adlar[kazanan] + (kazanan === saklanan ? " saklanmayı başardı!" : " buldu!"));
   }
 
@@ -447,7 +470,7 @@ export default function saklambac(O) {
 
     // Merdiven tırmanma (ev çatısı, konteyner üstü, gözetleme kulesi, kamyon kasası)
     const merd = merdivenler.find(m => Math.hypot(s.x - m.x, s.z - m.z) < 1.45 && s.y < m.h - 0.3);
-    if (merd && gaz > 0.15 && (t.Enter || t.e || s.tirman)) s.merdiven = merd;
+    if (merd && gaz > 0.15 && (t.Enter || t.e || s.tirman) && !s.merdiven) { s.merdiven = merd; O.cal("adim", 0.6, 1.2); }
     if (s.merdiven) {
       const m = s.merdiven;
       s.x = m.x; s.z = m.z; s.y = Math.min(m.h, s.y + dt * 3.0);
@@ -516,13 +539,13 @@ export default function saklambac(O) {
     if (evre !== "sonuc") {
       const saniye = Math.ceil(sure);
       const egikYazi = oyuncular[etkin].egik ? " · Eğik" : "";
-      O.durumYaz(adlar[etkin] + (evre === "saklan" ? " · Saklan " : " · Ara ") + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + " · " + adlar[1 - etkin] + " ekrana bakmasın");
+      if (ipucuT <= 0) O.durumYaz(adlar[etkin] + (evre === "saklan" ? " · Saklan " : " · Ara ") + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + " · " + adlar[1 - etkin] + " ekrana bakmasın");
     }
   }
 
   return {
     id: "saklambac", ad: "Saklambaç", ikiKisi: true, elSerbest: true, ayakGerek: true,
-    ipucu: "Yerinde yürü, yana eğilerek dön, çömelerek saklan! Merdivene yürürken elini kaldır. Klavye: ↑/↓ yürü, ←/→ dön, Shift/C eğil, Enter tırman.",
+    ipucu: "Yerinde yürü, yana eğilerek dön, çömelerek saklan! Merdivene yürürken elini kaldır. Arayan sıcak-soğuk ipucuyla arar, saklanan arada hapşırır! Klavye: ↑/↓ yürü, ←/→ dön, Shift/C eğil, Enter tırman.",
     kur() {
       grup = new THREE.Group(); grup.visible = false; O.sahne.add(grup);
       grup.position.y = 5;
@@ -560,6 +583,10 @@ export default function saklambac(O) {
       dolapKur(B, -24, -13, R.kirmizi, true);
       dolapKur(B, 22, -11, 0x698761, false);
 
+      // hapşu yön oku: arayanın başının üstünde, saklananın yönünü gösterir
+      ipucuOku = new THREE.Group(); const okG = new THREE.Group(); ipucuOku.add(okG);
+      okG.add(new THREE.Mesh(birlestir([p(koni(18), 0xff8a2a, 0, 0, 0.55, PI / 2, 0, 0, 0.32, 0.5, 0.12), p(yKutu(0.22, 0.12, 0.6, 0.04), 0xff8a2a, 0, 0, 0.05), p(kure(12), R.beyaz, 0, 0.2, -0.3, 0, 0, 0, 0.22)]), mParlak));
+      ipucuOku.visible = false; grup.add(ipucuOku);
       const ekleGrup = (liste, mat, golge = true) => {
         if (!liste.length) return;
         const m = new THREE.Mesh(birlestir(liste), mat);
@@ -581,12 +608,13 @@ export default function saklambac(O) {
     bekle(dt) { sahne(dt || 0); },
     tus(k) { if (k === "c" || k === "C") cToggle = !cToggle; },
     guncelle(dt) {
-      sure -= dt;
+      const once = sure; sure -= dt;
+      if (evre !== "sonuc" && Math.ceil(sure) !== Math.ceil(once) && sure > 0 && sure <= 5) O.cal("geriSayim", 0.6);      // son 5 saniye tik tak
       if (evre === "saklan") {
         hareket(oyuncular[saklanan], saklanan, dt);
         if (sure <= 0) {
           // Süre bitti: saklanan oyuncunun egik durumu AYNEN korunur! Arayan ayakta başlar.
-          evre = "ara"; sure = ARAMA;
+          evre = "ara"; sure = ARAMA; sicaklik = ""; O.cal("dudukUzun", 0.8);
           oyuncular[saklanan].yuruyor = 0;
           oyuncular[1 - saklanan].egik = false;
           cToggle = false;
@@ -600,6 +628,19 @@ export default function saklambac(O) {
           bitir(arayan);
         }
         if (evre === "ara" && sure <= 0) bitir(saklanan);
+        // Sıcak-soğuk: arayan saklanana yaklaştıkça ısınır; saklanan eğikse (çömelmişse) bir derece daha soğuk görünür
+        if (evre === "ara") {
+          const kat = SICAKLIK.findIndex(([m]) => mesafe < m), yazi = SICAKLIK[Math.min(SICAKLIK.length - 1, kat + (b.egik || b.iceri ? 1 : 0))][1];
+          if (yazi !== sicaklik && sicaklik) O.cal("tikla", 0.4, kat < 2 ? 1.4 : 0.8); sicaklik = yazi;
+          // Hapşu ipucu: arama süresinin 2/3'ü ve 1/3'ü kalınca saklanan hapşırır, arayanın başında yön oku belirir
+          const esik = [ARAMA * 2 / 3, ARAMA / 3][ipucuSira];
+          if (esik !== undefined && sure <= esik) { ipucuSira++; ipucuT = 4; O.cal("ipucuBoing", 0.9); O.durumYaz("🤧 " + adlar[saklanan] + " hapşırdı! Oka bak", true); }
+          if (ipucuT > 0) {
+            ipucuT -= dt; ipucuOku.visible = ipucuT > 0;
+            ipucuOku.position.set(a.x, a.y + 2.55, a.z); ipucuOku.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z), 0);
+            ipucuOku.children[0].position.y = Math.sin(O.zaman() * 8) * 0.08;
+          }
+        }
       } else if (sure <= 0) {
         saklanan = 1 - saklanan; turBaslat();
       }
@@ -611,6 +652,7 @@ export default function saklambac(O) {
       }
       for (const kp of kapilar) {
         const acik = Math.hypot(etkin.x - kp.x, etkin.z - kp.z) < 3.1 && Math.abs(etkin.y - kp.y) < 1.2;
+        if (acik && !sonKapi.has(kp)) { sonKapi.add(kp); O.cal("tikla", 0.5, 0.7); } else if (!acik) sonKapi.delete(kp);
         kp.kapi.rotation.y += ((acik ? kp.acikAci : 0) - kp.kapi.rotation.y) * Math.min(1, dt * 8);
       }
       sahne(dt); return 0;
