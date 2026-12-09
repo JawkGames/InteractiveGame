@@ -344,7 +344,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.55";
+const SURUM = "5.56";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2023,8 +2023,8 @@ function durusYaz(K, D) {
   K.kalca.position.y = KALCA_Y + D.kalcaY;
   K.govde.rotation.set(D.govdeX, D.govdeY, 0); K.bas.rotation.set(D.basX, D.basY, D.basZ);
   K.solKalca.rotation.x = D.lUst; K.solDiz.rotation.x = D.lAlt; K.sagKalca.rotation.x = D.rUst; K.sagDiz.rotation.x = D.rAlt;
-  K.solOmuz.rotation.set(D.lKolX, 0, D.lKolZ); K.solDirsek.rotation.set(D.lDirX, 0, D.lDirZ);
-  K.sagOmuz.rotation.set(D.rKolX, 0, D.rKolZ); K.sagDirsek.rotation.set(D.rDirX, 0, D.rDirZ);
+  K.solOmuz.rotation.set(D.lKolX, D.lKolY || 0, D.lKolZ); K.solDirsek.rotation.set(D.lDirX, 0, D.lDirZ);
+  K.sagOmuz.rotation.set(D.rKolX, D.rKolY || 0, D.rKolZ); K.sagDirsek.rotation.set(D.rDirX, 0, D.rDirZ);
 }
 
 // Çarpınca başın üstünde dönen yıldızlar, düşük kalitede kullanılan basit gölge

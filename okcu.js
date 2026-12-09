@@ -224,9 +224,10 @@ export default function okcuKur(O, Y) {
       kolYumusat(kL, hL, s); kolYumusat(kR, hR, s);
       O.durusSifir(O.D); kolYaz(O.D, kL, kR, true); O.D.govdeX = 0.05; O.D.lUst = 0.06; O.D.rUst = 0.06;
       // kirişi çeken kol gövdenin önünde kalsın: omuzdan öne (kameraya) aç, dirseği de öne kıvır
-      const cekSol = A.yayKol === 0, on = 0.55 + A.guc * 0.45;      // bize dönük: ekranın solundaki kol oyuncağın sağ kolu
-      if (cekSol) { O.D.lKolX += on; O.D.lDirX = (O.D.lDirX || 0) + 0.5; } else { O.D.rKolX += on; O.D.rDirX = (O.D.rDirX || 0) + 0.5; }
+      const cekSol = A.yayKol === 0, on = 0.3;      // bize dönük: ekranın solundaki kol oyuncağın sağ kolu
       O.durusUygula(k, O.D);
+      // çeken kol gövdenin önünden geçsin: omuzu kameraya doğru (oyuncağın önü: yerel -z) öne alır
+      for (const [ad, on_] of [["solOmuz", cekSol], ["sagOmuz", !cekSol]]) { const om = k[ad]; if (om.userData.z0 === undefined) om.userData.z0 = om.position.z; om.position.z = yaklas(om.position.z, om.userData.z0 - (on_ ? on : 0), us(dt, 10)); }
       const yk = k[A.yayKol === 0 ? "sagDirsek" : "solDirsek"]; if (yay.parent !== yk) yk.add(yay);
       k.kok.updateMatrixWorld(true);
       // kiriş: yay uçlarından çeken ele (çekmiyorsa düz)
@@ -302,7 +303,7 @@ export default function okcuKur(O, Y) {
         can = Z().kolay ? 7 : 5; skor = 0; yok = 0; sure = 0; sayac = 1.5; ilk = 0; bitti = false;
         skorYaz(); O.fov(52); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); yay.removeFromParent(); takili.visible = false; },
+      kapat() { grup.visible = false; O.zeminHarita(null); yay.removeFromParent(); takili.visible = false; const k = O.karakter(); for (const ad of ["solOmuz", "sagOmuz"]) if (k[ad].userData.z0 !== undefined) k[ad].position.z = k[ad].userData.z0; },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
