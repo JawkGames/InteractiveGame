@@ -106,7 +106,7 @@ export default function okcuKur(O, Y) {
       skor += TR_.puan; yok++; skorYaz();
       if (e.tur === "zeplin") { FX.patla(e.x, e.y, e.z, 1.1, [0x5b4a8a, R.sari, 0x8a5a2a], false); }
       else {
-        O.cal("balonPatla", 0.9, 0.9 + Math.random() * 0.2);
+        O.cal("balonPatlaTek", 0.9, 0.9 + Math.random() * 0.2);
         FX.parcaAt(e.x, e.y + TR_.cy, e.z, 14, 4.5, e.tur === "altin" ? [0xffcf3a, 0xfff2a8, R.beyaz] : e.tur === "balon" ? [R.kirmizi, R.sari, 0xffffff] : [R.kirmizi, 0x2b2833], 0.1, true);
         O.parAt(e.x, e.y + TR_.cy, e.z, 12, e.tur === "altin" ? 0xffd23f : 0xffffff, 5, 0.1);
       }

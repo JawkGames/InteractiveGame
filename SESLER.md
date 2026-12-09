@@ -42,7 +42,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `teneke` | `assets/ses/oyunlar/teneke.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy: vurulan teneke kutu (`mechanical-latch-light`) |
 | `duelloZil` | `assets/ses/oyunlar/duelloZil.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy düellosunda "ÇEK!" zili (`props-shop-bell`) |
 | `yayGer` | `assets/ses/oyunlar/yayGer.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: kiriş gerilmesi (`English Longbow Draw.wav`) |
-| `okAt` | `assets/ses/oyunlar/okAt.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: ok bırakma (`English Longbow Shoot.wav`) |
+| `okAt` | `assets/ses/oyunlar/okAt.mp3` | Kullanıcının verdiği dosya (`djartmusic-arrow-swish_03-306040.mp3`) | Kullanıcı sağladı | Okçu: ok fırlama "swish" |
+| `balonPatlaTek` | `assets/ses/oyunlar/balonPatla1.mp3` | (balonPatla ile aynı) | CC0 1.0 | Okçu: sadece gerçek balon patlaması |
 | `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
 | `savur` | `assets/ses/oyunlar/savur.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kung Fu: yıldızdan kaçış "vınn" (`swish-hard`) |
 | `tekme` | `assets/ses/oyunlar/tekme.mp3` | https://opengameart.org/content/37-hitspunches | CC0 1.0 | Kung Fu tekme / düşen balon sepeti (`hit03.mp3.flac`) |
