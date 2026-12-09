@@ -37,7 +37,6 @@ jobs:
         run: |
           mkdir -p model
           curl -fL --retry 3 -o model/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
-          curl -fL --retry 3 -o model/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
           ls -la model
 
       - name: Android projesini oluştur

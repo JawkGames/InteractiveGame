@@ -14,8 +14,8 @@ export default function okcuKur(O, Y) {
   // ---------------------------------- DÜŞMAN TÜRLERİ (tek tablo) ----------------------------------
   //  can: kaç okta düşer, hiz: birim/sn, r: vuruş yarıçapı, y: uçuş yüksekliği aralığı, oran: gelme olasılığı
   const TUR = {
-    balon: { can: 1, hiz: 1.35, r: 0.78, cy: 0.55, y: [4.2, 8.2], puan: 20, oran: 0.46 },
-    zeplin: { can: 2, hiz: 0.95, r: 1.05, cy: 0, y: [7.2, 9.2], puan: 45, oran: 0.2 },
+    balon: { can: 2, hiz: 1.35, r: 0.78, cy: 0.55, y: [4.2, 8.2], puan: 20, oran: 0.46 },
+    zeplin: { can: 3, hiz: 0.95, r: 1.05, cy: 0, y: [7.2, 9.2], puan: 45, oran: 0.2 },
     planor: { can: 1, hiz: 2.5, r: 0.62, cy: 0.05, y: [3.2, 7.5], puan: 30, oran: 0.24 },
     altin: { can: 1, hiz: 1.6, r: 0.62, cy: 0.5, y: [0, 0], puan: 60, oran: 0.1, dost: true }
   };
@@ -325,14 +325,14 @@ export default function okcuKur(O, Y) {
       return e;
     }
     function dusmanGonder() {
-      const zor = Math.min(1, sure * Z().rampa / 220), aktifSay = dusmanlar.filter(d => d.aktif && d.durum === "gel").length;
-      if (aktifSay >= 3 + Math.round(zor * 3)) return;
+      const zor = Math.min(1, sure * Z().rampa / 320), aktifSay = dusmanlar.filter(d => d.aktif && d.durum === "gel").length;
+      if (aktifSay >= 2 + Math.round(zor * 3)) return;      // başta en fazla 2 düşman, zamanla 5
       let tur = ilk < ILK_SIRA.length ? ILK_SIRA[ilk++] : null;
       if (!tur) { let r = Math.random(); for (const t in TUR) { r -= TUR[t].oran; if (r <= 0) { tur = t; break; } } tur = tur || "balon"; }
       const TR_ = TUR[tur], e = dusmanAl(tur), yon = Math.random() < 0.5 ? -1 : 1;
       const x = tur === "altin" ? yon * (4 + Math.random() * 9) : yon * (17 + Math.random() * 2), y = tur === "altin" ? -1 : TR_.y[0] + Math.random() * (TR_.y[1] - TR_.y[0]);
       Object.assign(e, { yanT: 0, donT: 0, aktif: true, durum: "gel", can: TR_.can, yon: -yon, x, y, y0: y, z: (Math.random() - 0.5) * 0.6, vx: 0, vy: 0, t: Math.random() * 6, rz: 0, hasar: 0, dumanT: 0,
-        hiz: TR_.hiz * Z().hiz * (1 + 0.5 * zor) * (0.85 + Math.random() * 0.3) });
+        hiz: TR_.hiz * Z().hiz * (0.8 + 0.5 * zor) * (0.85 + Math.random() * 0.3) });
       e.m.visible = true; e.ust.visible = true; e.ust.scale.set(1, 1, 1); e.ust.rotation.set(0, 0, 0);
       if (e.alt) { e.alt.visible = true; e.alt.rotation.set(0, 0, 0); }
       if (e.pervane) e.pervane.visible = true;
@@ -391,8 +391,8 @@ export default function okcuKur(O, Y) {
     function vuruldu(e, ok) {
       const TR_ = TUR[e.tur]; e.can--; e.yanT = 0; if (e.buz) e.buz.visible = false;
       if (e.can > 0) {      // zeplin: ilk okta sallanır, duman ve küçük kırıklar çıkarır
-        e.hasar++; e.rz = 0.35 * e.yon; O.cal("okZeplin", 0.9);
-        kirikSac(ok.x, ok.y, e.z, "zeplin", 6, 3.0);
+        e.hasar++; e.rz = 0.35 * e.yon; O.cal(e.tur === "zeplin" ? "okZeplin" : "okSapla", 0.9);      // canı kalan düşman sallanır, küçük kırık saçar
+        kirikSac(ok.x, ok.y, e.z, e.tur, 6, 3.0);
         O.parAt(ok.x, ok.y, 0.3, 10, 0xffe066, 4.5, 0.1);
         O.durumYaz("🎯 " + T("Bir ok daha!")); return;
       }
@@ -792,7 +792,7 @@ export default function okcuKur(O, Y) {
           A.fareT = O.isaretci.basili || O.tus[" "] ? Math.min(1, A.fareT + dt * 1.1) : 0;
           cekisIsle(A.fareT, dt);
         }
-        if (!bitti) { sayac -= dt * (var_("zaman") ? 0.45 : 1) * (var_("yavas") ? 0.6 : 1); if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 220); sayac = (3.0 - 1.4 * zor) / Z().yogun; } }
+        if (!bitti) { sayac -= dt * (var_("zaman") ? 0.45 : 1) * (var_("yavas") ? 0.6 : 1); if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 320); sayac = (5.0 - 2.4 * zor) / Z().yogun; } }      // başta seyrek (5 sn), zamanla 2,6 sn
         const zk = var_("zaman") ? 0.45 : 1, dk = zk * (var_("yavas") ? 0.5 : 1);      // zaman yavaşlatma her şeyi, düşman yavaşlatma sadece düşmanı yavaşlatır
         for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt * dk);
         for (const o of oklar) if (o.aktif) okGuncelle(o, dt * zk);
