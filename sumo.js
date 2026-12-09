@@ -1,0 +1,204 @@
+// Interactive Game — SUMO DOZER (1 kişi: robot dozerlere karşı • 2 kişi: düello)
+// Yuvarlak sahnede oyuncak dozerler birbirini sahneden itmeye çalışır. Yerinde yürü: dozer gider. Yumruklar direksiyondur.
+// Kollarını yukarı kaldır: hamle atarsın (kısa süre çok hızlı ve çok güçlü, sonra biraz beklersin). Küreğini rakibe çevir, yandan ya da arkadan itene dikkat!
+// 1 kişi: robotları sahneden düşür, tur tur ilerle (3 canın var). 2 kişi: 3 turluk düello, önce 2 tur kazanan galip.
+import ortakKur from "./yeniOrtak.js";
+export default function sumoKur(O) {
+  const K = ortakKur(O);
+  const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const T = s => O.t(s);
+  const SAHNE_R = 13, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
+  const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
+
+  function dozerYap(renk, bot) {
+    const g = new THREE.Group(), l = [], cam = [], par = [];
+    for (const sx of [-1, 1]) {      // paletler
+      kutu(l, R.siyah, sx * 1.15, 0.45, 0, 0.7, 0.9, 3.0); silL(l, R.gri, sx * 1.15, 0.45, 1.5, 0.45, 0.72, 0, PI / 2, 14); silL(l, R.gri, sx * 1.15, 0.45, -1.5, 0.45, 0.72, 0, PI / 2, 14);
+      for (let i = 0; i < 6; i++) kutu(l, R.gri, sx * 1.15, 0.92, -1.2 + i * 0.5, 0.74, 0.05, 0.22);
+    }
+    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); kutu(l, renk, 0, 1.55, 0.7, 1.7, 0.6, 1.1); kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
+    kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.siyah, sx * 0.72, 2.0, -0.9 + (sz > 0 ? 0 : -0.1) - 0.1 + sz * 0.5 + 0.5, 0.07, 1.0, 0.07);      // kabin direkleri
+    kutu(l, bot ? R.siyah : R.beyaz, 0, 2.55, -0.85, 1.7, 0.08, 1.4); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);
+    for (const sx of [-1, 1]) { kutu(l, renk, sx * 0.86, 1.0, 1.55, 0.14, 0.14, 1.5); kutu(l, R.gri, sx * 0.86, 1.0, 1.7, 0.08, 0.08, 1.2); }
+    // kürek: ön tarafta geniş, hafif eğik
+    kutu(l, R.gri, 0, 0.95, 2.45, 3.3, 1.3, 0.22, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
+    for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.62, 0.95, 2.1, 0.18, 1.1, 0.8); kutu(l, R.siyah, sx * 1.55, 0.85, 2.35, 0.1, 0.12, 0.4); }
+    kutu(l, bot ? R.kirmizi : R.turuncu, 0, 1.25, 2.58, 0.9, 0.4, 0.05);
+    for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
+    kutu(cam, 0xbfe8ff, 0, 2.05, 0.2, 1.4, 0.04, 0.04);
+    if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
+    g.add(ag(l), ag(par, false, O.mParlak)); return g;
+  }
+  function sahneYap(g) {
+    g.add(zeminYap(260, (c, w, h) => {      // oyuncak odası halısı: büyük kareler
+      const n = 16, k = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { c.fillStyle = (x + y) % 2 ? "#7ec8e3" : "#a9dff0"; c.fillRect(x * k, y * k, k, k); }
+      for (let i = 0; i < 5000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.1)" : "rgba(0,60,90,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    }, 8, 512));
+    const l = [], ust = [], dis = [];
+    silL(l, R.krem, 0, YUK / 2 - 0.2, 0, SAHNE_R + 0.9, YUK + 0.4, 0, 0, 40); silL(l, R.kirmizi, 0, YUK - 0.35, 0, SAHNE_R + 1.05, 0.5, 0, 0, 40);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; kutu(l, i % 2 ? R.beyaz : R.kirmizi, Math.sin(a) * (SAHNE_R + 1.07), YUK - 0.35, Math.cos(a) * (SAHNE_R + 1.07), 1.6, 0.52, 0.4, a); }
+    g.add(ag(l));
+    const top = O.dokuYap(512, 512, (c, w, h) => {
+      const cx = w / 2, cy = h / 2; c.fillStyle = "#f2e2b6"; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? "#e9d19a" : "#f6e8c3"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, w * 0.5, i / 16 * PI * 2, (i + 1) / 16 * PI * 2); c.fill(); }
+      c.strokeStyle = "#d4503c"; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, w * 0.47, 0, 7); c.stroke(); c.strokeStyle = "#c9a85c"; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, w * 0.2, 0, 7); c.stroke();
+      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(120,90,40,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      c.fillStyle = "#3a3340"; c.fillRect(cx - 40, cy - 3, 80, 6);
+    });
+    const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; g.add(ust_);
+    // çevre: oyuncak bloklar, balonlar, bayraklar
+    const harf = [R.kirmizi, R.mavi, R.sari, R.yesil, R.mor, R.turuncu];
+    for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2 + 0.1, r = 27 + (i % 3) * 5, s = 2.4 + (i % 4) * 0.9; kutu(dis, harf[i % 6], Math.sin(a) * r, s / 2, Math.cos(a) * r, s, s, s, a + 0.3); kutu(dis, R.beyaz, Math.sin(a) * r, s + 0.02, Math.cos(a) * r, s * 0.6, 0.04, s * 0.6, a + 0.3); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2 + 0.25, r = 20 + (i % 2) * 3; silL(dis, R.beyaz, Math.sin(a) * r, 4, Math.cos(a) * r, 0.03, 8, 0, 0, 4); kureL(dis, harf[i % 6], Math.sin(a) * r, 8.9, Math.cos(a) * r, 1.0, 1.25, 1.0, 12); }
+    g.add(ag(dis, false));
+    const bay = []; for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2, r = SAHNE_R + 5.5; kutu(bay, harf[i % 6], Math.sin(a) * r, 5.4 - Math.sin(i * 1.7) * 0.2, Math.cos(a) * r, 1.2, 0.8, 0.05, a + PI / 2); } silL(bay, R.gri, 0, 1, 0, 0.0, 0.0); g.add(ag(bay, false));
+  }
+  function oyun(iki) {
+    let grup, araclar = [], kam = [], bitti, bitisT, bitirildi, tur, kalp, skor, evre, evreT, mesaj, galibiyet = [0, 0], sonKaz, cNo, geriN, kutla, mesajT;
+    const kamB = [kamYeni(), kamYeni()];
+    const BOT_N = 3;
+    function yeniAr(i, renk, bot) { const s = oyuncuYeni(i); s.bot = bot; s.g = dozerYap(renk, bot); grup.add(s.g); Object.assign(s, { kx: 0, kz: 0, y: YUK, vy: 0, dash: 0, dashC: 0, dusuyor: false, canli: true, hitC: 0, hedef: 0, rastT: 0, gorus: 0 }); return s; }
+    function yerles(s, x, z, a) { Object.assign(s, { x, z, a, v: 0, don: 0, kx: 0, kz: 0, y: YUK, vy: 0, dash: 0, dashC: 0, dusuyor: false, canli: true, hitC: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }); s.g.visible = true; s.g.rotation.set(0, a, 0); }
+    const BPOS = { 1: [[0, 8.6]], 2: [[-6, 6.6], [6, 6.6]], 3: [[-7.6, 4.6], [0, 8.8], [7.6, 4.6]] };
+    function turKur(n) {
+      const botSay = iki ? 0 : Math.min(BOT_N, 1 + Math.floor((n - 1) / 2));
+      if (iki) { yerles(araclar[0], -8, 0, PI / 2); yerles(araclar[1], 8, 0, -PI / 2); }
+      else {
+        yerles(araclar[0], 0, -8, 0);
+        for (let i = 1; i < araclar.length; i++) {
+          const b = araclar[i];
+          if (i <= botSay) { const [x, z] = BPOS[botSay][i - 1]; yerles(b, x, z, Math.atan2(-x, -z)); b.tur = 1 + n * 0.08; }
+          else { b.g.visible = false; b.canli = false; b.dusuyor = true; b.y = -50; }
+        }
+      }
+      evre = "geri"; evreT = 3.2; geriN = 4; hudSifirla();
+    }
+    function kameralar() {
+      if (!iki) { kamAyarla(kamB[0], araclar[0], 11.5, 9.6, 5, YUK + 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); return; }
+      kamAyarla(kamB[0], araclar[0], 12, 10, 4, YUK + 0.6); kamAyarla(kamB[1], araclar[1], 12, 10, 4, YUK + 0.6);
+      O.hPoz.set(0, 22, 20); O.hBak.set(0, YUK, 0);
+      O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 10, geri: 12, ileri: 4, hep: true, kameralar: kamB });
+    }
+    function sahne_(dt) {
+      const zm = O.zaman();
+      araclar.forEach((s, i) => {
+        if (!s.g.visible) return; s.g.position.set(s.x, s.y + (s.dusuyor ? 0 : Math.sin(zm * 22 + i) * 0.01 * Math.min(1, Math.abs(s.v))), s.z);
+        s.g.rotation.y = s.a + (s.dash > 0 ? Math.sin(zm * 50) * 0.02 : 0); s.g.rotation.x = s.dusuyor ? sinirla(-s.vy * 0.07, -1.2, 0) : 0;
+        if (s.dash > 0 && Math.random() < 0.7) O.parAt(s.x - Math.sin(s.a) * 2, s.y + 0.5, s.z - Math.cos(s.a) * 2, 2, 0xfff2b0, 3, 0.12);
+      });
+      const ks = iki ? O.oyuncular() : [O.karakter()];
+      ks.forEach((k, i) => { const s = araclar[i]; surucuDurus(k, s, i ? s.D : O.D); });
+      kameralar();
+    }
+    function bot(b, dt, ben) {
+      const hedef = araclar[0], dx = hedef.x - b.x, dz = hedef.z - b.z, d = Math.hypot(dx, dz) || 1, rb = Math.hypot(b.x, b.z);
+      let ist = Math.atan2(dx, dz);
+      if (!hedef.canli || hedef.dusuyor) ist = Math.atan2(-b.x, -b.z);
+      if (rb > SAHNE_R - 4.2) { const merkez = Math.atan2(-b.x, -b.z); ist = merkez + Math.sin(b.rastT) * 0.3; }
+      b.rastT += dt * 1.3; const fark = ((ist - b.a + PI * 3) % (PI * 2)) - PI;
+      const bt = b.tur || 1; b.don += (sinirla(-fark * 2.2, -1.5, 1.5) - b.don) * us(dt, 6); b.a += b.don * dt * 1.15;
+      const hiz = (6.3 + bt * 0.9) * (rb > SAHNE_R - 3 ? 0.5 : 1); b.v += (hiz - b.v) * us(dt, 3);
+      b.dashC -= dt; if (b.dash > 0) b.dash -= dt;
+      if (b.dashC <= 0 && d < 6.5 && Math.abs(fark) < 0.28 && rb < SAHNE_R - 4.5 && Math.random() < dt * 1.4) { b.dash = 0.5; b.dashC = 3.2 - Math.min(1.2, bt * 0.25); }
+      if (b.dash > 0) b.v += (13 - b.v) * us(dt, 6);
+      b.x += Math.sin(b.a) * b.v * dt; b.z += Math.cos(b.a) * b.v * dt;
+    }
+    function carp(A, B, dt) {
+      const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 0.001, mn = RAD * 2;
+      if (d >= mn) return; const nx = dx / d, nz = dz / d, ov = mn - d;
+      A.x -= nx * ov / 2; A.z -= nz * ov / 2; B.x += nx * ov / 2; B.z += nz * ov / 2;
+      const gA = Math.max(0, Math.sin(A.a) * nx + Math.cos(A.a) * nz), gB = Math.max(0, -(Math.sin(B.a) * nx + Math.cos(B.a) * nz));
+      const kA = (1.2 + Math.max(0, A.v) * (0.25 + 0.9 * gA)) * (A.dash > 0 ? 1.9 : 1) * (0.35 + 0.65 * gA + 0.15), kB = (1.2 + Math.max(0, B.v) * (0.25 + 0.9 * gB)) * (B.dash > 0 ? 1.9 : 1) * (0.35 + 0.65 * gB + 0.15);
+      const gucA = (A.bot ? 5.2 : 6), gucB = (B.bot ? 5.2 : 6);
+      B.kx += nx * kA * gucA * dt * 4; B.kz += nz * kA * gucA * dt * 4; A.kx -= nx * kB * gucB * dt * 4; A.kz -= nz * kB * gucB * dt * 4;
+      A.v *= 1 - dt * 1.5; B.v *= 1 - dt * 1.5;
+      if (A.hitC <= 0 && (kA > 6 || kB > 6)) { A.hitC = 0.35; O.cal(kA > 9 || kB > 9 ? "nakavt" : "tekme", 0.55, 0.9 + Math.random() * 0.3); O.sarsinti(0.12); O.parAt((A.x + B.x) / 2, YUK + 1, (A.z + B.z) / 2, 8, 0xffe066, 4, 0.1); }
+    }
+    function yaz() {
+      if (evre === "geri") { hud(geriN > 3 ? T("Hazır ol!") : "▶ " + geriN); }
+      else if (iki) { hud("🏁 " + T("Tur") + " " + (galibiyet[0] + galibiyet[1] + 1) + "/3 • " + T("Hamle") + ": " + AD[0] + (araclar[0].dashC > 0 ? " ⏳" : " ⚡") + " " + AD[1] + (araclar[1].dashC > 0 ? " ⏳" : " ⚡")); }
+      else hud("🏁 " + T("Tur") + " " + tur + "   🤖 " + araclar.filter((s, i) => i > 0 && s.canli && !s.dusuyor).length + "   " + "❤️".repeat(Math.max(0, kalp)) + "   ⭐ " + skor + "   " + (araclar[0].dashC > 0 ? "⏳" : "⚡"));
+      if (iki) { O.solYaz(AD[0] + " 🏆 " + galibiyet[0]); O.sagYaz(AD[1] + " 🏆 " + galibiyet[1]); }
+    }
+    function bitir_(baslik, satir) { if (bitirildi) return; bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(iki ? 1 : skor, { baslik, satir }); }
+    return {
+      id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Sumo Dozer", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      ipucu: iki ? "İkiniz de yerinde yürüyün, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Yerinde yürü, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
+      ogretici: [
+        { tr: "Yerinde yürü: dozer gider, yumruklarınla dön", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Kürekle rakibi it, yandan ya da arkadan yeme", a: PZ.onde, b: PZ.onde, efekt: "🚜💥🚜", sonuc: "" },
+        { tr: "Kollarını kaldır: hamle atarsın", a: PZ.onde, b: PZ.yukari, efekt: "🙌⚡", sonuc: "Kısa süre çok güçlü, sonra beklersin" },
+        { tr: "Rakibi sahneden düşür", a: PZ.onde, b: PZ.onde, efekt: "🚜➡️🚜🕳️", sonuc: iki ? "Önce 2 tur kazanan galip" : "Tur tur ilerle, 3 canın var" }
+      ],
+      kur() {
+        grup = grupYap(); sahneYap(grup); const n = iki ? 2 : 1 + BOT_N;
+        araclar = []; for (let i = 0; i < n; i++) araclar.push(yeniAr(i, iki ? (i ? R.mavi : R.sari) : RENKLER[i], !iki && i > 0));
+      },
+      ac() {
+        grup.visible = true; O.zeminGoster(false); hudSifirla(); tur = 1; kalp = 3; skor = 0; galibiyet = [0, 0]; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; sonKaz = 0;
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 1.0, -0.85, 0.5, PI));
+        turKur(1); O.fov(64); sahne_(0.016);
+      },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      bekle(dt) { sahne_(dt); },
+      guncelle(dt) {
+        if (bitti) { bitisT += dt; araclar.forEach(s => { s.hitC -= dt; }); sahne_(dt); if (bitisT > 2.0) bitir_(bitti.baslik, bitti.satir); return 0; }
+        const zr = O.Z(); araclar.forEach(s => { s.hitC -= dt; });
+        if (evre === "geri") {
+          evreT -= dt; const n = Math.ceil(evreT); if (n !== geriN && n >= 1 && n <= 3) { geriN = n; O.cal("geriSayim", 0.6); } if (evreT <= 0) { evre = "oyun"; O.cal("kazan", 0.4, 1.4); hudSifirla(); }
+          sahne_(dt); yaz(); return 0;
+        }
+        if (evre === "oyun") {
+          araclar.forEach((s, i) => {
+            if (!s.canli || s.dusuyor) return;
+            if (s.bot) bot(s, dt, i);
+            else {
+              s.dashC -= dt; if (s.dash > 0) { s.dash -= dt; s.en.e = Math.max(s.en.e, 3.2); }
+              surus(s, dt, { vmax: s.dash > 0 ? 14 : 8.4, don: 1.6 }, iki);
+              if (s.dash <= 0 && s.dashC <= 0 && s.el > 0.78) { s.dash = 0.55; s.dashC = 3.0; O.cal("rampa", 0.5, 1.3); }
+            }
+            s.x += s.kx * dt; s.z += s.kz * dt; const k = Math.exp(-dt * 2.4); s.kx *= k; s.kz *= k;
+          });
+          for (let i = 0; i < araclar.length; i++) for (let j = i + 1; j < araclar.length; j++) if (araclar[i].canli && araclar[j].canli && !araclar[i].dusuyor && !araclar[j].dusuyor) carp(araclar[i], araclar[j], dt);
+        } else { evreT -= dt; }
+        // sahneden düşme
+        let dususOldu = false;
+        for (const s of araclar) {
+          if (s.dusuyor) { s.vy += 24 * dt; s.y -= s.vy * dt; s.x += s.kx * dt; s.z += s.kz * dt; s.v *= 1 - dt; s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt; if (s.y < -12) s.g.visible = false; continue; }
+          if (!s.canli) continue; if (Math.hypot(s.x, s.z) > SAHNE_R + 0.6) { s.dusuyor = true; s.vy = 1; dususOldu = true; s.dusT = 0; O.cal(s.bot ? "kazan" : "kaybet", 0.6, s.bot ? 1.2 : 1); O.parAt(s.x, YUK + 1, s.z, 14, 0xffe066, 5, 0.12); }
+        }
+        O.sesDongu("arabaMotor", 0.22, 0.55 + Math.abs(araclar[0].v) * 0.05);
+        if (evre === "oyun") {
+          const dus = araclar.map(s => s.dusuyor);
+          if (iki) {
+            if (dus[0] || dus[1]) { evre = "bitti"; evreT = 1.8; if (dus[0] && dus[1]) mesaj = T("Berabere"); else { const k = dus[0] ? 1 : 0; galibiyet[k]++; mesaj = "🏆 " + AD[k] + " " + T("turu aldı!"); } hud(mesaj); }
+          } else {
+            const botlar = araclar.filter((s, i) => i > 0 && s.canli);
+            if (dus[0]) { evre = "bitti"; evreT = 1.8; kalp--; hud("💥 " + T("Düştün!")); if (kalp <= 0) { bitti = { baslik: T("Oyun bitti"), satir: T("Tur") + " " + tur + "  •  ⭐ " + skor }; } }
+            else if (botlar.length && botlar.every(b => b.dusuyor)) { evre = "bitti"; evreT = 1.8; const puan = 100 * tur + botlar.length * 25; skor += puan; tur++; hud("🏆 +" + puan); O.cal("kazan", 0.8); }
+          }
+        }
+        if (evre === "bitti" && evreT <= 0) {
+          if (iki) { const [a, b] = galibiyet; if (a >= 2 || b >= 2) { bitti = { baslik: "🏆 " + AD[a >= 2 ? 0 : 1] + " " + T("kazandı!"), satir: a + " - " + b }; bitisT = 0; } else turKur(1); }
+          else if (!bitti) turKur(tur);
+        }
+        sahne_(dt); if (evre !== "bitti") yaz();
+        return 0;
+      },
+      tus() {}, dokun() {},
+      poz(P, dt) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033); }); }
+        else girdiOku(araclar[0], P, dt || 0.033);
+      },
+      onizle() {
+        this.ac(); evre = "oyun"; const a = araclar[0], b = araclar[1];
+        if (iki) { a.x = -2.4; a.z = 0.4; a.a = PI / 2 - 0.1; b.x = 2.4; b.z = -0.2; b.a = -PI / 2 + 0.2; a.dash = 0.4; b.v = 4; }
+        else { a.x = 0.5; a.z = -2.2; a.a = 0.2; b.x = 1.2; b.z = 2.2; b.a = PI + 0.4; a.dash = 0.4; if (araclar[2].canli) { araclar[2].x = -6; araclar[2].z = 5; } if (araclar[3] && araclar[3].canli) { araclar[3].x = 7; araclar[3].z = 3.5; } }
+        for (let i = 0; i < 4; i++) sahne_(0.05);
+      }
+    };
+  }
+  return [oyun(false), oyun(true)];
+}
