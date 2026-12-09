@@ -213,7 +213,13 @@ export default function okcuKur(O, Y) {
       const k = O.karakter(), s = us(dt, 16);
       if (A.fare || !A.var) {      // fare / görünmüyor: yay kolu nişana, çeken kol yay eline doğru gerilir
         const yk = A.yayKol ? hR : hL, ck = A.yayKol ? hL : hR, aci = Math.atan2(A.yonX, -A.yonY);
-        yk.a = yk.ab = aci; ck.a = aci * 0.6; ck.ab = aci + (A.yayKol ? -1 : 1) * (2.6 - A.guc * 0.9);
+        yk.a = yk.ab = aci;
+        // çeken el kirişin ortasından başlar, çektikçe nişanın tersine geri gelir (iki eklemli IK, ekran düzleminde)
+        const om = k[A.yayKol === 0 ? "solOmuz" : "sagOmuz"], dr = k[A.yayKol === 0 ? "solDirsek" : "sagDirsek"];
+        om.getWorldPosition(tmp); dr.getWorldPosition(tmp2); const L1 = tmp.distanceTo(tmp2) || 0.4 * S; dr.localToWorld(orta.set(0, -0.3, 0)); const L2 = tmp2.distanceTo(orta) || 0.4 * S;
+        yayEli(orta); const geri = (0.25 + A.guc * 0.95) * S, hx = orta.x - A.yonX * geri - tmp.x, hy = orta.y - A.yonY * geri - tmp.y;
+        const d = sinirla(Math.hypot(hx, hy), 0.05, L1 + L2 - 1e-3), taban = Math.atan2(hx, -hy), b = Math.acos(sinirla((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), yon = A.yayKol ? -1 : 1;      // dirsek aşağıda kalsın
+        ck.a = taban + yon * b; ck.ab = ck.a - yon * (PI - Math.acos(sinirla((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1)));
       }
       kolYumusat(kL, hL, s); kolYumusat(kR, hR, s);
       O.durusSifir(O.D); kolYaz(O.D, kL, kR, true); O.D.govdeX = 0.05; O.D.lUst = 0.06; O.D.rUst = 0.06;
@@ -227,7 +233,7 @@ export default function okcuKur(O, Y) {
       yay.localToWorld(tmp.copy(yayUc[0])); yay.localToWorld(tmp2.copy(yayUc[1]));
       const pz = kirisP.array; pz[0] = tmp.x; pz[1] = tmp.y; pz[2] = tmp.z; pz[6] = tmp2.x; pz[7] = tmp2.y; pz[8] = tmp2.z;
       orta.addVectors(tmp, tmp2).multiplyScalar(0.5);
-      if (A.guc > 0.05) { cekEli(tmp); orta.lerp(tmp, Math.min(1, A.guc * 1.4)); }
+      cekEli(tmp); if (A.fare || A.guc > 0.05 || tmp.distanceTo(orta) < 0.45 * S) orta.copy(tmp);      // el kirişteyse kiriş eli izler
       pz[3] = orta.x; pz[4] = orta.y; pz[5] = orta.z; kirisP.needsUpdate = true;
       // takılı ok + yörünge noktaları (gerilirken)
       takili.visible = A.guc > 0.08;
@@ -320,7 +326,7 @@ export default function okcuKur(O, Y) {
           e.m.visible = true; e.m.scale.set(tur === "zeplin" || tur === "planor" ? -yon : 1, 1, 1); e.m.position.set(x, y, 0);
         }
         const o = oklar[0]; Object.assign(o, { aktif: true, durum: "uc", x: 3.5, y: 6.2, vx: 8, vy: 1, t: 0 }); o.m.visible = true; o.m.position.set(3.5, 6.2, 0.25); o.m.rotation.z = Math.atan2(1, 8) - PI / 2;
-        sahne_(0.001); A.fare = false;
+        for (let i = 0; i < 40; i++) sahne_(0.05); A.fare = false;      // kollar duruşa otursun
       }
     };
   }
