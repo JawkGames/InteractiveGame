@@ -87,7 +87,7 @@ export default function bowlingKur(O) {
         mesajT = Math.max(0, mesajT - dt); fazT = Math.max(0, fazT - dt); topS += dt * 2.4;
         const s = ks[aktif]; ks.forEach(q => surus(q, dt, { vmax: 0, don: 0 }, iki)); ks.forEach(q => { q.x = 0; q.z = 0; });
         if (faz === "hazir") {
-          s.aim = sinirla(s.aim + s.dir * 2.4 * dt, -GENIS + 0.6, GENIS - 0.6);
+          s.aim = sinirla(s.aim - s.dir * 2.4 * dt, -GENIS + 0.6, GENIS - 0.6);
           if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; at(); }
         } else if (faz === "yuru") topAdim(dt);
         else if (faz === "bekle" && fazT <= 0) {

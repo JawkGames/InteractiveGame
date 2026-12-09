@@ -96,7 +96,7 @@ export default function sorfKur(O) {
           s.sersem = Math.max(0, s.sersem - dt);
           const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0 }, iki);
           s.a = 0; s.x = ox; s.z = oz + Math.max(s.v, 4.2) * (s.sersem > 0 ? 0.45 : 1) * dt;
-          s.x = sinirla(s.x + s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
+          s.x = sinirla(s.x - s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
           s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("zipla", 0.5, 0.9); }
           if (s.y > 0 || s.vy > 0) { s.vy -= 15 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.2, s.z, 5, 0xffffff, 2, 0.1); } }
           yerles(s);
