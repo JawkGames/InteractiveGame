@@ -1,7 +1,7 @@
 // Interactive Game — KOVBOY DÜELLOSU
 // Vahşi Batı kasabası: pencerelerden ve fıçıların arkasından haydut tabelaları fırlar, fıçıların üstünde şişe ve teneke durur.
-// Nişan: tabanca tutan elin (bilek) yeri nişangâhı gezdirir. Ateş: eli hızla yukarı sektirmek (geri tepme) ya da
-// el kameraya yakınsa başparmağı indirmek (el modeli, 21 nokta). Haydutları vur, dostları vurma; ara ara büyük düello gelir.
+// İki el iki tabanca: elin kamera görüntüsünde nerede ise nişangâh ekranda tam orada (ayna). Ateş: eli hızla yukarı sektirmek
+// (geri tepme) ya da nişangâhı hedefte kısa süre tutmak. Haydutları vur, dostları vurma; ara ara büyük düello gelir.
 // Hedefler, tabelalar, efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
 export default function kovboyKur(O, Y) {
@@ -86,14 +86,16 @@ export default function kovboyKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function kovboy() {
-    let grup, hedefler = [], yerler = [], can, skor, vurulan, sure, sayac, bitti, nisan, imlec, iz, izT = 0, tabanca, sapka, kotuTabanca, kotuSapka, kotu, kotuD, duello, sonDuello, otoT = 0;
-    const tumbleweed = { m: null, x: 0, z: 0, v: 0, t: 99 }, kilit = { h: null, t: 0 };
-    let kalHedef, kalDolu;
+    let grup, hedefler = [], yerler = [], can, skor, vurulan, sure, sayac, bitti, iz, izT = 0, sapka, kotuTabanca, kotuSapka, kotu, kotuD, duello, sonDuello, otoT = 0;
+    const tumbleweed = { m: null, x: 0, z: 0, v: 0, t: 99 };
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), ag_ = new THREE.Vector3();
     const geo = {};
-    const PX = -1.9, PZ = 1.0;      // oyuncak sokağın solunda, sırtı bize dönük (omuz üstü kamera)
-    // nişan durumu: ax, ay ∈ [-1, 1] ekran (NDC); gecmis: kısa geçmiş (ateşte el yukarı sekmeden önceki nişan kullanılır)
-    const N = { ax: 0, ay: 0.1, hx: 0, hy: 0.1, gor: false, el: 1, gecmis: [], hazir: true, bekle: 0, py: 0, vy: 0, ilk: true, bas: { kurulu: false, t: 0 }, elIpucu: false };
+    const PX = 0, PZ = 2.2;      // oyuncak sokağın ortasında, sırtı bize dönük; kameradan biraz önde: şapkalı başı ve iki kolu görünür
+    // İki el, iki tabanca, iki nişangâh. 0: ekranın solundaki el (oyuncağın sol kolu), 1: sağdaki.
+    // Nişan: kamera görüntüsünde elin (parmak ucuna doğru uzatılmış bilek) nerede olduğu, ekranda tam orası (ayna). ax, ay ∈ [-1, 1]
+    // gecmis: kısa geçmiş (ateşte el yukarı sekmeden önceki nişan kullanılır); kilit: nişangâh hedefte durunca kendiliğinden ateş
+    const elYap = i => ({ i, ax: i ? 0.45 : -0.45, ay: 0.05, hx: i ? 0.45 : -0.45, hy: 0.05, gor: false, gecmis: [], hazir: true, bekle: 0, py: 0, vy: 0, ilk: true, geriTep: 0, otoT: 0, kilit: { h: null, t: 0 }, imlec: null, tabanca: null });
+    const ELLER = [elYap(0), elYap(1)];
 
     // ---------------- hedefler ----------------
     function hedefAl(tur) {
@@ -218,46 +220,13 @@ export default function kovboyKur(O, Y) {
       }
       return { en, kotuVur };
     }
-    // ---------------- kalibrasyon: ekranda boş hedefler çıkar, oyuncu elini götürüp bekler; el → ekran eşlemesi buna göre kurulur ----------------
-    const KAL_NOKTA = [[0, 0.05], [-0.62, 0.5], [0.62, 0.5], [-0.62, -0.45], [0.62, -0.45]];
-    const KAL = { var: false, i: 0, t: 0, sabitT: 0, ornek: [], olcum: [], kx: 1, bx: 0, ky: 1.25, by: 0.1, sx: 0, sy: 0, onX: 0, onY: 0, ilk: true };
-    function kalibreBasla() {
-      Object.assign(KAL, { var: true, i: 0, t: 0, sabitT: 0, ornek: [], olcum: [], ilk: true });
-      kalHedef.visible = true; O.durumYaz("🎯 " + T("Elini hedefe götür ve bekle"), true);
-    }
-    // Ham el konumu (omuza göre, omuz genişliği / gövde boyu cinsinden) bir kez ölçülür; nişan buradan doğrusal eşlemeyle çıkar
-    function kalibreAdim(rx, ry, dt) {
-      if (KAL.ilk) { KAL.onX = rx; KAL.onY = ry; KAL.ilk = false; }
-      const hiz = Math.hypot(rx - KAL.onX, ry - KAL.onY) / Math.max(dt, 0.02); KAL.onX = rx; KAL.onY = ry;
-      KAL.t += dt;
-      if (KAL.t > 0.9 && hiz < 0.6) { KAL.sabitT += dt; KAL.ornek.push([rx, ry]); } else { KAL.sabitT = Math.max(0, KAL.sabitT - dt * 2); if (hiz >= 0.6) KAL.ornek.length = 0; }
-      if (KAL.sabitT >= 0.75 && KAL.ornek.length) {
-        const n = KAL.ornek.length, mx = KAL.ornek.reduce((a, q) => a + q[0], 0) / n, my = KAL.ornek.reduce((a, q) => a + q[1], 0) / n;
-        KAL.olcum.push([mx, my, ...KAL_NOKTA[KAL.i]]); O.cal("tikla", 0.8, 1.3); O.parAt(kalHedef.position.x, kalHedef.position.y, kalHedef.position.z, 10, 0xffe066, 2, 0.05);
-        KAL.i++; KAL.t = 0; KAL.sabitT = 0; KAL.ornek = [];
-        if (KAL.i >= KAL_NOKTA.length) kalibreBitir();
-      }
-    }
-    function kalibreBitir() {
-      const uydur = (j, k) => {      // en küçük kareler: hedef = e * ham + b
-        const l = KAL.olcum, n = l.length, ox = l.reduce((a, q) => a + q[j], 0) / n, oy = l.reduce((a, q) => a + q[k], 0) / n;
-        let sxy = 0, sxx = 0; for (const q of l) { sxy += (q[j] - ox) * (q[k] - oy); sxx += (q[j] - ox) ** 2; }
-        const e = sxx > 1e-5 ? sxy / sxx : 0; return [e, oy - e * ox];
-      };
-      if (KAL.olcum.length >= 3) {
-        const [kx, bx] = uydur(0, 2), [ky, by] = uydur(1, 3);
-        if (kx > 0.25 && kx < 6) { KAL.kx = kx; KAL.bx = bx; }      // saçma bir ölçüm olursa varsayılan kalır
-        if (ky > 0.25 && ky < 6) { KAL.ky = ky; KAL.by = by; }
-      }
-      KAL.var = false; kalHedef.visible = false; sayac = 1.2; O.durumYaz("🤠 " + T("Hazır! Haydutları vur"), true); O.cal("kazan", 0.5, 1.2);
-    }
-    function ates(ax, ay) {
-      if (otoT > 0 || bitti) return; otoT = 0.32;
+    function ates(ax, ay, E) {
+      if (E.otoT > 0 || bitti) return; E.otoT = 0.3;
       const r = nisanIsini(ax, ay), kolay = Z().kolay ? 1.4 : Z().zor ? 0.8 : 1;
       O.cal("silah", 0.85, 0.95 + Math.random() * 0.1); O.sarsinti(0.07);
-      const ag0 = O.karakter()[N.el ? "sagDirsek" : "solDirsek"];
+      const ag0 = O.karakter()[E.i ? "sagDirsek" : "solDirsek"];
       ag0.localToWorld(ag_.set(0, -0.64, -0.005)); FX.ates(ag_.x, ag_.y, ag_.z, 0.22, 0.1); FX.duman(ag_.x, ag_.y, ag_.z, 0.16, 0.6, 0, 0.6);
-      N.geriTep = 0.12;
+      E.geriTep = 0.12;
       const { en, kotuVur } = hedefBul(r, kolay);
       let hedefNokta;
       if (kotuVur) {
@@ -294,55 +263,55 @@ export default function kovboyKur(O, Y) {
 
     // ---------------- giriş (kamera) ----------------
     function nisanOku(P, dt) {
-      const L = P.sol, Rr = P.sag, gL = L.g > 0.35, gR = Rr.g > 0.35;
-      N.gor = gL || gR; if (!N.gor) return;
-      // tabancalı el: omzuna göre daha yukarıda / önde olan bilek (kararlı geçiş)
-      const yuk = h => (h.sy - h.y) / P.tgovde;
-      if (gL && gR) { const f = yuk(Rr) - yuk(L); if (N.el === 1 && f < -0.25) N.el = 0; else if (N.el === 0 && f > 0.25) N.el = 1; } else N.el = gR ? 1 : 0;
-      const h = N.el ? Rr : L; let wx = h.x, wy = h.y;
-      if (gL && gR && Math.hypot(L.x - Rr.x, (L.y - Rr.y) / P.oran) < 0.75 * P.tgen) { wx = (L.x + Rr.x) / 2; wy = (L.y + Rr.y) / 2; }      // iki elle tutuş
-      const hs = O.has(), rx = (wx - (P.ox * 0.55 + h.sx * 0.45)) / (P.tgen * 1.1), ry = -(wy - (P.oy + 0.2 * P.tgovde)) / (P.tgovde * 0.8);
-      const ax = sinirla((KAL.kx * rx + KAL.bx) * hs, -1.05, 1.05), ay = sinirla((KAL.ky * ry + KAL.by) * hs, -1.05, 1.05);
-      if (KAL.var) { kalibreAdim(rx, ry, dt); N.hx = ax; N.hy = ay; return; }
-      const simdi = performance.now() / 1000, d = Math.max(dt, 0.02);
-      if (N.ilk) { N.py = wy; N.ilk = false; }
-      const vy = (N.py - wy) / d / P.tgovde; N.vy += (vy - N.vy) * 0.6; N.py = wy;      // + : el yukarı gidiyor
-      if (N.vy < 1.2) { N.hx = ax; N.hy = ay; N.gecmis.push({ t: simdi, ax, ay, y: wy }); }      // el hızla sekerken nişan donar
-      while (N.gecmis.length && simdi - N.gecmis[0].t > 0.5) N.gecmis.shift();
-      // Geri tepme: bilek kısa sürede belirgin yükselirse ateş; nişan, sıçramadan hemen önceki konumdan alınır
-      const once = N.gecmis.find(g => simdi - g.t < 0.2);
-      if (N.hazir && simdi > N.bekle && N.vy > 2.3 / hs && once && (once.y - wy) / P.tgovde > 0.15 / hs) {
-        N.hazir = false; N.bekle = simdi + 0.3; ates(once.ax, once.ay);
+      const simdi = performance.now() / 1000, d = Math.max(dt, 0.02), hs = O.has();
+      for (const E of ELLER) {
+        const h = E.i ? P.sag : P.sol; E.gor = h.g > 0.35; if (!E.gor) continue;
+        // parmak ucu: bilekten, dirsek→bilek yönünde biraz ileri (elin ekranda gösterdiği yer)
+        const ux = h.x + (h.x - h.ex) * 0.35, uy = h.y + (h.y - h.ey) * 0.35;
+        const ax = sinirla(ux * 2 - 1, -1.02, 1.02), ay = sinirla(-(uy * 2 - 1), -1.02, 1.02);
+        if (E.ilk) { E.py = h.y; E.ilk = false; }
+        const vy = (E.py - h.y) / d / P.tgovde; E.vy += (vy - E.vy) * 0.6; E.py = h.y;      // + : el yukarı gidiyor
+        if (E.vy < 1.2) { E.hx = ax; E.hy = ay; E.gecmis.push({ t: simdi, ax, ay, y: h.y }); }      // el hızla sekerken nişan donar
+        while (E.gecmis.length && simdi - E.gecmis[0].t > 0.5) E.gecmis.shift();
+        // Geri tepme: bilek kısa sürede belirgin yükselirse o elin tabancası ateşler; nişan, sıçramadan hemen önceki konumdan
+        const once = E.gecmis.find(g => simdi - g.t < 0.2);
+        if (E.hazir && simdi > E.bekle && E.vy > 2.3 / hs && once && (once.y - h.y) / P.tgovde > 0.15 / hs) { E.hazir = false; E.bekle = simdi + 0.3; ates(once.ax, once.ay, E); }
+        if (!E.hazir && E.vy < 0.4 && simdi > E.bekle) E.hazir = true;
       }
-      if (!N.hazir && N.vy < 0.4 && simdi > N.bekle) N.hazir = true;
     }
 
     // ---------------- sahne ----------------
     function oyuncuDurus(dt) {
       const k = O.karakter(), Dd = O.D; O.durusSifir(Dd);
-      // tabancalı kol nişan noktasına uzanır (omuzdan hedefe doğrultu → omuz açıları), diğer kol belde
-      const r = nisanIsini(N.ax, N.ay), hedef = r.at(16, tmp), omuz = k[N.el ? "sagOmuz" : "solOmuz"];
-      omuz.getWorldPosition(tmp2); const d = tmp2.subVectors(hedef, tmp2).normalize();
-      const z = Math.asin(sinirla(d.x, -1, 1)), x = Math.atan2(-d.z, -d.y), geri = N.geriTep > 0 ? N.geriTep * 4 : 0;
-      if (N.el) { Dd.rKolX = x + geri; Dd.rKolZ = z; Dd.lKolZ = -0.35; Dd.lDirZ = 1.2; Dd.lKolX = 0.25; }
-      else { Dd.lKolX = x + geri; Dd.lKolZ = z; Dd.rKolZ = 0.35; Dd.rDirZ = -1.2; Dd.rKolX = 0.25; }
-      Dd.basY = -z * 0.35; Dd.lUst = 0.08; Dd.rUst = -0.08;
+      // her kol kendi nişangâhına uzanır (omuzdan hedefe doğrultu → omuz açıları); görünmeyen el belde bekler
+      for (const E of ELLER) {
+        const sag = E.i === 1, omuz = k[sag ? "sagOmuz" : "solOmuz"];
+        if (!E.gor && O.kameraKontrol()) { if (sag) { Dd.rKolZ = 0.35; Dd.rDirZ = -1.2; Dd.rKolX = 0.25; } else { Dd.lKolZ = -0.35; Dd.lDirZ = 1.2; Dd.lKolX = 0.25; } continue; }
+        const hedef = nisanIsini(E.ax, E.ay).at(16, tmp); omuz.getWorldPosition(tmp2); const dd = tmp2.subVectors(hedef, tmp2).normalize();
+        const z = Math.asin(sinirla(dd.x, -1, 1)), x = Math.atan2(-dd.z, -dd.y) + (E.geriTep > 0 ? E.geriTep * 4 : 0);
+        if (sag) { Dd.rKolX = x; Dd.rKolZ = z; } else { Dd.lKolX = x; Dd.lKolZ = z; }
+        const el = k[sag ? "sagDirsek" : "solDirsek"]; if (E.tabanca.parent !== el) el.add(E.tabanca);
+        if (E.geriTep > 0) E.geriTep -= dt;
+      }
+      Dd.lUst = 0.08; Dd.rUst = -0.08;
       O.durusUygula(k, Dd);
-      const el = k[N.el ? "sagDirsek" : "solDirsek"]; if (tabanca.parent !== el) el.add(tabanca);
-      if (N.geriTep > 0) N.geriTep -= dt;
     }
     function sahne_(dt) {
-      const s = us(dt, Z().kolay ? 14 : 18); N.ax += (N.hx - N.ax) * s; N.ay += (N.hy - N.ay) * s;
+      const s = us(dt, Z().kolay ? 14 : 18);
+      for (const E of ELLER) {
+        E.ax += (E.hx - E.ax) * s; E.ay += (E.hy - E.ay) * s;
+        const r = nisanIsini(E.ax, E.ay); E.imlec.position.copy(r.origin).addScaledVector(r.direction, 4); E.imlec.quaternion.copy(O.kamera.quaternion);
+        E.imlec.visible = E.gor || !O.kameraKontrol();
+        E.imlec.scale.setScalar(E.geriTep > 0 ? 1.25 : E.kilit.h ? 1.35 - E.kilit.t * 0.6 : 1);      // kilitlenirken nişangâh daralır
+      }
       oyuncuDurus(dt);
-      const r = nisanIsini(N.ax, N.ay); imlec.position.copy(r.origin).addScaledVector(r.direction, 4); imlec.quaternion.copy(O.kamera.quaternion);
-      imlec.scale.setScalar(N.geriTep > 0 ? 1.25 : kilit.h ? 1.35 - kilit.t * 0.6 : 1);      // kilitlenirken nişangâh daralır
       if (izT > 0) { izT -= dt; iz.material.opacity = Math.max(0, izT / 0.07); if (izT <= 0) iz.visible = false; }
       // yuvarlanan çalı topu (tumbleweed) ara sıra sokaktan geçer
       const tw = tumbleweed; tw.t += dt;
       if (tw.t > 14) { tw.t = 0; tw.x = -9; tw.z = -6 - Math.random() * 14; tw.v = 3 + Math.random() * 2; }
       tw.x += tw.v * dt; tw.m.position.set(tw.x, 0.35 + Math.abs(Math.sin(tw.x * 2.2)) * 0.35, tw.z); tw.m.rotation.z -= tw.v * dt * 2.6; tw.m.visible = tw.x < 9;
       FX.guncelle(dt);
-      O.hPoz.set(PX + 1.05, 3.1, PZ + 4.8); O.hBak.set(0.35, 1.75, -12);
+      O.hPoz.set(PX, 3.05, PZ + 3.4); O.hBak.set(PX, 2.05, -12);
     }
     function sahneKur() {
       grup = grupYap(); FX.kur(grup, { duman: 40, parca: 90 });
@@ -413,31 +382,27 @@ export default function kovboyKur(O, Y) {
       tumbleweed.m.castShadow = true; grup.add(tumbleweed.m);
       iz = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       iz.visible = false; grup.add(iz);
-      imlec = new THREE.Group();
-      const im = (geo_, renk) => { const m = new THREE.Mesh(geo_, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false })); m.renderOrder = 999; imlec.add(m); return m; };
-      im(new THREE.RingGeometry(0.085, 0.11, 32), 0xffffff); im(new THREE.RingGeometry(0.09, 0.1, 32), 0xff3b3b);
-      for (let i = 0; i < 4; i++) { const m = im(new THREE.PlaneGeometry(0.012, 0.06), 0xff3b3b); m.position.set(Math.cos(i * PI / 2) * 0.14, Math.sin(i * PI / 2) * 0.14, 0); m.rotation.z = i * PI / 2 + PI / 2; }
-      im(new THREE.CircleGeometry(0.014, 12), 0xff3b3b);
-      grup.add(imlec);
-      // kalibrasyon hedefi: kırmızı-beyaz boş halka, içi beklerken sarı dolar
-      kalHedef = new THREE.Group();
-      const kh = (g, renk) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false })); m.renderOrder = 999; kalHedef.add(m); return m; };
-      kh(new THREE.RingGeometry(0.3, 0.36, 40), 0xffffff); kh(new THREE.RingGeometry(0.2, 0.26, 40), 0xff3b3b); kalDolu = kh(new THREE.CircleGeometry(0.19, 32), 0xffd23f);
-      kalHedef.visible = false; grup.add(kalHedef);
+      for (const E of ELLER) {      // nişangâh: sol el sarı-kırmızı, sağ el beyaz-kırmızı
+        const g = new THREE.Group(), renk = E.i ? 0xff3b3b : 0xff9a1a;
+        const im = (geo_, r) => { const m = new THREE.Mesh(geo_, new THREE.MeshBasicMaterial({ color: r, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false })); m.renderOrder = 999; g.add(m); return m; };
+        im(new THREE.RingGeometry(0.085, 0.11, 32), 0xffffff); im(new THREE.RingGeometry(0.09, 0.1, 32), renk);
+        for (let i = 0; i < 4; i++) { const m = im(new THREE.PlaneGeometry(0.012, 0.06), renk); m.position.set(Math.cos(i * PI / 2) * 0.14, Math.sin(i * PI / 2) * 0.14, 0); m.rotation.z = i * PI / 2 + PI / 2; }
+        im(new THREE.CircleGeometry(0.014, 12), renk);
+        grup.add(g); E.imlec = g;
+        E.tabanca = new THREE.Mesh(tabancaGeo(), mBoya); E.tabanca.castShadow = true;
+      }
       // tabanca, kovboy şapkaları
-      tabanca = new THREE.Mesh(tabancaGeo(), mBoya); tabanca.castShadow = true;
       sapka = new THREE.Mesh(sapkaGeo(0xb07a3e, 0x5a3418), mBoya); sapka.position.set(0, 0.17, 0); sapka.rotation.set(-0.12, 0, 0); sapka.castShadow = true;
       kotuSapka = new THREE.Mesh(sapkaGeo(0x2b2233, R.kirmizi), mBoya); kotuSapka.position.set(0, 0.3, 0); kotuSapka.rotation.set(-0.12, 0, 0);
       kotuTabanca = new THREE.Mesh(tabancaGeo(), mBoya);
     }
     return {
       id: "kovboy", ad: "Kovboy Düellosu", elSerbest: true, elGerek: true,
-      ipucu: "Elini tabanca gibi tut, nişan al ve elini hızla yukarı sektir: ateş! Haydutları vur, dostları vurma",
+      ipucu: "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Elini hızla yukarı sektir: ateş!",
       ogretici: [
-        { tr: "Elini tabanca gibi tut ve hedefe doğrult", a: Pz("duz"), b: Pz("onde"), efekt: "🤠👉", sonuc: "Nişangâh elini takip eder" },
+        { tr: "İki elin iki tabanca: sağ elin sağı, sol elin solu vurur", a: Pz("duz"), b: Pz("yana"), efekt: "🔫🤠🔫", sonuc: "Elin kamerada nerede ise nişangâh orada" },
         { tr: "Elini hızla yukarı sektir (geri tepme)", a: Pz("onde"), b: Pz("onde", { ru: 2.2, rl: 2.6 }), efekt: "💥", sonuc: "Tabanca ateşlenir" },
         { tr: "Nişangâhı hedefin üstünde biraz tutarsan kendiliğinden ateş eder", a: Pz("onde"), b: Pz("onde"), efekt: "🎯⏱️", sonuc: "" },
-        { tr: "Başta ekrandaki boş hedeflere elini götür ve bekle", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "⭕✋", sonuc: "Oyun elini tanır" },
         { tr: "Haydutları vur, dostları vurma!", a: Pz("onde"), b: Pz("onde"), efekt: "🎯😊", sonuc: "Haydut seni vurursa can gider" },
         { tr: "Düelloda ÇEK! sesinden sonra ilk sen vur", a: Pz("duz"), b: Pz("onde"), efekt: "🔔⏱️", sonuc: "Erken çekersen can gider" }
       ],
@@ -455,48 +420,44 @@ export default function kovboyKur(O, Y) {
         sapka.position.y = k.kep ? 0.17 : 0.2; sapka.scale.setScalar(k.kep ? 1.02 : 1.08);      // şapka başa tam oturur
         O.karakterTak(kotu, grup, 0, 0, -9, 1, PI); kotu.kok.visible = false; kotu.bas.add(kotuSapka); kotu.sagDirsek.add(kotuTabanca);
         hedefler.forEach(kapatH); yerler.forEach(y => { y.dolu = false; });
-        Object.assign(N, { ax: 0.15, ay: 0.05, hx: 0.15, hy: 0.05, el: 1, gecmis: [], hazir: true, bekle: 0, ilk: true, vy: 0, geriTep: 0 });
-        can = Z().kolay ? 7 : 5; skor = 0; vurulan = 0; sure = 0; sayac = 1.0; bitti = false; duello = null; sonDuello = 0; otoT = 0; tumbleweed.t = 10;
+        for (const E of ELLER) Object.assign(E, { ax: E.i ? 0.45 : -0.45, ay: 0.05, hx: E.i ? 0.45 : -0.45, hy: 0.05, gor: false, gecmis: [], hazir: true, bekle: 0, ilk: true, vy: 0, geriTep: 0, otoT: 0, kilit: { h: null, t: 0 } });
+        can = Z().kolay ? 7 : 5; skor = 0; vurulan = 0; sure = 0; sayac = 1.0; bitti = false; duello = null; sonDuello = 0; tumbleweed.t = 10;
         skorYaz(); O.fov(55); sahne_(0.001);
-        kilit.h = null; kalHedef.visible = false; KAL.var = false;
-        if (O.kameraKontrol()) kalibreBasla();
       },
       kapat() {
         grup.visible = false; O.zeminHarita(null);
-        sapka.removeFromParent(); tabanca.removeFromParent(); const k0 = O.karakter(); if (k0.kep) k0.kep.forEach(m => { m.visible = true; }); kotuSapka.removeFromParent(); kotuTabanca.removeFromParent();
+        sapka.removeFromParent(); ELLER.forEach(E => E.tabanca.removeFromParent()); const k0 = O.karakter(); if (k0.kep) k0.kep.forEach(m => { m.visible = true; }); kotuSapka.removeFromParent(); kotuTabanca.removeFromParent();
         kotu.kok.rotation.set(0, 0, 0); kotu.kok.visible = false; O.durusSifir(kotuD); O.durusUygula(kotu, kotuD);
       },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
-        sure += dt; otoT -= dt;
-        if (!O.kameraKontrol()) { N.hx = O.isaretci.x * 2 - 1; N.hy = -(O.isaretci.y * 2 - 1); N.el = 1; }
-        if (KAL.var) {      // kalibrasyon: hedef çıkmaz; boş hedef sıradaki noktada, içi beklerken dolar
-          if (!O.kameraKontrol()) kalibreBitir();
-          else { const r = nisanIsini(...KAL_NOKTA[Math.min(KAL.i, 4)]); kalHedef.position.copy(r.origin).addScaledVector(r.direction, 4); kalHedef.quaternion.copy(O.kamera.quaternion); kalDolu.scale.setScalar(0.05 + 0.95 * Math.min(1, KAL.sabitT / 0.75)); }
-          sahne_(dt); return 0;
+        sure += dt; for (const E of ELLER) E.otoT -= dt;
+        if (!O.kameraKontrol()) {      // fare / dokunma: ekranın hangi yarısındaysa o elin nişangâhı işaretçiyi izler
+          const E = ELLER[O.isaretci.x < 0.5 ? 0 : 1]; E.hx = O.isaretci.x * 2 - 1; E.hy = -(O.isaretci.y * 2 - 1);
         }
         if (!bitti && !duello) { sayac -= dt; if (sayac <= 0) { hedefGonder(); const zor = Math.min(1, sure * Z().rampa / 260); sayac = (2.2 - 0.9 * zor) / Z().yogun; } }
         // Kilitlenme: nişangâh bir hedefin üstünde kısa süre durursa kendiliğinden ateş (dost hariç; düelloda sadece ÇEK!'ten sonra)
-        if (O.kameraKontrol() && !bitti) {
-          const { en, kotuVur } = hedefBul(nisanIsini(N.ax, N.ay), Z().kolay ? 1.4 : 1), hedef = kotuVur ? (duello && duello.asama === "cek" ? kotu : null) : (en && en.tur !== "dost" ? en : null);
-          if (hedef && hedef === kilit.h) { kilit.t += dt; if (kilit.t >= (hedef === kotu ? 0.3 : 0.55)) { kilit.t = 0; kilit.h = null; ates(N.ax, N.ay); } } else { kilit.h = hedef; kilit.t = 0; }
+        if (O.kameraKontrol() && !bitti) for (const E of ELLER) {
+          if (!E.gor) { E.kilit.h = null; continue; }
+          const { en, kotuVur } = hedefBul(nisanIsini(E.ax, E.ay), Z().kolay ? 1.4 : 1), hedef = kotuVur ? (duello && duello.asama === "cek" ? kotu : null) : (en && en.tur !== "dost" ? en : null), K_ = E.kilit;
+          if (hedef && hedef === K_.h) { K_.t += dt; if (K_.t >= (hedef === kotu ? 0.3 : 0.55)) { K_.t = 0; K_.h = null; ates(E.ax, E.ay, E); } } else { K_.h = hedef; K_.t = 0; }
         }
         for (const h of hedefler) if (h.aktif) hedefGuncelle(h, dt);
         if (duello) { duello.erkenT -= dt; duelloGuncelle(dt); }
         sahne_(dt);
         return 0;
       },
-      tus(k) { if (k === " " || k === "ArrowUp") ates(N.ax, N.ay); },
-      dokun(x, y) { if (KAL.var) { kalibreBitir(); return; } if (O.kameraKontrol()) return; N.hx = N.ax = x * 2 - 1; N.hy = N.ay = -(y * 2 - 1); ates(N.ax, N.ay); },
+      tus(k) { if (k === " " || k === "ArrowUp") { const E = ELLER[O.isaretci.x < 0.5 ? 0 : 1]; ates(E.ax, E.ay, E); } },
+      dokun(x, y) { if (O.kameraKontrol()) return; const E = ELLER[x < 0.5 ? 0 : 1]; E.hx = E.ax = x * 2 - 1; E.hy = E.ay = -(y * 2 - 1); ates(E.ax, E.ay, E); },
       poz(P, dt) { nisanOku(P, dt || 0.033); },
       onizle() {
-        this.ac(); N.ax = N.hx = 0.32; N.ay = N.hy = 0.12;
+        this.ac(); ELLER[0].ax = ELLER[0].hx = -0.5; ELLER[0].ay = ELLER[0].hy = 0.15; ELLER[1].ax = ELLER[1].hx = 0.42; ELLER[1].ay = ELLER[1].hy = 0.05;
         for (const [tur, i] of [["haydut", 0], ["sise", 2], ["teneke", 4], ["haydut", 6], ["dost", 9]]) {
           const y = yerler.filter(q => TUR[tur].yer.includes(q.tip))[i % yerler.filter(q => TUR[tur].yer.includes(q.tip)).length]; if (!y || y.dolu) continue;
           const h = hedefAl(tur); y.dolu = true; Object.assign(h, { aktif: true, durum: "dur", t: 0, yer: y, x: y.x, y: y.y, z: y.z, kalis: 99, ol: y.tip === "pencere" ? 0.78 : 1 });
           h.m.visible = true; h.m.scale.setScalar(h.ol); h.m.rotation.set(0, 0, 0); h.m.position.set(h.x, h.y, h.z);
         }
-        sahne_(0.001); N.geriTep = 0.1; oyuncuDurus(0); const ag0 = O.karakter().sagDirsek; ag0.updateMatrixWorld(true); ag0.localToWorld(ag_.set(0, -0.64, 0)); FX.ates(ag_.x, ag_.y, ag_.z, 0.3, 0.2); FX.guncelle(0.05);
+        sahne_(0.001); ELLER[1].geriTep = 0.1; oyuncuDurus(0); const ag0 = O.karakter().sagDirsek; ag0.updateMatrixWorld(true); ag0.localToWorld(ag_.set(0, -0.64, 0)); FX.ates(ag_.x, ag_.y, ag_.z, 0.3, 0.2); FX.guncelle(0.05);
       }
     };
   }
