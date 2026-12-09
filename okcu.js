@@ -74,7 +74,7 @@ export default function okcuKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function okcu() {
-    let grup, dusmanlar = [], oklar = [], can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak;
+    let patSira = 0, grup, dusmanlar = [], oklar = [], can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak;
     const geo = {}, tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), orta = new THREE.Vector3(), m4 = new THREE.Matrix4();
     const kL = { a: -0.6, ab: -0.6 }, kR = { a: 0.6, ab: 0.6 }, hL = { a: -0.6, ab: -0.6 }, hR = { a: 0.6, ab: 0.6 };
     // Nişan / çekiş durumu. yayKol: 0 ekranın solundaki kol, 1 sağdaki. guc: 0..1 kiriş çekişi
@@ -97,7 +97,7 @@ export default function okcuKur(O, Y) {
         hiz: TR_.hiz * Z().hiz * (1 + 0.5 * zor) * (0.85 + Math.random() * 0.3) });
       e.m.visible = true; e.m.scale.set(tur === "zeplin" || tur === "planor" ? -e.yon : 1, 1, 1);      // zeplin / planör burnu gidiş yönüne bakar
     }
-    const kapatD = e => { e.aktif = false; e.m.visible = false; };
+    const kapatD = e => { e.aktif = false; e.m.visible = false; if (e.ses) { e.ses.kis(0.3); e.ses = null; } };
     function vuruldu(e, ok) {
       const TR_ = TUR[e.tur]; e.can--;
       if (e.can > 0) {      // zeplin: ilk okta sallanır, duman çıkarır
@@ -105,14 +105,19 @@ export default function okcuKur(O, Y) {
       }
       skor += TR_.puan; yok++; skorYaz();
       if (e.tur === "zeplin") { FX.patla(e.x, e.y, e.z, 1.1, [0x5b4a8a, R.sari, 0x8a5a2a], false); }
+      else if (e.tur === "balon" && Math.random() < 0.3) { sonmeBasla(e); O.durumYaz("🎈 " + T("Vurdun!") + " +" + TR_.puan); return; }
       else {
-        O.cal(e.tur === "planor" ? "okTahta" : "balonPatlaTek", 0.9, 0.95 + Math.random() * 0.1);      // yamaç paraşütlüye ok tahtaya saplanır
+        O.cal(e.tur === "planor" ? "okTahta" : (patSira++ % 2 ? "balonPatla3" : "balonPatlaTek"), 0.9, 0.95 + Math.random() * 0.1);      // balon patlama sesleri sırayla      // yamaç paraşütlüye ok tahtaya saplanır
         FX.parcaAt(e.x, e.y + TR_.cy, e.z, 14, 4.5, e.tur === "altin" ? [0xffcf3a, 0xfff2a8, R.beyaz] : e.tur === "balon" ? [R.kirmizi, R.sari, 0xffffff] : [R.kirmizi, 0x2b2833], 0.1, true);
         O.parAt(e.x, e.y + TR_.cy, e.z, 12, e.tur === "altin" ? 0xffd23f : 0xffffff, 5, 0.1);
       }
       O.durumYaz((e.tur === "altin" ? "⭐ " + T("Altın balon!") : "🏹 " + T("Vurdun!")) + " +" + TR_.puan);
       if (e.tur === "altin") O.cal("bonus", 0.8);
       e.durum = "dus"; e.t = 0; e.vx = e.yon * 0.5; e.vy = 1.5;
+    }
+    // Bazen küçük balon patlamaz: havası kaçar, küçülerek zikzak çizip ekrandan uçar gider (vurulamaz), ses ekrandan çıkınca kısılır
+    function sonmeBasla(e) {
+      e.durum = "son"; e.t = 0; e.vx = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 2); e.vy = 1.5; e.ses = O.sesOynat("balonSonme", 0.9);
     }
     function kuleyeCarpti(e) {
       kapatD(e); FX.duman(e.x, e.y, 0.5, 0.9, 1.1, 0, 0.4); FX.parcaAt(e.x, e.y, 0.5, 10, 4, [0x9aa0ab, 0x7b7f8e, R.kirmizi], 0.12);
@@ -134,6 +139,12 @@ export default function okcuKur(O, Y) {
           // kuleye (ve oyuncağa) çarpma: yatayda kule yarıçapı, dikeyde kule + oyuncak boyu
           if (Math.abs(e.x) < KULE_R + TR_.r * 0.6 && e.y < TH + 2.6 * S) kuleyeCarpti(e);
         }
+      } else if (e.durum === "son") {      // havası kaçan balon: zikzak, dönerek küçülür
+        e.x += e.vx * dt; e.vy += (Math.random() - 0.5) * 30 * dt; e.vy = sinirla(e.vy, -3, 4); e.y = Math.max(1, e.y + e.vy * dt); e.rz += dt * 9 * Math.sign(e.vx);
+        if (Math.random() < dt * 2) e.vx = -e.vx * 0.9;
+        e.m.scale.setScalar(Math.max(0.3, 1 - e.t * 0.25));
+        const ekran = tmp.set(e.x, e.y, e.z).project(O.kamera);
+        if (Math.abs(ekran.x) > 1.15 || ekran.y > 1.15 || e.t > 8) { if (e.ses) e.ses.kis(0.6); e.ses = null; kapatD(e); }
       } else if (e.durum === "dus") {      // vurulan: sepet / pilot aşağı düşer, yere çarpınca toz
         e.vy -= G * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.rz += dt * 3 * e.yon;
         if (e.tur !== "zeplin" && e.t < 0.05) e.m.scale.y = 0.6;
@@ -305,7 +316,7 @@ export default function okcuKur(O, Y) {
         can = Z().kolay ? 7 : 5; skor = 0; yok = 0; sure = 0; sayac = 1.5; ilk = 0; bitti = false;
         skorYaz(); O.fov(52); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); yay.removeFromParent(); takili.visible = false; const k = O.karakter(); for (const ad of ["solOmuz", "sagOmuz"]) if (k[ad].userData.z0 !== undefined) k[ad].position.z = k[ad].userData.z0; },
+      kapat() { dusmanlar.forEach(kapatD); grup.visible = false; O.zeminHarita(null); yay.removeFromParent(); takili.visible = false; const k = O.karakter(); for (const ad of ["solOmuz", "sagOmuz"]) if (k[ad].userData.z0 !== undefined) k[ad].position.z = k[ad].userData.z0; },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;

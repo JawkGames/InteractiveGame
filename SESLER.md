@@ -46,6 +46,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `okYere` | `assets/ses/oyunlar/okYere.mp3` | Kullanıcının verdiği dosya (`yodguard-…-arrow-impact`) | Kullanıcı sağladı | Okçu: ok kameranın gördüğü yerde yere saplanınca |
 | `okTahta` | `assets/ses/oyunlar/okTahta.mp3` | Kullanıcının verdiği dosya (`dennish18-arrow-wood-impact`) | Kullanıcı sağladı | Okçu: yamaç paraşütlü vurulunca |
 | `okZeplin` | `assets/ses/oyunlar/okZeplin.mp3` | Kullanıcının verdiği dosya (`bible_images-arrow-sound-effect`) | Kullanıcı sağladı | Okçu: zepline ilk ok |
+| `balonPatla3` | `assets/ses/oyunlar/balonPatla3.mp3` | Kullanıcının verdiği dosya (`universfield-balloon-burst`) | Kullanıcı sağladı | Okçu: balon patlaması (balonPatlaTek ile sırayla) |
+| `balonSonme` | `assets/ses/oyunlar/balonSonme.mp3` | Kullanıcının verdiği dosya (`faespencer-air-escaping-a-balloon`) | Kullanıcı sağladı | Okçu: havası kaçan balon, ekrandan çıkınca kısılır |
 | `balonPatlaTek` | `assets/ses/oyunlar/balonPatla1.mp3` | (balonPatla ile aynı) | CC0 1.0 | Okçu: sadece gerçek balon patlaması |
 | `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
 | `savur` | `assets/ses/oyunlar/savur.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kung Fu: yıldızdan kaçış "vınn" (`swish-hard`) |
