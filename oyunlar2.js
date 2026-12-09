@@ -7,6 +7,7 @@ import vucutKur from "./vucut.js";
 import kovboyKur from "./kovboy.js";
 import okcuKur from "./okcu.js";
 import kungfuKur from "./kungfu.js";
+import tankKur from "./tank.js";
 export default function oyunlar2Kur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const T = s => O.t(s);
@@ -2027,5 +2028,5 @@ export default function oyunlar2Kur(O) {
 
   const ORTAK = { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp };      // ayrı dosyadaki oyunların ortak yardımcıları
   return [kus(), vurus(), duvar(), kaleci(), davulcu(), kayak(), yuzme(), durKalk(), ipAtlama(), kano(), kosuIkili(), kayakIkili(), yuzme(true), durKalk(true), kano(true),
-    ...[dusmanKur, kovboyKur, okcuKur, kungfuKur].flatMap(kur => kur(O, ORTAK))];
+    ...[dusmanKur, kovboyKur, okcuKur, kungfuKur, tankKur].flatMap(kur => kur(O, ORTAK))];
 }

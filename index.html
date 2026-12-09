@@ -347,7 +347,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.67";
+const SURUM = "5.68";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -409,7 +409,8 @@ const EN = {
   "Üçlü Ok": "Triple Arrow", "Delici Ok": "Piercing Arrow", "Ateşli Ok": "Fire Arrow", "Buzlu Ok": "Ice Arrow", "Patlayan Ok": "Exploding Arrow", "Güdümlü Ok": "Homing Arrow", "Süper Yay": "Super Bow", "Düşman Yavaşlatma": "Enemy Slowdown", "Zaman Yavaşlatma": "Slow Motion", "Kale Kalkanı": "Castle Shield", "sn": "s", "Süre bitti": "Time is up", "Kalkan korudu!": "The shield protected you!", "Hediye balonu vur: süreli süper güç kazan!": "Shoot the gift balloon: get a timed super power!", "Üçlü, delici, ateşli, buzlu ok ve daha fazlası": "Triple, piercing, fire, ice arrows and more", "Kuleye değen düşman can götürür": "An enemy that reaches the tower costs a life",
   "Elini hedefe götür ve bekle": "Move your hand to the target and hold", "Hazır! Haydutları vur": "Ready! Shoot the bandits", "Nişangâhı hedefin üstünde biraz tutarsan kendiliğinden ateş eder": "Hold the crosshair on a target for a moment and it fires by itself", "Başta ekrandaki boş hedeflere elini götür ve bekle": "First, move your hand to the empty targets on screen and hold", "Oyun elini tanır": "The game learns your hand",
   "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Elini hızla yukarı sektir: ateş!": "Your two hands are two pistols! The crosshair is wherever your hand is on camera. Flick your hand up fast: fire!", "İki elin iki tabanca: sağ elin sağı, sol elin solu vurur": "Your two hands are two pistols: right hand shoots right, left hand shoots left", "Elin kamerada nerede ise nişangâh orada": "The crosshair is wherever your hand is on camera",
-  "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Parmağını oynat: ateş!": "Your two hands are two pistols! The crosshair is wherever your hand is on camera. Wiggle your finger: fire!", "Parmağını sağa sola oynat: her oynatışta ateş": "Wiggle your finger left and right: every wiggle fires"
+  "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Parmağını oynat: ateş!": "Your two hands are two pistols! The crosshair is wherever your hand is on camera. Wiggle your finger: fire!", "Parmağını sağa sola oynat: her oynatışta ateş": "Wiggle your finger left and right: every wiggle fires",
+  "Zombi Tankı": "Zombie Tank", "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca öne eğ: top atar! Küçük zombileri ez, devlere ateş et": "Turn the wheel: the tank turns. Walk in place: the tank moves. Nod your head fast: it fires! Crush small zombies, shoot the giants", "Yumruklarını direksiyon gibi tut ve çevir": "Hold your fists like a steering wheel and turn", "Tank sağa sola döner": "The tank turns left and right", "Yerinde yürü": "Walk in place", "Ne kadar hızlı yürürsen tank o kadar hızlı gider": "The faster you walk, the faster the tank goes", "Başını hızlıca öne eğ": "Nod your head forward fast", "Tank topu atar": "The tank fires its cannon", "Küçük zombileri ez, iri devlere top at": "Crush small zombies, shoot the big giants", "Tanka yapışan zombi can götürür": "A zombie stuck to the tank costs a life", "Dev yıkıldı!": "Giant down!", "Zombiler tankı sardı!": "The zombies surrounded the tank!"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -562,7 +563,7 @@ const MUZIK = {
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2"
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
@@ -3241,7 +3242,7 @@ const OTURARAK = ["kus", "kano", "davul", "kaleci", "boks", "dans", "kirma", "du
 const YILDIZ = { kosu: [300, 1000, 2500], araba: [200, 600, 1500], motor: [200, 600, 1500], boks: [150, 500, 1200], dans: [200, 600, 1500], kirma: [150, 500, 1200],
   kus: [200, 600, 1500], vurus: [120, 300, 550], duvar: [150, 500, 1200], kaleci: [100, 300, 700], davul: [200, 600, 1500], kayak: [200, 600, 1500],
   yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500],
-  kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500] };
+  kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500], tank: [200, 600, 1500] };
 const yildizSay = (o, s) => (YILDIZ[o.id] || [200, 600, 1500]).filter(e => s >= e).length;
 const yildizYaz = n => "★".repeat(n) + "☆".repeat(3 - n);
 const rekorAl = o => { try { return parseInt(localStorage.getItem(rekorAnahtar(o))) || 0; } catch (e) { return 0; } };
