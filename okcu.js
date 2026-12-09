@@ -163,8 +163,10 @@ export default function okcuKur(O, Y) {
           }
           if (o.durum !== "uc") break;
         }
-        if (o.y < 0.05) { o.y = 0.05; o.durum = "yerde"; o.t = 0; FX.duman(o.x, 0.1, 0.2, 0.25, 0.7, 0, 0.5, 0x9bbf6a); O.cal("okSapla", 0.5, 1.1); }
-        if (Math.abs(o.x) > 26 || o.y > 30) o.aktif = o.m.visible = false;
+        const ekran = tmp.set(o.x, Math.max(0, o.y), 0.25).project(O.kamera);      // kameranın gördüğü alan
+        if (Math.abs(ekran.x) > 1.05 && Math.abs(o.x) > 8) { o.aktif = o.m.visible = false; return; }      // ekrandan yana çıkan ok yok olur, ses yok
+        if (o.y < 0.05) { o.y = 0.05; o.durum = "yerde"; o.t = 0; FX.duman(o.x, 0.1, 0.2, 0.25, 0.7, 0, 0.5, 0x9bbf6a); O.cal("okYere", 0.8, 0.95 + Math.random() * 0.1); }
+        if (o.y > 30) o.aktif = o.m.visible = false;
         o.m.rotation.z = Math.atan2(o.vy, o.vx) - PI / 2;
       } else if (o.durum === "sapli") { o.vy -= G * dt; o.y += o.vy * dt; if (o.y < 0.05 || o.t > 1.2) o.aktif = o.m.visible = false; }
       else if (o.durum === "yerde") { if (o.t > 2.2) { o.mat.opacity = Math.max(0, 1 - (o.t - 2.2) * 2); if (o.t > 2.7) o.aktif = o.m.visible = false; } }
