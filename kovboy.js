@@ -395,7 +395,7 @@ export default function kovboyKur(O, Y) {
       grup.add(imlec);
       // tabanca, kovboy şapkaları
       tabanca = new THREE.Mesh(tabancaGeo(), mBoya); tabanca.castShadow = true;
-      sapka = new THREE.Mesh(sapkaGeo(0xb07a3e, 0x5a3418), mBoya); sapka.position.set(0, 0.3, 0); sapka.rotation.set(-0.12, 0, 0); sapka.castShadow = true;
+      sapka = new THREE.Mesh(sapkaGeo(0xb07a3e, 0x5a3418), mBoya); sapka.position.set(0, 0.17, 0); sapka.rotation.set(-0.12, 0, 0); sapka.castShadow = true;
       kotuSapka = new THREE.Mesh(sapkaGeo(0x2b2233, R.kirmizi), mBoya); kotuSapka.position.set(0, 0.3, 0); kotuSapka.rotation.set(-0.12, 0, 0);
       kotuTabanca = new THREE.Mesh(tabancaGeo(), mBoya);
     }
@@ -419,6 +419,8 @@ export default function kovboyKur(O, Y) {
         }, 1, 4), 0.95);
         FX.sifirla();
         const k = O.karakter(); O.karakterTak(k, grup, PX, 0, PZ, 1, 0); k.bas.add(sapka);
+        if (k.kep) k.kep.forEach(m => { m.visible = false; });      // oğlanın beyzbol şapkası çıkar, yerine kovboy şapkası
+        sapka.position.y = k.kep ? 0.17 : 0.2; sapka.scale.setScalar(k.kep ? 1.02 : 1.08);      // şapka başa tam oturur
         O.karakterTak(kotu, grup, 0, 0, -9, 1, PI); kotu.kok.visible = false; kotu.bas.add(kotuSapka); kotu.sagDirsek.add(kotuTabanca);
         hedefler.forEach(kapatH); yerler.forEach(y => { y.dolu = false; });
         Object.assign(N, { ax: 0.15, ay: 0.05, hx: 0.15, hy: 0.05, el: 1, gecmis: [], hazir: true, bekle: 0, ilk: true, vy: 0, geriTep: 0 });
@@ -427,7 +429,7 @@ export default function kovboyKur(O, Y) {
       },
       kapat() {
         grup.visible = false; O.zeminHarita(null);
-        sapka.removeFromParent(); tabanca.removeFromParent(); kotuSapka.removeFromParent(); kotuTabanca.removeFromParent();
+        sapka.removeFromParent(); tabanca.removeFromParent(); const k0 = O.karakter(); if (k0.kep) k0.kep.forEach(m => { m.visible = true; }); kotuSapka.removeFromParent(); kotuTabanca.removeFromParent();
         kotu.kok.rotation.set(0, 0, 0); kotu.kok.visible = false; O.durusSifir(kotuD); O.durusUygula(kotu, kotuD);
       },
       bekle(dt) { sahne_(dt); },

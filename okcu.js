@@ -217,6 +217,9 @@ export default function okcuKur(O, Y) {
       }
       kolYumusat(kL, hL, s); kolYumusat(kR, hR, s);
       O.durusSifir(O.D); kolYaz(O.D, kL, kR, true); O.D.govdeX = 0.05; O.D.lUst = 0.06; O.D.rUst = 0.06;
+      // kirişi çeken kol gövdenin önünde kalsın: omuzdan öne (kameraya) aç, dirseği de öne kıvır
+      const cekSol = A.yayKol === 0, on = 0.55 + A.guc * 0.45;      // bize dönük: ekranın solundaki kol oyuncağın sağ kolu
+      if (cekSol) { O.D.lKolX += on; O.D.lDirX = (O.D.lDirX || 0) + 0.5; } else { O.D.rKolX += on; O.D.rDirX = (O.D.rDirX || 0) + 0.5; }
       O.durusUygula(k, O.D);
       const yk = k[A.yayKol === 0 ? "sagDirsek" : "solDirsek"]; if (yay.parent !== yk) yk.add(yay);
       k.kok.updateMatrixWorld(true);
