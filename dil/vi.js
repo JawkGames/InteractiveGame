@@ -73,5 +73,5 @@ export default [
 /*380*/ "Mũi tên bay theo góc tay bạn", "Dùng tay kia kéo dây về phía ngực", "Kéo càng mạnh, tên bay càng xa", "Thả ra (mở tay về phía trước)", "Mũi tên bay đi", "Bắn quả bóng vàng: thưởng! Kẻ địch chạm tới tháp sẽ lấy một mạng", "Thêm một mũi tên!", "Bóng vàng!", "Trúng rồi!", "Đâm vào tháp!",
 /*390*/ "Lâu đài đã thất thủ!", "Trúng", "Đấm ninja đang nhảy, đá ninja đang lăn! Cúi xuống để né ngôi sao bay", "Đấm ninja có dấu 👊", "Ninja bay đi", "Đá ninja đang lăn có dấu 🦵", "Khi thấy dấu ⬇️, khuỵu gối và cúi xuống", "Ngôi sao bay qua đầu bạn", "Bước sang bên: đồ chơi cũng đi theo", "Chuỗi liên tiếp được thêm điểm",
 /*400*/ "Bốp!", "Né được rồi!", "Đáng lẽ bạn phải cúi xuống!", "Bạn bị đấm!", "Trúng vào chân bạn!", "Ninja đã thắng!", "Chuỗi dài nhất", "Cản bóng bằng tay và chân. Đi ngang để giữ khung thành", "Duỗi chân về phía bóng thấp", "Bạn cản bằng chân",
-/*410*/ "Đi ngang", "Thủ môn đi theo bạn", "Cứu thua bằng chân!"
+/*410*/ "Đi ngang", "Thủ môn đi theo bạn", "Cứu thua bằng chân!", "Ba mũi tên", "Tên xuyên thấu", "Tên lửa", "Tên băng", "Tên nổ", "Tên tự dẫn", "Siêu cung", "Làm chậm kẻ địch", "Thời gian chậm", "Khiên lâu đài", "giây", "Hết giờ", "Khiên đã bảo vệ bạn!", "Bắn bóng quà: nhận siêu năng lực có thời hạn!", "Tên ba mũi, xuyên thấu, lửa, băng và nhiều hơn", "Kẻ địch chạm tới tháp sẽ lấy một mạng"
 ];

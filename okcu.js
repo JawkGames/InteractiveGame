@@ -6,7 +6,7 @@
 import efektYap from "./efekt.js";
 export default function okcuKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mParlak, mCelik, rast, sinirla, yaklas } = O;
-  const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, us, ag, grupYap, kalp } = Y;
+  const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const FX = efektYap(O);
   const G = 9.8, TH = 3.4, S = 1.35, KULE_R = 1.55;      // yerçekimi, kule yüksekliği, oyuncak ölçeği, kulenin vuruş yarıçapı
@@ -18,6 +18,20 @@ export default function okcuKur(O, Y) {
     zeplin: { can: 2, hiz: 0.95, r: 1.05, cy: 0, y: [7.2, 9.2], puan: 45, oran: 0.2 },
     planor: { can: 1, hiz: 2.5, r: 0.62, cy: 0.05, y: [3.2, 7.5], puan: 30, oran: 0.24 },
     altin: { can: 1, hiz: 1.6, r: 0.62, cy: 0.5, y: [0, 0], puan: 60, oran: 0.1, dost: true }
+  };
+  // ---------------------------------- ÖZELLİKLER (altın / hediye balondan çıkar, süreli; tek tablo) ----------------------------------
+  //  sure: saniye. Aynı özellik yeniden gelirse süresi tazelenir. Etkileri ok atışında / okun uçuşunda / düşman hızında okunur.
+  const OZELLIK = {
+    uclu: { ad: "Üçlü Ok", ikon: "🏹", sure: 45, renk: "#ffd23f" },
+    delici: { ad: "Delici Ok", ikon: "🗡️", sure: 40, renk: "#c9d1dc" },
+    atesli: { ad: "Ateşli Ok", ikon: "🔥", sure: 35, renk: "#ff6a2a", isik: 0xff5a1a },
+    buzlu: { ad: "Buzlu Ok", ikon: "❄️", sure: 40, renk: "#7fd8ff", isik: 0x4fc3ff },
+    patlayan: { ad: "Patlayan Ok", ikon: "💣", sure: 30, renk: "#ff4756", isik: 0xff2a3a },
+    gudumlu: { ad: "Güdümlü Ok", ikon: "🎯", sure: 30, renk: "#ff8ad8" },
+    guclu: { ad: "Süper Yay", ikon: "💪", sure: 45, renk: "#ffb13b" },
+    yavas: { ad: "Düşman Yavaşlatma", ikon: "🐢", sure: 45, renk: "#6fdc6f" },
+    zaman: { ad: "Zaman Yavaşlatma", ikon: "⏳", sure: 30, renk: "#b48cff" },
+    kalkan: { ad: "Kale Kalkanı", ikon: "🛡️", sure: 60, renk: "#5fb8ff" }
   };
   const ILK_SIRA = ["balon", "balon", "planor", "zeplin"];
 
@@ -223,7 +237,9 @@ export default function okcuKur(O, Y) {
   // ---------------------------------- OYUN ----------------------------------
   function okcu() {
     let patSira = 0, grup, dusmanlar = [], oklar = [], kiriklar = [], sokHalkalar = [], bulutlar = [], yanFlamalar = [];
-    let can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak;
+    let can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak, panel, panelTuval, panelDoku, panelYazi = "", kalkanM;
+    const ozel = {};      // etkin özellikler: ad → kalan saniye
+    const var_ = ad => (ozel[ad] || 0) > 0;
     const geo = {}, parcaGeo = {}, kirikHavuz = [];
     const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), orta = new THREE.Vector3(), m4 = new THREE.Matrix4();
     const kL = { a: -0.6, ab: -0.6 }, kR = { a: 0.6, ab: 0.6 }, hL = { a: -0.6, ab: -0.6 }, hR = { a: 0.6, ab: 0.6 };
@@ -315,7 +331,7 @@ export default function okcuKur(O, Y) {
       if (!tur) { let r = Math.random(); for (const t in TUR) { r -= TUR[t].oran; if (r <= 0) { tur = t; break; } } tur = tur || "balon"; }
       const TR_ = TUR[tur], e = dusmanAl(tur), yon = Math.random() < 0.5 ? -1 : 1;
       const x = tur === "altin" ? yon * (4 + Math.random() * 9) : yon * (17 + Math.random() * 2), y = tur === "altin" ? -1 : TR_.y[0] + Math.random() * (TR_.y[1] - TR_.y[0]);
-      Object.assign(e, { aktif: true, durum: "gel", can: TR_.can, yon: -yon, x, y, y0: y, z: (Math.random() - 0.5) * 0.6, vx: 0, vy: 0, t: Math.random() * 6, rz: 0, hasar: 0, dumanT: 0,
+      Object.assign(e, { yanT: 0, donT: 0, aktif: true, durum: "gel", can: TR_.can, yon: -yon, x, y, y0: y, z: (Math.random() - 0.5) * 0.6, vx: 0, vy: 0, t: Math.random() * 6, rz: 0, hasar: 0, dumanT: 0,
         hiz: TR_.hiz * Z().hiz * (1 + 0.5 * zor) * (0.85 + Math.random() * 0.3) });
       e.m.visible = true; e.ust.visible = true; e.ust.scale.set(1, 1, 1); e.ust.rotation.set(0, 0, 0);
       if (e.alt) { e.alt.visible = true; e.alt.rotation.set(0, 0, 0); }
@@ -323,9 +339,57 @@ export default function okcuKur(O, Y) {
       if (e.alev) e.alev.visible = true;
       e.m.scale.set(tur === "zeplin" || tur === "planor" ? -e.yon : 1, 1, 1);      // zeplin / planör burnu gidiş yönüne bakar
     }
-    const kapatD = e => { e.aktif = false; e.m.visible = false; if (e.ses) { e.ses.kis(0.3); e.ses = null; } };
+    const kapatD = e => { e.aktif = false; e.m.visible = false; e.yanT = 0; e.donT = 0; if (e.buz) e.buz.visible = false; if (e.ses) { e.ses.kis(0.3); e.ses = null; } };
+    // ---------------- özellikler ----------------
+    function ozellikVer() {
+      const adlar = Object.keys(OZELLIK), bos = adlar.filter(a => !var_(a)), ad = (bos.length ? bos : adlar)[rast((bos.length ? bos : adlar).length)];
+      ozel[ad] = OZELLIK[ad].sure; O.cal("kazan", 0.6, 1.2);
+      O.durumYaz(OZELLIK[ad].ikon + " " + T(OZELLIK[ad].ad) + " · " + OZELLIK[ad].sure + " " + T("sn"), true);
+    }
+    // Okçunun tepesindeki pano: etkin özellikler ve kalan saniyeleri (saniye değişince yeniden çizilir)
+    function panelCiz() {
+      const l = Object.keys(OZELLIK).filter(var_), yazi = l.map(a => a + Math.ceil(ozel[a])).join();
+      if (yazi === panelYazi) return; panelYazi = yazi; panel.visible = l.length > 0;
+      const c = panelTuval.getContext("2d"), W = panelTuval.width, H = panelTuval.height; c.clearRect(0, 0, W, H);
+      const satirH = H / 3, n = Math.min(3, l.length);
+      l.slice(0, 3).forEach((a, i) => {
+        const o = OZELLIK[a], y = H - (n - i) * satirH, kalan = ozel[a], oran = kalan / o.sure;
+        c.fillStyle = "rgba(20,24,40,.72)"; c.beginPath(); c.roundRect(20, y + 6, W - 40, satirH - 12, 26); c.fill();
+        c.fillStyle = o.renk; c.beginPath(); c.roundRect(20, y + satirH - 20, (W - 40) * oran, 8, 4); c.fill();
+        c.font = "bold 46px sans-serif"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#fff";
+        c.fillText(o.ikon + " " + T(o.ad), 42, y + satirH / 2 - 2);
+        c.textAlign = "right"; c.fillStyle = kalan < 6 && Math.floor(kalan * 2) % 2 ? "#ff6a6a" : o.renk; c.fillText(Math.ceil(kalan) + " " + T("sn"), W - 42, y + satirH / 2 - 2);
+      });
+      panelDoku.needsUpdate = true;
+    }
+    function ozellikGuncelle(dt) {
+      for (const a in ozel) if (ozel[a] > 0) { ozel[a] -= dt; if (ozel[a] <= 0) { ozel[a] = 0; O.durumYaz(OZELLIK[a].ikon + " " + T("Süre bitti")); } }
+      panelCiz();
+      kalkanM.visible = var_("kalkan"); if (kalkanM.visible) { kalkanM.material.opacity = 0.18 + Math.sin(O.zaman() * 4) * 0.06 + (ozel.kalkan < 5 ? Math.sin(O.zaman() * 20) * 0.08 : 0); kalkanM.rotation.y += dt * 0.4; }
+    }
+    // Okun düşmana değmesi: okun taşıdığı özelliğe göre (ateş, buz, patlama) ya da normal vuruş
+    function okDegdi(e, o) {
+      if (o.patla) {      // patlayan ok: çevresindeki herkese vurur
+        FX.patla(o.x, o.y, 0.3, 0.9, [0xff4756, R.sari, 0x3a3a44], false, true); O.cal("patlama", 0.7, 1.15); sokAt(o.x, o.y, 0.3, 0xff6a2a, 2.4);
+        for (const d of dusmanlar) if (d.aktif && d.durum === "gel" && Math.hypot(d.x - o.x, d.y + TUR[d.tur].cy - o.y) < 2.8) { d.can = 1; d.donT = 0; vuruldu(d, o); }
+        return;
+      }
+      if (o.ates && !e.yanT) {      // ateşli ok: düşman alev alır, yarım saniyede yanıp patlar (büyükler dahil)
+        e.yanT = 0.5; O.cal("okZeplin", 0.7, 1.2); FX.ates(o.x, o.y, e.z + 0.3, 0.5, 0.3); return;
+      }
+      if (o.buz && !(e.donT > 0)) {      // buzlu ok: düşman donar, olduğu yerde kalır; donmuşa gelen ok buzu kırıp düşürür
+        e.donT = 4.5; e.buzT = 0; O.cal("teneke", 0.7, 0.7); O.parAt(o.x, o.y, 0.3, 14, 0xbfefff, 4, 0.1); buzKabuk(e, true); return;
+      }
+      if (e.donT > 0) { e.can = 1; e.donT = 0; buzKabuk(e, false); FX.parcaAt(e.x, e.y + TUR[e.tur].cy, e.z, 16, 4.5, [0xbfefff, 0xffffff, 0x7fd8ff], 0.1, true); O.cal("bardakKir", 0.7, 1.1); }
+      vuruldu(e, o);
+    }
+    // Donan düşmanın üstüne yarı saydam buz kabuğu
+    function buzKabuk(e, ac) {
+      if (!e.buz) { e.buz = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xbfefff, transparent: true, opacity: 0.5, roughness: 0.1, metalness: 0.1, emissive: 0x2a7fa8, emissiveIntensity: 0.4, flatShading: true })); e.m.add(e.buz); }
+      const r = TUR[e.tur].r; e.buz.scale.set(e.tur === "zeplin" ? 1.7 : r * 1.25, r * 1.45, r * 1.25); e.buz.position.y = TUR[e.tur].cy; e.buz.visible = ac;
+    }
     function vuruldu(e, ok) {
-      const TR_ = TUR[e.tur]; e.can--;
+      const TR_ = TUR[e.tur]; e.can--; e.yanT = 0; if (e.buz) e.buz.visible = false;
       if (e.can > 0) {      // zeplin: ilk okta sallanır, duman ve küçük kırıklar çıkarır
         e.hasar++; e.rz = 0.35 * e.yon; O.cal("okZeplin", 0.9);
         kirikSac(ok.x, ok.y, e.z, "zeplin", 6, 3.0);
@@ -350,7 +414,7 @@ export default function okcuKur(O, Y) {
         sokAt(e.x, py, e.z, 0xfff080, 1.9);
         kirikSac(e.x, py, e.z, "altin", 22, 5.4);
         O.parAt(e.x, py, e.z, 18, 0xffd23f, 6.2, 0.12);
-        O.durumYaz("⭐ " + T("Altın balon!") + " +" + TR_.puan);
+        ozellikVer();
         kapatD(e); return;
       } else if (e.tur === "balon") {
         // Balon ANINDA patlar: üst zarf yok olur, şok halkası + 20 3D balon parçası + hava pufu çıkar; alttaki sepet+goblin düşer!
@@ -378,6 +442,9 @@ export default function okcuKur(O, Y) {
       if (e.alev) e.alev.visible = false;
     }
     function kuleyeCarpti(e) {
+      if (var_("kalkan")) {      // kalkan: düşman kalkana çarpıp patlar, can gitmez
+        e.can = 1; e.donT = 0; sokAt(e.x, e.y + TUR[e.tur].cy, 0.5, 0x5fb8ff, 1.8); O.durumYaz("🛡️ " + T("Kalkan korudu!")); vuruldu(e, { x: e.x, y: e.y + TUR[e.tur].cy }); return;
+      }
       kapatD(e); FX.duman(e.x, e.y, 0.5, 0.9, 1.1, 0, 0.4);
       kirikSac(e.x, e.y, 0.5, e.tur, 12, 4.2);
       sokAt(e.x, e.y, 0.5, R.kirmizi, 1.5);
@@ -388,7 +455,18 @@ export default function okcuKur(O, Y) {
       }
     }
     function dusmanGuncelle(e, dt) {
-      const TR_ = TUR[e.tur]; e.t += dt;
+      const TR_ = TUR[e.tur];
+      if (e.durum === "gel" && e.yanT > 0) {      // alev alan düşman: alevler büyür, yarım saniyede patlar
+        e.yanT -= dt; if (Math.random() < dt * 30) FX.ates(e.x + (Math.random() - 0.5) * TR_.r * 1.4, e.y + TR_.cy + (Math.random() - 0.5) * TR_.r, e.z + 0.3, 0.3 + Math.random() * 0.25, 0.35);
+        FX.isik(e.x, e.y + TR_.cy, 0.8, 3);
+        if (e.yanT <= 0) { e.yanT = 0; e.can = 1; vuruldu(e, { x: e.x, y: e.y + TR_.cy }); }
+      }
+      if (e.durum === "gel" && e.donT > 0) {      // donmuş: olduğu yerde asılı kalır, hafifçe titrer
+        e.donT -= dt; e.m.position.set(e.x + (e.donT < 1 ? Math.sin(e.donT * 60) * 0.04 : 0), e.y, e.z);
+        if (e.donT <= 0) { e.donT = 0; buzKabuk(e, false); FX.parcaAt(e.x, e.y + TR_.cy, e.z, 8, 2.5, [0xbfefff, 0xffffff], 0.07, true); }
+        return;
+      }
+      e.t += dt;
       if (e.durum === "gel") {
         if (e.pervane) e.pervane.rotation.x += dt * (e.hasar ? 9 : 22);
         if (e.alev) { const sc = 0.85 + Math.sin(e.t * 28) * 0.2; e.alev.scale.set(sc, 0.8 + Math.cos(e.t * 24) * 0.25, sc); }
@@ -432,7 +510,11 @@ export default function okcuKur(O, Y) {
     function okAt(x, y, vx, vy) {
       let o = oklar.find(q => !q.aktif);
       if (!o) { o = oklar.reduce((a, b) => (a.t > b.t ? a : b)); }
-      Object.assign(o, { aktif: true, durum: "uc", x, y, vx, vy, t: 0, izT: 0 }); o.m.visible = true; o.m.material = o.mat; o.mat.opacity = 1;
+      Object.assign(o, { aktif: true, durum: "uc", x, y, vx, vy, t: 0, izT: 0, delici: var_("delici"), ates: var_("atesli"), buz: var_("buzlu"), patla: var_("patlayan"), gudum: var_("gudumlu") });
+      o.vurulan = o.vurulan || new Set(); o.vurulan.clear();
+      o.m.visible = true; o.m.material = o.mat; o.mat.opacity = 1;
+      const ik = o.patla ? OZELLIK.patlayan.isik : o.ates ? OZELLIK.atesli.isik : o.buz ? OZELLIK.buzlu.isik : 0;      // özellikli ok kendi renginde parlar
+      o.mat.emissive.setHex(ik); o.mat.emissiveIntensity = ik ? 0.9 : 0;
       O.cal("okAt", 0.9, 0.95 + Math.random() * 0.1);
     }
     function okGuncelle(o, dt) {
@@ -440,11 +522,19 @@ export default function okcuKur(O, Y) {
       if (o.durum === "uc") {
         const adim = Math.max(1, Math.ceil(Math.hypot(o.vx, o.vy) * dt / 0.35));      // hızlı okta tünel geçmesin diye alt adımlar
         for (let i = 0; i < adim; i++) {
-          const d = dt / adim; o.vy -= G * d; o.x += o.vx * d; o.y += o.vy * d;
+          const d = dt / adim; o.vy -= G * (var_("guclu") ? 0.55 : 1) * d; o.x += o.vx * d; o.y += o.vy * d;
+          if (o.gudum) {      // güdümlü ok: en yakın düşmana doğru kıvrılır
+            let en = null, enD = 9;
+            for (const e of dusmanlar) if (e.aktif && e.durum === "gel" && !o.vurulan.has(e)) { const dd = Math.hypot(e.x - o.x, e.y + TUR[e.tur].cy - o.y); if (dd < enD) { enD = dd; en = e; } }
+            if (en) { const h = Math.hypot(o.vx, o.vy), a0 = Math.atan2(o.vy, o.vx), a1 = Math.atan2(en.y + TUR[en.tur].cy - o.y, en.x - o.x), fark = sar(a1 - a0), a = a0 + sinirla(fark, -4 * d, 4 * d); o.vx = Math.cos(a) * h; o.vy = Math.sin(a) * h; }
+          }
           for (const e of dusmanlar) {
-            if (!e.aktif || e.durum !== "gel") continue;
+            if (!e.aktif || e.durum !== "gel" || o.vurulan.has(e)) continue;
             const TR_ = TUR[e.tur], dx = (o.x - e.x) / (e.tur === "zeplin" ? 1.5 : 1), dy = o.y - (e.y + TR_.cy);
-            if (dx * dx + dy * dy < TR_.r * TR_.r) { vuruldu(e, o); o.durum = "sapli"; o.t = 0; o.vx *= 0.1; o.vy = -1; break; }
+            if (dx * dx + dy * dy < TR_.r * TR_.r) {
+              o.vurulan.add(e); okDegdi(e, o);
+              if (!o.delici || o.patla) { o.durum = "sapli"; o.t = 0; o.vx *= 0.1; o.vy = -1; break; }      // delici ok içinden geçip yoluna devam eder
+            }
           }
           if (o.durum !== "uc") break;
         }
@@ -484,14 +574,16 @@ export default function okcuKur(O, Y) {
       A.tamT = A.guc > 0.85 ? A.tamT + dt : 0;
       if (simdi > A.bekle && maks.g > 0.28 && (A.guc < maks.g - 0.3 || A.tamT > 1.6)) {
         const gec = A.gecmis.find(g => simdi - g.t < 0.14) || maks, g = A.tamT > 1.6 ? A.guc : maks.g;
-        birak(gec.x, gec.y, g); A.bekle = simdi + 0.35; A.gecmis.length = 0; A.tamT = 0; A.guc = 0;
+        birak(gec.x, gec.y, g); A.bekle = simdi + (var_("guclu") ? 0.2 : 0.35); A.gecmis.length = 0; A.tamT = 0; A.guc = 0;
       }
       if (A.guc > 0.12 && !A.gerdi) { A.gerdi = true; O.cal("yayGer", 0.55); } else if (A.guc < 0.05) A.gerdi = false;
     }
     function birak(x, y, g) {
       if (bitti) return;
-      const v = 8.5 + g * 13 * (Z().kolay ? 1.05 : 1), yy = Math.max(-0.5, y);
-      yayEli(tmp); okAt(tmp.x, tmp.y, x * v, yy * v);
+      if (var_("guclu")) g = 1;      // süper yay: her ok tam güçte
+      const v = (8.5 + g * 13 * (Z().kolay ? 1.05 : 1)) * (var_("guclu") ? 1.15 : 1), yy = Math.max(-0.5, y), a0 = Math.atan2(yy, x);
+      yayEli(tmp);
+      for (const da of var_("uclu") ? [-0.13, 0, 0.13] : [0]) okAt(tmp.x, tmp.y, Math.cos(a0 + da) * v, Math.sin(a0 + da) * v);
     }
     const yayEli = v => O.karakter()[A.yayKol === 0 ? "sagDirsek" : "solDirsek"].localToWorld(v.set(0, -0.3, 0));      // bize dönük: ekranın solundaki kol oyuncağın sağ kolu
     const cekEli = v => O.karakter()[A.yayKol === 0 ? "solDirsek" : "sagDirsek"].localToWorld(v.set(0, -0.3, 0));
@@ -660,6 +752,14 @@ export default function okcuKur(O, Y) {
       takili = new THREE.Mesh(og, mPlastik); takili.visible = false; grup.add(takili);
       iz = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false }), 14);
       iz.count = 0; iz.frustumCulled = false; grup.add(iz);
+      // özellik panosu: okçunun tepesinde, her zaman kameraya dönük
+      panelTuval = document.createElement("canvas"); panelTuval.width = 768; panelTuval.height = 330;
+      panelDoku = new THREE.CanvasTexture(panelTuval); panelDoku.colorSpace = THREE.SRGBColorSpace;
+      panel = new THREE.Sprite(new THREE.SpriteMaterial({ map: panelDoku, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+      panel.scale.set(4.4, 1.9, 1); panel.position.set(0, TH + 2.75 * S + 1.15, 0.6); panel.renderOrder = 998; panel.visible = false; grup.add(panel);
+      // kale kalkanı: kuleyi saran yarı saydam kubbe
+      kalkanM = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ color: 0x5fb8ff, transparent: true, opacity: 0.2, emissive: 0x2a6fd8, emissiveIntensity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+      kalkanM.scale.set(KULE_R + 1.2, TH + 2.9 * S, KULE_R + 1.2); kalkanM.visible = false; grup.add(kalkanM);
     }
     let agacGeo, camGeo;
     return {
@@ -669,7 +769,8 @@ export default function okcuKur(O, Y) {
         { tr: "Bir kolunu yana uzat: yayın", a: Pz("duz"), b: Pz("duz", { ru: 1.4, rl: 1.4 }), efekt: "🏹", sonuc: "Kolun hangi açıdaysa ok oraya gider" },
         { tr: "Öbür elinle kirişi göğsüne doğru çek", a: Pz("duz", { ru: 1.4, rl: 1.4 }), b: Pz("duz", { ru: 1.4, rl: 1.4, lu: 1.2, ll: 2.4 }), efekt: "💪", sonuc: "Ne kadar çekersen ok o kadar uzağa gider" },
         { tr: "Elini bırak (öne aç)", a: Pz("duz", { ru: 1.4, rl: 1.4, lu: 1.2, ll: 2.4 }), b: Pz("duz", { ru: 1.4, rl: 1.4, lu: -0.4, ll: -0.4 }), efekt: "➶", sonuc: "Ok fırlar" },
-        { tr: "Altın balonu vur: bonus! Kuleye değen düşman can götürür", a: Pz("yana"), b: Pz("yana"), efekt: "⭐❤️", sonuc: "" }
+        { tr: "Hediye balonu vur: süreli süper güç kazan!", a: Pz("yana"), b: Pz("yana"), efekt: "🎁🔥❄️", sonuc: "Üçlü, delici, ateşli, buzlu ok ve daha fazlası" },
+        { tr: "Kuleye değen düşman can götürür", a: Pz("yana"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],
       kur() { agacGeo = agac(); camGeo = cam(); sahneKur(); },
       ac() {
@@ -678,6 +779,7 @@ export default function okcuKur(O, Y) {
         dusmanlar.forEach(kapatD); oklar.forEach(o => { o.aktif = false; o.m.visible = false; });
         Object.assign(A, { var: false, yayKol: 1, yonX: 0.85, yonY: 0.4, guc: 0, gecmis: [], tamT: 0, bekle: 0, fare: !O.kameraKontrol(), gerdi: false });
         can = Z().kolay ? 7 : 5; skor = 0; yok = 0; sure = 0; sayac = 1.5; ilk = 0; bitti = false;
+        for (const a in OZELLIK) ozel[a] = 0; panelYazi = "x"; panelCiz(); kalkanM.visible = false;
         skorYaz(); O.fov(52); sahne_(0.001);
       },
       kapat() { dusmanlar.forEach(kapatD); kirikTemizle(); grup.visible = false; O.zeminHarita(null); yay.removeFromParent(); takili.visible = false; const k = O.karakter(); for (const ad of ["solOmuz", "sagOmuz"]) if (k[ad].userData.z0 !== undefined) k[ad].position.z = k[ad].userData.z0; },
@@ -690,9 +792,11 @@ export default function okcuKur(O, Y) {
           A.fareT = O.isaretci.basili || O.tus[" "] ? Math.min(1, A.fareT + dt * 1.1) : 0;
           cekisIsle(A.fareT, dt);
         }
-        if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 220); sayac = (3.0 - 1.4 * zor) / Z().yogun; } }
-        for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt);
-        for (const o of oklar) if (o.aktif) okGuncelle(o, dt);
+        if (!bitti) { sayac -= dt * (var_("zaman") ? 0.45 : 1) * (var_("yavas") ? 0.6 : 1); if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 220); sayac = (3.0 - 1.4 * zor) / Z().yogun; } }
+        const zk = var_("zaman") ? 0.45 : 1, dk = zk * (var_("yavas") ? 0.5 : 1);      // zaman yavaşlatma her şeyi, düşman yavaşlatma sadece düşmanı yavaşlatır
+        for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt * dk);
+        for (const o of oklar) if (o.aktif) okGuncelle(o, dt * zk);
+        ozellikGuncelle(dt);
         sahne_(dt);
         return 0;
       },
