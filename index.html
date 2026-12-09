@@ -336,6 +336,7 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import oyunlariKur from "./oyunlar.js";
+import saklambac from "./saklambac.js";
 import oyunlar2Kur from "./oyunlar2.js";
 // 2 Player: sayfa ikiye bölünür, her yarıda bu sayfanın bir kopyası (iframe, ?dis=1) çalışır; kamera ve algılama ana sayfadadır
 const YAZI = '"Fredoka", system-ui, sans-serif';      // tuvale yazılan yazılar da oyunun yazı tipiyle
@@ -2989,11 +2990,12 @@ function ekranCiz(dt, kk) {
     const b = bolKam[i], a = ist.ayar;
     const hp = new THREE.Vector3(o.x * 0.6, a.y, o.z + a.geri), hb = new THREE.Vector3(o.x * 0.6, 1, o.z - a.ileri);
     if (!onceki) { b.poz.copy(kamPoz); b.bak.copy(kamBak); }      // bölünürken ortak kameradan yumuşakça ayrılır
-    b.poz.lerp(hp, kk); b.bak.lerp(hb, kk);
+    b.poz.lerp(a.kameralar?.[i].poz || hp, kk); b.bak.lerp(a.kameralar?.[i].bak || hb, kk);
     b.kam.position.copy(b.poz); if (sarsinti > 0) { b.kam.position.x += (Math.random() - 0.5) * sarsinti * 0.7; b.kam.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
     b.kam.lookAt(b.bak); b.kam.fov = kamera.fov; b.kam.aspect = yari / h; b.kam.updateProjectionMatrix();
     const x0 = i ? w - yari : 0; cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
-    kameraCiz(b.kam);
+    if (a.etkin != null && a.etkin !== i) cizer.clear();
+    else kameraCiz(b.kam);
   });
   cizer.setScissorTest(false); cizer.setViewport(0, 0, w, h);
 }
@@ -3430,8 +3432,8 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O)];
-const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2"];      // 2 Player sekmesindeki sıra
+const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O)];
+const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi && o.esi) { const e = OYUNLAR.find(x => x.id === o.esi);
