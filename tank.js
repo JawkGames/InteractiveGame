@@ -3,7 +3,7 @@
 // robotlar gelir: onları tankla ez; ezilmeyen dev oyuncak robota tank topu at. Kamera tankın arkasından, tank döndükçe birlikte döner (FPS gibi).
 //   Dönmek: iki yumruğu direksiyon gibi tutup çevirmek (araba oyunuyla aynı okuma).
 //   Gitmek: yerinde yürümek (dizlerin ve ayakların hareketi; ne kadar hızlı yürürsen tank o kadar hızlı).
-//   Ateş: başını hızlıca öne eğip kaldırmak (kafa sallama).
+//   Ateş: başı hızlıca oynatmak (sağa / sola çevirmek, öne eğmek); omuzlar sabit kalmalı.
 // Düşmanlar, mermiler ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
 export default function tankKur(O, Y) {
@@ -711,7 +711,7 @@ export default function tankKur(O, Y) {
 
     // ---------------- giriş (kamera) ----------------
     // Direksiyon: iki bileğin eğimi (araba oyunu gibi). Yürüme: diz ve ayak bileklerinin (kalçaya göre) hareket hızı.
-    // Ateş: burnun omuzlara göre hızlıca aşağı inmesi (kafa sallama).
+    // Ateş: burnun omuzlara göre her yöne hızlı hareketi (kafa çevirme / eğme).
     function girdiOku(H, dt) {
       const elVar = H.sol.g > 0.4 && H.sag.g > 0.4, direk = elVar ? Math.atan2(H.sag.y - H.sol.y, (H.sag.x - H.sol.x) * H.oran) : 0;
       const olu = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
@@ -724,12 +724,16 @@ export default function tankKur(O, Y) {
         const e = say ? top / say : 0; G.adim += (e - G.adim) * (e > G.adim ? 0.35 : 0.12);
       }
       G.onc = v;
-      // kafa sallama: burun - omuz yüksekliği (gövde boyu cinsinden), hızlı iniş ateşler
-      const by = (H.by - H.oy) / w;
-      if (G.basOnc !== null && dt > 0) { const hz = (by - G.basOnc) / Math.max(dt, 0.02); G.basV += (hz - G.basV) * 0.6; }
-      G.basOnc = by;
-      if (G.basHazir && G.basV > 2.2 / O.has()) { G.basHazir = false; ates(); }
-      if (!G.basHazir && G.basV < 0.3) G.basHazir = true;
+      // Kafa hareketi: burnun omuz ortasına göre her yöne hızlı hareketi (sağa / sola çevirme, öne eğme, kaldırma) ateşler.
+      // Omuzlar da aynı anda hızlı oynuyorsa (yürüme, zıplama) sayılmaz: sadece kafa oynamalı.
+      const bx = (H.bx - H.ox) / Math.max(H.tgen || 0.2, 0.03), by = (H.by - H.oy) / w, ox = H.ox / Math.max(H.tgen || 0.2, 0.03), oy = H.oy / w;
+      if (G.basOnc !== null && dt > 0) {
+        const d = Math.max(dt, 0.02), kafa = Math.hypot(bx - G.basOnc[0], by - G.basOnc[1]) / d, omuz = Math.hypot(ox - G.basOnc[2], oy - G.basOnc[3]) / d;
+        G.basV += (kafa - G.basV) * 0.6; G.omuzV = (G.omuzV || 0) + (omuz - (G.omuzV || 0)) * 0.6;
+      }
+      G.basOnc = [bx, by, ox, oy];
+      if (G.basHazir && G.basV > 1.5 / O.has() && G.omuzV < Math.max(1.2, G.basV * 0.5)) { G.basHazir = false; ates(); }
+      if (!G.basHazir && G.basV < 0.45) G.basHazir = true;
     }
 
     // ---------------- sahne ----------------
@@ -1053,11 +1057,11 @@ export default function tankKur(O, Y) {
 
     return {
       id: "tank", ad: "Oyuncak Tank", elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca öne eğ: top atar! Askerleri ve robotları ez, dev robota ateş et",
+      ipucu: "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca oynat: top atar! Askerleri ve robotları ez, dev robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("onde", { lu: 1.2, ru: -1.2 }), b: Pz("onde", { lu: 0.8, ru: -1.6 }), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
         { tr: "Yerinde yürü", a: Pz("duz"), b: Pz("duz"), efekt: "🚶➡️🚜", sonuc: "Ne kadar hızlı yürürsen tank o kadar hızlı gider" },
-        { tr: "Başını hızlıca öne eğ", a: Pz("duz"), b: Pz("duz"), efekt: "🙇💥", sonuc: "Tank topu atar" },
+        { tr: "Başını hızlıca oynat (sağa, sola, öne)", a: Pz("duz"), b: Pz("duz"), efekt: "🙇💥", sonuc: "Tank topu atar" },
         { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
       kur() { sahneKur(); },
