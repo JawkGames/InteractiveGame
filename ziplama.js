@@ -1,0 +1,113 @@
+// Interactive Game — BULUT ZIPLAMA (1 kişi) ve ZIPLAMA YARIŞI (2 kişi)
+// Oyuncağın bulutlara değdikçe kendiliğinden zıplar. Yumruklarınla sağa sola yönlendir. Ellerini kaldır: süper zıplama (ara ara).
+// Kırmızı yaylı bulut seni fırlatır, gri bulut ezilince kaybolur. En alttaki bulutun altına düşersen biter. 2 kişi: daha yükseğe çıkan kazanır.
+import ortakKur from "./yeniOrtak.js";
+export default function ziplamaKur(O) {
+  const K = ortakKur(O);
+  const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const T = s => O.t(s);
+  const AD = ["Ponçik", "Zıpır"], YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
+  const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  function bulutYap(renk) { const l = []; kureL(l, renk, 0, 0.15, 0, 1.1, 0.32, 0.7, 10); kureL(l, renk, -0.7, 0.25, 0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.7, 0.25, -0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.0, 0.42, 0.1, 0.55, 0.3, 0.45, 8); return l; }
+  function slotYap() {
+    const g = new THREE.Group(), a = bulutYap(0xffffff), b = bulutYap(0xffffff), c = bulutYap(0x9aa3ad);
+    silL(b, R.kirmizi, 0, 0.55, 0, 0.16, 0.5, 0, 0, 8); kureL(b, R.sari, 0, 0.88, 0, 0.3, 0.12, 0.3, 8); kutu(c, 0x5d6672, -0.3, 0.45, 0.2, 0.7, 0.06, 0.06); kutu(c, 0x5d6672, 0.4, 0.4, -0.2, 0.06, 0.06, 0.7);
+    const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; }); g.userData.ms = ms; return g;
+  }
+
+  function oyun(iki) {
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
+    function dunya(g) {
+      const gok = new THREE.Mesh(new THREE.SphereGeometry(260, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7cc8ff, side: THREE.BackSide, fog: false })); g.add(gok);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
+      const o = []; for (let i = 0; i < 14; i++) kureL(o, 0xffffff, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 5 + i % 3, 1.8, 2, 8); g.add(ag(o));
+    }
+    function kuleKur(i) {
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? 8 : -8) : 0; s.g = new THREE.Group(); grup.add(s.g);
+      const l = []; silL(l, i ? R.mavi : R.kirmizi, 0, 0.2, 0, 0.5, 0.4, 0, 0, 14); silL(l, R.gri, 0, 0.45, 0, 0.12, 0.2, 0, 0, 8); s.g.add(ag(l));
+      s.pl = []; for (let k = 0; k < SLOT; k++) { const sl = slotYap(); sl.visible = false; grup.add(sl); s.pl.push({ g: sl, x: 0, y: 0, w: 2.3, t: 0, ph: 0, a: false, hx: 0 }); }
+      const zem = []; kutu(zem, R.gri, 0, 0.0, 0, 2 * YARI + 2.4, 0.04, 2); s.zem = ag(zem); s.zem.position.x = s.cx; grup.add(s.zem);
+      return s;
+    }
+    function uret(s) {
+      while (s.ny < s.camY + 24) {
+        const h = s.ny, gap = Math.min(3.1, 1.7 + h * 0.012 + s.rng() * 0.8), r = s.rng(), tip = h > 14 && r < 0.12 ? 1 : h > 20 && r < 0.3 ? 2 : 0, pl = s.pl.find(q => !q.a) || null;
+        s.ny += gap; if (!pl) break;
+        pl.a = true; pl.t = tip; pl.y = s.ny; pl.x = (s.rng() - 0.5) * 2 * (YARI - 1.1); pl.hx = pl.x; pl.ph = s.rng() * 6.28; pl.mov = h > 38 && s.rng() < 0.4; pl.kirik = false; pl.w = tip === 2 ? 2.0 : 2.4;
+        pl.g.visible = true; pl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; }); pl.g.position.set(s.cx + pl.x, pl.y, 0); pl.g.scale.setScalar(1);
+      }
+    }
+    function yaz() {
+      const sn = Math.max(0, Math.ceil(sure)), hh = k => Math.round(k.enY);
+      if (iki) { O.solYaz(AD[0] + " ⬆ " + hh(ks[0]) + (ks[0].oldu ? " ✖" : "")); O.sagYaz(AD[1] + " ⬆ " + hh(ks[1]) + (ks[1].oldu ? " ✖" : "")); hud("⏱ " + sn + (mesajT > 0 ? "   " + mesaj : "")); }
+      else hud("⏱ " + sn + "   ⬆ " + hh(ks[0]) + " m" + (ks[0].superT <= 0 ? "   ⚡" : "") + (mesajT > 0 ? "   " + mesaj : ""));
+    }
+    function sahne_(dt) {
+      const zm = O.zaman();
+      ks.forEach((s, i) => {
+        const hedef = Math.max(s.camY, s.enY + 2.5); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
+        s.g.position.set(s.cx + s.x, s.y, 0.2); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
+        s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if (q.y < s.camY - 11 || q.g.position.y < s.camY - 11) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
+      });
+      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].vy > 5 ? 1 : 0));
+      if (!iki) { const s = ks[0]; kamB[0].poz.set(0, s.camY + 1.5, 17); kamB[0].bak.set(0, s.camY + 1.8, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx, s.camY + 1.5, 15); kamB[i].bak.set(s.cx, s.camY + 1.8, 0); }); const my = Math.max(ks[0].camY, ks[1].camY); O.hPoz.set(0, my + 3, 30); O.hBak.set(0, my + 1.5, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 4, geri: 15, ileri: 0, hep: true, kameralar: kamB }); }
+    }
+    return {
+      id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulut Zıplama", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      ipucu: iki ? "Oyuncağınız bulutlara değince kendiliğinden zıplar: yumruklarla sağa sola yönlendirin, ellerinizi kaldırıp süper zıplayın. En alttaki bulutun altına düşen elenir; daha yükseğe çıkan kazanır" : "Oyuncağın bulutlara değince kendiliğinden zıplar: yumruklarınla sağa sola yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
+      ogretici: [
+        { tr: "Bulutlara değince kendiliğinden zıplar", a: PZ.duz, b: PZ.duz, efekt: "☁️⬆️", sonuc: "" },
+        { tr: "Yumruklarını çevirerek yönlendir", a: PZ.dire, b: PZ.onde, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
+        { tr: "Ellerini kaldır: süper zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⚡⬆️", sonuc: "Ara ara kullanılır" },
+        { tr: "Olabildiğince yükseğe çık", a: PZ.duz, b: PZ.duz, efekt: "🚀🏆", sonuc: iki ? "Daha yükseğe çıkan kazanır" : "Gri bulut ezilince kaybolur" }
+      ],
+      kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(kuleKur(i)); },
+      ac() {
+        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, y: 1.0, vy: V0, enY: 0, camY: 4, oldu: false, px: 0, superT: 0, arm: true, ny: 1.5, rng: tohum(4242), en: { onc: null, e: 0 } }); s.pl.forEach(q => { q.a = false; q.g.visible = false; q.kirik = false; q.kt = 0; }); s.pl[0].a = true; const q0 = s.pl[0]; q0.t = 0; q0.y = 0.2; q0.x = 0; q0.hx = 0; q0.mov = false; q0.w = 2.6; q0.g.visible = true; q0.g.userData.ms.forEach((m, k) => { m.visible = k === 0; }); uret(s); });
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.5, 0, 0.36, PI));
+        sure = 90; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
+      },
+      kapat() { grup.visible = false; O.zeminGoster(true); },
+      bekle(dt) { sahne_(dt); },
+      guncelle(dt) {
+        if (bitti) {
+          bitisT += dt; sahne_(dt);
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; const a = ks[0].enY, b = ks[iki ? 1 : 0].enY; if (iki) { const k = Math.abs(a - b) < 0.5 ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⬆ " + Math.round(a) + " m  •  ⬆ " + Math.round(b) + " m" }); } else O.bitir(Math.round(a), { baslik: ks[0].oldu ? T("Düştün!") : T("Süre doldu!"), satir: "⬆ " + Math.round(a) + " m" }); }
+          return 0;
+        }
+        sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04);
+        ks.forEach((s, i) => {
+          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); s.x0 = s.x; s.x = 0; s.z = 0;
+          s.px = (s.px || 0) + s.dir * 7.4 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
+          if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("zipla", 0.5, 1.3); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
+          const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
+          if (s.vy < 0) s.pl.forEach(q => {
+            if (!q.a || q.kirik) return; const top = q.y + 0.35;
+            if (oy >= top - 0.05 && s.y <= top && Math.abs(s.x - q.x) < q.w / 2 + 0.35) {
+              if (q.t === 1) { s.vy = VYAY; O.cal("zipla", 0.6, 1.5); O.parAt(s.cx + s.x, top, 0, 10, R.kirmizi, 4, 0.12); mesaj = "🍄"; mesajT = 0.6; } else { s.vy = V0; O.cal("zipla", 0.3, 0.9 + Math.random() * 0.2); }
+              s.y = top; if (q.t === 2) { q.kirik = true; q.kt = 0; O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
+            }
+          });
+          s.pl.forEach(q => { if (q.kirik) q.kt += dt; });
+          if (s.y > s.enY) s.enY = s.y; uret(s);
+          if (s.y < s.camY - 7.5) { s.oldu = true; O.cal("kaza", 0.6); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.6; }
+        });
+        if (iki ? ks.every(s => s.oldu) : ks[0].oldu) { bitti = true; bitisT = 0; }
+        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        sahne_(dt); yaz();
+        return 0;
+      },
+      tus() {}, dokun() {},
+      poz(P, dt) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
+        else girdiOku(ks[0], P, dt || 0.033);
+      },
+      onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); }
+    };
+  }
+  return [oyun(false), oyun(true)];
+}
