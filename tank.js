@@ -70,6 +70,22 @@ export default function tankKur(O, Y) {
       ])
     ];
     yildizEkle(boya, R.beyaz, 0, 0.51, 0.27, 0.115, 0.015, PI / 2);
+    // 1b) Ek zırh detayları: güverte perçin sıraları, çamurluk parlak kenarları, lastik paçalıklar (mud flap), yan numara plakası, arka çarpma şeritleri
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 9; i++) boya.push(p(kure(6), AC, s * 0.385, 0.522, -0.46 + i * 0.115, 0, 0, 0, 0.016, 0.012, 0.016));
+      for (let i = 0; i < 6; i++) boya.push(p(kure(6), AC, s * 0.43, 0.405, -0.55 + i * 0.22, 0, 0, 0, 0.014, 0.014, 0.014));
+      boya.push(
+        p(yKutu(0.3, 0.012, 1.48, 0.005), AC, s * 0.48, 0.362, 0),
+        p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, -0.79, 0.1, 0, 0),
+        p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, 0.79, -0.1, 0, 0),
+        p(yKutu(0.012, 0.075, 0.2, 0.004), R.beyaz, s * 0.646, 0.3, 0.52),
+        p(yKutu(0.014, 0.02, 0.2, 0.004), R.kirmizi, s * 0.648, 0.3, 0.52)
+      );
+    }
+    boya.push(
+      p(yKutu(0.5, 0.02, 0.07, 0.006), R.sari, 0, 0.38, -0.82, 0.42, 0, 0),
+      p(yKutu(0.5, 0.02, 0.05, 0.006), R.beyaz, 0, 0.345, -0.78, 0.42, 0, 0)
+    );
     ekle(boya, g, mBoya);
 
     // 2) Gövde mat/plastik aksesuarları: palet yuvaları, motor ızgarası, kürek, mühimmat sandığı, yakıt bidonu, branda rulosu, çekme halatı
@@ -91,6 +107,22 @@ export default function tankKur(O, Y) {
       p(simit(0.085, 0.018, PI * 2, 14), 0x8f7a5a, 0.52, 0.37, 0.18, PI / 2, 0, 0),
       ...[-1, 1].map(s => p(yKutu(0.24, 0.26, 1.46, 0.11), PAL, s * 0.48, 0.17, 0))
     ];
+    // Çamurluk aletleri: alet sandıkları, yangın tüpü, zeytin yeşili yedek bidonlar, ön zırhta ikinci sıra palet baklaları, tahrik çarkı koruma plakaları
+    for (const s of [-1, 1]) {
+      plastik.push(
+        p(yKutu(0.14, 0.09, 0.3, 0.015), 0x3b6e28, s * 0.54, 0.41, -0.38),
+        p(yKutu(0.15, 0.014, 0.31, 0.005), 0x1e4518, s * 0.54, 0.46, -0.38),
+        p(yKutu(0.03, 0.03, 0.05, 0.008), 0x9aa3b2, s * 0.54, 0.42, -0.21)
+      );
+    }
+    plastik.push(
+      p(sil(8), R.kirmizi, 0.56, 0.43, 0.5, PI / 2, 0, 0, 0.03, 0.16, 0.03),
+      p(sil(6), 0x22202a, 0.56, 0.43, 0.59, PI / 2, 0, 0, 0.012, 0.03, 0.012),
+      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.53),
+      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.6),
+      p(yKutu(0.2, 0.032, 0.11, 0.008), PAL, 0, 0.385, 0.74, -0.46, 0, 0),
+      p(yKutu(0.2, 0.032, 0.11, 0.008), PAL, 0, 0.43, 0.66, -0.46, 0, 0)
+    );
     ekle(plastik, g, mPlastik);
 
     // 3) Dönen gerçekçi yol tekerlekleri + ön/arka dişli tahrik çarkları
@@ -125,7 +157,15 @@ export default function tankKur(O, Y) {
         p(sil(10), 0, s * 0.32, 0.48, -0.69, 0.3, 0, 0, 0.044, 0.24, 0.044),
         p(simit(0.046, 0.01, PI * 2, 10), 0, s * 0.32, 0.59, -0.72, PI / 2 + 0.3, 0, 0)
       ]),
-      ...[-1, 1].flatMap(s => [-0.55, -0.28, 0, 0.28, 0.55].map(z => p(kure(6), 0, s * 0.64, 0.295, z, 0, 0, 0, 0.017)))
+      ...[-1, 1].flatMap(s => [-0.55, -0.28, 0, 0.28, 0.55].map(z => p(kure(6), 0, s * 0.64, 0.295, z, 0, 0, 0, 0.017))),
+      // Çekme kancası halkaları, far koruma kafesleri, anten yayı ve hortum kelepçeleri
+      ...[-1, 1].flatMap(s => [
+        p(simit(0.036, 0.009, PI * 2, 10), 0, s * 0.2, 0.25, 0.9),
+        p(simit(0.07, 0.007, PI * 2, 12), 0, s * 0.29, 0.425, 0.74),
+        p(simit(0.07, 0.007, PI, 12), 0, s * 0.29, 0.425, 0.74, 0, PI / 2, 0),
+        p(sil(8), 0, s * 0.43, 0.44, -0.02, PI / 2, 0, 0, 0.012, 1.1, 0.012),
+        ...[-0.4, 0.4].map(z => p(yKutu(0.03, 0.04, 0.03, 0.008), 0, s * 0.43, 0.44, z))
+      ])
     ], g, mCelik);
 
     // Sürücü periskop camı
@@ -175,7 +215,23 @@ export default function tankKur(O, Y) {
       p(sil(14), 0x1d1b24, -0.39, 0.09, -0.18, 0, 0, PI / 2, 0.085, 0.045, 0.085),
       p(sil(10), TEK, -0.4, 0.09, -0.18, 0, 0, PI / 2, 0.055, 0.05, 0.055),
       // Anten direği
-      p(sil(6), 0x2d2a33, -0.27, 0.42, -0.25, 0, 0, 0, 0.012, 0.58, 0.012)
+      p(sil(6), 0x2d2a33, -0.27, 0.42, -0.25, 0, 0, 0, 0.012, 0.58, 0.012),
+      // Kule gövdesi: kaynak dikişi halkası, perçin sırası, yan numara plakaları, yük/taşıma kulpları, yükleyici kapağı, projektör
+      p(simit(0.375, 0.008, PI * 2, 28), KY, 0, 0.14, 0, PI / 2, 0, 0, 1, 1.15, 1),
+      p(simit(0.39, 0.01, PI * 2, 28), KY, 0, 0.0, 0, PI / 2, 0, 0, 1, 1.18, 1),
+      ...Array.from({ length: 16 }, (_, i) => p(kure(6), AC, Math.sin(i / 16 * PI * 2) * 0.37, 0.045, Math.cos(i / 16 * PI * 2) * 0.43, 0, 0, 0, 0.014, 0.014, 0.014)),
+      p(yKutu(0.012, 0.1, 0.16, 0.004), R.beyaz, 0.353, 0.1, -0.2),
+      p(yKutu(0.012, 0.1, 0.16, 0.004), R.beyaz, -0.353, 0.1, -0.2),
+      p(yKutu(0.014, 0.02, 0.16, 0.004), R.kirmizi, 0.355, 0.07, -0.2),
+      p(yKutu(0.014, 0.02, 0.16, 0.004), R.kirmizi, -0.355, 0.07, -0.2),
+      p(simit(0.075, 0.018, PI * 2, 14), KY, -0.25, 0.2, -0.2, PI / 2, 0, 0.1),
+      p(sil(14), 0x2d5a1c, -0.25, 0.205, -0.2, 0, 0, 0, 0.068, 0.018, 0.068),
+      p(yKutu(0.05, 0.02, 0.016, 0.006), 0x9aa3b2, -0.25, 0.225, -0.2),
+      p(yKutu(0.04, 0.06, 0.04, 0.008), KY, -0.2, 0.225, 0.18),
+      p(sil(10), 0x3b404d, -0.2, 0.255, 0.22, PI / 2, 0, 0, 0.05, 0.09, 0.05),
+      p(sil(14), R.beyaz, 0, 0.08, 0.77, PI / 2, 0, 0, 0.051, 0.012, 0.051),
+      p(sil(14), R.beyaz, 0, 0.08, 0.8, PI / 2, 0, 0, 0.051, 0.012, 0.051),
+      p(sil(14), R.beyaz, 0, 0.08, 0.83, PI / 2, 0, 0, 0.051, 0.012, 0.051)
     ], kule, mBoya);
 
     // Kule çelik detayları: koaksiyel MG, 3'lü sis havanları, namlu bileziği, kule tutamakları
@@ -186,7 +242,11 @@ export default function tankKur(O, Y) {
     ], kule, mCelik);
 
     // Komutan periskop camı
-    ekle([p(yKutu(0.08, 0.032, 0.03, 0.006), 0x76e0ff, 0.18, 0.23, 0.2)], kule, mCam, false);
+    ekle([
+      p(yKutu(0.08, 0.032, 0.03, 0.006), 0x76e0ff, 0.18, 0.23, 0.2),
+      p(sil(10), 0xfff2a8, -0.2, 0.255, 0.268, PI / 2, 0, 0, 0.042, 0.01, 0.042),      // projektör camı
+      ...Array.from({ length: 6 }, (_, i) => { const a = i * PI / 3 + 0.5; return p(yKutu(0.034, 0.024, 0.012, 0.004), 0x76e0ff, Math.sin(a) * 0.15, 0.25, -0.04 + Math.cos(a) * 0.15, 0, a, 0); })      // kupola periskopları
+    ], kule, mCam, false);
 
     // Kule iki yanda kabartmalı altın 5 köşeli yıldızlar
     const yld = [];
@@ -201,8 +261,17 @@ export default function tankKur(O, Y) {
     ]), mPlastik);
     bayrak.position.set(-0.27, 0.65, -0.25); kule.add(bayrak);
 
+    // Oyuncak olduğunun işareti: arka gövdede dönen kurmalı anahtar (tank giderken hızlı döner)
+    const anahtar = new THREE.Mesh(O.birlestir([
+      p(sil(8), 0, 0, 0, -0.075, PI / 2, 0, 0, 0.022, 0.15, 0.022),
+      p(simit(0.085, 0.022, PI * 2, 14), 0, -0.085, 0, -0.16),
+      p(simit(0.085, 0.022, PI * 2, 14), 0, 0.085, 0, -0.16),
+      p(sil(10), 0, 0, 0, -0.005, PI / 2, 0, 0, 0.045, 0.02, 0.045)
+    ]), mMetal);
+    anahtar.position.set(0, 0.3, -0.78); anahtar.castShadow = true; g.add(anahtar);
+
     g.scale.setScalar(OL);
-    return { g, kule, paletler, tekerler, bayrak };
+    return { g, kule, paletler, tekerler, bayrak, anahtar };
   }
 
   // Düşman modelleri: 3 farklı klasik yeşil plastik asker pozu (tüfekli / bazukalı / telsizli komutan),
@@ -255,7 +324,17 @@ export default function tankKur(O, Y) {
         p(simit(0.198, 0.01, PI, 14), AC, 0, 1.295, -0.01, 0, 0, 0),
         p(simit(0.198, 0.01, PI, 14), AC, 0, 1.295, -0.01, 0, PI / 2, 0),
         p(kapsul(0.012, 0.11), KY, -0.14, 1.18, 0.04, 0, 0, 0.22),
-        p(kapsul(0.012, 0.11), KY, 0.14, 1.18, 0.04, 0, 0, -0.22)
+        p(kapsul(0.012, 0.11), KY, 0.14, 1.18, 0.04, 0, 0, -0.22),
+        // Ek kalıp detayları: ceket düğmeleri, cep düğmeleri, yaka rütbe yamaları, miğfer arması, kemerde süngü + ikinci fişeklik, tabanda kabartma numara
+        ...[0.96, 0.88, 0.8, 0.72].map(y => p(kure(6), KY, 0, y, 0.135, 0, 0, 0, 0.016, 0.016, 0.01)),
+        p(kure(6), KY, -0.095, 0.935, 0.14, 0, 0, 0, 0.014, 0.014, 0.01),
+        p(kure(6), KY, 0.095, 0.935, 0.14, 0, 0, 0, 0.014, 0.014, 0.01),
+        p(yKutu(0.05, 0.04, 0.012, 0.004), AC, -0.08, 1.03, 0.118),
+        p(yKutu(0.05, 0.04, 0.012, 0.004), AC, 0.08, 1.03, 0.118),
+        p(kure(6), AC, 0, 1.335, 0.205, 0, 0, 0, 0.03, 0.03, 0.012),
+        p(yKutu(0.06, 0.09, 0.05, 0.012), KY, 0.14, 0.62, 0.15),
+        p(yKutu(0.024, 0.15, 0.012, 0.004), 0x9aa3b2, -0.27, 0.56, 0.06),
+        p(yKutu(0.1, 0.012, 0.06, 0.004), AC, 0, 0.07, 0.21)
       ];
       // Sırt teçhizatı: komutan telsiz+uzun anten, diğerleri sırt çantası+uyku tulumu+kürek
       if (tip === 2) {
@@ -278,13 +357,17 @@ export default function tankKur(O, Y) {
           p(kapsul(0.074, 0.26), YS, 0, -0.15, 0.04, -0.25, 0, 0),
           p(simit(0.068, 0.018, PI * 2, 10), AC, 0, -0.28, 0.04, PI / 2, 0, 0),
           p(kapsul(0.065, 0.24), KY, 0, -0.37, 0.03, 0.18, 0, 0),
-          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, 0.08)
+          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, 0.08),
+          p(yKutu(0.12, 0.028, 0.225, 0.01), 0x2a3a18, 0, -0.555, 0.08),
+          p(kure(8), YS, 0, -0.27, 0.075, 0, 0, 0, 0.07, 0.06, 0.05)
         ], mAsker),
         uzuv(0.1, 0.6, [
           p(kapsul(0.074, 0.26), YS, 0, -0.15, -0.05, 0.25, 0, 0),
           p(simit(0.068, 0.018, PI * 2, 10), AC, 0, -0.28, -0.07, PI / 2, 0, 0),
           p(kapsul(0.065, 0.24), KY, 0, -0.37, -0.08, -0.15, 0, 0),
-          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, -0.04)
+          p(yKutu(0.115, 0.095, 0.21, 0.03), KY, 0, -0.5, -0.04),
+          p(yKutu(0.12, 0.028, 0.225, 0.01), 0x2a3a18, 0, -0.555, -0.04),
+          p(kure(8), YS, 0, -0.27, -0.015, 0, 0, 0, 0.07, 0.06, 0.05)
         ], mAsker)
       ];
       // Silah/ekipman pozu
@@ -348,7 +431,20 @@ export default function tankKur(O, Y) {
       ...[-0.08, -0.03, 0.02, 0.07].map(x => p(yKutu(0.022, 0.06, 0.025, 0.006), KY, x, 1.24, 0.195)),
       p(sil(12), KY, -0.25, 1.34, 0, 0, 0, PI / 2, 0.075, 0.06, 0.075),
       p(sil(12), KY, 0.25, 1.34, 0, 0, 0, PI / 2, 0.075, 0.06, 0.075),
-      p(sil(8), KY, 0, 1.58, 0, 0, 0, 0, 0.018, 0.2, 0.018)
+      p(sil(8), KY, 0, 1.58, 0, 0, 0, 0.0, 0.018, 0.2, 0.018),
+      // Teneke kalıp detayları: göğüs perçinleri, kontrol kadranları, baş yan havalandırma çizgileri, kaş kapakları, anten sarmalı, karın şeridi, omuz cıvataları
+      ...[-1, 1].flatMap(s => [
+        p(kure(6), 0x9aa3b2, s * 0.25, 0.62, 0.205, 0, 0, 0, 0.022, 0.022, 0.012),
+        p(kure(6), 0x9aa3b2, s * 0.25, 1.08, 0.205, 0, 0, 0, 0.022, 0.022, 0.012),
+        p(sil(12), dev ? R.sari : R.beyaz, s * 0.12, 1.04, 0.21, PI / 2, 0, 0, 0.042, 0.016, 0.042),
+        p(yKutu(0.014, 0.012, 0.016, 0.004), 0x171b26, s * 0.12, 1.04, 0.222),
+        ...[1.28, 1.33, 1.38].map(y => p(yKutu(0.012, 0.014, 0.12, 0.004), KY, s * 0.222, y, 0.0)),
+        p(yKutu(0.12, 0.02, 0.03, 0.006), KY, s * 0.09, 1.43, 0.2, 0, 0, s * 0.18),
+        p(kure(6), 0x9aa3b2, s * 0.3, 1.34, 0, 0, 0, 0, 0.025, 0.025, 0.025)
+      ]),
+      ...[1.5, 1.545, 1.59].map(y => p(simit(0.032, 0.009, PI * 2, 8), KY, 0, y, 0, PI / 2, 0, 0)),
+      p(yKutu(0.585, 0.045, 0.425, 0.015), dev ? R.sari : R.kirmizi, 0, 0.66, 0),
+      p(kure(6), 0x9aa3b2, 0, 1.52, 0.17, 0, 0, 0, 0.018, 0.018, 0.018)
     ];
     const parlakP = [
       p(kure(8), dev ? R.sari : R.kirmizi, 0, 1.7, 0, 0, 0, 0, 0.055),
@@ -367,7 +463,17 @@ export default function tankKur(O, Y) {
         p(simit(0.12, 0.028, PI * 2, 16), R.sari, 0, 0.82, 0.22),
         // Sırt jetpack ikiz iticileri
         p(sil(12), KY, -0.14, 0.9, -0.27, 0, 0, 0, 0.1, 0.38, 0.1),
-        p(sil(12), KY, 0.14, 0.9, -0.27, 0, 0, 0, 0.1, 0.38, 0.1)
+        p(sil(12), KY, 0.14, 0.9, -0.27, 0, 0, 0, 0.1, 0.38, 0.1),
+        // Omuz dikenleri, miğfer sırt yüzgeci, yanak plakaları, jetpack kelepçeleri, göğüs zırh plakaları
+        p(koni(6), 0xc9ccd6, -0.53, 1.12, 0, 0, 0, PI / 2, 0.07, 0.2, 0.07),
+        p(koni(6), 0xc9ccd6, 0.53, 1.12, 0, 0, 0, -PI / 2, 0.07, 0.2, 0.07),
+        p(yKutu(0.05, 0.2, 0.3, 0.02), R.kirmizi, 0, 1.6, -0.02),
+        p(yKutu(0.04, 0.2, 0.3, 0.015), KY, -0.23, 1.3, 0.02),
+        p(yKutu(0.04, 0.2, 0.3, 0.015), KY, 0.23, 1.3, 0.02),
+        p(simit(0.105, 0.016, PI * 2, 12), R.sari, -0.14, 1.0, -0.27, PI / 2, 0, 0),
+        p(simit(0.105, 0.016, PI * 2, 12), R.sari, 0.14, 1.0, -0.27, PI / 2, 0, 0),
+        p(yKutu(0.2, 0.2, 0.05, 0.02), R.kirmizi, -0.17, 0.98, 0.21),
+        p(yKutu(0.2, 0.2, 0.05, 0.02), R.kirmizi, 0.17, 0.98, 0.21)
       );
       parlakP.push(
         p(kure(10), 0xffae2b, 0, 0.82, 0.22, 0, 0, 0, 0.09, 0.09, 0.032),
@@ -399,12 +505,15 @@ export default function tankKur(O, Y) {
       ...[-0.08, -0.16, -0.24].map(yy => p(simit(dev ? 0.08 : 0.06, 0.016, PI * 2, 12), GV, 0, yy, 0, PI / 2, 0, 0)),
       dev
         ? p(yKutu(0.25, 0.23, 0.25, 0.05), R.kirmizi, 0, -0.36, 0)
-        : p(simit(0.082, 0.026, PI * 1.45, 14), R.kirmizi, 0, -0.35, 0, 0, PI / 2, -0.8)
+        : p(simit(0.082, 0.026, PI * 1.45, 14), R.kirmizi, 0, -0.35, 0, 0, PI / 2, -0.8),
+      ...(dev ? [-0.07, 0, 0.07].map(x => p(kure(6), 0x11141c, x, -0.4, 0.13, 0, 0, 0, 0.045)) : [p(kure(6), 0x9aa3b2, 0, -0.04, 0.07, 0, 0, 0, 0.02)])
     ], mBoya));
     bacaklar = [-1, 1].map(s_ => uzuv(s_ * 0.145, 0.58, [
       p(sil(10), KY, 0, -0.19, 0, 0, 0, 0, dev ? 0.092 : 0.072, 0.36, dev ? 0.092 : 0.072),
       p(simit(dev ? 0.098 : 0.078, 0.018, PI * 2, 12), R.sari, 0, -0.19, 0, PI / 2, 0, 0),
-      p(yKutu(dev ? 0.23 : 0.17, 0.11, dev ? 0.32 : 0.26, 0.035), dev ? R.kirmizi : GV, 0, -0.4, 0.04)
+      p(yKutu(dev ? 0.23 : 0.17, 0.11, dev ? 0.32 : 0.26, 0.035), dev ? R.kirmizi : GV, 0, -0.4, 0.04),
+      p(kure(8), 0x9aa3b2, 0, -0.19, 0.08, 0, 0, 0, dev ? 0.07 : 0.055, dev ? 0.07 : 0.055, 0.03),      // diz cıvatası
+      p(yKutu(dev ? 0.2 : 0.14, 0.03, dev ? 0.1 : 0.08, 0.01), KY, 0, -0.455, 0.19)      // ayak parmak kapağı
     ], mBoya));
     kollar.forEach(k => { k.rotation.x = -0.9; });
 
@@ -576,6 +685,7 @@ export default function tankKur(O, Y) {
       tk.g.rotation.y = S.yon;
       S.geri = Math.max(0, (S.geri || 0) - dt); tk.kule.position.z = -0.06 - S.geri * 0.32;
       tk.bayrak.rotation.y = Math.sin(zm * 5 + S.hiz) * 0.35;
+      tk.anahtar.rotation.z += dt * (0.8 + Math.abs(S.hiz) * 1.3);
       tk.paletler.forEach(pl => pl.children.forEach((m, j) => { m.position.z = -0.62 + (((j * 0.105 + S.iler) % 1.365) + 1.365) % 1.365; }));
       for (const tm of tk.tekerler) tm.rotation.x += S.hiz * dt * 1.65;
       // Giderken arka egzozlardan duman + paletlerden kum tozu
@@ -805,6 +915,35 @@ export default function tankKur(O, Y) {
         bm.position.set(-70 + i * 20, 24 + (i % 3) * 4, -45 + (i % 4) * 28);
         grup.add(bm); bulutlar.push({ m: bm, hiz: 0.65 + (i % 3) * 0.25 });
       }
+      // 7) Ek diorama detayları: zemine boyalı büyük yıldız + halkalar + radyal çizgiler, kuleler arası flama kordonu, dağınık harf blokları/toplar, çim ve çiçek tutamları
+      yildizEkle(kaba, R.beyaz, 0, 0.035, 0, 1.9, 0.03, PI / 2);
+      kaba.push(p(simit(3.0, 0.07, PI * 2, 40), R.beyaz, 0, 0.026, 0, PI / 2, 0, 0));
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * PI * 2 + 0.13, rr = 11.5;
+        kaba.push(p(yKutu(0.34, 0.02, 1.6, 0.005), R.beyaz, Math.sin(a) * rr, 0.03, Math.cos(a) * rr, 0, a, 0));
+      }
+      for (let i = 0; i < 6; i++) {
+        const a0 = i / 6 * PI * 2 + 0.26 + 0.085, a1 = (i + 1) / 6 * PI * 2 + 0.26 - 0.085;
+        for (let k = 0; k < 10; k++) {
+          const t = (k + 0.5) / 10, a = a0 + (a1 - a0) * t, rr = ARENA + 3.6, y = 6.7 - Math.sin(t * PI) * 1.4;
+          l.push(p(koni(3), RENK[(i * 3 + k) % 6], Math.sin(a) * rr, y, Math.cos(a) * rr, PI, a, 0, 0.3, 0.6, 0.3));
+        }
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * PI * 2 + 0.3, rr = ARENA + 8.6 + (i % 3) * 0.7, bx = Math.sin(a) * rr, bz = Math.cos(a) * rr, c = RENK[i % 6], sc = 0.8 + (i % 3) * 0.25;
+        if (i % 4 === 3) l.push(p(kure(14), c, bx, 0.55 * sc, bz, 0, 0, 0, 0.55 * sc), p(simit(0.55 * sc, 0.035, PI * 2, 16), R.beyaz, bx, 0.55 * sc, bz, 0, a, 0));
+        else l.push(
+          p(yKutu(0.9 * sc, 0.9 * sc, 0.9 * sc, 0.08), c, bx, 0.45 * sc, bz, 0, a + (i % 3) * 0.3, 0),
+          p(yKutu(0.5 * sc, 0.5 * sc, 0.03, 0.01), R.beyaz, bx - Math.sin(a + (i % 3) * 0.3) * 0.46 * sc, 0.45 * sc, bz - Math.cos(a + (i % 3) * 0.3) * 0.46 * sc, 0, a + (i % 3) * 0.3, 0),
+          p(kure(6), RENK[(i + 3) % 6], bx - Math.sin(a + (i % 3) * 0.3) * 0.48 * sc, 0.45 * sc, bz - Math.cos(a + (i % 3) * 0.3) * 0.48 * sc, 0, 0, 0, 0.1 * sc, 0.1 * sc, 0.03)
+        );
+      }
+      for (let i = 0; i < 70; i++) {
+        const a = Math.random() * PI * 2, rr = 8 + Math.random() * (ARENA - 11), tx = Math.sin(a) * rr, tz = Math.cos(a) * rr, s = 0.35 + Math.random() * 0.3;
+        for (let k = 0; k < 3; k++) kaba.push(p(koni(4), [0x5caa55, 0x6ebd62, 0x4f9a48][k], tx + (k - 1) * 0.1 * s, 0.17 * s, tz + (k % 2) * 0.08 * s, 0, k, (k - 1) * 0.22, 0.05 * s, 0.34 * s, 0.05 * s));
+        if (i % 4 === 0) kaba.push(p(kure(6), [0xffd24a, 0xff6f91, 0xffffff][i % 3], tx, 0.36 * s, tz, 0, 0, 0, 0.05 * s));
+      }
+
       grup.add(ag(l), ag(kaba, false), new THREE.Mesh(O.birlestir(parlakL), mParlak));
     }
 
