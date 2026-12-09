@@ -5,6 +5,7 @@ export default function saklambac(O) {
   const sureAyari = (ad, varsayilan) => sinirla(Math.round(Number(ayarlar.get(ad))) || varsayilan, 5, 600);
   const SAKLANMA = sureAyari("saklanma", 30), ARAMA = sureAyari("arama", 120);
   const adlar = ["Ponçik", "Zıpır"];
+  const T = y => O.t(y);      // ekrandaki yazılar oyunun diline çevrilir
   const oyuncular = [0, 1].map(i => ({ durus: i === 0 ? O.D : O.yeniDurus() }));
   const engeller = [];      // çarpışma kutuları { x, z, w, d, y0, h, dolap?, kapi?, giris?, ustZemin? }
   const kapilar = [];       // yaklaşınca açılan menteşeli ev / konteyner kapıları { kapi, x, z, y, acikAci, acikYari }
@@ -14,7 +15,7 @@ export default function saklambac(O) {
   let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, cToggle = false;
   // İpucu sistemi: arayana sıcak-soğuk ve arama süresinin 2/3 ve 1/3'ünde saklananın "hapşu"su (yön oku)
   let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set();
-  const SICAKLIK = [[6, "🔥 Çok sıcak!"], [12, "♨️ Sıcak"], [22, "🌤 Ilık"], [Infinity, "❄️ Soğuk"]];
+  const SICAKLIK = [[6, "🔥", "Çok sıcak!"], [12, "♨️", "Sıcak"], [22, "🌤", "Ilık"], [Infinity, "❄️", "Soğuk"]];
 
   const kutu = (l, renk, x, y, z, w, h, d, r = 0.06) => l.push(p(yKutu(w, h, d, Math.min(r, w * 0.4, h * 0.4, d * 0.4)), renk, x, y, z));
   const ekleEngel = (x, z, w, d, h, y0 = 0, ekstra = {}) => {
@@ -436,7 +437,7 @@ export default function saklambac(O) {
     oyuncular.forEach(s => { s.yuruyor = 0; });
     evre = "sonuc"; sure = 3; if (ipucuOku) ipucuOku.visible = false;
     O.cal(kazanan === saklanan ? "kazan" : "yakalandi", 0.9); O.parAt(oyuncular[saklanan].x, oyuncular[saklanan].y + 1.5 + grup.position.y, oyuncular[saklanan].z, 24, 0xffd23f, 6, 0.12);
-    O.durumYaz(adlar[kazanan] + (kazanan === saklanan ? " saklanmayı başardı!" : " buldu!"));
+    O.durumYaz(adlar[kazanan] + " " + T(kazanan === saklanan ? "saklanmayı başardı!" : "buldu!"));
   }
 
   function hareket(s, i, dt) {
@@ -538,8 +539,8 @@ export default function saklambac(O) {
     O.sagYaz(adlar[1] + "  " + skor[1]);
     if (evre !== "sonuc") {
       const saniye = Math.ceil(sure);
-      const egikYazi = oyuncular[etkin].egik ? " · Eğik" : "";
-      if (ipucuT <= 0) O.durumYaz(adlar[etkin] + (evre === "saklan" ? " · Saklan " : " · Ara ") + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + " · " + adlar[1 - etkin] + " ekrana bakmasın");
+      const egikYazi = oyuncular[etkin].egik ? " · " + T("Eğik") : "";
+      if (ipucuT <= 0) O.durumYaz(adlar[etkin] + " · " + T(evre === "saklan" ? "Saklan" : "Ara") + " " + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + " · " + adlar[1 - etkin] + " " + T("ekrana bakmasın"));
     }
   }
 
@@ -630,11 +631,11 @@ export default function saklambac(O) {
         if (evre === "ara" && sure <= 0) bitir(saklanan);
         // Sıcak-soğuk: arayan saklanana yaklaştıkça ısınır; saklanan eğikse (çömelmişse) bir derece daha soğuk görünür
         if (evre === "ara") {
-          const kat = SICAKLIK.findIndex(([m]) => mesafe < m), yazi = SICAKLIK[Math.min(SICAKLIK.length - 1, kat + (b.egik || b.iceri ? 1 : 0))][1];
+          const kat = SICAKLIK.findIndex(([m]) => mesafe < m), sk = SICAKLIK[Math.min(SICAKLIK.length - 1, kat + (b.egik || b.iceri ? 1 : 0))], yazi = sk[1] + " " + T(sk[2]);
           if (yazi !== sicaklik && sicaklik) O.cal("tikla", 0.4, kat < 2 ? 1.4 : 0.8); sicaklik = yazi;
           // Hapşu ipucu: arama süresinin 2/3'ü ve 1/3'ü kalınca saklanan hapşırır, arayanın başında yön oku belirir
           const esik = [ARAMA * 2 / 3, ARAMA / 3][ipucuSira];
-          if (esik !== undefined && sure <= esik) { ipucuSira++; ipucuT = 4; O.cal("ipucuBoing", 0.9); O.durumYaz("🤧 " + adlar[saklanan] + " hapşırdı! Oka bak", true); }
+          if (esik !== undefined && sure <= esik) { ipucuSira++; ipucuT = 4; O.cal("ipucuBoing", 0.9); O.durumYaz("🤧 " + adlar[saklanan] + " " + T("hapşırdı! Oka bak"), true); }
           if (ipucuT > 0) {
             ipucuT -= dt; ipucuOku.visible = ipucuT > 0;
             ipucuOku.position.set(a.x, a.y + 2.55, a.z); ipucuOku.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z), 0);
