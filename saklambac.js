@@ -12,6 +12,8 @@ export default function saklambac(O) {
   const merdivenler = [];   // tırmanılabilir merdivenler { x, z, h, inX, inZ }
   const kameralar = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
   const bulutlar = [];
+  const kuslar = [];        // gökyüzünde daire çizen kuşlar { pivot, kus, kanatS, kanatR, hiz, faz }
+  const yapilar = { ev: [], konteyner: [], arac: [], kule: [], cadir: [] };      // detay katmanı için yapı parametreleri
   let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, cToggle = false;
   // İpucu sistemi: arayana sıcak-soğuk ve arama süresinin 2/3 ve 1/3'ünde saklananın "hapşu"su (yön oku)
   let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set();
@@ -27,6 +29,7 @@ export default function saklambac(O) {
   // ---------------- YAPI & NESNE KURUCULARI ----------------
   // 1) İçi açılan, içi mobilyalı, dış merdivenli ve çatı terasında saklanma yerleri olan 3D köy evi!
   function evKur(B, x, z, w, d, h, duvarRenk, catiRenk) {
+    yapilar.ev.push([x, z, w, d, h, duvarRenk, catiRenk]);
     const T = 0.28, kapiEn = 2.0, onSolW = (w - kapiEn) / 2, girisZ = z + d / 2;
     // Zemin ahşap döşeme + iç halı
     kutu(B.plastik, 0xb88a58, x, 0.06, z, w - 0.1, 0.12, d - 0.1, 0.02);
@@ -118,6 +121,7 @@ export default function saklambac(O) {
 
   // 2) İçi açılan oluklu kargo konteyneri (kapısı açılır, içine girilir + yan merdivenle üstüne çıkılır, üstünde sandıklar var!)
   function konteynerKur(B, x, z, w, d, h, renk) {
+    yapilar.konteyner.push([x, z, w, d, h, renk]);
     const T = 0.22, girisZ = z + d / 2;
     kutu(B.boya, renk, x, h / 2, z - d / 2 + T / 2, w, h, T);
     ekleEngel(x, z - d / 2 + T / 2, w, T, h);
@@ -179,6 +183,7 @@ export default function saklambac(O) {
 
   // 4) Detaylı oyuncak kamyon & araba (kamyonun üstüne merdivenle çıkılır, kasada saklanacak sandıklar var!)
   function aracKur(B, tur, x, z, renk) {
+    yapilar.arac.push([tur, x, z, renk]);
     const kamyon = tur === "kamyon";
     const w = kamyon ? 4.0 : 2.8, d = kamyon ? 8.2 : 5.2, h = kamyon ? 2.6 : 1.3;
     ekleEngel(x, z, w, d, h);
@@ -211,6 +216,7 @@ export default function saklambac(O) {
 
   // 5) Ahşap gözetleme kulesi / ağaç ev (merdivenle çıkılır, üstünde korkuluk + sandık + çatı!)
   function kuleKur(B, x, z, h = 3.2) {
+    yapilar.kule.push([x, z, h]);
     const w = 4.4, d = 4.4;
     for (const sx of [-1.85, 1.85]) for (const sz of [-1.85, 1.85]) {
       B.plastik.push(p(sil(18), 0x7c4e28, x + sx, (h + 2.4) / 2, z + sz, 0, 0, 0, 0.18, h + 2.4, 0.18));
@@ -239,6 +245,7 @@ export default function saklambac(O) {
 
   // 6) İçi açık kamp çadırı (içine yürüyüp eğilerek saklan!)
   function cadirKur(B, x, z, renk) {
+    yapilar.cadir.push([x, z, renk]);
     const w = 3.4, d = 3.6, h = 2.4;
     kutu(B.plastik, 0xdcc59b, x, 0.05, z, w - 0.2, 0.1, d - 0.2, 0.02);
     for (const s of [-1, 1]) {
@@ -414,6 +421,279 @@ export default function saklambac(O) {
     }
   }
 
+  const kutuGc = {};      // ince süs parçaları için hafif (yuvarlatmasız) kutu geometrisi önbelleği
+  const kutuG = (w, h, d) => { const a = w.toFixed(3) + "|" + h.toFixed(3) + "|" + d.toFixed(3); return kutuGc[a] || (kutuGc[a] = new THREE.BoxGeometry(w, h, d)); };
+  const kutuH = (l, renk, x, y, z, w, h, d) => l.push(p(kutuG(w, h, d), renk, x, y, z));
+  // ---------------- GERÇEKÇİ DETAY KATMANI (evler, konteynerler, araçlar, kuleler, çadırlar ve çevre için ek ayrıntı) ----------------
+  const rnd = (() => { let t = 20261210; return () => ((t = (t * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+  const koyult = (renk, k) => new THREE.Color(renk).multiplyScalar(k).getHex();
+  const YESIL = [0x4f9a3f, 0x5fae4b, 0x6fbf55, 0x437f36, 0x82c862];
+  const CICEK = [R.kirmizi, R.sari, R.pembe, R.mor, R.turuncu, R.beyaz];
+
+  function evDetay(B, [x, z, w, d, h, duvarRenk, catiRenk]) {
+    const kapiEn = 2.0, onSolW = (w - kapiEn) / 2, girisZ = z + d / 2, koyu = koyult(duvarRenk, 0.84), tas = 0xd8cdb8, krem = 0xf3ead8, cokme = 0x9a9486;
+    // köşe taşları (dönüşümlü uzun/kısa) + duvar kaplama çizgileri + taş kaide
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let j = 0, y = 0.3; y < h - 0.2; j++, y += 0.62) kutuH(B.plastik, tas, x + sx * (w / 2), y, z + sz * (d / 2), j % 2 ? 0.54 : 0.38, 0.28, j % 2 ? 0.38 : 0.54, 0.03);
+    for (let y = 0.7; y < h - 0.35; y += 0.42) {
+      kutuH(B.plastik, koyu, x, y, z - d / 2 - 0.012, w - 0.5, 0.035, 0.03, 0.01);
+      if (y < 1.2 || y > 2.5) for (const s of [-1, 1]) {
+        kutuH(B.plastik, koyu, x + s * (w / 2 + 0.012), y, z, 0.03, 0.035, d - 0.5, 0.01);
+        kutuH(B.plastik, koyu, x + s * (kapiEn / 2 + onSolW / 2), y, girisZ + 0.012, onSolW - 0.4, 0.035, 0.03, 0.01);
+      }
+    }
+    kutuH(B.plastik, cokme, x, 0.22, z - d / 2 - 0.03, w + 0.1, 0.44, 0.1, 0.02);
+    for (const s of [-1, 1]) {
+      kutuH(B.plastik, cokme, x + s * (w / 2 + 0.03), 0.22, z, 0.1, 0.44, d + 0.1, 0.02);
+      kutuH(B.plastik, cokme, x + s * (kapiEn / 2 + onSolW / 2), 0.22, girisZ + 0.03, onSolW + 0.1, 0.44, 0.1, 0.02);
+      // pencere lentoları, kepenkler (panjur çıtalı), yan pencere denizliği + içeride perdeler ve korniş
+      const ox = x + s * (kapiEn / 2 + onSolW / 2), pw = Math.min(1.06, onSolW - 0.5);
+      kutuH(B.plastik, krem, ox, 2.46, girisZ + 0.1, pw + 0.4, 0.1, 0.14, 0.02);
+      for (const t of [-1, 1]) {
+        kutuH(B.boya, catiRenk, ox + t * (pw / 2 + 0.2), 1.85, girisZ + 0.1, 0.2, 1.15, 0.05, 0.02);
+        for (let k = 0; k < 5; k++) kutuH(B.boya, koyult(catiRenk, 0.8), ox + t * (pw / 2 + 0.2), 1.45 + k * 0.2, girisZ + 0.135, 0.17, 0.03, 0.03, 0.01);
+        kutuH(B.plastik, [R.pembe, 0xffd9a0, R.turkuaz, R.mor][(s > 0 ? 2 : 0) + (t > 0 ? 1 : 0)], x + s * (w / 2 - 0.36), 1.95, z + t * 0.6, 0.05, 1.55, 0.32, 0.02);
+      }
+      kutuH(B.plastik, krem, x + s * (w / 2 + 0.1), 2.5, z, 0.14, 0.1, 1.8, 0.02);
+      kutuH(B.plastik, krem, x + s * (w / 2 + 0.1), 1.22, z, 0.2, 0.07, 1.8, 0.02);
+      kutuH(B.celik, 0, x + s * (w / 2 - 0.33), 2.66, z, 0.04, 0.04, 1.8, 0.01);
+      // kapı kasası + yağmur olukları + saksılı çiçekler
+      kutuH(B.plastik, krem, x + s * (kapiEn / 2 + 0.08), 1.32, girisZ + 0.04, 0.16, 2.64, 0.36, 0.03);
+      B.celik.push(p(sil(8), 0, x + s * (w / 2 + 0.2), h / 2 - 0.1, z - d / 2 + 0.2, 0, 0, 0, 0.05, h - 0.25, 0.05), p(kure(8), 0, x + s * (w / 2 + 0.2), 0.2, z - d / 2 + 0.2, 0, 0, 0, 0.08));
+      kutuH(B.plastik, krem, x + s * (w / 2 + 0.05), h - 0.22, z, 0.12, 0.14, d + 0.1, 0.02);
+      const px = x + s * 1.75, pz = girisZ + 0.5;
+      B.plastik.push(p(sil(12), 0xb85c38, px, 0.3, pz, 0, 0, 0, 0.24, 0.5, 0.24), p(simit(0.24, 0.04, PI * 2, 12), 0xc96b45, px, 0.55, pz, PI / 2, 0, 0), p(kure(12), YESIL[(s + 3) % 5], px, 0.75, pz, 0, 0, 0, 0.34, 0.3, 0.34));
+      for (let k = 0; k < 4; k++) B.plastik.push(p(kure(8), CICEK[(k + (s > 0 ? 2 : 0)) % 6], px + Math.sin(k * 1.7) * 0.22, 0.88 + (k % 2) * 0.08, pz + Math.cos(k * 1.7) * 0.22, 0, 0, 0, 0.09));
+    }
+    kutuH(B.plastik, krem, x, h - 0.22, girisZ + 0.05, w + 0.1, 0.14, 0.12, 0.02);
+    kutuH(B.plastik, krem, x, h - 0.22, z - d / 2 - 0.05, w + 0.1, 0.14, 0.12, 0.02);
+    // ev numarası plakası
+    kutuH(B.plastik, 0x2b2b30, x - 1.3, 2.05, girisZ + 0.07, 0.32, 0.24, 0.04, 0.01);
+    kutuH(B.plastik, R.beyaz, x - 1.36, 2.05, girisZ + 0.1, 0.05, 0.14, 0.02, 0.005);
+    kutuH(B.plastik, R.beyaz, x - 1.23, 2.05, girisZ + 0.1, 0.05, 0.14, 0.02, 0.005);
+    // arka duvarda sarmaşık
+    for (let k = 0; k < 16; k++) B.plastik.push(p(kure(6), YESIL[k % 5], x - w * 0.34 + rnd() * 1.4, 0.5 + rnd() * 2.2, z - d / 2 - 0.05, 0, 0, 0, 0.13 + rnd() * 0.1, 0.12, 0.08));
+    // çatı terası: tahta çıtalar, uydu çanağı + anten, baca çömlekleri
+    const py = h + 0.19;
+    for (let k = -3; k <= 3; k++) kutuH(B.plastik, koyult(catiRenk, 0.78), x + k * (w / 8), py + 0.005, z, 0.03, 0.012, d - 0.4, 0.004);
+    B.celik.push(
+      p(sil(8), 0, x + w * 0.3, py + 0.8, z + d * 0.18, 0, 0, 0, 0.03, 1.6, 0.03),
+      p(kure(14), 0, x + w * 0.3, py + 1.6, z + d * 0.18, -0.5, 0, 0, 0.36, 0.36, 0.1),
+      p(sil(6), 0, x + w * 0.3, py + 1.0, z + d * 0.18, 0, 0, 0.9, 0.012, 0.7, 0.012)
+    );
+    B.plastik.push(p(sil(10), 0x8a4a38, x - w * 0.28 - 0.25, py + 2.18, z - d * 0.25, 0, 0, 0, 0.14, 0.34, 0.14), p(sil(10), 0x8a4a38, x - w * 0.28 + 0.25, py + 2.18, z - d * 0.25, 0, 0, 0, 0.14, 0.34, 0.14));
+    // iç mekân: tablolar, duvar saati, zemin kalas çizgileri, masa üstü çaydanlık-fincan-vazo
+    const iz = z - d / 2 + 0.3;
+    kutuH(B.plastik, 0x5c4332, x - 1.5, 2.0, iz, 1.0, 0.76, 0.06, 0.02); kutuH(B.plastik, 0x8bd0ff, x - 1.5, 2.0, iz + 0.035, 0.84, 0.6, 0.02, 0.01);
+    B.plastik.push(p(kure(10), R.sari, x - 1.3, 2.1, iz + 0.05, 0, 0, 0, 0.09, 0.09, 0.02), p(kure(10), 0x6fbf55, x - 1.55, 1.8, iz + 0.05, 0, 0, 0, 0.32, 0.16, 0.02));
+    kutuH(B.plastik, 0x5c4332, x + 1.4, 2.0, iz, 0.8, 0.9, 0.06, 0.02); kutuH(B.plastik, 0xffe0b0, x + 1.4, 2.0, iz + 0.035, 0.66, 0.76, 0.02, 0.01);
+    B.plastik.push(p(kure(10), R.kirmizi, x + 1.4, 2.0, iz + 0.05, 0, 0, 0, 0.18, 0.18, 0.02));
+    B.plastik.push(p(sil(18), 0x5c4332, x + 0.3, 2.55, iz, PI / 2, 0, 0, 0.32, 0.06, 0.32), p(sil(18), R.beyaz, x + 0.3, 2.55, iz + 0.035, PI / 2, 0, 0, 0.27, 0.02, 0.27));
+    kutuH(B.plastik, 0x222222, x + 0.3, 2.6, iz + 0.055, 0.025, 0.15, 0.015, 0.005); kutuH(B.plastik, 0x222222, x + 0.37, 2.55, iz + 0.055, 0.12, 0.025, 0.015, 0.005);
+    for (let k = -6; k <= 6; k++) kutuH(B.plastik, 0x94683c, x + k * (w - 0.5) / 12, 0.122, z, 0.025, 0.012, d - 0.4, 0.004);
+    const tx = x + w * 0.24, tz = z - d * 0.18;
+    B.plastik.push(
+      p(kure(12), R.beyaz, tx - 0.35, 1.13, tz, 0, 0, 0, 0.15, 0.12, 0.15), p(kure(8), R.beyaz, tx - 0.35, 1.26, tz, 0, 0, 0, 0.05),
+      p(koni(8), R.beyaz, tx - 0.17, 1.16, tz, 0, 0, -1.2, 0.04, 0.14, 0.04),
+      p(sil(10), R.turkuaz, tx + 0.15, 1.04, tz + 0.25, 0, 0, 0, 0.06, 0.1, 0.06), p(sil(10), R.turkuaz, tx + 0.3, 1.04, tz - 0.1, 0, 0, 0, 0.06, 0.1, 0.06),
+      p(sil(10), 0x4a79c9, tx + 0.55, 1.16, tz, 0, 0, 0, 0.1, 0.34, 0.1)
+    );
+    for (let k = 0; k < 4; k++) B.plastik.push(p(kure(8), CICEK[k], tx + 0.55 + Math.sin(k * 1.6) * 0.07, 1.4 + (k % 2) * 0.05, tz + Math.cos(k * 1.6) * 0.07, 0, 0, 0, 0.07));
+  }
+
+  function konteynerDetay(B, [x, z, w, d, h, renk]) {
+    const koyu = koyult(renk, 0.72);
+    for (let xx = -w / 2 + 0.3; xx < w / 2 - 0.2; xx += 0.34) kutuH(B.boya, renk, x + xx, h / 2, z - d / 2 - 0.05, 0.14, h - 0.5, 0.1, 0.03);
+    for (const s of [-1, 1]) {
+      kutuH(B.boya, koyu, x + s * (w / 2 + 0.06), h - 0.3, z, 0.1, 0.12, d - 0.5, 0.02);
+      kutuH(B.boya, koyu, x + s * (w / 2 + 0.06), 0.4, z, 0.1, 0.12, d - 0.5, 0.02);
+      for (let k = 0; k < 8; k++) kutuH(B.plastik, R.beyaz, x + s * (w / 2 + 0.125), h * 0.66, z - 1.1 + k * 0.3, 0.02, 0.2 + (k % 3) * 0.05, 0.12, 0.005);
+      kutuH(B.plastik, R.kirmizi, x + s * (w / 2 + 0.125), h * 0.66, z + 1.55, 0.02, 0.32, 0.32, 0.01);
+      kutuH(B.plastik, 0x1a1a20, x + s * (w / 2 + 0.125), h * 0.36, z - d * 0.3, 0.02, 0.2, 0.7, 0.01);
+      for (let k = 0; k < 4; k++) kutuH(B.plastik, 0x3a3a44, x + s * (w / 2 + 0.135), h * 0.32 + k * 0.05, z - d * 0.3, 0.015, 0.012, 0.64, 0.004);
+      for (const t of [-1, 1]) kutuH(B.plastik, 0x15151a, x + s * (w / 2 + 0.125), 0.2, z + t * 1.2, 0.02, 0.14, 0.5, 0.01);
+      for (let k = 0; k < 6; k++) kutuH(B.plastik, 0x9a5230, x + s * (w / 2 + 0.125), 0.5 + rnd() * (h - 1), z - d / 2 + 0.6 + rnd() * (d - 1.2), 0.012, 0.1 + rnd() * 0.4, 0.15 + rnd() * 0.35, 0.004);
+    }
+    // yan tarafta paleti, oluklu kutular ve bant — içinde saklanılabilir yığın
+    const bx = x - w / 2 - 1.3, bz = z + d * 0.28;
+    for (let k = -2; k <= 2; k++) kutuH(B.plastik, 0xb8844c, bx + k * 0.24, 0.16, bz, 0.18, 0.03, 1.2, 0.005);
+    for (let k = -1; k <= 1; k++) kutuH(B.plastik, 0x7a4e2a, bx + k * 0.5, 0.07, bz, 0.12, 0.13, 1.2, 0.02);
+    kutuH(B.plastik, 0xc9a46c, bx - 0.12, 0.62, bz, 0.95, 0.85, 0.95, 0.03);
+    kutuH(B.plastik, 0xe8d9a8, bx - 0.12, 1.05, bz, 0.12, 0.02, 0.95, 0.004);
+    kutuH(B.plastik, 0xd4b27a, bx + 0.28, 1.28, bz - 0.1, 0.55, 0.45, 0.55, 0.03);
+    kutuH(B.plastik, R.kirmizi, bx - 0.12, 0.62, bz + 0.48, 0.3, 0.2, 0.02, 0.005);
+    ekleEngel(bx, bz, 1.25, 1.25, 1.5);
+  }
+
+  function aracDetay(B, [tur, x, z, renk]) {
+    const kamyon = tur === "kamyon", w = kamyon ? 4.0 : 2.8, d = kamyon ? 8.2 : 5.2, h = kamyon ? 2.6 : 1.3, kabinH = kamyon ? 1.45 : 0.92, fz = z - d * 0.51, bz = z + d / 2;
+    kutuH(B.plastik, 0x1a1a20, x, 0.98, fz - 0.02, w * 0.36, 0.4, 0.08, 0.02);
+    for (let k = 0; k < 4; k++) kutuH(B.celik, 0, x, 0.84 + k * 0.1, fz - 0.07, w * 0.33, 0.035, 0.03, 0.01);
+    kutuH(B.plastik, R.beyaz, x, 0.5, fz - 0.14, 0.7, 0.22, 0.04, 0.01); kutuH(B.plastik, 0x2c3e8a, x - 0.31, 0.5, fz - 0.165, 0.07, 0.22, 0.015, 0.003);
+    for (let k = 0; k < 5; k++) kutuH(B.plastik, 0x222222, x - 0.2 + k * 0.1, 0.5, fz - 0.165, 0.045, 0.12, 0.012, 0.003);
+    for (const s of [-1, 1]) {
+      const mx = x + s * (w * 0.45 + 0.2), my = h + kabinH * 0.62, mz = z - d * 0.42;
+      kutuH(B.celik, 0, mx - s * 0.12, my, mz, 0.24, 0.04, 0.04, 0.01);
+      kutuH(B.boya, 0x1a1a20, mx + s * 0.05, my, mz, 0.1, 0.34, 0.2, 0.03); kutuH(B.cam, 0x9de6ff, mx + s * 0.11, my, mz, 0.02, 0.28, 0.15, 0.005);
+      for (const dz of [0.09, -0.1]) kutuH(B.plastik, 0x15151a, x + s * (w * 0.45 + 0.01), h + kabinH * 0.45, z - d * 0.28 + d * dz, 0.02, kabinH * 0.8, 0.03, 0.005);
+      kutuH(B.celik, 0, x + s * (w * 0.45 + 0.03), h + kabinH * 0.4, z - d * 0.28 + d * 0.06, 0.04, 0.04, 0.2, 0.01);
+      for (const t of [-1, 1]) {
+        const wx = x + s * (w / 2 + 0.2), wz = z + t * d * 0.32;
+        for (let k = 0; k < 6; k++) B.celik.push(p(kure(6), 0, wx, 0.52 + Math.sin(k * 1.047) * 0.17, wz + Math.cos(k * 1.047) * 0.17, 0, 0, 0, 0.032));
+        B.plastik.push(p(simit(0.56, 0.07, PI, 18), 0x1a1a20, x + s * (w / 2), 0.52, wz, 0, PI / 2, 0));
+      }
+      B.parlak.push(p(kutuG(0.34, 0.2, 0.06, 0.02), 0xff3040, x + s * w * 0.36, 0.95, bz + 0.03));
+    }
+    if (kamyon) {
+      B.celik.push(p(sil(10), 0, x + w * 0.4, h + 1.3, z - d * 0.1, 0, 0, 0, 0.09, 1.6, 0.09), p(sil(10), 0, x + w * 0.4, h + 2.12, z - d * 0.1, 0, 0, 0, 0.12, 0.08, 0.12));
+      B.parlak.push(p(kure(10), 0xffb020, x, h + kabinH + 0.14, z - d * 0.28, 0, 0, 0, 0.16, 0.12, 0.16));
+    } else {
+      kutuH(B.celik, 0, x, 0.5, bz + 0.05, w + 0.1, 0.22, 0.2, 0.05);
+      B.celik.push(p(sil(10), 0, x + w * 0.28, 0.38, bz + 0.2, PI / 2, 0, 0, 0.07, 0.3, 0.07));
+      kutuH(B.boya, koyult(renk, 0.78), x, h + 0.01, z - d * 0.1, w * 0.5, 0.025, d * 0.28, 0.01);
+    }
+  }
+
+  function kuleDetay(B, [x, z, h]) {
+    const len = Math.hypot(3.7, h - 0.5), ang = Math.atan2(3.7, h - 0.5);
+    for (const sg of [-1, 1]) {
+      B.plastik.push(
+        p(kutuG(0.1, len, 0.1, 0.02), 0x6e4426, x, h / 2, z - 1.85, 0, 0, sg * ang),
+        p(kutuG(0.1, len, 0.1, 0.02), 0x6e4426, x - 1.85, h / 2, z, sg * ang, 0, 0),
+        p(kutuG(0.1, len, 0.1, 0.02), 0x6e4426, x + 1.85, h / 2, z, sg * ang, 0, 0)
+      );
+    }
+    kutuH(B.plastik, 0x6e4426, x, h * 0.5, z - 1.85, 3.7, 0.12, 0.12, 0.02);
+    for (const s of [-1, 1]) kutuH(B.plastik, 0x6e4426, x + s * 1.85, h * 0.5, z, 0.12, 0.12, 3.7, 0.02);
+    B.plastik.push(p(sil(6), 0x5c3e26, x, h + 4.6, z, 0, 0, 0, 0.045, 1.8, 0.045));
+    kutuH(B.boya, R.sari, x + 0.5, h + 5.2, z, 0.95, 0.55, 0.03, 0.02); kutuH(B.boya, R.kirmizi, x + 0.5, h + 5.2, z, 0.95, 0.12, 0.04, 0.01);
+    for (const s of [-1, 1]) {
+      B.parlak.push(p(kure(12), 0xffe485, x + s * 1.9, h + 1.6, z + 1.9, 0, 0, 0, 0.16));
+      B.celik.push(p(sil(6), 0, x + s * 1.9, h + 1.95, z + 1.9, 0, 0, 0, 0.012, 0.7, 0.012));
+    }
+    const hx = x + 2.1, hz = z + 2.2 + 1.5;
+    B.plastik.push(p(sil(14), 0xd9bf6a, hx, 0.45, hz, 0, 0, PI / 2, 0.45, 0.9, 0.45), p(simit(0.45, 0.02, PI * 2, 14), 0xa08040, hx - 0.25, 0.45, hz, 0, PI / 2, 0), p(simit(0.45, 0.02, PI * 2, 14), 0xa08040, hx + 0.25, 0.45, hz, 0, PI / 2, 0));
+    ekleEngel(hx, hz, 1.0, 1.0, 0.9);
+  }
+
+  function cadirDetay(B, [x, z, renk]) {
+    const d = 3.6;
+    for (const s of [-1, 1]) {
+      B.plastik.push(p(sil(8), 0x8a5a2a, x + s * 0.03, 1.3, z + d / 2 + 0.05, 0, 0, 0, 0.035, 2.6, 0.035));
+      for (const t of [-1, 1]) B.plastik.push(p(sil(6), 0xb08a58, x + s * 2.35, 0.14, z + t * 2.0, 0, 0, s * 0.5, 0.03, 0.42, 0.03));
+    }
+    kutuH(B.plastik, 0xd24a4a, x - 0.4, 0.2, z, 0.7, 0.22, 1.9, 0.1); kutuH(B.plastik, 0xfff0d2, x - 0.4, 0.35, z - 0.75, 0.55, 0.12, 0.3, 0.05);
+    B.plastik.push(p(sil(10), 0x3b404d, x + 0.7, 0.14, z - 0.6, 0, 0, 0, 0.1, 0.2, 0.1)); B.parlak.push(p(kure(10), 0xffd58a, x + 0.7, 0.34, z - 0.6, 0, 0, 0, 0.13));
+    const cx = x, cz = z + d / 2 + 2.3;
+    for (let k = 0; k < 9; k++) B.plastik.push(p(kure(8), k % 2 ? 0x8b929e : 0x6f7682, cx + Math.sin(k * 0.7854 * 1.1) * 0.62, 0.1, cz + Math.cos(k * 0.7854 * 1.1) * 0.62, 0, 0, 0, 0.16, 0.12, 0.16));
+    for (let k = 0; k < 3; k++) B.plastik.push(p(sil(8), 0x6b4428, cx, 0.2, cz, 0, k * 1.05, PI / 2, 0.09, 0.95, 0.09));
+    B.parlak.push(p(koni(6), 0xff8a2a, cx, 0.5, cz, 0, 0, 0, 0.24, 0.62, 0.24), p(koni(6), 0xffd23f, cx + 0.05, 0.45, cz, 0, 0, 0, 0.14, 0.42, 0.14));
+    for (const s of [-1, 1]) B.plastik.push(p(sil(10), 0x9a6a3a, cx + s * 1.2, 0.2, cz + 0.4, PI / 2, 0, 0, 0.17, 0.9, 0.17));
+  }
+
+  function masaDetay(B, x, z) {
+    for (let k = -3; k <= 3; k++) kutuH(B.plastik, k % 2 ? R.beyaz : R.kirmizi, x + k * 0.485, 1.065, z, 0.485, 0.02, 1.34, 0.003);
+    kutuH(B.plastik, 0x9c6a3c, x - 0.9, 1.27, z - 0.1, 0.55, 0.34, 0.4, 0.04); B.plastik.push(p(simit(0.2, 0.025, PI, 10), 0x7a4e2a, x - 0.9, 1.42, z - 0.1, 0, 0, 0));
+    for (let k = 0; k < 3; k++) B.plastik.push(p(sil(14), R.beyaz, x + 0.1 + k * 0.5, 1.09, z + 0.2 - (k % 2) * 0.35, 0, 0, 0, 0.17, 0.025, 0.17), p(kure(8), [R.kirmizi, R.yesil, R.sari][k], x + 0.1 + k * 0.5, 1.17, z + 0.2 - (k % 2) * 0.35, 0, 0, 0, 0.09));
+    B.plastik.push(p(sil(10), 0x3b9650, x + 1.1, 1.27, z - 0.1, 0, 0, 0, 0.07, 0.4, 0.07), p(sil(8), 0x2b2b30, x + 1.1, 1.5, z - 0.1, 0, 0, 0, 0.03, 0.08, 0.03));
+  }
+
+  function ortamDetay(B) {
+    const yolMu = (x, z) => Math.abs(x) < 4.2 || Math.abs(z + 10) < 3.4 || Math.abs(z - 42) < 3.0 || Math.abs(z - 22) < 14 || Math.hypot(x, z + 10) < 13;
+    // çim tutamları + yabani çiçekler
+    for (let i = 0; i < 760; i++) {
+      const x = (rnd() - 0.5) * 124, z = (rnd() - 0.5) * 124;
+      if (yolMu(x, z)) continue;
+      const s = 0.8 + rnd() * 0.9;
+      for (let k = 0; k < 4; k++) B.kaba.push(p(koni(3), YESIL[(i + k) % 5], x + (k - 1.5) * 0.06 * s, 0.2 * s, z + (k % 2) * 0.07 * s, 0, k * 1.3, (k - 1.5) * 0.22, 0.05 * s, 0.4 * s + (k % 2) * 0.12, 0.05 * s));
+      if (i % 5 === 0) B.kaba.push(p(sil(5), 0x4f9a3f, x, 0.2, z, 0, 0, 0, 0.012, 0.4, 0.012), p(kure(8), CICEK[i % 6], x, 0.44, z, 0, 0, 0, 0.08, 0.05, 0.08), p(kure(6), R.sari, x, 0.46, z, 0, 0, 0, 0.03));
+    }
+    // meydan kaldırım taşları (halka halka) + çeşme çevresi çiçek tarhı + çeşme fıskiyesi + bank kenarı
+    for (let k = 0; k < 8; k++) {
+      const r = 3.6 + k * 1.1, n = Math.floor(PI * 2 * r / 1.1);
+      for (let j = 0; j < n; j++) {
+        const a = (j + (k % 2) * 0.5) / n * PI * 2, c = [0xc9bfa8, 0xd9cfb6, 0xb8ae98, 0xe0d6bf][(j + k) % 4];
+        B.kaba.push(p(kutuG(1.02, 0.06, 1.02, 0.03), c, Math.sin(a) * r, 0.03, -10 + Math.cos(a) * r, 0, a, 0));
+      }
+    }
+    B.plastik.push(p(simit(2.85, 0.22, PI * 2, 32), 0x3f7f35, 0, 0.2, -10, PI / 2, 0, 0));
+    for (let k = 0; k < 44; k++) { const a = k / 44 * PI * 2; B.plastik.push(p(kure(8), CICEK[k % 6], Math.sin(a) * (2.85 + Math.sin(k * 3) * 0.12), 0.44 + (k % 3) * 0.04, -10 + Math.cos(a) * (2.85 + Math.sin(k * 3) * 0.12), 0, 0, 0, 0.11)); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; B.plastik.push(p(kure(8), 0xd8dde8, Math.sin(a) * 2.25, 1.02, -10 + Math.cos(a) * 2.25, 0, 0, 0, 0.12)); }
+    B.cam.push(p(kure(10), 0x9fe6ff, 0, 2.6, -10, 0, 0, 0, 0.2, 0.34, 0.2));
+    for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; B.cam.push(p(kure(8), 0x9fe6ff, Math.sin(a) * 0.55, 2.35 - (k % 2) * 0.1, -10 + Math.cos(a) * 0.55, 0, 0, 0, 0.07, 0.12, 0.07), p(kure(8), 0x9fe6ff, Math.sin(a) * 0.95, 0.95, -10 + Math.cos(a) * 0.95, 0, 0, 0, 0.06, 0.1, 0.06)); }
+    for (const [bxm, bzm] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const bx = bxm * 4.38, bz = -10 + bzm * 4.38 + (bzm > 0 ? 0 : 0), a = Math.atan2(-bx, -(bz + 10));
+      const c = Math.cos(a), sn = Math.sin(a), pt = (lx, ly, lz) => [bx + lx * c + lz * sn, ly, bz - lx * sn + lz * c];
+      B.plastik.push(
+        p(kutuG(1.8, 0.08, 0.5, 0.02), 0xb87e42, ...pt(0, 0.52, 0), 0, a, 0),
+        p(kutuG(1.8, 0.4, 0.07, 0.02), 0xa06a38, ...pt(0, 0.8, -0.24), 0, a, 0),
+        p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(-0.78, 0.25, 0), 0, a, 0),
+        p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(0.78, 0.25, 0), 0, a, 0)
+      );
+      ekleEngel(bx, bz, 1.5, 1.5, 0.55);
+    }
+    // sokak lambası başlıkları ve kaideleri
+    for (const [lx, lz] of [[-6, -4], [6, -4], [-6, -16], [6, -16], [-18, -10], [18, -10], [-7, 42], [7, 42]]) {
+      B.celik.push(p(koni(10), 0, lx, 5.05, lz, 0, 0, 0, 0.38, 0.32, 0.38), p(simit(0.26, 0.05, PI * 2, 12), 0, lx, 0.52, lz, PI / 2, 0, 0), p(simit(0.2, 0.04, PI * 2, 12), 0, lx, 4.35, lz, PI / 2, 0, 0));
+      for (const s of [-1, 1]) B.celik.push(p(kutuG(0.04, 0.5, 0.04, 0.01), 0, lx + s * 0.22, 4.72, lz), p(kutuG(0.04, 0.5, 0.04, 0.01), 0, lx, 4.72, lz + s * 0.22));
+    }
+    // köprü korkuluk dikmeleri
+    for (const sx of [-3.05, 3.05]) for (let k = 0; k < 16; k++) kutuH(B.plastik, 0x6e4e34, sx, 0.87, 10.75 + k * 1.5, 0.07, 0.5, 0.07, 0.015);
+    // dere: nilüfer yaprakları + çiçek, kamışlar, kayalar, ördekler
+    for (let i = 0; i < 24; i++) {
+      const x = (rnd() - 0.5) * 110, z = 22 + (rnd() - 0.5) * 8.4;
+      if (Math.abs(x) < 4.6) continue;
+      B.plastik.push(p(sil(10), 0x3f9a47, x, -4.15, z, 0, 0, 0, 0.45, 0.03, 0.45));
+      if (i % 3 === 0) B.plastik.push(p(kure(8), R.pembe, x, -4.08, z, 0, 0, 0, 0.1, 0.07, 0.1));
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = (rnd() - 0.5) * 118, bank = i % 2 ? 1 : -1, z = 22 + bank * (5.1 + rnd() * 1.2), y = arazi(x, z);
+      if (Math.abs(x) < 4.6) continue;
+      B.plastik.push(p(sil(6), 0x5aa04a, x, y + 0.9, z, 0, 0, (rnd() - 0.5) * 0.2, 0.025, 1.8, 0.025), p(sil(8), 0x6b4428, x, y + 1.7, z, 0, 0, 0, 0.07, 0.32, 0.07));
+    }
+    for (let i = 0; i < 6; i++) { const x = -45 + i * 18 + (i % 2) * 4; if (Math.abs(x) < 6) continue; B.plastik.push(p(kure(10), 0x8b929e, x, -4.35, 20 + (i % 3) * 2, 0, 0, 0, 0.6, 0.4, 0.5)); }
+    for (const [dx, dz, ya] of [[-14, 21, 0.4], [-11, 23.2, 0.2], [18, 22.5, 2.6], [32, 20.5, 1.2]]) {
+      B.plastik.push(p(kure(10), R.beyaz, dx, -4.1, dz, 0, ya, 0, 0.32, 0.22, 0.46), p(kure(10), R.beyaz, dx + Math.sin(ya) * 0.34, -3.88, dz + Math.cos(ya) * 0.34, 0, 0, 0, 0.17), p(koni(6), R.turuncu, dx + Math.sin(ya) * 0.54, -3.88, dz + Math.cos(ya) * 0.54, PI / 2, ya, 0, 0.06, 0.16, 0.05), p(kure(6), 0x2b2b30, dx + Math.sin(ya) * 0.42, -3.84, dz + Math.cos(ya) * 0.42 + 0.0, 0, 0, 0, 0.03));
+    }
+    // ağaçlar: kök kabarıklıkları, kabuk çizgileri, dökülmüş yapraklar, ek yaprak kümeleri, meyveler, mantarlar
+    for (let i = 0; i < 44; i++) {
+      const a = i * 2.39996, r = 38 + (i % 5) * 4.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
+      if (Math.abs(z - 22) < 13 || (x < -28 && z < -16) || (x > 20 && z < -10)) continue;
+      const camMi = i % 3 === 0, th = camMi ? 2.4 : 3.0, tw = camMi ? 0.75 : 0.85;
+      for (let k = 0; k < 5; k++) { const ka = k * 1.256 + a; B.plastik.push(p(kure(8), 0x5c3c22, x + Math.sin(ka) * 0.82, 0.07, z + Math.cos(ka) * 0.82, 0, ka, 0, 0.13, 0.09, 0.5)); }
+      for (let k = 0; k < 8; k++) {
+        const f = k % 4, ln = 0.5 + rnd() * 0.9, y = 0.5 + rnd() * (th - 1.2), off = (rnd() - 0.5) * 0.35, dd = tw / 2 + 0.012;
+        if (f < 2) kutuH(B.plastik, 0x4a2f1a, x + (f ? -dd : dd), y, z + off, 0.03, ln, 0.14, 0.008); else kutuH(B.plastik, 0x4a2f1a, x + off, y, z + (f === 3 ? -dd : dd), 0.14, ln, 0.03, 0.008);
+      }
+      for (let k = 0; k < 9; k++) B.kaba.push(p(kure(6), [0xd9a441, 0xc7782f, 0x8aa83a, 0xb85c28][k % 4], x + Math.cos(k * 2.2) * (1 + rnd() * 1.6), 0.03, z + Math.sin(k * 2.2) * (1 + rnd() * 1.6), 0, rnd() * 3, 0, 0.14, 0.02, 0.1));
+      if (camMi) B.plastik.push(p(koni(18), 0x276b38, x, 2.45, z, 0, a + 0.2, 0, 2.7, 2.2, 2.7));
+      else {
+        for (let k = 0; k < 3; k++) B.plastik.push(p(kure(10), 0x8bd16a, x + Math.sin(i * 1.3 + k * 2.1) * 0.9, 4.55 + k * 0.1, z + Math.cos(i * 1.3 + k * 2.1) * 0.9, 0, 0, 0, 1.2, 0.95, 1.2));
+        B.plastik.push(p(sil(6), 0x6e4a2e, x + 0.5, 2.7, z, 0, 0, -0.8, 0.08, 1.1, 0.08), p(sil(6), 0x6e4a2e, x - 0.5, 2.9, z, 0, 0, 0.8, 0.08, 1.1, 0.08));
+        if (i % 4 === 0) for (let k = 0; k < 7; k++) B.boya.push(p(kure(6), R.kirmizi, x + Math.sin(k * 2.4) * 1.5, 3.7 + (k % 3) * 0.35, z + Math.cos(k * 2.4) * 1.5, 0, 0, 0, 0.1));
+      }
+      if (i % 5 === 0) B.plastik.push(p(sil(8), 0xf3ead8, x + 1.3, 0.14, z + 0.9, 0, 0, 0, 0.05, 0.28, 0.05), p(kure(10), R.kirmizi, x + 1.3, 0.3, z + 0.9, 0, 0, 0, 0.15, 0.09, 0.15), p(kure(5), R.beyaz, x + 1.3, 0.38, z + 0.95, 0, 0, 0, 0.03));
+    }
+    // güneş ve kuşlar
+    B.parlak.push(p(kure(20), 0xfff1b0, -62, 78, 112, 0, 0, 0, 5.5));
+    for (let i = 0; i < 7; i++) {
+      const pivot = new THREE.Group(), kus = new THREE.Group();
+      pivot.position.y = 18 + (i % 3) * 4.5; kus.position.x = 30 + i * 7; kus.rotation.y = PI; pivot.rotation.y = i * 0.9; pivot.add(kus);
+      kus.add(new THREE.Mesh(birlestir([p(kure(8), 0x2b2b33, 0, 0, 0, 0, 0, 0, 0.14, 0.11, 0.4), p(kure(6), 0x2b2b33, 0, 0.02, 0.38, 0, 0, 0, 0.09), p(koni(4), R.turuncu, 0, 0.02, 0.5, PI / 2, 0, 0, 0.03, 0.1, 0.03)]), mPlastik));
+      const kanat = sg => { const m = new THREE.Mesh(birlestir([p(kutuG(0.8, 0.025, 0.26, 0.01), 0x3a3a46, sg * 0.4, 0, 0)]), mPlastik); kus.add(m); return m; };
+      grup.add(pivot); kuslar.push({ pivot, kanatS: kanat(-1), kanatR: kanat(1), hiz: 0.07 + (i % 3) * 0.02, faz: i * 1.3 });
+    }
+  }
+
+  function detayKatmani(B) {
+    yapilar.ev.forEach(a => evDetay(B, a));
+    yapilar.konteyner.forEach(a => konteynerDetay(B, a));
+    yapilar.arac.forEach(a => aracDetay(B, a));
+    yapilar.kule.forEach(a => kuleDetay(B, a));
+    yapilar.cadir.forEach(a => cadirDetay(B, a));
+    for (const x of [-20, -12, 12, 20]) masaDetay(B, x, 46);
+    ortamDetay(B);
+  }
+
   function icinde(e, x, z, pay = 0) {
     return Math.abs(x - e.x) < e.w / 2 + pay && Math.abs(z - e.z) < e.d / 2 + pay;
   }
@@ -499,6 +779,7 @@ export default function saklambac(O) {
     if (degirmen) degirmen.rotation.z -= dt * 0.75;
     for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 95) b.m.position.x = -95; }
     if (suYuzey) suYuzey.position.y = -4.18 + Math.sin(zm * 2.2) * 0.04;
+    for (const k of kuslar) { k.pivot.rotation.y += dt * k.hiz; const f = Math.sin(zm * 9 + k.faz) * 0.65; k.kanatS.rotation.z = -f; k.kanatR.rotation.z = f; }
 
     O.oyuncular().forEach((k, i) => {
       const s = oyuncular[i], c = kameralar[i];
@@ -583,6 +864,8 @@ export default function saklambac(O) {
       dolapKur(B, 12, 41, 0x5c7d96, false);
       dolapKur(B, -24, -13, R.kirmizi, true);
       dolapKur(B, 22, -11, 0x698761, false);
+
+      detayKatmani(B);
 
       // hapşu yön oku: arayanın başının üstünde, saklananın yönünü gösterir
       ipucuOku = new THREE.Group(); const okG = new THREE.Group(); ipucuOku.add(okG);
