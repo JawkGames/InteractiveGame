@@ -16,7 +16,7 @@ if (adim === "www") {
   const www = path.join(kok, "www");
   fs.rmSync(www, { recursive: true, force: true });
   fs.mkdirSync(www);
-  for (const f of ["index.html", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "kovboy.js", "okcu.js", "kungfu.js", "tank.js", "saklambac.js", "yeniOrtak.js", "kepce.js", "gazete.js", "itfaiye.js", "sumo.js", "cim.js", "sorf.js", "denizalti.js", "taksi.js", "balon.js", "gokart.js", "ay.js", "tekne.js", "poz-isci.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
+  for (const f of ["index.html", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "kovboy.js", "okcu.js", "kungfu.js", "tank.js", "saklambac.js", "yeniOrtak.js", "kepce.js", "gazete.js", "itfaiye.js", "sumo.js", "cim.js", "uzay.js", "sorf.js", "denizalti.js", "taksi.js", "balon.js", "gokart.js", "ay.js", "tekne.js", "poz-isci.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
   fs.cpSync(path.join(kok, "assets"), path.join(www, "assets"), { recursive: true });
   fs.cpSync(path.join(kok, "dil"), path.join(www, "dil"), { recursive: true });      // dil çevirileri (dil/<kod>.js)
   // Telefon eklentileri (Capacitor, AdMob, Google Play satın alma): sadece uygulamaya eklenir, web sürümünü etkilemez
