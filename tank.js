@@ -568,6 +568,47 @@ export default function tankKur(O, Y) {
     const tmp = new THREE.Vector3();
     const ileri = (a = S.yon) => [Math.sin(a), Math.cos(a)];
 
+    const izAralik = 0.105 * OL, izKapasite = 4096;
+    const izMatris = new THREE.Matrix4(), izKalan = [0, 0];
+    let izler, izSira = 0;
+
+    function izKur() {
+      const geo = new THREE.PlaneGeometry(0.255 * OL, izAralik);
+      geo.rotateX(-PI / 2);
+      const doku = O.dokuYap(64, 32, c => {
+        c.fillStyle = "rgba(69,52,31,.15)";
+        c.fillRect(1, 0, 62, 32);
+        c.strokeStyle = "rgba(65,48,30,.48)";
+        c.lineWidth = 7;
+        c.beginPath(); c.moveTo(2, 9); c.lineTo(31, 19); c.lineTo(62, 9); c.stroke();
+      });
+      izler = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({
+        map: doku, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+      }), izKapasite);
+      izler.count = 0; izler.frustumCulled = false;
+      izler.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      grup.add(izler);
+    }
+
+    function izBirak(x0, z0, yon0) {
+      // Her paletin temas noktasının gerçek yol uzunluğunu ayrı ölç.
+      for (let i = 0; i < 2; i++) {
+        const yan = (i ? 1 : -1) * 0.48 * OL;
+        const x = x0 + Math.cos(yon0) * yan, z = z0 - Math.sin(yon0) * yan;
+        const dx = S.x + Math.cos(S.yon) * yan - x, dz = S.z - Math.sin(S.yon) * yan - z;
+        const yol = Math.hypot(dx, dz);
+        for (let adim = izAralik - izKalan[i]; adim <= yol; adim += izAralik) {
+          const t = adim / yol;
+          izMatris.makeRotationY(yon0 + (S.yon - yon0) * t).setPosition(x + dx * t, 0.014, z + dz * t);
+          izler.setMatrixAt(izSira, izMatris);
+          izSira = (izSira + 1) % izKapasite;
+          izler.count = Math.min(izler.count + 1, izKapasite);
+          izler.instanceMatrix.needsUpdate = true;
+        }
+        izKalan[i] = (izKalan[i] + yol) % izAralik;
+      }
+    }
+
     // ---------------- düşmanlar ----------------
     function dusmanAl(tur) {
       let e = dusmanlar.find(d => d.tur === tur && !d.aktif);
@@ -730,7 +771,7 @@ export default function tankKur(O, Y) {
     }
 
     function sahneKur() {
-      grup = grupYap(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
+      grup = grupYap(); izKur(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
       tk = tankYap(); tk.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); grup.add(tk.g);
       const mg = mermiGeo();
       for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(mg, mBoya); m.visible = false; grup.add(m); mermiler.push({ m, aktif: false }); }
@@ -921,10 +962,6 @@ export default function tankKur(O, Y) {
           km.scale.setScalar(0.8 + (i % 3) * 0.35); grup.add(km);
         }
       }
-      for (let i = 0; i < 12; i++) {
-        const a = i / 12 * PI * 2;
-        kaba.push(p(kure(16), [0x758574, 0x677d70, 0x849383][i % 3], Math.sin(a) * 105, -4, Math.cos(a) * 105, 0, 0, 0, 28, 17 + (i % 3) * 4, 20));
-      }
       const bulutDoku = O.dokuYap(256, 112, (c) => {
         c.scale(1, 0.62);
         for (let i = 0; i < 45; i++) {
@@ -943,13 +980,7 @@ export default function tankKur(O, Y) {
         bm.position.set(-70 + i * 20, 24 + (i % 3) * 4, -45 + (i % 4) * 28);
         grup.add(bm); bulutlar.push({ m: bm, hiz: 0.65 + (i % 3) * 0.25 });
       }
-      // Pist işaretleri, flamalar ve yol kenarı bitki örtüsü.
-
-
-      for (let i = 0; i < 12; i++) {
-        const a = i / 12 * PI * 2 + 0.13, rr = 11.5;
-        kaba.push(p(yKutu(0.34, 0.02, 1.6, 0.005), R.beyaz, Math.sin(a) * rr, 0.03, Math.cos(a) * rr, 0, a, 0));
-      }
+      // Flamalar ve yol kenarı bitki örtüsü.
       for (let i = 0; i < 6; i++) {
         const a0 = i / 6 * PI * 2 + 0.26 + 0.085, a1 = (i + 1) / 6 * PI * 2 + 0.26 - 0.085;
         for (let k = 0; k < 10; k++) {
@@ -985,14 +1016,11 @@ export default function tankKur(O, Y) {
       kur() { sahneKur(); },
       ac() {
         grup.visible = true; FX.sifirla();
-        O.zeminHarita(zeminDoku || (zeminDoku = O.dokuYap(1024, 1024, (c, w, h) => {      // toprak-kum arena: katmanlı ton, palet izleri, ışık-gölgeli çakıllar, çatlaklar, çim tutamları
+        izSira = 0; izler.count = 0; izKalan.fill(0);
+        O.zeminHarita(zeminDoku || (zeminDoku = O.dokuYap(1024, 1024, (c, w, h) => {      // toprak-kum arena: katmanlı ton, ışık-gölgeli çakıllar, çatlaklar, çim tutamları
           const g0 = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.7); g0.addColorStop(0, "#ab9c80"); g0.addColorStop(1, "#8e816b"); c.fillStyle = g0; c.fillRect(0, 0, w, h);
           for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "226,196,140" : "160,118,70"},${0.05 + Math.random() * 0.08})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 60, 12 + Math.random() * 40, Math.random() * 3, 0, 7); c.fill(); }      // geniş ton lekeleri
           for (let i = 0; i < 38000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "244,218,166" : "128,90,50"},${0.07 + Math.random() * 0.16})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 1.5, 1.5 + Math.random() * 1.5); }      // kum taneleri
-          for (let k = 0; k < 3; k++) {      // palet izleri: kıvrılan çift şerit, enine diş izleriyle
-            let x = Math.random() * w, y = 0, a = (Math.random() - 0.5) * 0.4;
-            for (let j = 0; j < 90; j++) { a += (Math.random() - 0.5) * 0.08; x += Math.sin(a) * 12; y += Math.cos(a) * 12; for (const d of [-22, 22]) { c.save(); c.translate(x + Math.cos(a) * d, y - Math.sin(a) * d); c.rotate(-a); c.fillStyle = "rgba(120,84,48,.22)"; c.fillRect(-9, -5, 18, 10); c.fillStyle = "rgba(96,66,36,.18)"; c.fillRect(-9, -1, 18, 3); c.restore(); } }
-          }
           for (let i = 0; i < 26; i++) { c.strokeStyle = "rgba(110,78,44,.28)"; c.lineWidth = 1.2; c.beginPath(); let x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30; c.lineTo(x, y); } c.stroke(); }      // ince çatlaklar
           for (let i = 0; i < 260; i++) {      // çakıllar: gölge + taş + parlak üst
             const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() * 4.5, t = 120 + Math.random() * 60;
@@ -1019,10 +1047,12 @@ export default function tankKur(O, Y) {
         let dir = G.dir, gaz = Math.min(1, G.adim / 2.2);
         if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowUp || O.isaretci.basili ? 1 : O.tus.ArrowDown ? -0.5 : 0; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
         if (bitti) { dir = 0; gaz = 0; }
+        const x0 = S.x, z0 = S.z, yon0 = S.yon;
         S.donus += (dir * 1.5 - S.donus) * us(dt, 6); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
         S.hiz += (gaz * 7.5 - S.hiz) * us(dt, 3);
         const [fx, fz] = ileri(); S.x += fx * S.hiz * dt; S.z += fz * S.hiz * dt; S.iler += S.hiz * dt / OL;
         const r = Math.hypot(S.x, S.z), sinir = ARENA - TANK_BOY - 1.5; if (r > sinir) { S.x *= sinir / r; S.z *= sinir / r; S.hiz *= 0.5; }
+        izBirak(x0, z0, yon0);
         O.sesDongu("arabaMotor", 0.3, 0.55 + Math.abs(S.hiz) * 0.06);
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 300); sayac = (2.6 - 1.5 * zor) / Z().yogun; } }
         for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt);
