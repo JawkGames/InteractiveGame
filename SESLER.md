@@ -44,6 +44,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `yayGer` | `assets/ses/oyunlar/yayGer.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: kiriş gerilmesi (`English Longbow Draw.wav`) |
 | `okAt` | `assets/ses/oyunlar/okAt.mp3` | Kullanıcının verdiği dosya (`djartmusic-arrow-swish_03-306040.mp3`) | Kullanıcı sağladı | Okçu: ok fırlama "swish" |
 | `okYere` | `assets/ses/oyunlar/okYere.mp3` | Kullanıcının verdiği dosya (`yodguard-…-arrow-impact`) | Kullanıcı sağladı | Okçu: ok kameranın gördüğü yerde yere saplanınca |
+| `okTahta` | `assets/ses/oyunlar/okTahta.mp3` | Kullanıcının verdiği dosya (`dennish18-arrow-wood-impact`) | Kullanıcı sağladı | Okçu: yamaç paraşütlü vurulunca |
+| `okZeplin` | `assets/ses/oyunlar/okZeplin.mp3` | Kullanıcının verdiği dosya (`bible_images-arrow-sound-effect`) | Kullanıcı sağladı | Okçu: zepline ilk ok |
 | `balonPatlaTek` | `assets/ses/oyunlar/balonPatla1.mp3` | (balonPatla ile aynı) | CC0 1.0 | Okçu: sadece gerçek balon patlaması |
 | `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
 | `savur` | `assets/ses/oyunlar/savur.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kung Fu: yıldızdan kaçış "vınn" (`swish-hard`) |
