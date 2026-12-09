@@ -13,10 +13,12 @@ export default function saklambac(O) {
   const kameralar = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
   const bulutlar = [];
   const kuslar = [];        // gökyüzünde daire çizen kuşlar { pivot, kus, kanatS, kanatR, hiz, faz }
+  const kelebekler = [];    // meydan ve çiçekler çevresinde uçuşan renkli kelebekler
+  const calilar = [];       // çalı konumları (içine girince yaprak hışırtısı çalar)
   const yapilar = { ev: [], konteyner: [], arac: [], kule: [], cadir: [] };      // detay katmanı için yapı parametreleri
-  let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, cToggle = false;
+  let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, sandal = null, cToggle = false;
   // İpucu sistemi: arayana sıcak-soğuk ve arama süresinin 2/3 ve 1/3'ünde saklananın "hapşu"su (yön oku)
-  let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set();
+  let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set(), sonDolap = new Set();
   const SICAKLIK = [[6, "🔥", "Çok sıcak!"], [12, "♨️", "Sıcak"], [22, "🌤", "Ilık"], [Infinity, "❄️", "Soğuk"]];
 
   const kutu = (l, renk, x, y, z, w, h, d, r = 0.06) => l.push(p(yKutu(w, h, d, Math.min(r, w * 0.4, h * 0.4, d * 0.4)), renk, x, y, z));
@@ -153,7 +155,7 @@ export default function saklambac(O) {
     for (let yy = 0.45; yy < h - 0.2; yy += 0.42) kutu(kp, renk, w * 0.45, yy, 0.09, w * 0.86, 0.08, 0.04, 0.02);      // oluklu kapı yüzeyi
     const km = new THREE.Mesh(birlestir(kp), mBoya); km.castShadow = true;
     kapiG.add(km); kapiG.position.set(x - w * 0.45, 0, girisZ); grup.add(kapiG);
-    kapilar.push({ kapi: kapiG, x, z: girisZ, y: 0, acikAci: -1.75 });
+    kapilar.push({ kapi: kapiG, x, z: girisZ, y: 0, acikAci: -1.75, metal: true });
     // Sağ yanda üste çıkan metal merdiven
     const mx = x + w / 2 + 0.18, mz = z;
     for (const sz of [-0.42, 0.42]) kutu(B.celik, 0, mx, h / 2, mz + sz, 0.1, h, 0.1, 0.02);
@@ -372,6 +374,7 @@ export default function saklambac(O) {
     for (let i = 0; i < 28; i++) {
       const a = i * 2.15 + 0.4, r = 11 + (i % 6) * 8.2, bx = Math.sin(a) * r, bz = Math.cos(a) * r;
       if (Math.abs(bz - 22) < 12 || Math.abs(bx) < 4.5) continue;
+      calilar.push([bx, bz]);
       for (let k = 0; k < 4; k++) B.plastik.push(p(kure(18), k % 2 ? 0x4ca346 : 0x3b8a39, bx + Math.sin(k * 1.6) * 0.65, 0.62 + (k % 2) * 0.25, bz + Math.cos(k * 1.6) * 0.65, 0, 0, 0, 0.92, 0.78, 0.92));
       B.boya.push(p(kure(12), [R.pembe, R.sari, R.beyaz][i % 3], bx, 1.22, bz, 0, 0, 0, 0.14));
     }
@@ -682,6 +685,63 @@ export default function saklambac(O) {
       const kanat = sg => { const m = new THREE.Mesh(birlestir([p(kutuG(0.8, 0.025, 0.26, 0.01), 0x3a3a46, sg * 0.4, 0, 0)]), mPlastik); kus.add(m); return m; };
       grup.add(pivot); kuslar.push({ pivot, kanatS: kanat(-1), kanatR: kanat(1), hiz: 0.07 + (i % 3) * 0.02, faz: i * 1.3 });
     }
+    // EK ÇEVRE DETAYLARI: ahşap yön tabelaları, köy duyuru panosu, kırmızı posta kutuları, renkli kuş evleri,
+    // dere kıyısında sallanan ahşap sandal + kürekler, sekme taşları, odun yığını + baltalı kütük, uçan kelebekler
+    for (const [tx, tz, ry] of [[-5.2, -3.5, 0.3], [5.4, 35.5, -0.4]]) {
+      B.plastik.push(p(sil(8), 0x6e4a2e, tx, 1.35, tz, 0, 0, 0, 0.09, 2.7, 0.09));
+      kutuH(B.plastik, 0xd4a46a, tx + 0.35, 2.35, tz, 1.25, 0.3, 0.08);
+      kutuH(B.plastik, 0xc49055, tx - 0.32, 1.95, tz + 0.05, 1.15, 0.3, 0.08);
+      B.boya.push(p(koni(4), R.kirmizi, tx + 1.02, 2.35, tz, 0, 0, -PI / 2, 0.18, 0.22, 0.08));
+      B.boya.push(p(koni(4), R.mavi, tx - 0.94, 1.95, tz + 0.05, 0, 0, PI / 2, 0.18, 0.22, 0.08));
+      ekleEngel(tx, tz, 0.5, 0.5, 2.6);
+    }
+    // Meydan kenarı çatılı ahşap köy duyuru panosu (renkli ilan notlarıyla)
+    const px = 6.2, pz = -15.5;
+    for (const sx of [-0.95, 0.95]) B.plastik.push(p(sil(8), 0x6e4a2e, px + sx, 1.25, pz, 0, 0, 0, 0.09, 2.5, 0.09));
+    kutuH(B.plastik, 0xb8844c, px, 1.65, pz, 2.1, 1.25, 0.12);
+    kutuH(B.boya, R.kirmizi, px, 2.48, pz, 2.4, 0.26, 0.65);
+    for (let k = 0; k < 5; k++) kutuH(B.plastik, [0xfff8dc, 0xffe4e1, 0xe0f7ff, 0xfff0b0, 0xe8ffd8][k], px - 0.68 + k * 0.34, 1.68 + (k % 2 ? 0.18 : -0.14), pz + 0.075, 0.26, 0.34, 0.02);
+    ekleEngel(px, pz, 2.2, 0.5, 2.4);
+    // Ev önlerinde kırmızı posta kutuları ve ahşap çöp sepetleri
+    for (const [ex, ez, ew, ed] of yapilar.ev) {
+      const mx = ex + ew / 2 + 0.85, mz = ez + ed / 2 + 0.55;
+      B.plastik.push(p(sil(6), 0x5c3e26, mx, 0.55, mz, 0, 0, 0, 0.06, 1.1, 0.06));
+      kutuH(B.boya, R.kirmizi, mx, 1.18, mz, 0.42, 0.34, 0.56);
+      kutuH(B.boya, R.sari, mx + 0.22, 1.25, mz, 0.04, 0.22, 0.08);
+    }
+    // Ağaçlarda renkli ahşap kuş evleri
+    for (const [kx, kz, rnk] of [[-22, 32, R.sari], [22, 32, R.pembe], [-26, -34, R.turkuaz], [26, -6, R.turuncu]]) {
+      kutuH(B.boya, rnk, kx, 2.6, kz, 0.44, 0.48, 0.42);
+      B.boya.push(p(koni(4), R.kirmizi, kx, 3.02, kz, 0, PI / 4, 0, 0.42, 0.34, 0.42));
+      B.plastik.push(p(kure(8), 0x1a1a20, kx, 2.62, kz + 0.21, 0, 0, 0, 0.08));
+    }
+    // Dere kıyısında hafifçe sallanan ahşap sandal + iki kürek + dere sekme taşları
+    sandal = new THREE.Mesh(birlestir([
+      p(yKutu(1.65, 0.48, 3.6, 0.22), 0x9c683b, 0, 0.16, 0),
+      p(yKutu(1.3, 0.2, 3.0, 0.12), 0x734a26, 0, 0.28, 0),
+      p(yKutu(1.45, 0.08, 0.38, 0.03), 0xb8844c, 0, 0.38, 0),
+      p(sil(6), 0xd4a46a, -0.62, 0.46, 0.3, 0.15, 0, 0.2, 0.04, 2.3, 0.04),
+      p(sil(6), 0xd4a46a, 0.62, 0.46, -0.2, -0.15, 0, -0.2, 0.04, 2.3, 0.04)
+    ]), mPlastik);
+    sandal.position.set(11.5, -4.16, 20.8); sandal.rotation.y = 0.55; sandal.castShadow = true; grup.add(sandal);
+    for (const sx of [-24, 24]) for (let k = -3; k <= 3; k++) {
+      B.plastik.push(p(sil(10), k % 2 ? 0x9aa0ab : 0x838a96, sx + Math.sin(k) * 0.45, -4.16, 22 + k * 1.45, 0, 0, 0, 0.62, 0.22, 0.52));
+    }
+    // Kamp alanı yanında kesilmiş odun yığını ve baltalı kütük
+    const ox = -23.5, oz = 48.5;
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 4 - r; k++) {
+      B.plastik.push(p(sil(10), 0x8a562a, ox + (k + r * 0.5) * 0.32, 0.14 + r * 0.26, oz, PI / 2, 0, 0, 0.15, 1.05, 0.15));
+    }
+    B.plastik.push(p(sil(12), 0x6e4422, ox - 1.1, 0.32, oz + 0.3, 0, 0, 0, 0.34, 0.64, 0.34));
+    B.plastik.push(p(sil(6), 0xb8844c, ox - 1.05, 0.78, oz + 0.3, 0, 0, -0.55, 0.04, 0.65, 0.04));
+    B.celik.push(p(yKutu(0.24, 0.18, 0.05, 0.01), 0, ox - 1.16, 0.66, oz + 0.3, 0, 0, -0.55));
+    // Meydan ve çiçekler çevresinde uçuşan renkli kelebekler
+    for (let i = 0; i < 8; i++) {
+      const kb = new THREE.Group(), rnk = CICEK[i % 6];
+      const kw = sg => { const m = new THREE.Mesh(birlestir([p(kure(6), rnk, sg * 0.11, 0, 0, 0, 0, 0, 0.12, 0.02, 0.09)]), mParlak); kb.add(m); return m; };
+      grup.add(kb);
+      kelebekler.push({ g: kb, ks: kw(-1), kr: kw(1), cx: (i % 2 ? -1 : 1) * (3 + (i % 4) * 3.5), cz: i < 4 ? -10 : 44, r: 1.8 + (i % 3) * 1.1, hiz: 0.7 + (i % 3) * 0.25, faz: i * 1.1 });
+    }
   }
 
   function detayKatmani(B) {
@@ -703,10 +763,11 @@ export default function saklambac(O) {
 
   function turBaslat() {
     evre = "saklan"; sure = SAKLANMA; cToggle = false; ipucuSira = 0; ipucuT = 0; if (ipucuOku) ipucuOku.visible = false;
-    O.cal("dudukKisa", 0.7);
+    sonKapi.clear(); sonDolap.clear();
+    O.cal("saklambacBasla", 0.78);
     oyuncular.forEach((s, i) => Object.assign(s, {
       x: i === saklanan ? 0 : -4, y: 0, z: i === saklanan ? 3 : -4,
-      yon: 0, yuruyor: 0, adim: 0, egim: 0, egik: false, dikY: null, once: null, tirman: false, iceri: null, merdiven: null
+      yon: 0, yuruyor: 0, adim: 0, adimT: 0, merdT: 0, egim: 0, egik: false, sonEgik: false, caliIci: false, dikY: null, once: null, tirman: false, iceri: null, merdiven: null
     }));
     for (const e of engeller) if (e.kapi) e.kapi.rotation.y = 0;
     for (const kp of kapilar) kp.kapi.rotation.y = 0;
@@ -716,7 +777,7 @@ export default function saklambac(O) {
     skor[kazanan]++;
     oyuncular.forEach(s => { s.yuruyor = 0; });
     evre = "sonuc"; sure = 3; if (ipucuOku) ipucuOku.visible = false;
-    O.cal(kazanan === saklanan ? "kazan" : "yakalandi", 0.9); O.parAt(oyuncular[saklanan].x, oyuncular[saklanan].y + 1.5 + grup.position.y, oyuncular[saklanan].z, 24, 0xffd23f, 6, 0.12);
+    O.cal(kazanan === saklanan ? "kazan" : "bulundu", 0.9); O.parAt(oyuncular[saklanan].x, oyuncular[saklanan].y + 1.5 + grup.position.y, oyuncular[saklanan].z, 24, 0xffd23f, 6, 0.12);
     O.durumYaz(adlar[kazanan] + " " + T(kazanan === saklanan ? "saklanmayı başardı!" : "buldu!"));
   }
 
@@ -728,6 +789,7 @@ export default function saklambac(O) {
     const don = yonTus || (O.kameraKontrol() ? s.egim : 0);
     // Eğilme: klavyede Shift/Control basılı ya da C toggle; kamerada çömelme (poz() içinde s.egik güncellenir)
     if (!O.kameraKontrol()) s.egik = !!(t.Shift || t.Control || cToggle);
+    if (s.egik !== s.sonEgik) { s.sonEgik = s.egik; O.cal("egilme", 0.55, s.egik ? 0.9 : 1.15); }
     s.yon -= don * 1.75 * dt;
     s.yuruyor = gaz;
     const fx = Math.sin(s.yon), fz = Math.cos(s.yon);
@@ -737,25 +799,27 @@ export default function saklambac(O) {
     const dolap = engeller.find(e => e.dolap && Math.abs(s.x - e.x) < e.w / 2 && Math.abs(s.z - e.giris) < 1.6);
     if (dolap && s.y < 0.25) {
       if (i !== saklanan && oyuncular[saklanan].iceri === dolap && gaz > 0.15 && fz < -0.35) {
-        dolap.kapi.rotation.y = 1.5;
+        dolap.kapi.rotation.y = 1.5; O.cal("kapiAc", 0.75, 1.1);
         bitir(i); return;
       }
       if (i === saklanan && gaz > 0.15 && fz < -0.35 && !s.iceri && !(t.Enter || t.e || s.tirman)) {
-        s.iceri = dolap; s.x = dolap.x; s.z = dolap.z; return;
+        s.iceri = dolap; s.x = dolap.x; s.z = dolap.z; O.cal("kapiKapa", 0.7, 1.05); return;
       }
     }
     if (s.iceri) {
-      if (gaz > 0.15 && fz > 0.45) { s.z = s.iceri.giris + 0.55; s.iceri = null; }
+      if (gaz > 0.15 && fz > 0.45) { s.z = s.iceri.giris + 0.55; s.iceri = null; O.cal("kapiAc", 0.65, 1.1); }
       return;
     }
 
     // Merdiven tırmanma (ev çatısı, konteyner üstü, gözetleme kulesi, kamyon kasası)
     const merd = merdivenler.find(m => Math.hypot(s.x - m.x, s.z - m.z) < 1.45 && s.y < m.h - 0.3);
-    if (merd && gaz > 0.15 && (t.Enter || t.e || s.tirman) && !s.merdiven) { s.merdiven = merd; O.cal("adim", 0.6, 1.2); }
+    if (merd && gaz > 0.15 && (t.Enter || t.e || s.tirman) && !s.merdiven) { s.merdiven = merd; s.merdT = 0; O.cal("merdiven", 0.6, 1.0); }
     if (s.merdiven) {
       const m = s.merdiven;
       s.x = m.x; s.z = m.z; s.y = Math.min(m.h, s.y + dt * 3.0);
-      if (s.y >= m.h - 0.01) { s.x = m.inX; s.z = m.inZ; s.y = m.h; s.merdiven = null; }
+      s.merdT -= dt;
+      if (s.merdT <= 0) { s.merdT = 0.23; O.cal("merdiven", 0.55, 0.92 + (s.y / Math.max(1, m.h)) * 0.26); }
+      if (s.y >= m.h - 0.01) { s.x = m.inX; s.z = m.inZ; s.y = m.h; s.merdiven = null; O.cal("adimTahta", 0.55, 1.05); }
       return;
     }
 
@@ -767,11 +831,31 @@ export default function saklambac(O) {
 
     // Yerçekimi ve üst zeminlere (çatı, konteyner, kamyon, kule, köprü) basma
     let taban = arazi(s.x, s.z);
-    if (Math.abs(s.x) <= 3.1 && Math.abs(s.z - 22) <= 12.2 && s.y >= -0.4) taban = Math.max(taban, 0);
+    const koprude = Math.abs(s.x) <= 3.1 && Math.abs(s.z - 22) <= 12.2 && s.y >= -0.4;
+    if (koprude) taban = Math.max(taban, 0);
+    let ustte = false;
     for (const e of engeller) {
-      if (icinde(e, s.x, s.z, 0.05) && s.y >= e.h - 0.25) taban = Math.max(taban, e.h);
+      if (icinde(e, s.x, s.z, 0.05) && s.y >= e.h - 0.25) { taban = Math.max(taban, e.h); ustte = true; }
     }
     s.y = Math.max(taban, s.y - dt * 7.5);
+
+    // Zemin tipine göre ritmik yürüme adım sesleri (dere suyu / ahşap köprü-ev / çim-toprak)
+    if (Math.abs(gaz) > 0.18 && Math.abs(s.y - taban) < 0.2) {
+      s.adimT -= dt;
+      if (s.adimT <= 0) {
+        s.adimT = s.egik ? 0.44 : 0.3;
+        const suda = s.y < -3.65 && Math.abs(s.z - 22) < 5.5;
+        const evIci = yapilar.ev.some(([ex, ez, ew, ed]) => Math.abs(s.x - ex) < ew / 2 && Math.abs(s.z - ez) < ed / 2);
+        const sesAd = suda ? "adimSu" : (koprude || ustte || evIci) ? "adimTahta" : "adimCim";
+        const siddet = s.egik ? 0.28 : (suda ? 0.52 : 0.44);
+        O.cal(sesAd, siddet, 0.92 + Math.random() * 0.16);
+      }
+    } else s.adimT = Math.min(s.adimT || 0, 0.1);
+
+    // Çalı içine girince doğal yaprak hışırtısı sesi
+    const calida = s.y < 0.4 && calilar.some(([cx, cz]) => Math.hypot(s.x - cx, s.z - cz) < 1.35);
+    if (calida && !s.caliIci) O.cal("caliHisirti", 0.6, 0.95 + Math.random() * 0.15);
+    s.caliIci = calida;
   }
 
   function sahne(dt = 0) {
@@ -779,7 +863,13 @@ export default function saklambac(O) {
     if (degirmen) degirmen.rotation.z -= dt * 0.75;
     for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 95) b.m.position.x = -95; }
     if (suYuzey) suYuzey.position.y = -4.18 + Math.sin(zm * 2.2) * 0.04;
+    if (sandal) { sandal.position.y = -4.14 + Math.sin(zm * 1.9) * 0.05; sandal.rotation.z = Math.sin(zm * 1.4) * 0.05; }
     for (const k of kuslar) { k.pivot.rotation.y += dt * k.hiz; const f = Math.sin(zm * 9 + k.faz) * 0.65; k.kanatS.rotation.z = -f; k.kanatR.rotation.z = f; }
+    for (const kb of kelebekler) {
+      const a = zm * kb.hiz + kb.faz, f = Math.sin(zm * 18 + kb.faz) * 0.85;
+      kb.g.position.set(kb.cx + Math.cos(a) * kb.r, 1.35 + Math.sin(zm * 2.4 + kb.faz) * 0.45, kb.cz + Math.sin(a) * kb.r);
+      kb.g.rotation.y = -a; kb.ks.rotation.z = f; kb.kr.rotation.z = -f;
+    }
 
     O.oyuncular().forEach((k, i) => {
       const s = oyuncular[i], c = kameralar[i];
@@ -898,7 +988,7 @@ export default function saklambac(O) {
         hareket(oyuncular[saklanan], saklanan, dt);
         if (sure <= 0) {
           // Süre bitti: saklanan oyuncunun egik durumu AYNEN korunur! Arayan ayakta başlar.
-          evre = "ara"; sure = ARAMA; sicaklik = ""; O.cal("dudukUzun", 0.8);
+          evre = "ara"; sure = ARAMA; sicaklik = ""; O.cal("aramaBasla", 0.85);
           oyuncular[saklanan].yuruyor = 0;
           oyuncular[1 - saklanan].egik = false;
           cToggle = false;
@@ -915,7 +1005,7 @@ export default function saklambac(O) {
         // Sıcak-soğuk: arayan saklanana yaklaştıkça ısınır; saklanan eğikse (çömelmişse) bir derece daha soğuk görünür
         if (evre === "ara") {
           const kat = SICAKLIK.findIndex(([m]) => mesafe < m), sk = SICAKLIK[Math.min(SICAKLIK.length - 1, kat + (b.egik || b.iceri ? 1 : 0))], yazi = sk[1] + " " + T(sk[2]);
-          if (yazi !== sicaklik && sicaklik) O.cal("tikla", 0.4, kat < 2 ? 1.4 : 0.8); sicaklik = yazi;
+          if (yazi !== sicaklik && sicaklik) O.cal("sicakPing", 0.48, kat < 2 ? 1.25 : 0.78); sicaklik = yazi;
           // Hapşu ipucu: arama süresinin 2/3'ü ve 1/3'ü kalınca saklanan hapşırır, arayanın başında yön oku belirir
           const esik = [ARAMA * 2 / 3, ARAMA / 3][ipucuSira];
           if (esik !== undefined && sure <= esik) { ipucuSira++; ipucuT = 4; O.cal("ipucuBoing", 0.9); O.durumYaz("🤧 " + adlar[saklanan] + " " + T("hapşırdı! Oka bak"), true); }
@@ -928,15 +1018,18 @@ export default function saklambac(O) {
       } else if (sure <= 0) {
         saklanan = 1 - saklanan; turBaslat();
       }
-      // Dolap kapıları ve içi açılan ev/konteyner kapıları yaklaşınca yumuşakça açılır
+      // Dolap kapıları ve içi açılan ev/konteyner kapıları yaklaşınca yumuşakça açılır + açılma/kapanma sesleri çalar
       const etkin = evre === "ara" ? oyuncular[1 - saklanan] : oyuncular[saklanan];
       for (const e of engeller) if (e.kapi && evre !== "sonuc") {
         const acik = !etkin.iceri && Math.abs(etkin.x - e.x) < e.w / 2 && Math.abs(etkin.z - e.giris) < 2.5;
+        if (acik && !sonDolap.has(e)) { sonDolap.add(e); O.cal("kapiAc", 0.58, 1.15); }
+        else if (!acik && sonDolap.has(e)) { sonDolap.delete(e); O.cal("kapiKapa", 0.48, 1.1); }
         e.kapi.rotation.y += ((acik ? 1.5 : 0) - e.kapi.rotation.y) * Math.min(1, dt * 9);
       }
       for (const kp of kapilar) {
         const acik = Math.hypot(etkin.x - kp.x, etkin.z - kp.z) < 3.1 && Math.abs(etkin.y - kp.y) < 1.2;
-        if (acik && !sonKapi.has(kp)) { sonKapi.add(kp); O.cal("tikla", 0.5, 0.7); } else if (!acik) sonKapi.delete(kp);
+        if (acik && !sonKapi.has(kp)) { sonKapi.add(kp); O.cal(kp.metal ? "konteynerAc" : "kapiAc", 0.68, 0.96 + Math.random() * 0.08); }
+        else if (!acik && sonKapi.has(kp)) { sonKapi.delete(kp); O.cal(kp.metal ? "konteynerKapa" : "kapiKapa", 0.55, 0.96 + Math.random() * 0.08); }
         kp.kapi.rotation.y += ((acik ? kp.acikAci : 0) - kp.kapi.rotation.y) * Math.min(1, dt * 8);
       }
       sahne(dt); return 0;

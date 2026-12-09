@@ -56,3 +56,17 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.
 | `ipucuBoing` | `assets/ses/oyunlar/ipucuBoing.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Saklambaç: saklananın "hapşu" ipucu (`move-spring`) |
+| `kapiAc` | `assets/ses/oyunlar/kapiAc1.mp3`, `kapiAc2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx ; https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | Saklambaç: ahşap ev ve dolap kapısı açılma (2 varyasyon) |
+| `kapiKapa` | `assets/ses/oyunlar/kapiKapa1.mp3`, `kapiKapa2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: ahşap kapı kapanma (`wood_close_01..02`) |
+| `konteynerAc` | `assets/ses/oyunlar/konteynerAc.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: metal konteyner kapısı açılma (`metal_open_01`) |
+| `konteynerKapa` | `assets/ses/oyunlar/konteynerKapa.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: metal konteyner kapısı kapanma (`metal_close_01`) |
+| `adimCim` | `assets/ses/oyunlar/adimCim1.mp3`, `adimCim2.mp3`, `adimCim3.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor | CC0 1.0 | Saklambaç: çim/toprak zemin yürüme adımları (3 varyasyon) |
+| `adimTahta` | `assets/ses/oyunlar/adimTahta1.mp3`, `adimTahta2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: ahşap köprü, ev içi ve kule adımları (`wood_hit_01..02`) |
+| `adimSu` | `assets/ses/oyunlar/adimSu1.mp3`, `adimSu2.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Saklambaç: sığ dere suyunda yürüme şıpırtısı (`splash_01..02`) |
+| `merdiven` | `assets/ses/oyunlar/merdiven1.mp3`, `merdiven2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: merdiven tırmanma basamak sesleri (`wood_hit_04..05`) |
+| `egilme` | `assets/ses/oyunlar/egilme.mp3` | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | Saklambaç: çömelme/kalkma kumaş hışırtısı (`cloth.wav`) |
+| `caliHisirti` | `assets/ses/oyunlar/caliHisirti1.mp3`, `caliHisirti2.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor | CC0 1.0 | Saklambaç: çalı öbeğine girince yaprak hışırtısı (`step_cloth1,3`) |
+| `saklambacBasla` | `assets/ses/oyunlar/saklambacBasla.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: tur başlangıç jingle'ı (`Rise02.aif`) |
+| `aramaBasla` | `assets/ses/oyunlar/aramaBasla.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: arama aşaması başlangıç jingle'ı (`Rise04.aif`) |
+| `sicakPing` | `assets/ses/oyunlar/sicakPing.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: sıcak-soğuk uyarı pingi (`Coin01.aif`) |
+| `bulundu` | `assets/ses/oyunlar/bulundu.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: bulunma sürpriz fanfarı (`Upper01.aif`) |

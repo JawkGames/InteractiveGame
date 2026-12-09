@@ -348,7 +348,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.79";
+const SURUM = "5.80";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -537,7 +537,19 @@ const SES_YOL = {
   durKalkSarki: "assets/ses/oyunlar/durKalkSarki.mp3",      // Dur-Kalk: yeşil-sarı ışıkta çalan robot şarkısı
   durKalkDur: "assets/ses/oyunlar/durKalkDur.mp3",      // Dur-Kalk: kırmızı ışıkta robotun dönüş / durma uyarısı
   tankPalet: "assets/ses/oyunlar/tankPalet.ogg", heliPervane: "assets/ses/oyunlar/heliPervane.ogg",      // Düşman Savar: yaklaşan tank / helikopter döngüsü
-  ucakGecis: "assets/ses/oyunlar/ucakGecis.mp3"      // Düşman Savar: uçağın yaklaşıp geçişi
+  ucakGecis: "assets/ses/oyunlar/ucakGecis.mp3",      // Düşman Savar: uçağın yaklaşıp geçişi
+  // Saklambaç sesleri (kapı, zemin bazlı adımlar, merdiven, eğilme, çalı, başlama, sıcak-soğuk, bulundu)
+  kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"],
+  kapiKapa: ["assets/ses/oyunlar/kapiKapa1.mp3", "assets/ses/oyunlar/kapiKapa2.mp3"],
+  konteynerAc: "assets/ses/oyunlar/konteynerAc.mp3", konteynerKapa: "assets/ses/oyunlar/konteynerKapa.mp3",
+  adimCim: ["assets/ses/oyunlar/adimCim1.mp3", "assets/ses/oyunlar/adimCim2.mp3", "assets/ses/oyunlar/adimCim3.mp3"],
+  adimTahta: ["assets/ses/oyunlar/adimTahta1.mp3", "assets/ses/oyunlar/adimTahta2.mp3"],
+  adimSu: ["assets/ses/oyunlar/adimSu1.mp3", "assets/ses/oyunlar/adimSu2.mp3"],
+  merdiven: ["assets/ses/oyunlar/merdiven1.mp3", "assets/ses/oyunlar/merdiven2.mp3"],
+  egilme: "assets/ses/oyunlar/egilme.mp3",
+  caliHisirti: ["assets/ses/oyunlar/caliHisirti1.mp3", "assets/ses/oyunlar/caliHisirti2.mp3"],
+  saklambacBasla: "assets/ses/oyunlar/saklambacBasla.mp3", aramaBasla: "assets/ses/oyunlar/aramaBasla.mp3",
+  sicakPing: "assets/ses/oyunlar/sicakPing.mp3", bulundu: "assets/ses/oyunlar/bulundu.mp3"
 };
 let sesCtx = null, sesAna = null, sesAcik = true;      // sesAcik: tüm sesler (efekt + müzik), ana sayfadaki 🔊 düğmesi
 try { sesAcik = localStorage.getItem("ig_ses") !== "0"; } catch (e) {}
@@ -568,7 +580,7 @@ const MUZIK = {
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1"
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
