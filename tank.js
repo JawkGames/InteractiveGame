@@ -2,8 +2,8 @@
 // Ortada çitle çevrili bir arena. Oyuncak yeşil tankın kapağından belinden yukarısı çıkar. Her yandan yeşil plastik oyuncak askerler ve kurmalı teneke
 // robotlar gelir: onları tankla ez; ezilmeyen dev oyuncak robota tank topu at. Kamera tankın arkasından, tank döndükçe birlikte döner (FPS gibi).
 //   Dönmek: iki yumruğu direksiyon gibi tutup çevirmek (araba oyunuyla aynı okuma).
-//   Gitmek: yerinde yürümek (dizlerin ve ayakların hareketi; ne kadar hızlı yürürsen tank o kadar hızlı).
-//   Ateş: başı hızlıca oynatmak (sağa / sola çevirmek, öne eğmek); omuzlar sabit kalmalı.
+//   Gitmek: tank hep orta hızla ileri gider.
+//   Ateş: tekme atmak (sağ ya da sol ayak).
 // Düşmanlar, mermiler ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
 export default function tankKur(O, Y) {
@@ -564,7 +564,7 @@ export default function tankKur(O, Y) {
     let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null, degirmen = null, uzakBalon = null;
     let can, skor, ezilen, sure, sayac, ilk, bitti, yukleT, hasarT, egzozT = 0;
     const S = { x: 0, z: 0, yon: 0, hiz: 0, donus: 0, adim: 0, iler: 0, geri: 0 };      // tank: konum, yön (rad, +z ileri), hız
-    const G = { dir: 0, adim: 0, onc: null, basY: 0, basV: 0, basOnc: null, basHazir: true, gor: false };      // kamera girdisi
+    const G = { dir: 0, adim: 0, onc: null, tekOnc: null, tekV: 0, tekHazir: true, gor: false };      // kamera girdisi
     const tmp = new THREE.Vector3();
     const ileri = (a = S.yon) => [Math.sin(a), Math.cos(a)];
 
@@ -724,16 +724,17 @@ export default function tankKur(O, Y) {
         const e = say ? top / say : 0; G.adim += (e - G.adim) * (e > G.adim ? 0.35 : 0.12);
       }
       G.onc = v;
-      // Kafa hareketi: burnun omuz ortasına göre her yöne hızlı hareketi (sağa / sola çevirme, öne eğme, kaldırma) ateşler.
-      // Omuzlar da aynı anda hızlı oynuyorsa (yürüme, zıplama) sayılmaz: sadece kafa oynamalı.
-      const bx = (H.bx - H.ox) / Math.max(H.tgen || 0.2, 0.03), by = (H.by - H.oy) / w, ox = H.ox / Math.max(H.tgen || 0.2, 0.03), oy = H.oy / w;
-      if (G.basOnc !== null && dt > 0) {
-        const d = Math.max(dt, 0.02), kafa = Math.hypot(bx - G.basOnc[0], by - G.basOnc[1]) / d, omuz = Math.hypot(ox - G.basOnc[2], oy - G.basOnc[3]) / d;
-        G.basV += (kafa - G.basV) * 0.6; G.omuzV = (G.omuzV || 0) + (omuz - (G.omuzV || 0)) * 0.6;
+      // Tekme: bir ayak bileği hızla yukarı kalkıp diğer ayaktan belirgin yükselince top atar (sağ ya da sol ayak)
+      if (H.ayakSol.g > 0.4 && H.ayakSag.g > 0.4) {
+        const yL = (H.kalcaY - H.ayakSol.y) / w, yR = (H.kalcaY - H.ayakSag.y) / w;      // + : ayak yukarıda (kalçaya yakın)
+        if (G.tekOnc) {
+          const d = Math.max(dt, 0.02), vL = (yL - G.tekOnc[0]) / d, vR = (yR - G.tekOnc[1]) / d, fark = Math.abs(yL - yR), v = Math.max(vL, vR);
+          G.tekV += (v - G.tekV) * 0.6;
+          if (G.tekHazir && G.tekV > 2.0 / O.has() && fark > 0.28 / O.has()) { G.tekHazir = false; ates(); }
+          if (!G.tekHazir && fark < 0.15) G.tekHazir = true;      // ayak yere inince tekrar hazır
+        }
+        G.tekOnc = [yL, yR];
       }
-      G.basOnc = [bx, by, ox, oy];
-      if (G.basHazir && G.basV > 1.5 / O.has() && G.omuzV < Math.max(1.2, G.basV * 0.5)) { G.basHazir = false; ates(); }
-      if (!G.basHazir && G.basV < 0.45) G.basHazir = true;
     }
 
     // ---------------- sahne ----------------
@@ -1057,11 +1058,11 @@ export default function tankKur(O, Y) {
 
     return {
       id: "tank", ad: "Oyuncak Tank", elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca oynat: top atar! Askerleri ve robotları ez, dev robota ateş et",
+      ipucu: "Tank kendi gider, direksiyonu çevirerek yön ver. Tekme at: top atar! Askerleri ve robotları ez, dev robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("onde", { lu: 1.2, ru: -1.2 }), b: Pz("onde", { lu: 0.8, ru: -1.6 }), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
-        { tr: "Yerinde yürü", a: Pz("duz"), b: Pz("duz"), efekt: "🚶➡️🚜", sonuc: "Ne kadar hızlı yürürsen tank o kadar hızlı gider" },
-        { tr: "Başını hızlıca oynat (sağa, sola, öne)", a: Pz("duz"), b: Pz("duz"), efekt: "🙇💥", sonuc: "Tank topu atar" },
+        { tr: "Tank kendi gider, sen yön ver", a: Pz("onde"), b: Pz("onde"), efekt: "🚜➡️", sonuc: "" },
+        { tr: "Tekme at", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "Tank topu atar" },
         { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
       kur() { sahneKur(); },
@@ -1071,7 +1072,7 @@ export default function tankKur(O, Y) {
         O.zeminGoster(false);
         const k = O.karakter(); O.karakterTak(k, tk.kule, 0, -0.22, -0.04, 0.42, PI);      // kapaktan belinden yukarısı çıkar
         dusmanlar.forEach(kapatD); mermiler.forEach(m => { m.aktif = false; m.m.visible = false; });
-        Object.assign(S, { x: 0, z: -6, yon: 0, hiz: 0, donus: 0, iler: 0, geri: 0 }); Object.assign(G, { dir: 0, adim: 0, onc: null, basV: 0, basOnc: null, basHazir: true });
+        Object.assign(S, { x: 0, z: -6, yon: 0, hiz: 0, donus: 0, iler: 0, geri: 0 }); Object.assign(G, { dir: 0, adim: 0, onc: null, tekOnc: null, tekV: 0, tekHazir: true });
         can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; egzozT = 0;
         skorYaz(); O.fov(62); sahne_(0.001);
       },
@@ -1079,8 +1080,8 @@ export default function tankKur(O, Y) {
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt; yukleT -= dt; hasarT -= dt;
-        let dir = G.dir, gaz = Math.min(1, G.adim / 2.2);
-        if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowUp || O.isaretci.basili ? 1 : O.tus.ArrowDown ? -0.5 : 0; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
+        let dir = G.dir, gaz = 0.55;      // tank hep orta hızla ileri gider; oyuncu sadece yön verir
+        if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowDown ? 0.2 : 0.55; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
         if (bitti) { dir = 0; gaz = 0; }
         const x0 = S.x, z0 = S.z, yon0 = S.yon;
         S.donus += (dir * 1.5 - S.donus) * us(dt, 6); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
