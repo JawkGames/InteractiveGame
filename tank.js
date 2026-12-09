@@ -1,6 +1,6 @@
-// Interactive Game — ZOMBİ TANKI
-// Ortada çitle çevrili bir arena. Oyuncak yeşil tankın kapağından belinden yukarısı çıkar. Her yandan oyuncak zombiler gelir:
-// küçükleri tankla ez, ezilmeyen iri devlere tank topu at. Kamera tankın arkasından, tank döndükçe birlikte döner (FPS gibi).
+// Interactive Game — OYUNCAK TANK SAVAŞI
+// Ortada çitle çevrili bir arena. Oyuncak yeşil tankın kapağından belinden yukarısı çıkar. Her yandan yeşil plastik oyuncak askerler ve kurmalı teneke
+// robotlar gelir: onları tankla ez; ezilmeyen dev oyuncak robota tank topu at. Kamera tankın arkasından, tank döndükçe birlikte döner (FPS gibi).
 //   Dönmek: iki yumruğu direksiyon gibi tutup çevirmek (araba oyunuyla aynı okuma).
 //   Gitmek: yerinde yürümek (dizlerin ve ayakların hareketi; ne kadar hızlı yürürsen tank o kadar hızlı).
 //   Ateş: başını hızlıca öne eğip kaldırmak (kafa sallama).
@@ -17,11 +17,11 @@ export default function tankKur(O, Y) {
   // ---------------------------------- DÜŞMAN TÜRLERİ (tek tablo) ----------------------------------
   //  ezilir: tank üstünden geçince ölür mü; can: kaç top mermisi; hasar: tanka değince kaç can götürür
   const TUR = {
-    zombi: { ezilir: true, can: 1, hiz: 1.5, ol: 1.0, r: 0.55, hasar: 1, puan: 10, oran: 0.62 },
-    kosan: { ezilir: true, can: 1, hiz: 3.0, ol: 0.85, r: 0.5, hasar: 1, puan: 15, oran: 0.24 },
-    dev: { ezilir: false, can: 3, hiz: 0.95, ol: 2.1, r: 1.25, hasar: 2, puan: 60, oran: 0.14 }
+    asker: { ezilir: true, can: 1, hiz: 1.6, ol: 1.0, r: 0.5, hasar: 1, puan: 10, oran: 0.58, zipla: true },      // plastik asker: tabanıyla zıplayarak ilerler
+    robot: { ezilir: true, can: 1, hiz: 2.8, ol: 0.9, r: 0.5, hasar: 1, puan: 15, oran: 0.28 },      // kurmalı teneke robot: hızlı, tıkır tıkır yürür
+    dev: { ezilir: false, can: 3, hiz: 0.95, ol: 2.1, r: 1.25, hasar: 2, puan: 60, oran: 0.14 }      // dev oyuncak robot: ezilmez, 3 top ister
   };
-  const ILK_SIRA = ["zombi", "zombi", "kosan", "zombi", "dev"];
+  const ILK_SIRA = ["asker", "asker", "robot", "asker", "dev"];
 
   // ---------------------------------- MODELLER (tamamı kodla, oyuncak tarzı) ----------------------------------
   // Oyuncu tankı: dusman.js'deki tankın büyütülmüş, süslenmiş yeşil hâli; kulenin üstünde oyuncağın çıktığı açık kapak
@@ -59,29 +59,34 @@ export default function tankKur(O, Y) {
     g.scale.setScalar(OL);
     return { g, kule, paletler };
   }
-  // Oyuncak zombi: yeşil yuvarlak kafa, dikişli gülüş, yamalı mor tişört, öne uzanmış kollar; kollar ve bacaklar ayrı (sallanır)
-  function zombiYap(dev) {
-    const g = new THREE.Group(), TEN = dev ? 0x8a7fb8 : 0x8fcf72, GOM = dev ? 0x4a3a6a : 0x7a52b8, PAN = dev ? 0x3a3448 : 0x3b5f9a;
-    const govde = new THREE.Mesh(O.birlestir([
-      p(yKutu(0.5, 0.52, 0.34, 0.12), GOM, 0, 0.78, 0), p(yKutu(0.16, 0.14, 0.02, 0.03), 0xf0c36a, 0.1, 0.86, 0.17), p(yKutu(0.52, 0.08, 0.36, 0.03), 0x2b2833, 0, 0.55, 0),
-      p(kure(20), TEN, 0, 1.3, 0, 0, 0, 0, 0.32, 0.3, 0.3), p(kure(10), R.beyaz, -0.11, 1.35, 0.25, 0, 0, 0, 0.09), p(kure(10), 0xfff3a8, 0.12, 1.33, 0.26, 0, 0, 0, 0.07),
-      p(kure(6), 0x222222, -0.11, 1.35, 0.33, 0, 0, 0, 0.035), p(kure(6), 0x222222, 0.12, 1.33, 0.32, 0, 0, 0, 0.03),
-      p(yKutu(0.22, 0.03, 0.02, 0.01), 0x3a2a2a, 0, 1.2, 0.28), ...[-0.08, 0, 0.08].map(x => p(yKutu(0.012, 0.07, 0.02, 0.003), 0x3a2a2a, x, 1.2, 0.285)),
-      p(kure(8), 0x6aa84f, 0.2, 1.5, 0.05, 0, 0, 0, 0.08), p(yKutu(0.12, 0.03, 0.02, 0.01), 0xe9dcc4, -0.18, 1.42, 0.24, 0, 0, 0.6),      // şişlik + yara bandı
-      ...(dev ? [p(koni(8), 0xf3e6cf, -0.2, 1.6, 0, 0, 0, 0.4, 0.07, 0.2, 0.07), p(koni(8), 0xf3e6cf, 0.2, 1.6, 0, 0, 0, -0.4, 0.07, 0.2, 0.07), p(yKutu(0.62, 0.14, 0.42, 0.06), 0x2b2833, 0, 1.0, 0)] : [])
-    ]), mPlastik);
-    govde.castShadow = true; g.add(govde);
-    const uzuv = (x, y, renk, uz, kal, el) => {      // omuzdan / kalçadan sallanan kol ya da bacak
-      const e = new THREE.Group(); e.position.set(x, y, 0);
-      e.add(new THREE.Mesh(O.birlestir([p(kapsul(kal, uz), renk, 0, -uz / 2 - kal, 0), p(kure(10), el, 0, -uz - kal * 1.6, 0, 0, 0, 0, kal * 1.25)]), mPlastik));
-      e.children[0].castShadow = true; g.add(e); return e;
-    };
-    const kollar = [uzuv(-0.31, 0.98, GOM, 0.3, 0.08, TEN), uzuv(0.31, 0.98, GOM, 0.3, 0.08, TEN)];
-    const bacaklar = [uzuv(-0.13, 0.52, PAN, 0.28, 0.09, 0x3a2a20), uzuv(0.13, 0.52, PAN, 0.28, 0.09, 0x3a2a20)];
-    kollar.forEach(k => { k.rotation.x = -1.35; });      // zombi kolları öne uzanır
-    // can çubuğu (sadece dev)
-    let bar = null;
-    if (dev) { bar = new THREE.Group(); bar.position.y = 2.0; const a = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.1), new THREE.MeshBasicMaterial({ color: 0x222222, depthWrite: false })); const b = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.07), new THREE.MeshBasicMaterial({ color: 0xff4756, depthWrite: false })); b.position.z = 0.001; bar.add(a, b); bar.dolu = b; g.add(bar); }
+  // Düşman modelleri: gövde tek parça, kollar / bacaklar ayrı gruplar (yürürken sallanır). tur: asker | robot | dev
+  function dusmanYap(tur) {
+    const g = new THREE.Group(), l = [];
+    const uzuv = (x, y, parcalar) => { const e = new THREE.Group(); e.position.set(x, y, 0); const m = new THREE.Mesh(O.birlestir(parcalar), mPlastik); m.castShadow = true; e.add(m); g.add(e); return e; };
+    let kollar, bacaklar;
+    if (tur === "asker") {      // klasik yeşil plastik oyuncak asker: taban plakası, miğfer, sırt çantası, tüfek
+      const YS = 0x6f8f3a, KY = 0x56732c;
+      l.push(p(yKutu(0.62, 0.06, 0.5, 0.02), YS, 0, 0.03, 0), p(yKutu(0.36, 0.44, 0.24, 0.08), YS, 0, 0.82, 0), p(yKutu(0.26, 0.3, 0.12, 0.05), KY, 0, 0.85, -0.17),
+        p(yKutu(0.38, 0.06, 0.26, 0.02), KY, 0, 0.62, 0), p(kure(16), YS, 0, 1.17, 0, 0, 0, 0, 0.17, 0.18, 0.16), p(kure(16), KY, 0, 1.25, 0, 0, 0, 0, 0.2, 0.12, 0.2), p(sil(16), KY, 0, 1.22, 0, 0, 0, 0, 0.23, 0.02, 0.23),
+        p(kure(6), 0x3a4a20, -0.06, 1.18, 0.15, 0, 0, 0, 0.025), p(kure(6), 0x3a4a20, 0.06, 1.18, 0.15, 0, 0, 0, 0.025));
+      kollar = [uzuv(-0.21, 0.98, [p(kapsul(0.06, 0.24), YS, 0, -0.17, 0)]), uzuv(0.21, 0.98, [p(kapsul(0.06, 0.24), YS, 0, -0.17, 0), p(yKutu(0.05, 0.08, 0.62, 0.02), KY, -0.06, -0.3, 0.2)])];
+      bacaklar = [uzuv(-0.09, 0.6, [p(kapsul(0.07, 0.4), YS, 0, -0.27, 0)]), uzuv(0.09, 0.6, [p(kapsul(0.07, 0.4), YS, 0, -0.27, 0)])];
+      kollar.forEach(k => { k.rotation.x = -1.2; });
+    } else {      // teneke robot (kurmalı, sırtında anahtar) / dev oyuncak robot (kırmızı vizör, iri yumruklar)
+      const dev = tur === "dev", GV = dev ? 0x5b6fa8 : 0xaeb6c4, KY = dev ? 0x3a4a78 : 0x7d8696, VZ = dev ? R.kirmizi : 0x7fd8ff;
+      l.push(p(yKutu(0.5, 0.48, 0.36, 0.06), GV, 0, 0.82, 0), p(yKutu(0.3, 0.16, 0.02, 0.02), KY, 0, 0.86, 0.19), p(kure(8), R.kirmizi, -0.08, 0.86, 0.2, 0, 0, 0, 0.035), p(kure(8), R.sari, 0.02, 0.86, 0.2, 0, 0, 0, 0.035), p(kure(8), R.yesil, 0.11, 0.86, 0.2, 0, 0, 0, 0.035),
+        p(yKutu(0.4, 0.32, 0.34, 0.06), GV, 0, 1.28, 0), p(yKutu(0.32, 0.09, 0.02, 0.03), VZ, 0, 1.31, 0.18), p(sil(8), KY, 0, 1.08, 0, 0, 0, 0, 0.08, 0.1, 0.08),
+        p(sil(6), KY, 0, 1.52, 0, 0, 0, 0, 0.015, 0.16, 0.015), p(kure(8), R.kirmizi, 0, 1.62, 0, 0, 0, 0, 0.045),
+        p(sil(10), KY, -0.22, 1.28, 0, 0, 0, PI / 2, 0.06, 0.04, 0.06), p(sil(10), KY, 0.22, 1.28, 0, 0, 0, PI / 2, 0.06, 0.04, 0.06), p(yKutu(0.52, 0.07, 0.38, 0.02), KY, 0, 0.6, 0));
+      if (dev) l.push(p(yKutu(0.18, 0.12, 0.42, 0.04), KY, -0.33, 1.08, 0), p(yKutu(0.18, 0.12, 0.42, 0.04), KY, 0.33, 1.08, 0), p(koni(8), R.sari, 0, 1.5, 0, 0, 0, 0, 0.12, 0.12, 0.12));
+      else l.push(p(sil(6), 0xd9a13a, 0, 0.85, -0.25, PI / 2, 0, 0, 0.02, 0.12, 0.02), p(yKutu(0.2, 0.06, 0.02, 0.01), 0xd9a13a, 0, 0.85, -0.32));      // kurma anahtarı
+      kollar = [-1, 1].map(s_ => uzuv(s_ * 0.31, 0.98, [p(sil(10), KY, 0, -0.14, 0, 0, 0, 0, 0.055, 0.26, 0.055), p(yKutu(dev ? 0.2 : 0.12, dev ? 0.18 : 0.1, dev ? 0.2 : 0.12, 0.04), GV, 0, -0.32, 0)]));
+      bacaklar = [-1, 1].map(s_ => uzuv(s_ * 0.13, 0.58, [p(sil(10), KY, 0, -0.2, 0, 0, 0, 0, 0.07, 0.36, 0.07), p(yKutu(0.16, 0.08, 0.24, 0.03), GV, 0, -0.4, 0.04)]));
+      kollar.forEach(k => { k.rotation.x = -0.9; });
+    }
+    const govde = new THREE.Mesh(O.birlestir(l), mPlastik); govde.castShadow = true; g.add(govde);
+    let bar = null;      // can çubuğu (sadece dev)
+    if (tur === "dev") { bar = new THREE.Group(); bar.position.y = 2.0; const a = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.1), new THREE.MeshBasicMaterial({ color: 0x222222, depthWrite: false })); const b = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.07), new THREE.MeshBasicMaterial({ color: 0xff4756, depthWrite: false })); b.position.z = 0.001; bar.add(a, b); bar.dolu = b; g.add(bar); }
     return { g, govde, kollar, bacaklar, bar };
   }
   function mermiGeo() {
@@ -99,14 +104,14 @@ export default function tankKur(O, Y) {
     // ---------------- düşmanlar ----------------
     function dusmanAl(tur) {
       let e = dusmanlar.find(d => d.tur === tur && !d.aktif);
-      if (!e) { const m = zombiYap(tur === "dev"); grup.add(m.g); e = { tur, ...m, aktif: false }; dusmanlar.push(e); }
+      if (!e) { const m = dusmanYap(tur); grup.add(m.g); e = { tur, ...m, aktif: false }; dusmanlar.push(e); }
       return e;
     }
     function dusmanGonder() {
       const zor = Math.min(1, sure * Z().rampa / 300), aktifSay = dusmanlar.filter(d => d.aktif && d.durum === "gel").length;
       if (aktifSay >= 4 + Math.round(zor * 8)) return;
       let tur = ilk < ILK_SIRA.length ? ILK_SIRA[ilk++] : null;
-      if (!tur) { let r = Math.random(); for (const t in TUR) { r -= TUR[t].oran; if (r <= 0) { tur = t; break; } } tur = tur || "zombi"; }
+      if (!tur) { let r = Math.random(); for (const t in TUR) { r -= TUR[t].oran; if (r <= 0) { tur = t; break; } } tur = tur || "asker"; }
       // çoğunlukla tankın sağından ve solundan, bazen önünden; arena kenarından girer
       const yan = Math.random(), aci = S.yon + (yan < 0.4 ? PI / 2 : yan < 0.8 ? -PI / 2 : 0) + (Math.random() - 0.5) * 0.9;
       const e = dusmanAl(tur), TR_ = TUR[tur];
@@ -118,15 +123,16 @@ export default function tankKur(O, Y) {
     const skorYaz = () => { O.solYaz(String(skor)); O.sagYaz(kalp(can)); };
     // tankın yerel çerçevesinde nokta: (yan, ileri)
     function tankYerel(x, z) { const dx = x - S.x, dz = z - S.z, [fx, fz] = ileri(); return [dx * fz - dz * fx, dx * fx + dz * fz]; }
-    function ezildi(e) {      // çizgi film ezilmesi: yassılaşır, yıldızlar ve oyuncak parçaları saçılır (kan yok)
+    const PARCA = { asker: [0x6f8f3a, 0x56732c, 0x8aa84f], robot: [0xaeb6c4, 0x7d8696, 0xd9a13a, R.kirmizi], dev: [0x5b6fa8, 0x3a4a78, R.kirmizi, R.sari] };
+    function ezildi(e) {      // oyuncak ezilmesi: yassılaşır, plastik / teneke parçalar ve yıldızlar saçılır
       e.durum = "ez"; e.ezT = 0; ezilen++; skor += TUR[e.tur].puan; skorYaz();
       O.cal("tekme", 0.8, 0.8 + Math.random() * 0.3); O.sarsinti(0.06);
-      FX.parcaAt(e.x, 0.6, e.z, 10, 4, [0x8fcf72, 0x7a52b8, 0x3b5f9a, R.sari], 0.1); O.parAt(e.x, 1, e.z, 10, 0xffe066, 4, 0.1);
+      FX.parcaAt(e.x, 0.6, e.z, 10, 4, PARCA[e.tur], 0.1); if (e.tur === "robot") O.cal("teneke", 0.7, 0.9 + Math.random() * 0.2); O.parAt(e.x, 1, e.z, 10, 0xffe066, 4, 0.1);
     }
     function oldu(e, buyuk) {
       e.durum = "uc"; e.ezT = 0; skor += TUR[e.tur].puan; ezilen++; skorYaz();
       const [fx, fz] = [e.x - S.x, e.z - S.z], n = Math.hypot(fx, fz) || 1; e.itX = fx / n * 9; e.itZ = fz / n * 9; e.vy = 8;
-      FX.parcaAt(e.x, 1, e.z, buyuk ? 18 : 10, 5, [0x8a7fb8, 0x4a3a6a, 0x8fcf72, R.sari], buyuk ? 0.16 : 0.1);
+      FX.parcaAt(e.x, 1, e.z, buyuk ? 18 : 10, 5, PARCA[e.tur], buyuk ? 0.16 : 0.1);
       if (buyuk) O.durumYaz("💥 " + T("Dev yıkıldı!") + " +" + TUR.dev.puan);
     }
     function hasarAl(n, e) {
@@ -134,7 +140,7 @@ export default function tankKur(O, Y) {
       can -= n; hasarT = 1.1; O.flas(); O.sarsinti(0.35); O.cal("kaza", 0.8); skorYaz();
       if (e) { const [fx, fz] = [S.x - e.x, S.z - e.z], d = Math.hypot(fx, fz) || 1; S.x += fx / d * (e.tur === "dev" ? 1.6 : 0.4); S.z += fz / d * (e.tur === "dev" ? 1.6 : 0.4); }
       if (can <= 0) { bitti = true; O.cal("kaybet"); FX.patla(S.x, 1.5, S.z, 2.2, [0x4f9a3a, 0x2b2833, R.sari], true);
-        setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Zombiler tankı sardı!", satir: "🧟 " + ezilen }); }, 1300); }
+        setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Oyuncaklar tankı sardı!", satir: "🪖 " + ezilen }); }, 1300); }
     }
     function dusmanGuncelle(e, dt) {
       const TR_ = TUR[e.tur]; e.t += dt;
@@ -151,10 +157,13 @@ export default function tankKur(O, Y) {
             if (od < r && od > 1e-3) { e.x += ox / od * (r - od) * 0.5; e.z += oz / od * (r - od) * 0.5; }
           }
         }
-        // zombi yürüyüşü: sallanarak, kolları önde
+        // yürüyüş: plastik asker tabanıyla zıplar; robotlar tıkır tıkır, kolları sallanarak yürür
         const s = Math.sin(e.t * (4 + e.hiz * 2) + e.faz);
-        e.bacaklar[0].rotation.x = s * 0.6; e.bacaklar[1].rotation.x = -s * 0.6; e.kollar[0].rotation.x = -1.35 + s * 0.18; e.kollar[1].rotation.x = -1.35 - s * 0.18;
-        e.g.position.set(e.x, Math.abs(s) * 0.06 * TR_.ol, e.z); e.g.rotation.set(0, Math.atan2(dx, dz), Math.sin(e.t * 2 + e.faz) * 0.1);
+        if (TR_.zipla) { e.g.position.set(e.x, Math.abs(Math.sin(e.t * 5 + e.faz)) * 0.35, e.z); e.g.rotation.set(0, Math.atan2(dx, dz), 0); }
+        else {
+          e.bacaklar[0].rotation.x = s * 0.5; e.bacaklar[1].rotation.x = -s * 0.5; e.kollar[0].rotation.x = -0.9 - s * 0.35; e.kollar[1].rotation.x = -0.9 + s * 0.35;
+          e.g.position.set(e.x, Math.abs(s) * 0.05 * TR_.ol, e.z); e.g.rotation.set(0, Math.atan2(dx, dz), Math.sin(e.t * 14) * 0.05);
+        }
       } else if (e.durum === "ez") {
         e.ezT += dt; e.g.scale.set(TR_.ol * (1 + e.ezT * 1.5), TR_.ol * Math.max(0.06, 1 - e.ezT * 6), TR_.ol * (1 + e.ezT * 1.5));
         if (e.ezT > 0.6) { FX.duman(e.x, 0.2, e.z, 0.5, 0.7, 0, 0.5, 0xb59a6a); kapatD(e); }
@@ -251,13 +260,13 @@ export default function tankKur(O, Y) {
       grup.add(ag(l), ag(kaba, false));
     }
     return {
-      id: "tank", ad: "Zombi Tankı", elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca öne eğ: top atar! Küçük zombileri ez, devlere ateş et",
+      id: "tank", ad: "Oyuncak Tank", elSerbest: true, elGerek: true, ayakGerek: true,
+      ipucu: "Direksiyonu çevir: tank döner. Yerinde yürü: tank gider. Başını hızlıca öne eğ: top atar! Askerleri ve robotları ez, dev robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("onde", { lu: 1.2, ru: -1.2 }), b: Pz("onde", { lu: 0.8, ru: -1.6 }), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
         { tr: "Yerinde yürü", a: Pz("duz"), b: Pz("duz"), efekt: "🚶➡️🚜", sonuc: "Ne kadar hızlı yürürsen tank o kadar hızlı gider" },
         { tr: "Başını hızlıca öne eğ", a: Pz("duz"), b: Pz("duz"), efekt: "🙇💥", sonuc: "Tank topu atar" },
-        { tr: "Küçük zombileri ez, iri devlere top at", a: Pz("onde"), b: Pz("onde"), efekt: "🧟🚜👹💣", sonuc: "Tanka yapışan zombi can götürür" }
+        { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
       kur() { sahneKur(); },
       ac() {
@@ -296,7 +305,7 @@ export default function tankKur(O, Y) {
       poz(P, dt) { girdiOku(P, dt || 0.033); },
       onizle() {
         this.ac(); S.yon = 0.3; G.dir = 0.4;
-        for (const [tur, x, z] of [["zombi", -4, 4], ["kosan", 5, 6], ["dev", 1, 12], ["zombi", -7, 9], ["zombi", 7, 1]]) {
+        for (const [tur, x, z] of [["asker", -4, 4], ["robot", 5, 6], ["dev", 1, 12], ["asker", -7, 9], ["asker", 7, 1], ["robot", -2, 8]]) {
           const e = dusmanAl(tur); Object.assign(e, { aktif: true, durum: "gel", can: TUR[tur].can, x, z: z - 6, t: Math.random() * 3, faz: 0, vurT: 1, hiz: 0 }); e.g.visible = true; e.g.scale.setScalar(TUR[tur].ol);
           dusmanGuncelle(e, 0.016);
         }
