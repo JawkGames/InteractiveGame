@@ -1302,11 +1302,12 @@ export default function oyunlar2Kur(O) {
     const BLOK_Y = 1.0, BLOK_Z = 1.15, GIRIS = 2.5, ATLA_SN = 0.85;      // çıkış bloğu yüksekliği/yeri, suya girilen mesafe (m), atlayış süresi
     let grup, su, suDk, ordek, rakipler, yuzucu, sure, bitti_, atlaT, sicradi;
     const Dr = O.yeniDurus(), D2 = O.yeniDurus();
-    const yeniY = (k, x, Dd) => ({ k, x, Dd, z: 0, v: 0, faz: 0, hamle: 1, sonKol: "", sonKulacT: 0, ust: { sol: false, sag: false } });
-    function kulac(y, kol) {
+    const yeniY = (k, x, Dd) => ({ k, x, Dd, z: 0, v: 0, faz: 0, hamle: 1, sonKol: "", sonKulacT: 0, ust: { sol: false, sag: false }, adD: {}, e: 0 });
+    const VMAX = () => Z().kolay ? 4.6 : 5.6;
+    function kulac(y, kol, itme = true) {      // itme: tuş / dokunma kulacı hız verir; kamerada hız uzuvlardan gelir (O.adimHiz), kulaç sadece görüntü ve ses
       if (atlaT < 1) return;      // bloktayken / havadayken kulaç sayılmaz
       const simdi = performance.now(), ayni = kol === y.sonKol && simdi - y.sonKulacT < 900;
-      y.v = Math.min(y.v + (ayni ? 0.5 : 1.25), Z().kolay ? 4.6 : 5.6); y.sonKol = kol; y.sonKulacT = simdi; y.hamle = kol === "sol" ? 1 : -1; y.faz = 0;
+      if (itme) y.v = Math.min(y.v + (ayni ? 0.5 : 1.25), VMAX()); y.sonKol = kol; y.sonKulacT = simdi; y.hamle = kol === "sol" ? 1 : -1; y.faz = 0;
       O.parAt(y.x + (kol === "sol" ? -0.5 : 0.5), 0.25, -y.z - 0.8, 6, 0xffffff, 3, 0.1); O.cal("kulac", 0.7, 0.92 + Math.random() * 0.16);
     }
     function yuzucuDurus(Dd, faz, el) {
@@ -1445,7 +1446,8 @@ export default function oyunlar2Kur(O) {
           }
           sahne_(dt); return 0;
         }
-        for (const y of yuzucu) { y.v *= Math.exp(-dt * 0.55); y.z += y.v * dt; }
+        const kam = O.kameraKontrol();
+        for (const y of yuzucu) { if (kam) y.v += (VMAX() * Math.min(1, y.e / 2.4) - y.v) * (1 - Math.exp(-dt * 2.5)); else y.v *= Math.exp(-dt * 0.55); y.z += y.v * dt; }      // kamera: dört uzvun hızı (sıra önemsiz)
         for (const r of rakipler) { r.z += r.v * (1 + Math.sin(sure * 0.7 + r.faz) * 0.12) * dt; }
         if (!bitti_ && iki && yuzucu.some(y => y.z >= BOY)) {
           bitti_ = true; const k = yuzucu[0].z >= yuzucu[1].z ? 0 : 1; O.cal("kazan");
@@ -1468,10 +1470,10 @@ export default function oyunlar2Kur(O) {
         else if (k === "ArrowLeft") kulac(iki ? y2 : y, "sol"); else if (k === "ArrowRight") kulac(iki ? y2 : y, "sag"); else if (k === " ") kulac(y, y.sonKol === "sol" ? "sag" : "sol");
       },
       dokun(x) { if (iki) { const y = yuzucu[x < 0.5 ? 0 : 1]; kulac(y, y.sonKol === "sol" ? "sag" : "sol"); } else kulac(yuzucu[0], x < 0.5 ? "sol" : "sag"); },
-      poz(P) {
-        // Kulaç: bilek başın üstüne çıkar (ust), sonra omuz hizasının altına iner → o kolun kulacı
-        const isle = (y, H) => { for (const [ad, w] of [["sol", H.sol], ["sag", H.sag]]) { if (w.g < 0.35) continue; if (w.y < H.by - H.tgovde * 0.15) y.ust[ad] = true; else if (y.ust[ad] && w.y > w.sy) { y.ust[ad] = false; kulac(y, ad); } } };
-        if (iki) O.ikiP().forEach((H, i) => { if (H.var) isle(yuzucu[i], H); }); else isle(yuzucu[0], P);
+      poz(P, dt) {
+        // Hız: kollar + bacaklar ayrı ayrı puan verir (O.adimHiz). Kulaç (bilek başın üstüne çıkıp omuz altına iner) sadece su sıçratır, ses çıkarır
+        const isle = (y, H) => { y.e = O.adimHiz(y.adD, H, dt); for (const [ad, w] of [["sol", H.sol], ["sag", H.sag]]) { if (w.g < 0.35) continue; if (w.y < H.by - H.tgovde * 0.15) y.ust[ad] = true; else if (y.ust[ad] && w.y > w.sy) { y.ust[ad] = false; kulac(y, ad, false); } } };
+        if (iki) O.ikiP().forEach((H, i) => { if (H.var) isle(yuzucu[i], H); else { yuzucu[i].adD.f = null; yuzucu[i].e *= 0.9; } }); else isle(yuzucu[0], P);
       },
       onizle() { this.ac(); atlaT = 1; if (iki) { yuzucu[0].z = 14; yuzucu[1].z = 11; } else { yuzucu[0].z = 14; rakipler[0].z = 12; rakipler[1].z = 15.5; } yuzucu.forEach(y => { y.faz = 1.2; }); sahne_(0.001); }
     };
@@ -1650,7 +1652,7 @@ export default function oyunlar2Kur(O) {
       },
       poz(P, dt) {
         const olc = (i, H) => { enerji[i] = O.hareketEnerji(enD[i], H, dt); adimE[i] = O.adimHiz(adD[i], H, dt); };      // kıpırdama: tüm vücut • ilerleme: adım hızı (ortak)
-        if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { enD[i].onc = null; enerji[i] = enD[i].e *= 0.9; adD[i].s = null; adimE[i] = adD[i].e = (adD[i].e || 0) * 0.9; } }); else olc(0, P);
+        if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { enD[i].onc = null; enerji[i] = enD[i].e *= 0.9; adD[i].s = null; adD[i].f = null; adimE[i] = adD[i].e = (adD[i].e || 0) * 0.9; } }); else olc(0, P);
       },
       onizle() { this.ac(); z = [14, 11]; enerji = [3, 3]; adimE = [3, 3]; isikDegis("kirmizi", true); bekciYon = 0; sahne_(0.001); }
     };
@@ -2032,7 +2034,7 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === "a" || k === "A") e[0] = Math.min(4, e[0] + 0.9); if (k === "l" || k === "L" || k === "ArrowRight") e[1] = Math.min(4, e[1] + 0.9); },
       dokun(x) { if (x < 0.5) e[0] = Math.min(4, e[0] + 0.9); else e[1] = Math.min(4, e[1] + 0.9); },
-      poz(P, dt) { O.ikiP().forEach((H, i) => { if (H.var) enerjiOlc(i, H, dt); else { en[i].onc = null; en[i].s = null; } }); },
+      poz(P, dt) { O.ikiP().forEach((H, i) => { if (H.var) enerjiOlc(i, H, dt); else { en[i].onc = null; en[i].s = null; en[i].f = null; } }); },
       onizle() { this.ac(); d = [26, 21]; dRef = 23.5; e = [3, 2.6]; sahne_(); }
     };
   }
