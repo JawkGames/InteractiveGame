@@ -83,10 +83,10 @@ export default function ziplamaKur(O) {
     }
     return {
       id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulut Zıplama", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Oyuncağınız bulutlara değince kendiliğinden zıplar: yumruklarla sağa sola yönlendirin, ellerinizi kaldırıp süper zıplayın. En alttaki bulutun altına düşen elenir; daha yükseğe çıkan kazanır" : "Oyuncağın bulutlara değince kendiliğinden zıplar: yumruklarınla sağa sola yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
+      ipucu: iki ? "Oyuncağınız bulutlara değince kendiliğinden zıplar: gövdenizi sağa sola yatırarak yönlendirin, ellerinizi kaldırıp süper zıplayın. En alttaki bulutun altına düşen elenir; daha yükseğe çıkan kazanır" : "Oyuncağın bulutlara değince kendiliğinden zıplar: gövdeni sağa sola yatırarak yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
       ogretici: [
         { tr: "Bulutlara değince kendiliğinden zıplar", a: PZ.duz, b: PZ.duz, efekt: "☁️⬆️", sonuc: "" },
-        { tr: "Yumruklarını çevirerek yönlendir", a: PZ.dire, b: PZ.onde, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
+        { tr: "Gövdeni sağa sola yatırarak yönlendir", a: PZ.duz, b: PZ.duz, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
         { tr: "Ellerini kaldır: süper zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⚡⬆️", sonuc: "Ara ara kullanılır" },
         { tr: "Olabildiğince yükseğe çık", a: PZ.duz, b: PZ.duz, efekt: "🚀🏆", sonuc: iki ? "Daha yükseğe çıkan kazanır" : "Gri bulut ezilince kaybolur" }
       ],
@@ -107,7 +107,7 @@ export default function ziplamaKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04);
         ks.forEach((s, i) => {
-          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); s.x0 = s.x; s.x = 0; s.z = 0;
+          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.dir = s.yatH; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön s.x = 0; s.z = 0;
           s.px = (s.px || 0) + s.dir * 7.4 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
           if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;

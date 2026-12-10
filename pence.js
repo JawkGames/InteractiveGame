@@ -83,9 +83,9 @@ export default function penceKur(O) {
     }
     return {
       id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Pençe Makinesi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Yumruklarınızı çevirerek pençeyi sağa sola götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken ellerinizi kaldırın: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan" : "Yumruklarını çevirerek pençeyi sağa sola götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken ellerini kaldır: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan",
+      ipucu: iki ? "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken iki kolunuzu kaldırın: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan" : "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken iki kolunu kaldır: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan",
       ogretici: [
-        { tr: "Yumruklarınla pençeyi sağa sola götür", a: PZ.dire, b: PZ.onde, efekt: "🎡↔️", sonuc: "" },
+        { tr: "Sağa sola adım at: pençe o yana gider", a: PZ.duz, b: PZ.duz, efekt: "🎡↔️", sonuc: "" },
         { tr: "Oyuncağın üstündeyken ellerini kaldır", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🪝", sonuc: "Pençe iner ve tutar" },
         { tr: "Oyuncağı kovaya bırak", a: PZ.duz, b: PZ.duz, efekt: "🧸📦", sonuc: "Ayı 3, ördek 2, top 1 puan" },
         { tr: "Süre bitmeden en çok puanı topla", a: PZ.duz, b: PZ.duz, efekt: "⏱️🏆", sonuc: iki ? "Çok puan toplayan kazanır" : "Tam üstünde olmazsan boş kalır" }
@@ -109,7 +109,7 @@ export default function penceKur(O) {
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0; s.ft += dt;
           if (s.faz === "gez") {
-            s.sw += dt; s.px = sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5); s.pz = Math.sin(s.sw * 0.95) * (BZ - 0.5); s.py = YUK;
+            s.sw += dt; s.px = O.kameraKontrol() ? (s.kamT > 0 ? s.px + (s.kayH * (BX - 0.5) - s.px) * us(dt, 4) : s.px) : sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5);      // kamerada pençe gövdeni izler (yana adım) s.pz = Math.sin(s.sw * 0.95) * (BZ - 0.5); s.py = YUK;
             if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.faz = "in"; s.ft = 0; O.cal("penceIn", 0.55); }
           } else if (s.faz === "in") { s.py = YUK - (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = "kapa"; s.ft = 0; } }
           else if (s.faz === "kapa") {

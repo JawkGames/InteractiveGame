@@ -81,11 +81,11 @@ export default function ipKur(O) {
     }
     return {
       id: iki ? "ip2" : "ipcambazi", esi: iki ? "ipcambazi" : undefined, ad: iki ? "Cambaz Yarışı" : "İp Cambazı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyerek ilerleyin; rüzgâr sizi yana yatırır, yumruklarınızı yatış tarafına çevirip dengenizi koruyun. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Yerinde yürüyerek ilerle; rüzgâr seni yana yatırır, yumruklarını yatış tarafına çevirip dengeni koru. Düşersen son kontrol noktasından devam edersin. Karşı kuleye ulaş",
+      ipucu: iki ? "Yerinde yürüyerek ilerleyin; rüzgâr sizi yana yatırır, kollarınızı yana açıp ters tarafa yatarak dengenizi koruyun. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Yerinde yürüyerek ilerle; rüzgâr seni yana yatırır, kollarını yana açıp ters tarafa yatarak dengeni koru. Düşersen son kontrol noktasından devam edersin. Karşı kuleye ulaş",
       ogretici: [
         { tr: "Yerinde yürü: cambaz ipte ilerler", a: PZ.onde, b: PZ.onde, efekt: "🎪🚶", sonuc: "" },
         { tr: "Rüzgâr seni yana yatırır", a: PZ.duz, b: PZ.duz, efekt: "💨↔️", sonuc: "" },
-        { tr: "Yumruklarını yatış tarafına çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡⚖️", sonuc: "Dengeni korursun" },
+        { tr: "Kollarını yana aç, ters tarafa yatıl", a: { lu: -1.5, ll: -1.5, ru: 1.5, rl: 1.5 }, b: { lu: -1.2, ll: -1.2, ru: 1.8, rl: 1.8 }, efekt: "🎡⚖️", sonuc: "Dengeni korursun" },
         { tr: "Karşı kuleye ulaş", a: PZ.onde, b: PZ.onde, efekt: "🏁🏆", sonuc: iki ? "Önce ulaşan kazanır" : "Düşersen kontrol noktasından devam edersin" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(ipKur(i)); },
@@ -106,7 +106,7 @@ export default function ipKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); t0 += dt; const dtc = Math.min(dt, 0.04);
         ks.forEach((s, i) => {
-          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); s.a = 0; s.x = s.cx;
+          surus(s, dt, { vmax: 3.6, don: 0, yurume: true, yurumeK: 0.5 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.dir = -s.yatH; s.a = 0; s.x = s.cx;      // kollar dengede: bacaklar yeter (yurumeK) • ters tarafa yatmak dengeler
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0.05 * (i ? -1 : 1); s.om = 0; s.dus = null; s.v = 0; s.kor = 1.2; } return; }
           if (s.bitirdi) { s.v = 0; return; }
           s.kor = Math.max(0, s.kor - dt); s.z = Math.min(LEN, s.z + Math.max(0, s.v) * dt);

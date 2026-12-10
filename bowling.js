@@ -87,10 +87,10 @@ export default function bowlingKur(O) {
     }
     return {
       id: iki ? "bowling2" : "bowling", esi: iki ? "bowling" : undefined, ad: iki ? "Bowling Düellosu" : "Bowling", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Yumruklarınızı çevirip nişan alın; güç çubuğu ortadayken ellerinizi kaldırıp topu fırlatın. Sırayla oynanır, 5 turun toplamı yüksek olan kazanır" : "Yumruklarını çevirip nişan al; güç çubuğu ortadayken ellerini kaldırıp topu fırlat. 5 turda mümkün olduğunca çok lobut devir; strike ve spare bonus verir",
+      ipucu: iki ? "Sağa sola adım atıp nişan alın; güç çubuğu ortadayken kolunuzu aşağıdan öne savurup topu fırlatın. Sırayla oynanır, 5 turun toplamı yüksek olan kazanır" : "Sağa sola adım atıp nişan al; güç çubuğu ortadayken kolunu aşağıdan öne savurup topu fırlat. 5 turda mümkün olduğunca çok lobut devir; strike ve spare bonus verir",
       ogretici: [
-        { tr: "Yumruklarını çevirerek nişan al", a: PZ.dire, b: PZ.onde, efekt: "🎯↔️", sonuc: "" },
-        { tr: "Güç çubuğu ortadayken ellerini kaldır", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🎳", sonuc: "Top fırlar" },
+        { tr: "Sağa sola adım at: nişan al", a: PZ.duz, b: PZ.duz, efekt: "🎯↔️", sonuc: "" },
+        { tr: "Güç çubuğu ortadayken kolunu aşağıdan öne savur", a: PZ.duz, b: { lu: -0.15, ll: -0.1, ru: 1.7, rl: 1.6 }, efekt: "⬆️🎳", sonuc: "Top fırlar" },
         { tr: "Lobutları devir", a: PZ.duz, b: PZ.duz, efekt: "🎳💥", sonuc: "Hepsini devirirsen strike" },
         { tr: "5 turun toplamı kazanır", a: PZ.duz, b: PZ.duz, efekt: "🏆🎳", sonuc: iki ? "Sırayla oynanır" : "Strike ve spare bonus verir" }
       ],
@@ -114,10 +114,10 @@ export default function bowlingKur(O) {
           return 0;
         }
         mesajT = Math.max(0, mesajT - dt); fazT = Math.max(0, fazT - dt); topS += dt * 2.4;
-        const s = ks[aktif]; ks.forEach(q => surus(q, dt, { vmax: 0, don: 0 }, iki)); ks.forEach(q => { q.x = 0; q.z = 0; });
+        const s = ks[aktif], sal = s.salla || 0; ks.forEach(q => surus(q, dt, { vmax: 0, don: 0 }, iki)); ks.forEach(q => { q.x = 0; q.z = 0; q.salla = 0; });
         if (faz === "hazir") {
-          s.aim = sinirla(s.aim - s.dir * 2.4 * dt, -GENIS + 0.6, GENIS - 0.6);
-          if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; at(); }
+          if (O.kameraKontrol()) { if (s.kamT > 0) s.aim += (sinirla(-s.kayH, -1, 1) * (GENIS - 0.6) - s.aim) * us(dt, 5); if (sal > 0) at(); }      // yana adım: nişan • kolu aşağıdan savur: atış
+          else { s.aim = sinirla(s.aim - s.dir * 2.4 * dt, -GENIS + 0.6, GENIS - 0.6); if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; at(); } }
         } else if (faz === "yuru") topAdim(dt);
         else if (faz === "bekle" && fazT <= 0) {
           const ayakta = pinler.filter(pn => pn.ayakta).length, dusen = kalanOnce - ayakta; kalanOnce = ayakta;

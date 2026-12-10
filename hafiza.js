@@ -7,7 +7,7 @@ export default function hafizaKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], RENK = [0x3a8dff, 0xffd23f, 0xff4d4d], YP = [0.9, 2.6, 4.3], MAXTUR = 14;
+  const AD = ["Ponçik", "Zıpır"], RENK = [0x3a8dff, 0xffd23f, 0xff4d4d], PX = [-1.05, 1.05, 0], PY = [1.5, 1.5, 4.2], PB = [[1.9, 2.4], [1.9, 2.4], [3.4, 1.6]], MAXTUR = 14;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function oyun(iki) {
@@ -35,13 +35,18 @@ export default function hafizaKur(O) {
       kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx - 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
       kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx + 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
       grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak));
-      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 0.5), new THREE.MeshStandardMaterial({ color: RENK[k], emissive: RENK[k], emissiveIntensity: 0.05, roughness: 0.4 })); m.position.set(s.cx, YP[k], 0); grup.add(m); s.pads.push({ m, ys: 0 }); }
+      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(PB[k][0], PB[k][1], 0.5), new THREE.MeshStandardMaterial({ color: RENK[k], emissive: RENK[k], emissiveIntensity: 0.05, roughness: 0.4 })); m.position.set(s.cx + PX[k], PY[k], 0); grup.add(m); s.pads.push({ m, ys: 0 }); }
       s.g = new THREE.Group(); s.g.position.set(s.cx - (iki ? 0 : 3.6), 0, 1.4); if (iki) s.g.position.set(s.cx, 0, 2.6); grup.add(s.g);
       s.noktalar = []; for (let k = 0; k < MAXTUR + 2; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshBasicMaterial({ color: 0x555555 })); d.position.set(s.cx - 2.0 + k * 0.28, 5.9, 0); grup.add(d); s.noktalar.push(d); }
       return s;
     }
     function parla(s, k, sn) { s.pads[k].ys = sn; }
-    function seviye(s, H) { return s.elH > 0.8 ? 2 : s.elH > 0.35 && s.elH < 0.65 ? 1 : s.elH < 0.2 ? 0 : -1; }
+    // sol kol yukarı = mavi (soldaki), sağ kol yukarı = sarı (sağdaki), iki kol yukarı = kırmızı (üstteki)
+    function seviye(s) {
+      if (!O.kameraKontrol() || !(s.kamT > 0)) return -1;
+      const L = s.elL ?? -1, R = s.elR ?? -1, lu = L > 0.7, ru = R > 0.7, ld = L < 0.35, rd = R < 0.35;
+      return lu && ru ? 2 : lu && rd ? 0 : ru && ld ? 1 : -1;
+    }
     function yaz() {
       if (iki) { O.solYaz(AD[0] + " 🧠 " + ks[0].puan + (ks[0].oldu ? " ✖" : "")); O.sagYaz(AD[1] + " 🧠 " + ks[1].puan + (ks[1].oldu ? " ✖" : "")); hud(T("Tur") + " " + tur + "   " + (faz === "goster" ? "👀" : faz === "gir" ? "✋" : "") + (mesajT > 0 ? "   " + mesaj : "")); }
       else hud(T("Tur") + " " + tur + "   " + (faz === "goster" ? "👀 " + T("İzle") : faz === "gir" ? "✋ " + T("Sıra sende") : "") + "   🧠 " + ks[0].puan + (mesajT > 0 ? "   " + mesaj : ""));
@@ -65,11 +70,11 @@ export default function hafizaKur(O) {
     }
     return {
       id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Renk Hafızası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Düğmeler yanıp sönünce sırayı aklınızda tutun, sonra tekrarlayın: eller başın üstünde = kırmızı, omuz hizasında = sarı, göğüs hizasında = mavi. Yanlış yapan elenir; daha çok tur geçen kazanır" : "Düğmeler yanıp sönünce sırayı aklında tut, sonra tekrarla: eller başının üstünde = kırmızı, omuz hizasında = sarı, göğüs hizasında = mavi. Her turda dizi uzar",
+      ipucu: iki ? "Düğmeler yanıp sönünce sırayı aklınızda tutun, sonra tekrarlayın: sol kol yukarı = mavi, sağ kol yukarı = sarı, iki kol yukarı = kırmızı. Yanlış yapan elenir; daha çok tur geçen kazanır" : "Düğmeler yanıp sönünce sırayı aklında tut, sonra tekrarla: sol kol yukarı = mavi, sağ kol yukarı = sarı, iki kol yukarı = kırmızı. Her turda dizi uzar",
       ogretici: [
         { tr: "Önce düğmelerin yanış sırasını izle", a: PZ.duz, b: PZ.duz, efekt: "👀🔴🟡🔵", sonuc: "" },
-        { tr: "Eller başının üstünde: kırmızı", a: PZ.yukari, b: PZ.yukari, efekt: "🔴⬆️", sonuc: "" },
-        { tr: "Omuz hizasında: sarı, göğüste: mavi", a: PZ.duz, b: PZ.duz, efekt: "🟡↔️🔵", sonuc: "Aynı sırayla tekrarla" },
+        { tr: "İki kol yukarı: kırmızı", a: PZ.duz, b: PZ.yukari, efekt: "🔴⬆️", sonuc: "" },
+        { tr: "Sol kol yukarı: mavi, sağ kol yukarı: sarı", a: { lu: -2.95, ll: -2.95, ru: 0.15, rl: 0.1 }, b: { lu: -0.15, ll: -0.1, ru: 2.95, rl: 2.95 }, efekt: "🟡↔️🔵", sonuc: "Aynı sırayla tekrarla" },
         { tr: "Her turda dizi bir uzar", a: PZ.duz, b: PZ.duz, efekt: "🧠➕", sonuc: iki ? "Yanlış yapan elenir" : "Yanlış yaparsan oyun biter" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(panelKur(i)); },
@@ -111,8 +116,8 @@ export default function hafizaKur(O) {
       },
       tus(k) {
         const t = String(k), lv = (a, b, c) => (a.includes(t) ? 2 : b.includes(t) ? 1 : c.includes(t) ? 0 : -1);
-        if (iki) { const l0 = lv(["w"], ["a", "d", " "], ["s"]), l1 = lv(["ArrowUp"], ["ArrowLeft", "ArrowRight", "Enter"], ["ArrowDown"]); if (l0 >= 0) giris(ks[0], 0, l0); if (l1 >= 0) giris(ks[1], 1, l1); }
-        else { const l = lv(["ArrowUp", "w"], ["ArrowLeft", "ArrowRight", "a", "d", " "], ["ArrowDown", "s"]); if (l >= 0) giris(ks[0], 0, l); }
+        if (iki) { const l0 = lv(["w", "s"], ["d"], ["a"]), l1 = lv(["ArrowUp", "ArrowDown"], ["ArrowRight"], ["ArrowLeft"]); if (l0 >= 0) giris(ks[0], 0, l0); if (l1 >= 0) giris(ks[1], 1, l1); }
+        else { const l = lv(["ArrowUp", "w", " ", "ArrowDown", "s"], ["ArrowRight", "d"], ["ArrowLeft", "a"]); if (l >= 0) giris(ks[0], 0, l); }
       },
       dokun() {},
       poz(P, dt) {

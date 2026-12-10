@@ -23,16 +23,17 @@ export default function ortakKur(O) {
   const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, adD: {}, ad: 0, ag: 1, yatH: 0, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
   function girdiOku(s, H, dt) {
     s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.ayakGaz(s.agD || (s.agD = {}), H, dt); s.yatH = O.yatis(H); s.kamT = 0.6;
+    s.kayH = O.yanKayma(H); s.elL = O.elYuk(H, H.sol); s.elR = O.elYuk(H, H.sag); s.salla = Math.max(s.salla || 0, O.altSalla(s.salD || (s.salD = {}), H, dt));      // yana adım, tek tek el yüksekliği, aşağıdan savurma (oyun okuyunca sıfırlar)
     const dr = O.direksiyon(H);
     if (dr !== null) {
       s.dirH = dr;
       const w = Math.max(H.tgovde || 0.25, 0.05); s.elH = sinirla(((H.oy - (H.sol.y + H.sag.y) / 2) / w + 0.4) / 0.9, 0, 1);      // eller göğüste: 0.1 • omuzda: 0.45 • başın üstünde: 1
     }
   }
-  // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, kendi }
+  // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, yurumeK (yürümede gereken hız oranı), kendi }
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
-    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / 2.4) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
+    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
       const bas = i => K ? !!t[K[i]] : !!(t[ok[i]] || t[hf[i]]);
