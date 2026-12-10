@@ -1,6 +1,6 @@
 // Interactive Game — KUNG FU
 // Dojo avlusunda oyuncak, sırtı bize dönük durur; kollarımız VE bacaklarımız ona aynen yansır (vucut.js).
-// Ninja oyuncaklar soldan, sağdan ve önden gelir: zıplayan ninjayı yumrukla, yuvarlanan ninjayı tekmele,
+// Ninja oyuncaklar soldan, sağdan ve önden gelir: zıplayan ninjayı yumrukla (önden geleni kroşe ya da iki kol yukarı), yuvarlanan ninjayı tekmele,
 // uçan dev yıldıza (shuriken) eğilerek kaç. Her düşmanın üstünde hangi hareketin gerektiği yazar.
 // Düşmanlar, işaretler ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
@@ -112,8 +112,18 @@ export default function kungfuKur(O, Y) {
     let enSeri = 0;
     const skorYaz = () => { enSeri = Math.max(enSeri, seri); O.solYaz(String(skor)); O.sagYaz(kalp(can)); };
     // Uzuv çarpışması: el / ön kol / ayak dünyadaki konumlarıyla (dokunmak yeter; ayakta biraz hız gerekir)
+    // Önden gelen ninja derinlik ister; onun için ek yollar: zıplayana yandan kroşe ya da iki kolu birden kaldırmak, yuvarlanana hızlı her tekme
+    function ondenBak(e) {
+      if (e.yonu !== 2 || !(e.durum === "saldir" || (e.durum === "gel" && e.t > e.T * 0.6))) return false;
+      if (e.tur === "zipla") {
+        if (o.kolVur > 0) { o.kolVur = 0; vur(e, o.uz[1]); return true; }
+        for (const u of o.uz) if (u.el && Math.abs(u.v.x) > 3.2 && u.p.y > 0.6 * S && Math.abs(u.p.x - e.x) < 1.2 * S) { vur(e, u); return true; }
+      } else for (const u of o.uz) if (!u.el && u.v.length() > 2.2 && Math.abs(u.p.x - e.x) < 1.2 * S) { vur(e, u); return true; }
+      return false;
+    }
     function carpismaBak(e) {
       if (e.tur === "yildiz" || (e.durum !== "gel" && e.durum !== "saldir")) return;
+      if (ondenBak(e)) return;
       const TR_ = TUR[e.tur], cy = e.tur === "zipla" ? e.y + 0.75 * 0.95 : e.y;
       for (const u of o.uz) {
         if (!u.el && u.v.length() < 1.4) continue;
@@ -217,6 +227,7 @@ export default function kungfuKur(O, Y) {
       ogretici: [
         { tr: "👊 işaretli ninjaya yumruk at", a: Pz("duz"), b: Pz("duz", { ru: 1.5, rl: 1.5 }), efekt: "👊💥", sonuc: "Ninja uçup gider" },
         { tr: "🦵 işaretli yuvarlanan ninjaya tekme at", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "" },
+        { tr: "Önden gelen ninjaya yandan kroşe at ya da iki kolunu birden kaldır", a: Pz("duz"), b: Pz("yukari"), efekt: "🙌💥", sonuc: "" },
         { tr: "⬇️ işaretinde dizlerini bük, eğil", a: Pz("duz"), b: Pz("yanaAsagi"), efekt: "🙇⭐", sonuc: "Yıldız başının üstünden geçer" },
         { tr: "Yana adım at: oyuncak da yürür", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️", sonuc: "Seriler ekstra puan verir" }
       ],
@@ -245,6 +256,7 @@ export default function kungfuKur(O, Y) {
         }
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 220); sayac = (2.4 - 1.15 * zor) / Z().yogun; } }
         sahne_(dt);
+        if (o.kolVur > 0) o.kolVur -= dt;
         for (const e of dusmanlar) if (e.aktif) { dusmanGuncelle(e, dt); if (e.aktif && !bitti) carpismaBak(e); }
         return 0;
       },
@@ -254,7 +266,11 @@ export default function kungfuKur(O, Y) {
         const e = dusmanlar.find(d => d.aktif && d.tur === "yuvarlan" && (d.durum === "saldir" || (d.durum === "gel" && d.t > d.T * 0.7)));
         if (e) setTimeout(() => { if (e.aktif && e.durum !== "ucus") vur(e, o.uz[3]); }, 180);
       },
-      poz(P) { V.vucutOku(P, o); },
+      poz(P) {
+        V.vucutOku(P, o);
+        const a = O.elYuk(P, P.sol), b = O.elYuk(P, P.sag), yuk = a !== null && b !== null && a > 0.7 && b > 0.7;      // iki kol birden yukarı: önden geleni vurur
+        if (yuk && !o.kolYuk) o.kolVur = 0.35; o.kolYuk = yuk ? true : (a === null || b === null || a < 0.4 || b < 0.4) ? false : o.kolYuk;
+      },
       onizle() {
         this.ac(); o.var = true; o.hR.a = o.hR.ab = o.kR.a = o.kR.ab = 1.55; o.hL.a = o.kL.a = -0.5; o.hL.ab = o.kL.ab = 0.9;
         o.bL.gor = true; o.bL.za = o.lL.za = -0.9; o.bL.xa = o.lL.xa = 0.4;

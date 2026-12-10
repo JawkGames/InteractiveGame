@@ -373,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.118";
+const SURUM = "5.119";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -459,7 +459,22 @@ const EN = {
   "Düğmeler yanıp sönünce sırayı aklınızda tutun, sonra tekrarlayın: sol kol yukarı = mavi, sağ kol yukarı = sarı, iki kol yukarı = kırmızı. Yanlış yapan elenir; daha çok tur geçen kazanır": "When the buttons flash, remember the order, then repeat it: left arm up = blue, right arm up = yellow, both arms up = red. A mistake knocks you out; whoever passes more rounds wins",
   "Düğmeler yanıp sönünce sırayı aklında tut, sonra tekrarla: sol kol yukarı = mavi, sağ kol yukarı = sarı, iki kol yukarı = kırmızı. Her turda dizi uzar": "When the buttons flash, remember the order, then repeat it: left arm up = blue, right arm up = yellow, both arms up = red. The sequence gets longer each round",
   "İki kol yukarı: kırmızı": "Both arms up: red",
-  "Sol kol yukarı: mavi, sağ kol yukarı: sarı": "Left arm up: blue, right arm up: yellow"
+  "Sol kol yukarı: mavi, sağ kol yukarı: sarı": "Left arm up: blue, right arm up: yellow",
+  "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Bileğini hızla yukarı sektir ya da nişangâhı hedefte tut: ateş!": "Both hands are pistols! The crosshair is wherever your hand is on camera. Flick your wrist up fast or hold the crosshair on a target: fire!",
+  "Bileğini hızla yukarı sektir: her sektirişte ateş": "Flick your wrist up fast: every flick fires",
+  "Önden gelen ninjaya yandan kroşe at ya da iki kolunu birden kaldır": "Throw a hook at the ninja coming from the front, or raise both arms at once",
+  "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru; çok yana yatarsan oyuncak o yana plonjon atar": "Save the ball with your hands and feet. Guard the goal by stepping sideways; lean far to one side and the toy dives that way",
+  "Çok yana yat: oyuncak o yana plonjon atar": "Lean far to the side: the toy dives that way",
+  "Uzaktaki topa yetişirsin": "You reach the far ball",
+  "Sol ayak yana": "Left foot out",
+  "Sağ ayak yana": "Right foot out",
+  "Flamingo sol": "Flamingo left",
+  "Flamingo sağ": "Flamingo right",
+  "Çömel, kollar yukarı": "Squat, arms up",
+  "Sol kol ve sol ayak yana": "Left arm and left foot out",
+  "Sağ kol ve sağ ayak yana": "Right arm and right foot out",
+  "Bazı deliklerde bacak da var: ayağını yana aç, dizini kaldır ya da çömel": "Some holes have legs too: step a foot out, lift a knee or squat",
+  "Bacakların kamerada görünsün": "Keep your legs in view of the camera"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.

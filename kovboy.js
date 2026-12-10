@@ -110,9 +110,9 @@ export default function kovboyKur(O, Y) {
     const geo = {};
     const PX = 0, PZ = 2.2;      // oyuncak sokağın ortasında, sırtı bize dönük; kameradan biraz önde: şapkalı başı ve iki kolu görünür
     // İki el, iki tabanca, iki nişangâh. 0: ekranın solundaki el (oyuncağın sol kolu), 1: sağdaki.
-    // Nişan: kamera görüntüsünde elin (parmak ucuna doğru uzatılmış bilek) nerede olduğu, ekranda tam orası (ayna). ax, ay ∈ [-1, 1]
+    // Nişan: kamera görüntüsünde elin (dirsekten bileğe doğru uzatılmış nokta) nerede olduğu, ekranda tam orası (ayna). ax, ay ∈ [-1, 1]
     // gecmis: kısa geçmiş (ateşte el yukarı sekmeden önceki nişan kullanılır); kilit: nişangâh hedefte durunca kendiliğinden ateş
-    const elYap = i => ({ i, ax: i ? 0.45 : -0.45, ay: 0.05, hx: i ? 0.45 : -0.45, hy: 0.05, gor: false, gecmis: [], hazir: true, bekle: 0, py: 0, vy: 0, ilk: true, geriTep: 0, otoT: 0, kilit: { h: null, t: 0 }, imlec: null, tabanca: null, par: null, parT: 0, parHiz: 0, elT: 0 });
+    const elYap = i => ({ i, ax: i ? 0.45 : -0.45, ay: 0.05, hx: i ? 0.45 : -0.45, hy: 0.05, gor: false, gecmis: [], hazir: true, bekle: 0, py: 0, vy: 0, ilk: true, geriTep: 0, otoT: 0, kilit: { h: null, t: 0 }, imlec: null, tabanca: null });
     const ELLER = [elYap(0), elYap(1)];
 
     // ---------------- hedefler ----------------
@@ -281,33 +281,19 @@ export default function kovboyKur(O, Y) {
 
     // ---------------- giriş (kamera) ----------------
     // Nişan: elin kamera görüntüsündeki yeri (ayna) → ekran. Ortadan biraz büyütülür (KAZANC) ki kenarlara el kadrajdan çıkmadan ulaşılsın.
-    // El modeli eli görüyorsa işaret parmağı ucu (daha hassas), görmüyorsa bilekten dirsek yönünde biraz ileri alınan nokta kullanılır.
+    // Nişan bilekten: bilekten dirsek yönünde biraz ileri alınan nokta (tabancanın namlusu). Ayrı el modeli yok (hız ve uzak mesafe için).
     const KAZANC = 1.25, OLU = 0.012;      // ölü bölge: küçük titremeler nişangâhı oynatmaz
     function nisanOku(P, dt) {
-      const simdi = performance.now() / 1000, d = Math.max(dt, 0.02), hs = O.has(), eller = O.eller();
+      const simdi = performance.now() / 1000, d = Math.max(dt, 0.02), hs = O.has();
       for (const E of ELLER) {
         const h = E.i ? P.sag : P.sol; E.gor = h.g > 0.3; if (!E.gor) continue;
-        // bu kola ait el (bileğe en yakın el modeli eli)
-        let el = null, enD = 0.12;
-        for (const e of eller) { const dd = Math.hypot(e.x[0] - h.x, e.y[0] - h.y); if (dd < enD) { enD = dd; el = e; } }
-        const ux = el ? el.x[8] : h.x + (h.x - h.ex) * 0.35, uy = el ? el.y[8] : h.y + (h.y - h.ey) * 0.35;
+        const ux = h.x + (h.x - h.ex) * 0.35, uy = h.y + (h.y - h.ey) * 0.35;
         const ax = sinirla((ux * 2 - 1) * KAZANC * hs, -1.02, 1.02), ay = sinirla(-(uy * 2 - 1) * KAZANC * hs, -1.02, 1.02);
         if (Math.abs(ax - E.hx) > OLU || Math.abs(ay - E.hy) > OLU) { E.hx = ax; E.hy = ay; }
-        // Parmakla ateş: işaret ve başparmak uçlarının avuca göre hareketi (sağa sola oynatma, horoz indirme…) hızlıysa: bam!
-        if (el && el.t !== E.elT) {
-          const a = P.oran || 1, sc = Math.max(1e-3, Math.hypot((el.x[9] - el.x[0]) * a, el.y[9] - el.y[0]));
-          const p = [(el.x[8] - el.x[0]) * a / sc, (el.y[8] - el.y[0]) / sc, (el.x[4] - el.x[0]) * a / sc, (el.y[4] - el.y[0]) / sc];
-          if (E.par && E.elT) {
-            const gec = Math.max(0.03, (el.t - E.elT) / 1000), hiz = Math.hypot(p[0] - E.par[0], p[1] - E.par[1], p[2] - E.par[2], p[3] - E.par[3]) / gec;
-            E.parHiz = hiz;
-            if (hiz > 2.6 / hs && simdi > E.bekle) { E.bekle = simdi + 0.22; ates(E.ax, E.ay, E); }
-          }
-          E.par = p; E.elT = el.t;
-        }
-        // Yedek: el modeli eli göremezse bileği hızla yukarı sektirmek de ateşler
+        // Ateş: bileği hızla yukarı sektirmek (geri tepme). Nişangâhı hedefte tutmak da ateşler (guncelle'de)
         if (E.ilk) { E.py = h.y; E.ilk = false; }
         const vy = (E.py - h.y) / d / P.tgovde; E.vy += (vy - E.vy) * 0.6; E.py = h.y;
-        if (!el && E.hazir && simdi > E.bekle && E.vy > 2.3 / hs) { E.hazir = false; E.bekle = simdi + 0.3; ates(E.ax, E.ay, E); }
+        if (E.hazir && simdi > E.bekle && E.vy > 2.3 / hs) { E.hazir = false; E.bekle = simdi + 0.3; ates(E.ax, E.ay, E); }
         if (!E.hazir && E.vy < 0.4 && simdi > E.bekle) E.hazir = true;
       }
     }
@@ -429,11 +415,11 @@ export default function kovboyKur(O, Y) {
       kotuTabanca = new THREE.Mesh(tabancaGeo(), mBoya);
     }
     return {
-      id: "kovboy", ad: "Kovboy Düellosu", elSerbest: true, elGerek: true, elModeli: true,
-      ipucu: "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Parmağını oynat: ateş!",
+      id: "kovboy", ad: "Kovboy Düellosu", elSerbest: true, elGerek: true,
+      ipucu: "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Bileğini hızla yukarı sektir ya da nişangâhı hedefte tut: ateş!",
       ogretici: [
         { tr: "İki elin iki tabanca: sağ elin sağı, sol elin solu vurur", a: Pz("duz"), b: Pz("yana"), efekt: "🔫🤠🔫", sonuc: "Elin kamerada nerede ise nişangâh orada" },
-        { tr: "Parmağını sağa sola oynat: her oynatışta ateş", a: Pz("onde"), b: Pz("onde"), efekt: "☝️↔️💥", sonuc: "Tabanca ateşlenir" },
+        { tr: "Bileğini hızla yukarı sektir: her sektirişte ateş", a: Pz("onde"), b: Pz("duz", { ru: 2.2, rl: 2.2 }), efekt: "🔫⤴️💥", sonuc: "Tabanca ateşlenir" },
         { tr: "Nişangâhı hedefin üstünde biraz tutarsan kendiliğinden ateş eder", a: Pz("onde"), b: Pz("onde"), efekt: "🎯⏱️", sonuc: "" },
         { tr: "Haydutları vur, dostları vurma!", a: Pz("onde"), b: Pz("onde"), efekt: "🎯😊", sonuc: "Haydut seni vurursa can gider" },
         { tr: "Düelloda ÇEK! sesinden sonra ilk sen vur", a: Pz("duz"), b: Pz("onde"), efekt: "🔔⏱️", sonuc: "Erken çekersen can gider" }

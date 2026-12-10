@@ -66,7 +66,7 @@ export default function vucutKur(O, Y) {
     if (o.durusEk) o.durusEk(Dd, o);
     O.durusUygula(k, Dd);
     k.solKalca.rotation.z = ys * sl.za; k.solDiz.rotation.z = ys * sl.zs; k.sagKalca.rotation.z = ys * sg.za; k.sagDiz.rotation.z = ys * sg.zs;
-    k.kok.position.set(o.x, 0, o.z);
+    k.kok.position.set(o.x + (o.ekX || 0), o.ekY || 0, o.z); if (o.donZ !== undefined) k.kok.rotation.z = o.donZ;      // ekX/ekY/donZ: oyunun eklediği kayma ve yatış (Kaleci plonjonu)
     k.kok.updateMatrixWorld(true);
     const d = Math.max(dt, 0.016);
     for (const u of o.uz) {

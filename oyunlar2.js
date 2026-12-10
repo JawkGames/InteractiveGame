@@ -9,6 +9,7 @@ import okcuKur from "./okcu.js";
 import kungfuKur from "./kungfu.js";
 import tankKur from "./tank.js";
 import cevreKur from "./cevre.js";
+import { POZLAR as POZ_ORTAK, bacakYeni, bacakOlc, ayakGordu, bacakHata, pozSec, bacakYumusat, bacakYaz, bacakSifirla } from "./pozlar.js";
 export default function oyunlar2Kur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const C = O.cevre || (O.cevre = cevreKur(O));
@@ -657,16 +658,11 @@ export default function oyunlar2Kur(O) {
   //  3. ŞEKİL DUVARI — üstünde poz şeklinde delik olan duvar gelir; o pozu al ve delikten geç
   // ===================================================================================================
   function duvar() {
-    const POZLAR = [
-      { ad: "Eller yukarı", L: [-2.95, -2.95], R: [2.95, 2.95] }, { ad: "Kollar yana", L: [-1.57, -1.57], R: [1.57, 1.57] }, { ad: "V yap", L: [-2.3, -2.3], R: [2.3, 2.3] },
-      { ad: "Sol yukarı, sağ yana", L: [-2.95, -2.95], R: [1.57, 1.57] }, { ad: "Sağ yukarı, sol yana", L: [-1.57, -1.57], R: [2.95, 2.95] },
-      { ad: "Pazı göster", L: [-1.57, -3.07], R: [1.57, 3.07] }, { ad: "Disko sol", L: [-2.3, -2.3], R: [0.7, 0.7] }, { ad: "Disko sağ", L: [-0.7, -0.7], R: [2.3, 2.3] },
-      { ad: "Sol el yukarı", L: [-2.95, -2.95], R: [0.15, 0.15] }, { ad: "Sağ el yukarı", L: [-0.15, -0.15], R: [2.95, 2.95] },
-      { ad: "Kaktüs", L: [-1.57, -3.0], R: [1.57, 3.0] }, { ad: "Uçak", L: [-1.15, -1.15], R: [2.0, 2.0] }, { ad: "Eller belde", L: [-0.8, 0.9], R: [0.8, -0.9] },
-      { ad: "Selam", L: [-1.57, -3.0], R: [0.15, 0.15] }, { ad: "Yarım kaktüs", L: [-0.15, -0.15], R: [1.57, 3.0] }, { ad: "Şimşek", L: [-2.6, -1.0], R: [0.9, 2.4] }];
+    const POZLAR = POZ_ORTAK;      // Dans Pisti ile ortak pozlar (pozlar.js); bacaklı pozlar zorlukla çoğalır
     const OLCEK_D = 1.15;
     let grup, duvarM, arkaM, duvarC, duvarCtx, duvarDk, dz, hiz, hedef, sonIdx = -1, can, skor, seri, sure, gecti, carpT, sonraT, tusla;
     const oy = { a: 0, ab: 0 }, oyR = { a: 0, ab: 0 }, kL = { a: -0.15, ab: -0.15 }, kR = { a: 0.15, ab: 0.15 }, var_ = { v: false };
+    const bac = bacakYeni(), gosO = bacakYeni();      // oyuncunun ölçülen bacakları, oyuncağın gösterilen bacakları
     function duvarCiz(pz) {
       const c = duvarCtx, w = duvarC.width, h = duvarC.height;
       c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, w, h);
@@ -681,17 +677,24 @@ export default function oyunlar2Kur(O) {
       }
       // Delik: oyuncağın gerçek boyunda (dünya ölçüsünde) silüet. Duvar 6,8 x 5,1 birim, alt kenarı yerde.
       const S = OLCEK_D, X = x => (x + 3.4) / 6.8 * w, Y = y => (5.1 - y) / 5.1 * h, U = u => u / 6.8 * w;
+      const B = pz.B || {}, cy = (B.c || 0) * 0.32 * S, Yd = y => Y(y - cy);      // çömelme: üst gövde aşağı iner
       const omuzY = 1.31 * S, kalcaY = 0.84 * S;
       // Silüet: ek = kenarlık için kalınlık (ışıklı çerçeve önce kalın çizilir, sonra delik açılır)
       function siluet(ek) {
         c.lineCap = "round"; c.lineJoin = "round";
-        c.beginPath(); c.arc(X(0), Y(1.98 * S), U(0.46 * S) + ek, 0, 7); c.fill();                                   // kafa + saç
-        c.lineWidth = U(0.72 * S) + ek * 2; c.beginPath(); c.moveTo(X(0), Y(omuzY)); c.lineTo(X(0), Y(kalcaY - 0.1)); c.stroke();      // gövde
-        c.lineWidth = ek * 2 + 1; c.beginPath(); c.moveTo(X(-0.5 * S), Y(kalcaY + 0.05)); c.lineTo(X(0.5 * S), Y(kalcaY + 0.05)); c.lineTo(X(0.42 * S), Y(0)); c.lineTo(X(-0.42 * S), Y(0)); c.closePath(); c.fill(); if (ek) c.stroke();      // bacaklar / etek
+        c.beginPath(); c.arc(X(0), Yd(1.98 * S), U(0.46 * S) + ek, 0, 7); c.fill();                                   // kafa + saç
+        c.lineWidth = U(0.72 * S) + ek * 2; c.beginPath(); c.moveTo(X(0), Yd(omuzY)); c.lineTo(X(0), Yd(kalcaY - 0.1)); c.stroke();      // gövde
+        c.lineWidth = U(0.3 * S) + ek * 2;      // bacaklar: pozdaki gibi yana açık, dizi kalkık ya da çömelmiş
+        for (const [yon, yan, kalk] of [[-1, B.yL || 0, B.kL || 0], [1, B.yR || 0, B.kR || 0]]) {
+          const hx = yon * 0.2 * S, hy = kalcaY - 0.05 * S - cy, c_ = B.c || 0;
+          const dx = yon * (0.24 + 0.24 * c_) * S, dy = kalk ? 0.62 * S : c_ ? 0.36 * S : 0.48 * S, ax = yon * (0.28 + 0.46 * yan - 0.04 * kalk) * S, ay = kalk ? 0.36 * S : (0.1 + 0.08 * yan) * S;
+          c.beginPath(); c.moveTo(X(hx), Y(hy)); c.lineTo(X(yan ? (hx + ax) / 2 : dx), Y(yan ? (hy + ay) / 2 : dy)); c.lineTo(X(ax), Y(ay)); c.stroke();
+        }
+        c.beginPath(); c.moveTo(X(-0.36 * S), Yd(kalcaY + 0.08 * S)); c.lineTo(X(0.36 * S), Yd(kalcaY + 0.08 * S)); c.stroke();      // kalça
         c.lineWidth = U(0.26 * S) + ek * 2;
         for (const [yon, ac] of [[-1, pz.L], [1, pz.R]]) {      // kol gövdeden uzakta ayrı yarık; omuzdan kısa bir bağla gövdeye bağlanır
           const xo = yon * 0.34 * S, x0 = yon * 0.8 * S, y0 = omuzY + 0.05 * S, x1 = x0 + Math.sin(ac[0]) * 0.3 * S, y1 = y0 - Math.cos(ac[0]) * 0.3 * S, x2 = x1 + Math.sin(ac[1]) * 0.3 * S, y2 = y1 - Math.cos(ac[1]) * 0.3 * S;
-          c.beginPath(); c.moveTo(X(xo), Y(omuzY)); c.lineTo(X(x0), Y(y0)); c.lineTo(X(x1), Y(y1)); c.lineTo(X(x2), Y(y2)); c.stroke(); c.beginPath(); c.arc(X(x2), Y(y2), U(0.17 * S) + ek, 0, 7); c.fill();
+          c.beginPath(); c.moveTo(X(xo), Yd(omuzY)); c.lineTo(X(x0), Yd(y0)); c.lineTo(X(x1), Yd(y1)); c.lineTo(X(x2), Yd(y2)); c.stroke(); c.beginPath(); c.arc(X(x2), Yd(y2), U(0.17 * S) + ek, 0, 7); c.fill();
         }
       }
       // Uzaktan net görünsün: parlak, ışıklı kenarlık (dış parıltı + beyaz çizgi), sonra delik
@@ -702,7 +705,8 @@ export default function oyunlar2Kur(O) {
       c.globalCompositeOperation = "source-over"; duvarDk.needsUpdate = true;
     }
     function yeniDuvar() {
-      let i; do { i = rast(POZLAR.length); } while (i === sonIdx); sonIdx = i; hedef = POZLAR[i];
+      const zr = Z(), oran = !O.kameraKontrol() ? 0 : zr.kolay ? 0.12 : 0.15 + 0.45 * Math.min(1, sure * zr.rampa / 300);      // bacaklı poz payı
+      const i = pozSec(POZLAR, sonIdx, oran, ayakGordu(bac)); sonIdx = i; hedef = POZLAR[i];
       duvarCiz(hedef); dz = -48; gecti = false; tusla = false; duvarM.visible = arkaM.visible = true; duvarM.rotation.set(0, 0, 0); duvarM.position.y = 2.6;
       O.durumYaz(hedef.ad);
     }
@@ -710,11 +714,12 @@ export default function oyunlar2Kur(O) {
       if (!var_.v) return 9;
       let e = 0;
       e += Math.abs(sar(oy.a - hedef.L[0])) + Math.abs(sar(oy.ab - hedef.L[1])) + Math.abs(sar(oyR.a - hedef.R[0])) + Math.abs(sar(oyR.ab - hedef.R[1]));
-      return e / 4;
+      return e / 4 + bacakHata(hedef, bac);
     }
     function sahne_(dt) {
       const k = us(dt, 12); kolYumusat(kL, var_.v ? oy : { a: -0.15, ab: -0.15 }, k); kolYumusat(kR, var_.v ? oyR : { a: 0.15, ab: 0.15 }, k);
       O.durusSifir(D); kolYaz(D, kL, kR, false);
+      bacakYumusat(gosO, var_.v && bac, k); bacakYaz(O.karakter(), D, gosO, false);
       if (carpT > 0) { carpT -= dt; D.govdeX = 0.6 * Math.min(1, carpT * 3); }
       duvarM.position.z = dz; arkaM.position.z = dz - 0.35;
       O.hPoz.set(0, 3.0, 6.4); O.hBak.set(0, 1.9, -8);
@@ -724,7 +729,8 @@ export default function oyunlar2Kur(O) {
       ogretici: [
         { tr: "Duvarda bir poz şeklinde delik var", a: Pz("yana"), b: Pz("yana"), efekt: "🧱", sonuc: "Duvar sana doğru gelir" },
         { tr: "Duvar gelmeden aynı pozu al", a: Pz("duz"), b: Pz("yukari"), efekt: "🙆", sonuc: "Oyuncağın senin gibi durur" },
-        { tr: "Poz tutarsa delikten geçersin, tutmazsa duvara çarparsın", a: Pz("yana"), b: Pz("yana"), efekt: "✅💥", sonuc: "" }
+        { tr: "Poz tutarsa delikten geçersin, tutmazsa duvara çarparsın", a: Pz("yana"), b: Pz("yana"), efekt: "✅💥", sonuc: "" },
+        { tr: "Bazı deliklerde bacak da var: ayağını yana aç, dizini kaldır ya da çömel", a: Pz("duz"), b: Pz("yana"), efekt: "🦵", sonuc: "Bacakların kamerada görünsün" }
       ],
       kur() {
         grup = grupYap();
@@ -744,10 +750,10 @@ export default function oyunlar2Kur(O) {
       },
       ac() {
         grup.visible = true; O.susGoster(true); O.karakterTak(O.karakter(), grup, 0, 0, 0, OLCEK_D, 0);
-        can = Z().kolay ? 5 : 3; skor = 0; seri = 0; sure = 0; carpT = 0; sonraT = 0; var_.v = false; hiz = 9 * Z().hiz; yeniDuvar();
+        can = Z().kolay ? 5 : 3; skor = 0; seri = 0; sure = 0; carpT = 0; sonraT = 0; var_.v = false; Object.assign(gosO, bacakYeni()); hiz = 9 * Z().hiz; yeniDuvar();
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(56); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.susGoster(false); },
+      kapat() { grup.visible = false; O.susGoster(false); bacakSifirla(O.karakter()); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         const zr = Z(); sure += dt; hiz = (9 + Math.min(1, sure * zr.rampa / 300) * 7) * zr.hiz;
@@ -768,14 +774,14 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === " " || k === "ArrowUp") tusla = true; },
       dokun() { tusla = true; },
-      poz(P) { var_.v = P.sol.g > 0.3 && P.sag.g > 0.3; kolAci(P.sol, P.oran, oy); kolAci(P.sag, P.oran, oyR); },
+      poz(P) { var_.v = P.sol.g > 0.3 && P.sag.g > 0.3; kolAci(P.sol, P.oran, oy); kolAci(P.sag, P.oran, oyR); bacakOlc(P, bac); },
       onizle() { this.ac(); hedef = POZLAR[2]; duvarCiz(hedef); dz = -9; var_.v = true; oy.a = oy.ab = -2.3; oyR.a = oyR.ab = 2.3; kL.a = kL.ab = -2.3; kR.a = kR.ab = 2.3; sahne_(0.001); }
     };
   }
 
   // ===================================================================================================
   //  4. KALECİ — toplar kaleye gelir; ellerinle, ayaklarınla ve gövdenle kurtar. Tüm vücut oyuncağa yansır (vucut.js):
-  //     yana yürüdükçe oyuncak da yürüyerek kayar, bacağını açınca / kaldırınca oyuncağın bacağı da açılır.
+  //     yana yürüdükçe oyuncak da yürüyerek kayar, bacağını açınca / kaldırınca oyuncağın bacağı da açılır. Gövdeni yana yatırınca o da yatar, çok yatınca plonjon atar.
   // ===================================================================================================
   function kaleci() {
     const OLCEK = 1.6, UZAT = 1.35, KZ = -12, TR = 0.32;      // kaleci kalenin önünde, bize dönük; top kamera tarafından kaleye fırlar
@@ -809,7 +815,21 @@ export default function oyunlar2Kur(O) {
     }
     // Bacaklar kadrajda değilse (yakından / oturarak oynuyorsa) kaleci hazır duruşta dizlerini hafif büker
     const hazirDurus = (Dd, oy) => { if (!oy.bL.gor && !oy.bR.gor) { Dd.lUst += 0.35; Dd.rUst += 0.35; Dd.lAlt -= 0.6; Dd.rAlt -= 0.6; Dd.kalcaY -= 0.12; } };
+    // Gövde yatışı: oyuncak da o yana yatar; çok yatınca o yana plonjon atar (uzanma mesafesi artar), sonra kalkar
+    function yatisGuncelle(dt) {
+      const P_ = o.pl;
+      if (P_.t > 0) {
+        P_.t += dt; const f = P_.t < 0.22 ? P_.t / 0.22 : P_.t < 0.75 ? 1 : Math.max(0, 1 - (P_.t - 0.75) / 0.45);
+        o.donZ = yaklas(o.donZ, P_.yon * 1.2 * f, us(dt, 18)); o.ekX = sinirla(P_.yon * 1.3 * f, -KX + 0.4 - o.x, KX - 0.4 - o.x); o.ekY = 0.3 * Math.sin(Math.min(1, P_.t / 0.5) * PI) * f;
+        if (P_.t > 1.2) { P_.t = 0; P_.bekle = 0.5; }
+      } else {
+        P_.bekle -= dt;
+        o.donZ += (sinirla(o.egim, -1, 1) * 0.32 - o.donZ) * us(dt, 10); o.ekX += (0 - o.ekX) * us(dt, 10); o.ekY += (0 - o.ekY) * us(dt, 10);
+        if (Math.abs(o.egim) > 1.05 && P_.bekle <= 0) { P_.t = 1e-3; P_.yon = Math.sign(o.egim); O.cal("savur", 0.7); }
+      }
+    }
     function sahne_(dt) {
+      yatisGuncelle(dt);
       V.oyuncuCiz(o, dt);
       if (sut) {
         const f = sut.t / sut.T, x = yaklas(sut.x0, sut.tx, f) + Math.sin(f * PI) * sut.egri, y = yaklas(sut.y0, sut.ty, f) + Math.sin(f * PI) * sut.yay, zz = yaklas(sut.z0, KZ + 0.7, f);
@@ -828,10 +848,11 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(o.x * 0.15, 2.4, 7.4); O.hBak.set(o.x * 0.2, 1.75, KZ);
     }
     return {
-      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru",
+      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru; çok yana yatarsan oyuncak o yana plonjon atar",
       ogretici: [
         { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Oyuncağın topu tutar" },
         { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz"), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
+        { tr: "Çok yana yat: oyuncak o yana plonjon atar", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤💨", sonuc: "Uzaktaki topa yetişirsin" },
         { tr: "Yana yürü", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️🥅", sonuc: "Kaleci de yürüyerek kayar" },
         { tr: "Kaçırırsan gol olur, can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],
@@ -918,12 +939,13 @@ export default function oyunlar2Kur(O) {
         const k = O.karakter(); O.karakterTak(k, grup, 0, 0, KZ, OLCEK, PI);
         k.solDirsek.add(kEldiven[0]); k.sagDirsek.add(kEldiven[1]); k.solOmuz.scale.setScalar(UZAT); k.sagOmuz.scale.setScalar(UZAT);
         o = V.oyuncuYap(k, 0, OLCEK, { bize: true, z: KZ, kayMax: 2.6, kayOlcek: 0.72, xMax: KX - 1.2, durus: hazirDurus });
+        Object.assign(o, { egim: 0, donZ: 0, ekX: 0, ekY: 0, pl: { t: 0, yon: 1, bekle: 0 } });
         o.hL.a = o.hL.ab = o.kL.a = o.kL.ab = -0.6; o.hR.a = o.hR.ab = o.kR.a = o.kR.ab = 0.6;
         can = Z().kolay ? 6 : 4; skor = 0; seri = 0; sure = 0; sayac = 1.8; sut = null; sekV = null; kurtardiT = golT = 0;
         top.position.set(0, 0.32, 3.2);
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(54); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); V.sifirla(O.karakter()); kEldiven.forEach(e => e.removeFromParent()); },
+      kapat() { grup.visible = false; O.zeminHarita(null); V.sifirla(O.karakter()); O.karakter().kok.rotation.z = 0; kEldiven.forEach(e => e.removeFromParent()); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
@@ -956,7 +978,10 @@ export default function oyunlar2Kur(O) {
         sahne_(dt);
         return 0;
       },
-      poz(P) { V.vucutOku(P, o); },
+      poz(P) {
+        V.vucutOku(P, o);      // omuz çizgisinin eğimi (ekranın sağı +): oyuncak o yana yatar, çok yatınca plonjon
+        if (P.sol.g > 0.3 && P.sag.g > 0.3 && P.sol.sx !== undefined) o.egim = sinirla(Math.atan2(P.sag.sy - P.sol.sy, (P.sag.sx - P.sol.sx) * (P.oran || 1)) / 0.45 * O.has(), -1.6, 1.6);
+      },
       onizle() {
         this.ac(); o.hL.a = o.hL.ab = o.kL.a = o.kL.ab = -2.2; o.var = true; o.bR.gor = true; o.bR.za = o.lR.za = 0.7; o.bR.xa = o.lR.xa = 0.3;
         sutAt(); sut.t = sut.T * 0.7; sut.tx = -2.6; sut.ty = 2.3; sahne_(0.001);

@@ -3,6 +3,7 @@
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle (ana ekran resmi).
 import yarisIkili from "./ikili.js";
 import cevreKur from "./cevre.js";
+import { POZ_GORELI as POZLAR, bacakYeni, bacakOlc, ayakGordu, bacakHata, pozSec, bacakYumusat, bacakYaz, bacakSifirla } from "./pozlar.js";
 export default function oyunlariKur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mDokuma, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const C = O.cevre || (O.cevre = cevreKur(O));
@@ -527,12 +528,7 @@ export default function oyunlariKur(O) {
   // ===================================================================================================
   //  DANS PİSTİ — öndeki oyuncak bir duruş gösterir, ritim bitmeden aynısını yap
   // ===================================================================================================
-  const POZLAR = [   // açılar: 0 = kol aşağı, ±1,57 = yana, ±3 = yukarı. L = ekranın solu (senin sol kolun)
-    { ad: "Eller yukarı", L: [-2.95, 0], R: [2.95, 0] }, { ad: "Kollar yana", L: [-1.57, 0], R: [1.57, 0] }, { ad: "V yap", L: [-2.3, 0], R: [2.3, 0] },
-    { ad: "Sol yukarı, sağ yana", L: [-2.95, 0], R: [1.57, 0] }, { ad: "Sağ yukarı, sol yana", L: [-1.57, 0], R: [2.95, 0] },
-    { ad: "Pazı göster", L: [-1.57, -1.5], R: [1.57, 1.5] }, { ad: "Eller belde", L: [-0.75, 1.7], R: [0.75, -1.7] },
-    { ad: "Disko sol", L: [-2.3, 0], R: [0.7, 0] }, { ad: "Disko sağ", L: [-0.7, 0], R: [2.3, 0] },
-    { ad: "Sol el yukarı", L: [-2.95, 0], R: [0.15, 0] }, { ad: "Sağ el yukarı", L: [-0.15, 0], R: [2.95, 0] }];
+  // Pozlar pozlar.js'te (Şekil Duvarı ile ortak, bacaklı pozlar dahil); burada ön kol üst kola göre açıyla: L = ekranın solu (senin sol kolun)
   // Dans ayıcığı (1 ve 2 kişilik dans): bize dönük, kolları ayrı eklemli (kol.L / kol.R: omuz s, dirsek d)
   function ayiYap() {
     const g = new THREE.Group(), kol = {}, kahve = 0xb07a4a, kahveKoyu = 0x8f5f36, acik = 0xe8c49a, burun = 0x3a2418, papKoyu = 0xc42534;
@@ -563,16 +559,23 @@ export default function oyunlariKur(O) {
         p(kure(12), acik, s * 0.5, 2.86, 0.095, 0, 0, 0, 0.14, 0.14, 0.09),
         p(kure(10), 0xf29ca3, s * 0.34, 2.3, 0.45, 0, s * 0.55, 0, 0.11, 0.075, 0.04),
         p(kapsul(0.022, 0.095), kahveKoyu, s * 0.21, 2.61, 0.47, 0, 0, PI / 2 - s * 0.2),
-        // Bacak + öne uzanan ayak + 3 parmak; pati yastıkları ayağın altında (bize dönük değil)
-        p(kure(16), kahve, s * 0.38, 0.4, 0.05, 0, 0, 0, 0.28, 0.38, 0.3),
-        p(kure(14), kahve, s * 0.38, 0.11, 0.3, 0, 0, 0, 0.22, 0.12, 0.34),
-        p(kure(10), kahve, s * 0.38 - 0.1, 0.11, 0.6, 0, 0, 0, 0.075, 0.07, 0.085),
-        p(kure(10), kahve, s * 0.38, 0.12, 0.63, 0, 0, 0, 0.078, 0.072, 0.088),
-        p(kure(10), kahve, s * 0.38 + 0.1, 0.11, 0.6, 0, 0, 0, 0.075, 0.07, 0.085),
-        p(kure(12), acik, s * 0.38, 0.0, 0.3, 0, 0, 0, 0.17, 0.025, 0.26)
       );
     }
     g.add(agM(bp, mDokuma));
+    // Bacaklar ayrı eklemli (kalçadan döner): bacaklı pozlarda açılır, kalkar, çömelir. bacak.L ekranın solundaki
+    const bacak = {};
+    for (const [y, s] of [["L", -1], ["R", 1]]) {
+      const b = new THREE.Group(); b.position.set(s * 0.38, 0.72, 0.05);
+      b.add(agM([      // bacak + öne uzanan ayak + 3 parmak; pati yastığı ayağın altında
+        p(kure(16), kahve, 0, -0.32, 0, 0, 0, 0, 0.28, 0.38, 0.3),
+        p(kure(14), kahve, 0, -0.61, 0.25, 0, 0, 0, 0.22, 0.12, 0.34),
+        p(kure(10), kahve, -0.1, -0.61, 0.55, 0, 0, 0, 0.075, 0.07, 0.085),
+        p(kure(10), kahve, 0, -0.6, 0.58, 0, 0, 0, 0.078, 0.072, 0.088),
+        p(kure(10), kahve, 0.1, -0.61, 0.55, 0, 0, 0, 0.075, 0.07, 0.085),
+        p(kure(12), acik, 0, -0.72, 0.25, 0, 0, 0, 0.17, 0.025, 0.26)
+      ], mDokuma));
+      g.add(b); bacak[y] = b;
+    }
     // Parlak düğme gözler (çift ışık yansıması) ve parlak çikolata burun
     const gozP = [
       p(kure(14), burun, 0, 2.31, 0.67, 0, 0, 0, 0.105, 0.082, 0.072),
@@ -599,21 +602,28 @@ export default function oyunlariKur(O) {
       ], mDokuma));
       s.add(d); g.add(s); kol[y] = { s, d };
     }
-    return { g, kol };
+    return { g, kol, bacak };
+  }
+
+  // Ayıcığın bacakları hedef poza göre (b: yumuşatılmış yL yR kL kR c)
+  function ayiBacak(bacak, b) {
+    bacak.L.rotation.set(-1.2 * b.kL - 0.6 * b.c, 0, -0.5 * b.yL); bacak.R.rotation.set(-1.2 * b.kR - 0.6 * b.c, 0, 0.5 * b.yR);
   }
 
   function dans() {
     // Turlar: her tur dans şarkısı bir kez çalar. Tur boyunca hız artar; sonraki tur kaldığı hızdan, bir öncekinin 2 katı (3. turda 3 katı…) artışla devam eder.
     const TUR_ARTIS = 0.25, HIZ_MAKS = 2.7;
-    let grup, karo, cubuk, ok, ayi, ayiKol, hedef, hedefIdx = -1, t, aralik, sure, can, skor, seri, enIyi, vurusNo, sonucT, tusla, tur, turT, turBas, hiz;
+    let grup, karo, cubuk, ok, ayi, ayiKol, ayiBac, hedef, hedefIdx = -1, t, aralik, sure, can, skor, seri, enIyi, vurusNo, sonucT, tusla, tur, turT, turBas, hiz;
     const Dl = O.yeniDurus(), gos = { L: [0, 0], R: [0, 0] }, oyuncu = { var: false, L: [0, 0], R: [0, 0] }, renk = new THREE.Color();
+    const bac = bacakYeni(), gosB = bacakYeni(), gosO = bacakYeni();      // oyuncunun ölçülen bacakları, ayıcığın ve oyuncağın gösterilen bacakları
+    const bacakOran = () => !O.kameraKontrol() ? 0 : Z().kolay ? 0.12 : 0.15 + 0.45 * Math.min(1, (hiz - 1) / 1.7);      // bacaklı poz payı hızla artar
     function karoBoya() { for (let i = 0; i < 30; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)]).multiplyScalar(0.55 + Math.random() * 0.45)); karo.instanceColor.needsUpdate = true; }
-    function yeniPoz() { let i; do { i = rast(POZLAR.length); } while (i === hedefIdx); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = 9; tusla = false; O.durumYaz(hedef.ad); }
+    function yeniPoz() { const i = pozSec(POZLAR, hedefIdx, bacakOran(), ayakGordu(bac)); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = 9; tusla = false; O.durumYaz(hedef.ad); }
     function hata() {      // oyuncunun kolları ile hedef arasındaki ortalama açı farkı
       if (!oyuncu.var) return 9;
       let e = 0;
       for (const y of ["L", "R"]) e += Math.abs(sar(oyuncu[y][0] - hedef[y][0])) + Math.abs(sar(oyuncu[y][1] - (hedef[y][0] + hedef[y][1])));
-      return e / 4;
+      return e / 4 + bacakHata(hedef, bac);
     }
     function sahne_(dt) {
       const zm = O.zaman(), vurus = aralik / 4, faz = (t % vurus) / vurus, zip = Math.abs(Math.sin(faz * PI));
@@ -622,12 +632,14 @@ export default function oyunlariKur(O) {
       for (const y of ["L", "R"]) for (let i = 0; i < 2; i++) gos[y][i] += ((hedef ? hedef[y][i] : 0) - gos[y][i]) * k;
       // Ayıcık bize dönük: ekranın solundaki kol (L) onun sağ koludur
       ayiKol.L.s.rotation.z = gos.L[0]; ayiKol.L.d.rotation.z = gos.L[1]; ayiKol.R.s.rotation.z = gos.R[0]; ayiKol.R.d.rotation.z = gos.R[1];
-      ayi.position.y = 0.1 + zip * 0.1; ayi.rotation.y = Math.sin(zm * 2) * 0.08;
-      // Oyuncunun oyuncağı: senin kollarını taklit eder
+      bacakYumusat(gosB, hedef && hedef.B, k); ayiBacak(ayiBac, gosB); bacakYumusat(gosO, oyuncu.var && bac, k);
+      ayi.position.y = 0.1 + zip * 0.1 - 0.25 * gosB.c; ayi.rotation.y = Math.sin(zm * 2) * 0.08;
+      // Oyuncunun oyuncağı: senin kollarını ve bacaklarını taklit eder
       O.durusSifir(D);
       D.kalcaY = -0.05 * zip; D.lAlt = D.rAlt = -0.35 * zip; D.lUst = D.rUst = 0.18 * zip;
       if (oyuncu.var) { D.rKolZ = -oyuncu.L[0]; D.rDirZ = -sar(oyuncu.L[1] - oyuncu.L[0]); D.lKolZ = -oyuncu.R[0]; D.lDirZ = -sar(oyuncu.R[1] - oyuncu.R[0]); }      // bize dönük: ayna
       else { D.lKolZ = -0.2; D.rKolZ = 0.2; }
+      bacakYaz(O.karakter(), D, gosO, true);
       cubuk.scale.x = Z().kolay ? 0.001 : Math.max(0.001, 1 - t / aralik);
       ok.position.y = 4.45 + Math.sin(zm * 4) * 0.12;
       O.hPoz.set(0, 2.75, 8.8); O.hBak.set(0, 1.95, 0);
@@ -640,7 +652,7 @@ export default function oyunlariKur(O) {
         const m = new THREE.Matrix4();
         for (let i = 0; i < 30; i++) karo.setMatrixAt(i, m.makeTranslation((i % 6 - 2.5) * 1.55, 0.075, (Math.floor(i / 6) - 2) * 1.55));
         karo.receiveShadow = true; grup.add(karo); karoBoya();
-        ({ g: ayi, kol: ayiKol } = ayiYap()); ayi.position.set(1.8, 0.12, 0); ayi.scale.setScalar(1.05); grup.add(ayi);      // örnek alınan ayıcık
+        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = ayiYap()); ayi.position.set(1.8, 0.12, 0); ayi.scale.setScalar(1.05); grup.add(ayi);      // örnek alınan ayıcık
         cubuk = new THREE.Mesh(yKutu(4, 0.22, 0.22, 0.08), new THREE.MeshBasicMaterial({ color: 0xffd23f })); cubuk.position.set(0, 0.25, 3.74); grup.add(cubuk);      // kalan süre çubuğu (pistin önünde)
         ok = ag([p(koni(12), R.sari, 0, 0, 0, 0, 0, PI, 0.3, 0.6, 0.3), p(simit(0.28, 0.045, PI * 2, 16), R.beyaz, 0, 0.32, 0, PI / 2, 0, 0)], false, mBoya); ok.position.set(1.8, 4.45, 0); grup.add(ok);
         // Sahne alt tabanı (karoların altında, Z-çakışması yok), dış çerçeve, ikiz hoparlörler, üst ışık kemeri ve disko topu
@@ -681,9 +693,10 @@ export default function oyunlariKur(O) {
         grup.visible = true; O.karakterTak(O.karakter(), grup, -1.8, 0.1, 0, 1.6, PI);
         aralik = 2.7; sure = 0; can = 3; skor = 0; seri = 0; vurusNo = -1; tur = 1; turT = 0; turBas = 1; hiz = 1; sonucT = 0; hedef = null; hedefIdx = -1; t = 0; enIyi = 9; oyuncu.var = false;
         for (const y of ["L", "R"]) gos[y][0] = gos[y][1] = 0;
+        Object.assign(gosB, bacakYeni()); Object.assign(gosO, bacakYeni());
         O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(52); sahne_(0.001);
       },
-      kapat() { grup.visible = false; },
+      kapat() { grup.visible = false; bacakSifirla(O.karakter()); },
       bekle(dt) { hedef = null; t = 0; sahne_(dt); },
       guncelle(dt) {
         if (!hedef) yeniPoz();
@@ -721,7 +734,7 @@ export default function oyunlariKur(O) {
       poz(P) {
         const kol = (w, h) => { h[0] = Math.atan2(w.ex - w.sx, (w.ey - w.sy) / P.oran); h[1] = Math.atan2(w.x - w.ex, (w.y - w.ey) / P.oran); };
         oyuncu.var = P.sol.g > 0.3 && P.sag.g > 0.3;
-        kol(P.sol, oyuncu.L); kol(P.sag, oyuncu.R);
+        kol(P.sol, oyuncu.L); kol(P.sag, oyuncu.R); bacakOlc(P, bac);
       },
       tus(k) { if (k === " " || k === "ArrowUp") tusla = true; },
       dokun() { tusla = true; },
@@ -1075,20 +1088,25 @@ export default function oyunlariKur(O) {
   // ===================================================================================================
   function dansIkili() {
     const TUR = 20;
-    let grup, karo, ayi, ayiKol, hedef = null, hedefIdx = -1, t, aralik, sure, vurusNo, tur_, puan = [0, 0], enIyi = [9, 9], bitti;
+    let grup, karo, ayi, ayiKol, ayiBac, hedef = null, hedefIdx = -1, t, aralik, sure, vurusNo, tur_, puan = [0, 0], enIyi = [9, 9], bitti;
     const gos = { L: [0, 0], R: [0, 0] }, oyuncu = [{ var: false, L: [0, 0], R: [0, 0] }, { var: false, L: [0, 0], R: [0, 0] }], renk = new THREE.Color(), D2 = O.yeniDurus();
-    function yeniPoz() { let i; do { i = rast(POZLAR.length); } while (i === hedefIdx); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = [9, 9]; O.durumYaz("🧸 " + O.t(hedef.ad)); }
-    function hata(o) { if (!o.var || !hedef) return 9; let e = 0; for (const y of ["L", "R"]) e += Math.abs(sar(o[y][0] - hedef[y][0])) + Math.abs(sar(o[y][1] - (hedef[y][0] + hedef[y][1]))); return e / 4; }
+    const bac = [bacakYeni(), bacakYeni()], gosO = [bacakYeni(), bacakYeni()], gosB = bacakYeni();      // ikinizin bacakları, oyuncakların ve ayıcığın bacakları
+    function yeniPoz() {      // bacaklı poz payı turlar ilerledikçe artar; ikinizin de ayağı görünmüyorsa sadece çömelme gelir
+      const oran = !O.kameraKontrol() ? 0 : Z().kolay ? 0.12 : 0.15 + 0.45 * Math.min(1, tur_ / TUR);
+      const i = pozSec(POZLAR, hedefIdx, oran, ayakGordu(bac[0]) && ayakGordu(bac[1])); hedefIdx = i; hedef = POZLAR[i]; t = 0; enIyi = [9, 9]; O.durumYaz("🧸 " + O.t(hedef.ad)); }
+    function hata(o, i) { if (!o.var || !hedef) return 9; let e = 0; for (const y of ["L", "R"]) e += Math.abs(sar(o[y][0] - hedef[y][0])) + Math.abs(sar(o[y][1] - (hedef[y][0] + hedef[y][1]))); return e / 4 + bacakHata(hedef, bac[i]); }
     function sahne_(dt) {
       const zm = O.zaman(), vurus = aralik / 4, faz = (t % vurus) / vurus, zip = Math.abs(Math.sin(faz * PI)), k = us(dt, 9);
       for (const y of ["L", "R"]) for (let i = 0; i < 2; i++) gos[y][i] += ((hedef ? hedef[y][i] : 0) - gos[y][i]) * k;
       // ayıcık bize dönük: ekranın solundaki kol (L) onun sağ koludur
       ayiKol.L.s.rotation.z = gos.L[0]; ayiKol.L.d.rotation.z = gos.L[1]; ayiKol.R.s.rotation.z = gos.R[0]; ayiKol.R.d.rotation.z = gos.R[1];
-      ayi.position.y = 0.1 + zip * 0.1; ayi.rotation.y = Math.sin(zm * 2) * 0.08;
+      bacakYumusat(gosB, hedef && hedef.B, k); ayiBacak(ayiBac, gosB);
+      ayi.position.y = 0.1 + zip * 0.1 - 0.3 * gosB.c; ayi.rotation.y = Math.sin(zm * 2) * 0.08;
       const ks = O.oyuncular();
       [O.D, D2].forEach((Dd, i) => {
         const o = oyuncu[i]; O.durusSifir(Dd); Dd.kalcaY = -0.05 * zip; Dd.lAlt = Dd.rAlt = -0.35 * zip; Dd.lUst = Dd.rUst = 0.18 * zip;
         if (o.var) { Dd.rKolZ = -o.L[0]; Dd.rDirZ = -sar(o.L[1] - o.L[0]); Dd.lKolZ = -o.R[0]; Dd.lDirZ = -sar(o.R[1] - o.R[0]); } else { Dd.lKolZ = -0.2; Dd.rKolZ = 0.2; }
+        bacakYumusat(gosO[i], o.var && bac[i], k); bacakYaz(ks[i], Dd, gosO[i], true);
       });
       O.durusUygula(ks[1], D2);
       O.hPoz.set(0, 3.0, 10.5); O.hBak.set(0, 1.9, 0);
@@ -1100,7 +1118,7 @@ export default function oyunlariKur(O) {
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 42);
         const m = new THREE.Matrix4(); for (let i = 0; i < 42; i++) karo.setMatrixAt(i, m.makeTranslation((i % 7 - 3) * 1.55, 0.075, (Math.floor(i / 7) - 2.5) * 1.55));
         karo.receiveShadow = true; grup.add(karo);
-        ({ g: ayi, kol: ayiKol } = ayiYap()); ayi.position.set(0, 0.12, -1.3); ayi.scale.setScalar(1.25); grup.add(ayi);
+        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = ayiYap()); ayi.position.set(0, 0.12, -1.3); ayi.scale.setScalar(1.25); grup.add(ayi);
         const sah = [
           p(yKutu(11.4, 0.05, 9.8, 0.02), 0x241e36, 0, 0.025, 0),
           p(yKutu(11.4, 0.14, 0.26, 0.04), 0x2c2442, 0, 0.07, -4.82),
@@ -1131,10 +1149,11 @@ export default function oyunlariKur(O) {
         O.karakterTak(ks[0], grup, -3.1, 0.1, 0.4, 1.5, PI); O.karakterTak(ks[1], grup, 3.1, 0.1, 0.4, 1.5, PI);
         aralik = Z().kolay ? 3.2 : 2.7; sure = 0; vurusNo = -1; tur_ = 0; puan = [0, 0]; hedef = null; hedefIdx = -1; t = 0; bitti = false; oyuncu.forEach(o => { o.var = false; });
         for (const y of ["L", "R"]) gos[y][0] = gos[y][1] = 0;
+        Object.assign(gosB, bacakYeni()); gosO.forEach(g => Object.assign(g, bacakYeni()));
         for (let i = 0; i < 42; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)])); karo.instanceColor.needsUpdate = true;
         O.solYaz("Ponçik 0"); O.sagYaz("Zıpır 0"); O.fov(54); sahne_(0.001);
       },
-      kapat() { grup.visible = false; },
+      kapat() { grup.visible = false; O.oyuncular().forEach(bacakSifirla); },
       bekle(dt) { hedef = null; t = 0; sahne_(dt); },
       guncelle(dt) {
         if (bitti) { sahne_(dt); return 0; }
@@ -1143,7 +1162,7 @@ export default function oyunlariKur(O) {
         sure += dt; t += dt; aralik = zr.kolay ? 3.2 : Math.max(zr.zor ? 1.6 : 1.9, 2.7 - sure * 0.01 * zr.rampa);
         const vurus = aralik / 4, no = Math.floor(sure / vurus);
         if (no !== vurusNo) { vurusNo = no; if (no % 4 === 0) { for (let i = 0; i < 42; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)]).multiplyScalar(0.55 + Math.random() * 0.45)); karo.instanceColor.needsUpdate = true; } }
-        if (t > aralik * 0.45) oyuncu.forEach((o, i) => { enIyi[i] = Math.min(enIyi[i], hata(o)); });
+        if (t > aralik * 0.45) oyuncu.forEach((o, i) => { enIyi[i] = Math.min(enIyi[i], hata(o, i)); });
         if (t >= aralik) {
           const sonuc = enIyi.map(e => e < 0.5 * tol ? 30 : e < 0.85 * tol ? 15 : 0);
           puan[0] += sonuc[0]; puan[1] += sonuc[1];
@@ -1162,7 +1181,7 @@ export default function oyunlariKur(O) {
       },
       poz(P) {
         const kol = (w, h, Hh) => { h[0] = Math.atan2(w.ex - w.sx, (w.ey - w.sy) / Hh.oran); h[1] = Math.atan2(w.x - w.ex, (w.y - w.ey) / Hh.oran); };
-        O.ikiP().forEach((H, i) => { const o = oyuncu[i]; o.var = H.var && H.sol.g > 0.3 && H.sag.g > 0.3; if (o.var) { kol(H.sol, o.L, H); kol(H.sag, o.R, H); } });
+        O.ikiP().forEach((H, i) => { const o = oyuncu[i]; o.var = H.var && H.sol.g > 0.3 && H.sag.g > 0.3; if (o.var) { kol(H.sol, o.L, H); kol(H.sag, o.R, H); } bacakOlc(H, bac[i]); });
       },
       onizle() { this.ac(); hedef = POZLAR[1]; for (const y of ["L", "R"]) { gos[y][0] = hedef[y][0]; gos[y][1] = hedef[y][1]; } oyuncu[0].var = oyuncu[1].var = true; oyuncu[0].L = [-1.5, -1.5]; oyuncu[0].R = [1.6, 1.6]; oyuncu[1].L = [-2.9, -2.9]; oyuncu[1].R = [1.5, 1.5]; sahne_(0.001); }
     };
