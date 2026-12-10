@@ -477,6 +477,7 @@ export default function okcuKur(O, Y) {
           if (e.y > 13) kapatD(e);
         } else {
           e.x += e.yon * e.hiz * dt;
+          if (Math.abs(e.x) < 7) e.y0 += (TH + 1.6 * S - e.y0) * Math.min(1, dt * 1.4);      // yaklaşırken okçuya doğru alçalır, üstünden geçip gitmez
           if (e.tur === "balon") { e.y = e.y0 + Math.sin(e.t * 1.2) * 0.35; e.rz = Math.sin(e.t * 1.6) * 0.08; }
           else if (e.tur === "planor") { e.y = e.y0 + Math.sin(e.t * 2.1) * 0.9; e.rz = Math.cos(e.t * 2.1) * 0.3 * -e.yon; }
           else {
@@ -484,7 +485,7 @@ export default function okcuKur(O, Y) {
             if (e.hasar) { e.dumanT -= dt; if (e.dumanT <= 0) { e.dumanT = 0.08; FX.duman(e.x - e.yon * 0.9, e.y + 0.2, e.z, 0.42, 1.0, 0, 0.14); } }
           }
           // kuleye (ve oyuncağa) çarpma: yatayda kule yarıçapı, dikeyde kule + oyuncak boyu
-          if (Math.abs(e.x) < KULE_R + TR_.r * 0.6 && e.y < TH + 2.6 * S) kuleyeCarpti(e);
+          if ((Math.abs(e.x) < KULE_R + TR_.r * 0.6 && e.y < TH + 2.6 * S) || e.x * e.yon > 0) kuleyeCarpti(e);      // ortayı geçen her düşman çarpmış sayılır
         }
       } else if (e.durum === "son") {      // havası kaçan balon: buruşup titreşerek zikzak çizer, arkasından hava pufu bırakır
         e.x += e.vx * dt; e.vy += (Math.random() - 0.5) * 30 * dt; e.vy = sinirla(e.vy, -3, 4); e.y = Math.max(1, e.y + e.vy * dt); e.rz += dt * 10 * Math.sign(e.vx);
