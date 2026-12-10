@@ -17,6 +17,13 @@ export default function hafizaKur(O) {
       const o = [], par = [];
       for (let i = 0; i < 20; i++) kureL(par, [0xff6fa5, 0x57b7ff, 0xffd23f][i % 3], -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
       for (let i = -3; i <= 3; i++) { kutu(o, 0x322659, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, i % 2 ? 0x57b7ff : 0xff6fa5, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
+      for (const yan of [-1, 1]) for (let i = 0; i < 7; i++) {
+        const x = yan * (10.2 + i * 2.1);
+        kutu(o, 0x525e68, x, 1.1, -9.7, 1.86, 2.2, 0.83);
+        kutu(o, 0x273842, x, 1.37, -9.24, 1.55, 0.92, 0.08);
+        kutu(par, [0xebc58a, 0x82c7da, 0xcf8cab][i % 3], x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
+        for (let j = 0; j < 4; j++) kutu(o, 0x748089, x + 0.1, 0.66 + j * 0.09, -9.25, 0.89, 0.036, 0.085);
+      }
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }
     function panelKur(i) {

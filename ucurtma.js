@@ -14,7 +14,26 @@ export default function ucurtmaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
     function dunya(g) {
-      const o = []; kutu(o, 0x6fbf5a, 0, -0.2, N * ADIM / 2, 60, 0.4, N * ADIM + 120);
+      const uzunluk = N * ADIM + 170;
+      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(200, uzunluk), K.cevre.yuzey("cim", 200, uzunluk, 0xb2be9b));
+      zemin.rotation.x = -PI / 2; zemin.position.z = N * ADIM / 2; zemin.receiveShadow = true; g.add(zemin);
+      const o = [], patika = [];
+      for (let i = -5; i < N; i++) {
+        const z = i * ADIM;
+        const x = 7 + Math.sin(i * 0.29) * 4.5;
+        kutu(patika, i % 3 ? 0xad9878 : 0xb5a183, x, 0.022, z + ADIM / 2, 2.4, 0.039, ADIM + 0.35, (Math.sin((i + 1) * 0.29) - Math.sin(i * 0.29)) * 4.5 / ADIM);
+        if (i % 3 === 0) {
+          const tx = i % 2 ? -21 : 24;
+          K.cevre.evL(o, tx, z, 4.3 + i % 2, 2.65, 3.8, i % 2 ? 0xc1af94 : 0xc8bda7, 0x8e6550, tx > 0 ? -PI / 2 : PI / 2);
+          K.cevre.kasaL(o, tx * 0.86, z + 1.7, 0.67);
+        }
+        if (i % 2 === 0) for (const yan of [-1, 1]) {
+          K.cevre.cayirL(o, yan * (8.1 + Math.sin(i) * 2), z, 0.88);
+          if (i % 4 === 0) K.cevre.kayaL(o, yan * 13, z + 3.5, 0.7);
+        }
+      }
+      const yol = ag(patika, false, K.cevre.dogal.clone());
+      K.cevre.kaplama.uygula(yol.material, "toprak"); g.add(yol);
       for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1, tx = sx * (10 + (i * 5 % 11)), tz = i * 6.5; agacL(o, tx, tz, 1.15 + (i % 3) * 0.25); if (i % 3 === 0) caliL(o, sx * 7.5, tz + 2, 1.0); }
       for (let i = 0; i < 18; i++) bulutL(o, (i % 2 ? 1 : -1) * (9 + (i * 7 % 16)), 14 + (i % 4) * 2.2, i * 13, 1.35 + (i % 2) * 0.3);
       kutu(o, R.kirmizi, 0, 0.1, N * ADIM + 6, 14, 0.2, 2);

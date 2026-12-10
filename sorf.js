@@ -24,7 +24,17 @@ export default function sorfKur(O) {
     g.userData.ms = ms; return g;
   }
   function l_fin(l) { koniL(l, 0x6b7380, 0, 0.7, 0, 0.5, 1.4, 4); kutu(l, 0x6b7380, 0, 0.1, 0, 0.5, 0.2, 1.4); l.push(p(sil(10), 0xdff4ff, 0, 0.02, 0, 0, 0, 0, 1.1, 0.04, 1.1)); }
-  function palmYap() { const m = new THREE.Mesh(cevre.palmiyeGeo(), O.mPlastik); m.scale.setScalar(1.35); m.castShadow = true; return m; }
+  function palmYap() {
+    const g = new THREE.Group(), l = [];
+    // Ağacın çevresindeki kumluk, çakıl ve kıyı bitkileri aynı nesneyle kayar.
+    l.push(p(kure(16), 0xbda987, 0, -0.18, 0, 0, 0.4, 0, 2.85, 0.57, 4.1));
+    l.push(p(cevre.tasGeo, 0xa19d89, -1.1, 0.16, 0.85, 0.12, 0.47, 0, 0.53, 0.28, 0.61));
+    cevre.cayirL(l, 0.76, 1.7, 0.66); cevre.cayirL(l, -0.9, -1.6, 0.56);
+    const m = new THREE.Mesh(cevre.palmiyeGeo(), cevre.dogal);
+    m.position.y = 0.33; m.scale.setScalar(1.35); m.castShadow = true;
+    g.add(ag(l, false, cevre.dogal), m);
+    return g;
+  }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
@@ -56,7 +66,7 @@ export default function sorfKur(O) {
       ks.forEach((s, i) => {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
         s.su.position.set(s.cx, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;
-        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = q % 2 ? 1 : -1; m.position.set(s.cx + side * (iki ? 11.6 : 24 + (q % 3) * 3), 0, base); });
+        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = q % 2 ? 1 : -1; m.position.set(s.cx + side * (iki ? 12.8 : 24 + (q % 3) * 3), 0, base); });
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 7.5, 4.2, 8, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }

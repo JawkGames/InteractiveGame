@@ -47,11 +47,22 @@ export default function sumoKur(O) {
       for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(120,90,40,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
       c.fillStyle = "#3a3340"; c.fillRect(cx - 40, cy - 3, 80, 6);
     });
-    const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; g.add(ust_);
-    // çevre: oyuncak bloklar, balonlar, bayraklar
-    const harf = [R.kirmizi, R.mavi, R.sari, R.yesil, R.mor, R.turuncu];
-    for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2 + 0.1, r = 27 + (i % 3) * 5, s = 2.4 + (i % 4) * 0.9; kutu(dis, harf[i % 6], Math.sin(a) * r, s / 2, Math.cos(a) * r, s, s, s, a + 0.3); kutu(dis, R.beyaz, Math.sin(a) * r, s + 0.02, Math.cos(a) * r, s * 0.6, 0.04, s * 0.6, a + 0.3); }
-    for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2 + 0.25, r = 20 + (i % 2) * 3; silL(dis, R.beyaz, Math.sin(a) * r, 4, Math.cos(a) * r, 0.03, 8, 0, 0, 4); kureL(dis, harf[i % 6], Math.sin(a) * r, 8.9, Math.cos(a) * r, 1.0, 1.25, 1.0, 12); }
+    const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; K.cevre.kaplama.uygula(ust_.material, "tahta"); g.add(ust_);
+    // Arena dışındaki basamaklı oturma sıraları ve çevre ışıkları.
+    const harf = [0xb2685c, 0x688b9a, 0xc2a872, 0x778a70, 0x8d778e, 0xaa795f];
+    for (let i = 0; i < 28; i++) {
+      const a = i * PI * 2 / 28, cs = Math.cos(a), sn = Math.sin(a);
+      for (let kat = 0; kat < 3; kat++) {
+        const r = SAHNE_R + 9 + kat * 1.8, y = 0.55 + kat * 0.82;
+        kutu(dis, 0x81776d, sn * r, y / 2, cs * r, r * 0.223, y, 1.64, a);
+        if (i % 7 !== 0) for (let j = -1; j <= 1; j++) {
+          const dx = j * r * 0.059;
+          kutu(dis, harf[(i + kat) % 6], sn * r + cs * dx, y + 0.17, cs * r - sn * dx, 0.94, 0.34, 0.68, a);
+          kutu(dis, 0x635e5b, sn * (r + 0.3) + cs * dx, y + 0.43, cs * (r + 0.3) - sn * dx, 0.94, 0.66, 0.11, a);
+        }
+      }
+      if (i % 4 === 0) K.cevre.lambaL(dis, sn * (SAHNE_R + 15.4), cs * (SAHNE_R + 15.4), 7.5);
+    }
     g.add(ag(dis, false));
     const bay = []; for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2, r = SAHNE_R + 5.5; kutu(bay, harf[i % 6], Math.sin(a) * r, 5.4 - Math.sin(i * 1.7) * 0.2, Math.cos(a) * r, 1.2, 0.8, 0.05, a + PI / 2); } silL(bay, R.gri, 0, 1, 0, 0.0, 0.0); g.add(ag(bay, false));
     ufukDekor(g, 36, "park");

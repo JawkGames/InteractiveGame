@@ -41,7 +41,7 @@ export default function gokartKur(O) {
       sade(YOLW, YOLW + 0.9, 0.05, i => rg(Math.floor(i / 3) % 2 ? 0xe23b3b : 0xffffff)); sade(-YOLW - 0.9, -YOLW, 0.05, i => rg(Math.floor(i / 3) % 2 ? 0xe23b3b : 0xffffff));
       sade(-0.12, 0.12, 0.045, i => rg(Math.floor(i / 4) % 2 ? 0xffe27a : 0x50535e));
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(ren, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const yol = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); yol.receiveShadow = true; g.add(yol);
+      const yol = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); yol.receiveShadow = true; K.cevre.kaplama.uygula(yol.material, "asfalt"); g.add(yol);
       // başlangıç çizgisi (damalı) + kemer
       const o = []; const s0 = YOL[0], t0_ = TEG[0], ry = Math.atan2(t0_[0], t0_[1]);
       for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) kutu(o, (i + j) % 2 ? R.siyah : R.beyaz, s0[0] + (-t0_[1]) * (-YOLW + 0.8 + i * 1.5) + t0_[0] * (j - 0.5) * 0.7, 0.07, s0[1] + t0_[0] * (-YOLW + 0.8 + i * 1.5) + t0_[1] * (j - 0.5) * 0.7, 1.5, 0.02, 0.7, ry);
@@ -51,6 +51,16 @@ export default function gokartKur(O) {
       for (let i = 0; i < N; i += 4) { const c = YOL[i], n = [-TEG[i][1], TEG[i][0]]; for (const sx of [-1, 1]) { const x = c[0] + n[0] * sx * (DUVAR + 0.6), z = c[1] + n[1] * sx * (DUVAR + 0.6); silL(o, i % 8 ? R.siyah : 0x33363f, x, 0.35, z, 0.55, 0.7, 0, 0, 8); silL(o, R.beyaz, x, 0.7, z, 0.36, 0.06, 0, 0, 8); } }
       for (let i = 2; i < N; i += 7) { const c = YOL[i], n = [-TEG[i][1], TEG[i][0]], sx = i % 2 ? 1 : -1, d = DUVAR + 5 + (i * 13 % 7); agacL(o, c[0] + n[0] * sx * d, c[1] + n[1] * sx * d, 1.1 + (i % 3) * 0.25); if (i % 14 === 2) caliL(o, c[0] + n[0] * sx * (DUVAR + 3), c[1] + n[1] * sx * (DUVAR + 3), 1.1); }
       kutu(o, 0xd8cdb7, s0[0] + (-t0_[1]) * (YOLW + 9), 1.0, s0[1] + t0_[0] * (YOLW + 9), 3, 2, 14, ry); for (let i = 0; i < 4; i++) kutu(o, i % 2 ? R.kirmizi : R.sari, s0[0] + (-t0_[1]) * (YOLW + 9.6 + i * 0.1), 2.4 + i * 0.4, s0[1] + t0_[0] * (YOLW + 9.6 + i * 0.1), 2.4 - i * 0.2, 0.4, 13 - i, ry);
+      // Pist dışında servis çadırı ve bariyer cepleri.
+      const { evL, kasaL, cayirL } = K.cevre;
+      evL(o, 11, -65, 8, 3.6, 5.5, 0xb9afa0, 0x6c7776);
+      evL(o, -17, -65, 6, 3, 4.5, 0xc6b697, 0x95644f);
+      for (const x of [-7, -4, 17, 20]) kasaL(o, x, -59, 0.83, x * 0.11);
+      for (let j = 0; j < N; j += 5) {
+        const [x, z] = YOL[j], [dx, dz] = TEG[j];
+        cayirL(o, x - dz * 10.6, z + dx * 10.6, 0.65);
+        if (j % 10 === 0) cayirL(o, x + dz * 10.4, z - dx * 10.4, 0.9);
+      }
       g.add(ag(o)); ufukDekor(g, 74, "park");
     }
     function enYakin(k) {

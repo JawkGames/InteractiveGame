@@ -35,8 +35,17 @@ export default function penceKur(O) {
       const o = [], par = [];
       for (let i = 0; i < 12; i++) {
         const renk = [0xff6fa5, 0x57b7ff, 0xffd23f, 0x7bd96b][i % 4], hh = 6 + (i % 3) * 2;
-        kutu(o, renk, -22 + i * 4, hh / 2, -14, 3, hh, 1.1);
-        kutu(par, renk, -22 + i * 4, hh + 0.15, -13.4, 2.6, 0.22, 0.14);
+        const x = -22 + i * 4;
+        kutu(o, 0x424858, x, hh / 2, -14, 3.05, hh, 1.15);
+        kutu(o, 0x6d747c, x, 0.16, -13.9, 3.18, 0.32, 1.31);
+        for (let j = 1; j * 1.43 < hh - 0.5; j++) {
+          const y = j * 1.43;
+          kutu(o, 0x879092, x, y - 0.43, -13.42, 2.74, 0.12, 0.17);
+          for (let k = -2; k <= 2; k++) kutu(o, [0x937969, 0xb7987f, 0x7c8e89, 0xa69e8b][(j + k + i + 2) % 4], x + k * 0.5, y,
+            -13.48, 0.42, 0.68, 0.14);
+        }
+        kutu(par, renk, x, hh + 0.15, -13.4, 2.6, 0.17, 0.11);
+
       }
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }

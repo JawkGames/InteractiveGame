@@ -849,20 +849,8 @@ export default function tankKur(O, Y) {
       }
 
       // 4) Arena kenarı aksesuarları: kum torbası siperleri, yıldızlı mühimmat sandıkları, variller, çizgili bariyerler
-      const sandik = (x, z, s, ry) => {
-        l.push(
-          p(yKutu(1.15 * s, 1.15 * s, 1.15 * s, 0.06), 0xc98f4d, x, 0.58 * s, z, 0, ry, 0),
-          p(yKutu(1.22 * s, 0.12 * s, 1.22 * s, 0.025), 0x855226, x, 1.08 * s, z, 0, ry, 0),
-          p(yKutu(1.22 * s, 0.12 * s, 1.22 * s, 0.025), 0x855226, x, 0.08 * s, z, 0, ry, 0),
-          p(yKutu(1.18 * s, 0.11 * s, 0.08 * s, 0.02), 0xa86c33, x + Math.sin(ry) * 0.56 * s, 0.58 * s, z + Math.cos(ry) * 0.56 * s, 0, ry, 0.72),
-          p(kure(6), R.sari, x - Math.sin(ry) * 0.58 * s, 0.58 * s, z - Math.cos(ry) * 0.58 * s, 0, 0, 0, 0.16 * s, 0.16 * s, 0.04 * s)
-        );
-      };
-      const varil = (x, z, rnk) => l.push(
-        p(sil(14), rnk, x, 0.56, z, 0, 0, 0, 0.44, 1.12, 0.44),
-        p(simit(0.445, 0.04, PI * 2, 14), 0x3b404d, x, 0.28, z, PI / 2, 0, 0),
-        p(simit(0.445, 0.04, PI * 2, 14), 0x3b404d, x, 0.86, z, PI / 2, 0, 0)
-      );
+      const sandik = (x, z, s, ry) => O.cevre.kasaL(l, x, z, s, ry);
+      const varil = (x, z, renk) => O.cevre.varilL(l, x, z, renk);
       const kumTorba = (x, z, ry) => {
         for (let r = 0; r < 2; r++) for (let k = -1; k <= 1; k++) {
           const dx = Math.cos(ry) * (k * 0.52 + (r ? 0.2 : 0)), dz = -Math.sin(ry) * (k * 0.52 + (r ? 0.2 : 0));

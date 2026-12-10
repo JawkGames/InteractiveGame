@@ -28,11 +28,19 @@ export default function parkKur(O) {
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#4b5360"; c.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); } c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([22, 18]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 4);
-      const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; g.add(asf);
+      const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; K.cevre.kaplama.uygula(asf.material, "asfalt"); g.add(asf);
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), K.cevre.yuzey("cim", 240, 240, 0xb2be9b)); cim.rotation.x = -PI / 2; cim.position.y = -0.03; g.add(cim);
       const o = []; for (let i = 0; i < 26; i++) { const t = i / 26 * 4; const q = t | 0, f = t - q, e = SINIR + 1.2; const pts = [[-e + f * 2 * e, -e], [e, -e + f * 2 * e], [e - f * 2 * e, e], [-e, e - f * 2 * e]][q]; kutu(o, i % 2 ? R.beyaz : R.kirmizi, pts[0], 0.45, pts[1], 1.5, 0.9, 0.5); }
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; agacL(o, Math.cos(a) * (SINIR + 7), Math.sin(a) * (SINIR + 7), 1.3); if (i % 2 === 0) caliL(o, Math.cos(a + 0.15) * (SINIR + 4.5), Math.sin(a + 0.15) * (SINIR + 4.5), 1.1); }
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) lambaL(o, sx * (SINIR + 2.2), sz * (SINIR + 2.2), 4.6);
+      // Park alanı sınırında kaldırım ve giriş kulübesi.
+      for (const yan of [-1, 1]) for (let i = -4; i <= 4; i++) {
+        kutu(o, 0xaaa69a, i * 3.55, 0.08, yan * 17.5, 3.52, 0.16, 1.55);
+        kutu(o, 0xc3ba9d, yan * 17.5, 0.08, i * 3.55, 1.55, 0.16, 3.52);
+      }
+      K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xd6c4a7, 0x7c8071);
+      for (const x of [-9, 1, 10]) K.cevre.bankL(o, x, -18.15, 0, 0.88);
+      for (let i = 0; i < 16; i++) K.cevre.cayirL(o, (i % 2 ? -1 : 1) * (18.8 + i % 3 * 0.3), -13 + i * 1.8, 0.73);
       g.add(ag(o)); ufukDekor(g, SINIR + 8, "park");
       bayrak = new THREE.Group(); const b = []; kutu(b, R.beyaz, 0, 0.03, 0, SW * 2, 0.04, SL * 2); const bm = ag(b, false, O.mParlak); bayrak.add(bm); const cc = []; kutu(cc, 0xffd23f, 0, 3.0, 0, 0.1, 6, 0.1); kureL(cc, 0x2bdc6a, 0, 6.2, 0, 0.5, 0.5, 0.5, 8); bayrak.add(ag(cc)); bayrak.add(new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshBasicMaterial({ color: 0x2bdc6a, transparent: true, opacity: 0.42 }))); bayrak.children[2].rotation.x = -PI / 2; bayrak.children[2].position.y = 0.05; g.add(bayrak);
     }

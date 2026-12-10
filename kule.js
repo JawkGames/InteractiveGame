@@ -23,6 +23,19 @@ export default function kuleKur(O) {
         K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0xb8c6c9, 0xbdaea2, 0xaeb8aa, 0xb7a8ab][i % 4]);
         if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2);
       }
+      // Şantiye zemini, palet istifleri ve yan cephedeki iskeleler.
+      const saha = new THREE.Mesh(new THREE.PlaneGeometry(47, 23), K.cevre.yuzey("tas", 47, 23, 0xc6b59e));
+      saha.rotation.x = -PI / 2; saha.position.set(0, 0.03, -4.3); saha.receiveShadow = true; g.add(saha);
+      for (const yan of [-1, 1]) {
+        const x = yan * 17;
+        K.cevre.evL(o, x, -11, 5, 3.2, 4.2, 0xb0a496, 0x7b8882);
+        for (let i = 0; i < 4; i++) K.cevre.kasaL(o, x + i * yan * 1.37, -6.9 - i % 2 * 1.45, 1.04 + (i % 3) * 0.22, i * 0.22);
+        for (const dx of [-2.1, 2.1]) for (const dz of [-1.45, 1.45]) kutu(o, 0x787e7f, x + dx, 4.2, -15 + dz, 0.17, 8.4, 0.17);
+        for (let y = 2; y < 8; y += 2) {
+          kutu(o, 0x8e7b60, x, y, -15, 4.45, 0.16, 3.1);
+          for (const dz of [-1.45, 1.45]) kutu(o, 0x737b7b, x, y + 0.78, -15 + dz, 4.48, 0.105, 0.1);
+        }
+      }
       g.add(ag(o));
     }
     function kuleYap(i) {

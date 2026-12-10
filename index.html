@@ -374,7 +374,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.107";
+const SURUM = "5.108";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -3506,6 +3506,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   zemin.visible = true; zeminHarita(null);
   if (o.yerlesik) { kosuGoster(true); sifirla(); }
   else { kosuGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } o.ac(); }
+  O.cevre.kaplama.etkinZeminler(sahne, o, zemin, yol);
 }
 // Kart resimleri: assets/ikon/<oyuncak>-<id>.webp (1 Player, seçili oyuncağa göre) ve <id>.webp (2 Player). 3D önizleme çizilmez: açılış hızlanır.
 const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : secili + "-" + o.id) + ".webp";

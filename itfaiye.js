@@ -14,10 +14,7 @@ export default function itfaiyeKur(O) {
   function evGeo(renk, cati, yanik) {
     const l = [], cam = [];
     if (yanik) { renk = 0x3a342f; cati = 0x23201e; }
-    kutu(l, renk, 0, 2.2, 0, 7.4, 4.4, 6.4); kutu(l, yanik ? 0x2b2825 : R.krem, 0, 0.12, 0, 7.8, 0.24, 6.8);
-    l.push(p(koni(4), cati, 0, 5.8, 0, 0, PI / 4, 0, 5.9, 2.8, 5.0)); kutu(l, yanik ? 0x1a1816 : R.gri, 1.7, 5.7, 1.2, 0.8, 2.2, 0.8);
-    kutu(l, yanik ? 0x151311 : R.kirmizi, 0, 1.2, 3.22, 1.2, 2.3, 0.1); kutu(l, R.beyaz, 0, 0.12, 3.6, 1.8, 0.24, 1.2);
-    for (const dx of [-2.1, 2.1]) { kutu(l, R.beyaz, dx, 2.5, 3.22, 1.5, 1.5, 0.12); kutu(cam, yanik ? 0x15130f : 0xbfe8ff, dx, 2.5, 3.28, 1.3, 1.3, 0.05); kutu(l, R.kirmizi, dx, 1.65, 3.4, 1.6, 0.2, 0.3); for (const dz of [-1, 1]) kutu(l, R.beyaz, 3.72 * dz, 2.5, dx * 0.4, 0.12, 1.4, 1.4); }
+    K.cevre.evL(l, 0, 0, 7.4, 4.4, 6.4, renk, cati, 0, { cam, yanik, kapi: yanik ? 0x272420 : 0x805744 });
     return [ag(l).geometry, ag(cam, false, O.mCam).geometry];
   }
   function itfaiyeYap() {
@@ -70,13 +67,36 @@ export default function itfaiyeKur(O) {
       const sk = suKulesiYap(); sk.position.set(SU_X, 0, SU_Z); g.add(sk);
       EV.length = 0; const geoms = PAL.map(([r, c], i) => evGeo(r, c, false)), yan = PAL.map(([r, c]) => evGeo(r, c, true));
       const konum = []; for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2 + PI / 8, r = 21; konum.push([Math.sin(a) * r, Math.cos(a) * r, a]); }
+      const alevDoku = O.dokuYap(128, 192, (c, w, h) => {
+        const boya = c.createLinearGradient(0, h, 0, 9);
+        boya.addColorStop(0, "rgba(255,243,186,0)");
+        boya.addColorStop(0.18, "#fff3bc");
+        boya.addColorStop(0.46, "#f9b250");
+        boya.addColorStop(0.73, "#ef652e");
+        boya.addColorStop(1, "rgba(170,64,38,.04)");
+        c.fillStyle = boya; c.shadowColor = "rgba(245,105,42,.65)"; c.shadowBlur = 11;
+        c.beginPath();
+        c.moveTo(22, 176);
+        c.bezierCurveTo(4, 136, 53, 105, 38, 63);
+        c.bezierCurveTo(62, 69, 66, 98, 83, 83);
+        c.bezierCurveTo(95, 67, 81, 39, 101, 14);
+        c.bezierCurveTo(94, 60, 121, 80, 112, 118);
+        c.bezierCurveTo(103, 150, 122, 157, 104, 177);
+        c.bezierCurveTo(83, 192, 48, 197, 22, 176);
+        c.fill();
+      });
+      const alevMat = new THREE.SpriteMaterial({ map: alevDoku, transparent: true, depthWrite: false, toneMapped: false });
       konum.forEach(([x, z, a], k) => {
         const v = k % PAL.length, e = { x, z, v, geo: geoms[v], yan: yan[v], int: 0, yanik: false, yanan: false, g: new THREE.Group() };
-        e.m = new THREE.Mesh(e.geo[0], O.mPlastik); e.m.castShadow = e.m.receiveShadow = true; e.cam = new THREE.Mesh(e.geo[1], O.mCam); e.g.add(e.m, e.cam);
+        e.m = new THREE.Mesh(e.geo[0], K.cevre.dogal); e.m.castShadow = e.m.receiveShadow = true; e.cam = new THREE.Mesh(e.geo[1], O.mCam); e.g.add(e.m, e.cam);
         e.g.position.set(x, 0, z); e.g.rotation.y = a + PI;      // cephesi (z+) merkeze baksın
         e.alev = []; for (const [fx, fy, fz, fs] of [[0, 5.4, 0.5, 1.25], [-1.8, 4.8, -0.6, 0.9], [1.8, 4.6, 0.8, 1.0], [-2.1, 2.6, 3.4, 0.85], [2.1, 2.6, 3.4, 0.85], [0, 7.0, -0.2, 0.7]]) {
-          const f = new THREE.Group(), a1 = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.4, 8), new THREE.MeshBasicMaterial({ color: 0xff6a1a })), a2 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
-          a1.position.y = 1.2; a2.position.set(0, 0.9, 0.1); f.add(a1, a2); f.position.set(fx, fy, fz); f.userData.s = fs; f.visible = false; e.g.add(f); e.alev.push(f);
+          const f = new THREE.Group();
+          const dis = new THREE.Sprite(alevMat), ic = new THREE.Sprite(alevMat);
+          dis.position.set(-0.14, 1.12, 0); dis.scale.set(1.82, 2.71, 1);
+          ic.position.set(0.47, 0.85, 0.11); ic.scale.set(1.29, 1.9, 1);
+          f.add(dis, ic);
+          f.position.set(fx, fy, fz); f.userData.s = fs; f.visible = false; e.g.add(f); e.alev.push(f);
         }
         g.add(e.g); evler.push(e);
       });

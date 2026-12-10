@@ -20,10 +20,19 @@ export default function ziplamaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), K.cevre.yuzey("cim", 120, 40, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("cim", 220, 160, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
       const o = [];
       for (let i = 0; i < 14; i++) bulutL(o, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 1.8 + (i % 2) * 0.5);
       for (let i = 0; i < 12; i++) { const tx = -36 + i * 6.5; agacL(o, tx, -12 - (i % 3) * 4, 1.2); if (i % 2 === 0) caliL(o, tx + 2, -8, 1.0); }
+      kutu(o, 0xb0a084, 0, -0.16, -11, 82, 0.08, 2.4);
+      for (let i = 0; i < 9; i++) {
+        const x = -34 + i * 8.5, z = -16 - i % 3 * 3;
+        K.cevre.evL(o, x, z, 3.4 + i % 2, 2.5, 3.3, [0xd0b995, 0xbdb2a5, 0xc1bfaa][i % 3], i % 3 ? 0x9b624b : 0x788275);
+        if (i % 2) {
+          K.cevre.bankL(o, x - 2, -9, PI);
+          K.cevre.lambaL(o, x + 1.6, -11.5, 3.1);
+        }
+      }
       g.add(ag(o, false));
     }
     function kuleKur(i) {

@@ -342,28 +342,11 @@ export default function oyunlariKur(O) {
       p(simit(0.64, 0.3, PI * 2, 22), R.kirmizi, 1.28, 0.3, 0.2, PI / 2, 0, 0),
       p(simit(0.64, 0.3, PI * 2, 22), R.beyaz, 1.28, 0.88, 0.2, PI / 2, 0, 0)
     ]);
-    const evYap = duvarR => birlestir([
-      p(yKutu(3.25, 0.32, 2.85, 0.06), 0x9aa4b5, 0, 0.16, 0),                   // taş temel
-      p(yKutu(3.05, 2.2, 2.65, 0.1), duvarR, 0, 1.35, 0),                       // duvarlar
-      p(koni(4), R.kirmizi, 0, 3.35, 0, 0, PI / 4, 0, 2.75, 1.9, 2.45),         // kiremit çatı
-      p(yKutu(0.45, 1.05, 0.45, 0.05), 0xb85842, 0.92, 3.5, -0.42),             // tuğla baca
-      p(yKutu(0.56, 0.12, 0.56, 0.03), 0x8b95a8, 0.92, 4.04, -0.42),
-      // Çerçeveli ahşap kapı + kapı tokmağı + basamak
-      p(yKutu(0.82, 1.32, 0.08, 0.03), R.beyaz, 0, 0.94, 1.32),
-      p(yKutu(0.68, 1.22, 0.09, 0.03), R.koyuAhsap, 0, 0.92, 1.34),
-      p(kure(8), R.sari, 0.22, 0.9, 1.41, 0, 0, 0, 0.055),
-      p(yKutu(1.05, 0.16, 0.48, 0.03), 0xb9c2cf, 0, 0.22, 1.54),
-      // Çerçeveli, bölmeli ve çiçeklikli pencereler
-      ...[-0.96, 0.96].flatMap(px => [
-        p(yKutu(0.8, 0.8, 0.08, 0.03), R.beyaz, px, 1.52, 1.32),
-        p(yKutu(0.66, 0.66, 0.09, 0.02), 0x8ad8ff, px, 1.52, 1.34),
-        p(yKutu(0.68, 0.05, 0.11, 0.01), R.beyaz, px, 1.52, 1.35),
-        p(yKutu(0.05, 0.68, 0.11, 0.01), R.beyaz, px, 1.52, 1.35),
-        p(yKutu(0.84, 0.18, 0.22, 0.04), R.koyuAhsap, px, 1.06, 1.42),
-        p(kure(8), 0x46d16a, px - 0.18, 1.2, 1.42, 0, 0, 0, 0.12),
-        p(kure(8), R.pembe, px + 0.16, 1.22, 1.42, 0, 0, 0, 0.11)
-      ])
-    ]);
+    const evYap = duvarR => {
+      const l = [];
+      C.evL(l, 0, 0, 3.05, 2.2, 2.65, duvarR, 0x995d48);
+      return birlestir(l);
+    };
     const tabela = birlestir([
       p(sil(10), 0x6b7790, -0.95, 1.0, 0, 0, 0, 0, 0.075, 2.0, 0.075),
       p(sil(10), 0x6b7790, 0.95, 1.0, 0, 0, 0, 0, 0.075, 2.0, 0.075),

@@ -33,15 +33,26 @@ export default function trenKur(O) {
     let grup, trenler = [], kamB = [kamYeni(), kamYeni()], yolcular = [], sure, bitti, bitisT, bitirildi;
     const rastgele = () => { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * (SINIR - 5); return [Math.cos(a) * r, Math.sin(a) * r]; };
     function dunya(g) {
-      const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#6bbf59"; c.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(40,120,50,.4)" : "rgba(130,210,100,.4)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 4); } });
-      doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(10, 10);
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b));
+      yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
       for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = SINIR + 4 + (i % 3) * 3; agacL(o, Math.cos(a) * r, Math.sin(a) * r, 1.2 + (i % 4) * 0.2); if (i % 4 === 0) caliL(o, Math.cos(a + 0.08) * (SINIR + 2.5), Math.sin(a + 0.08) * (SINIR + 2.5), 1.1); }
       for (let i = 0; i < 52; i++) { const a = i / 52 * 6.28; kutu(o, i % 2 ? R.beyaz : R.kirmizi, Math.cos(a) * (SINIR + 1), 0.5, Math.sin(a) * (SINIR + 1), 0.25, 1.0, 0.25); }
-      // istasyon + lambalar
-      kutu(o, 0xffe0c0, 0, 1.6, -34, 9, 3.2, 4); o.push(p(koni(4), 0xb5483a, 0, 4.2, -34, 0, PI / 4, 0, 7.4, 2.2, 3.4)); kutu(o, R.beyaz, 0, 2.6, -31.9, 2.4, 0.9, 0.1);
-      lambaL(o, -6, -31.5, 4.2); lambaL(o, 6, -31.5, 4.2);
+      // Hem yaklaşma yönünden hem üstten okunabilen istasyon ve eski servis hattı.
+      K.cevre.evL(o, 0, -34, 9, 3.2, 4, 0xc7ae91, 0x96624a);
+      kutu(o, 0x948a78, 0, 0.08, -29.8, 13.2, 0.16, 3.7);
+      kutu(o, 0xe0c38a, 0, 0.17, -28.08, 13.2, 0.019, 0.16);
+      kutu(o, 0x62736c, 0, 3.08, -30.7, 10.4, 0.16, 2.3);
+      for (const x of [-4.6, -2.6, 2.6, 4.6]) kutu(o, 0x657065, x, 1.6, -29.64, 0.14, 3, 0.14);
+      K.cevre.bankL(o, -3.1, -31, 0); K.cevre.bankL(o, 3.1, -31, 0);
+      lambaL(o, -6.3, -29.6, 4.2); lambaL(o, 6.3, -29.6, 4.2);
+      kutu(o, 0x82766a, 0, 0.018, -25.2, 62, 0.035, 3);
+      for (const dz of [-0.66, 0.66]) kutu(o, 0x7e7970, 0, 0.095, -25.2 + dz, 62, 0.1, 0.08);
+      for (let x = -30; x <= 30; x += 0.74) kutu(o, 0x665547, x, 0.048, -25.2, 0.25, 0.07, 2.25);
+      for (let i = 0; i < 26; i++) {
+        const x = (i % 2 ? -1 : 1) * (9 + (i % 12) * 1.91), z = -33 - (i % 3) * 1.15;
+        K.cevre.cayirL(o, x, z, 0.85);
+      }
       g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i, bas) {

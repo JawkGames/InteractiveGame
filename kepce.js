@@ -67,13 +67,23 @@ export default function kepceKur(O) {
       g.add(citYap(YARI + 1, R.beyaz, R.turuncu));
       const d = [], yesil = [];
       for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(yesil, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); }
-      for (let i = 0; i < 6; i++) kureL(yesil, 0x6fb35a, Math.cos(i * 1.05) * 70, -4, Math.sin(i * 1.05) * 70, 26 + i * 3, 12, 26 + i * 3, 10);      // uzak tepeler
       g.add(ag(yesil, false)); ufukDekor(g, YARI + 12, "park");
       for (const [x, z] of [[-26, 24], [26, 24], [-28, -4], [27, -24]]) konL(d, x, z);
-      for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) { silL(d, R.mavi, x, 0.55, z, 0.45, 1.1, 0, 0, 14); silL(d, R.siyah, x, 1.12, z, 0.46, 0.06, 0, 0, 14); }      // varil
+      for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) K.cevre.varilL(d, x, z, 0x567888);
       // konteyner ofisi + vinç
       kutu(d, R.mavi, 28, 1.1, -6, 3.2, 2.2, 7.5); kutu(d, R.beyaz, 26.35, 1.4, -6, 0.06, 0.7, 1.6); kutu(d, R.beyaz, 26.35, 1.4, -3.3, 0.06, 0.7, 1.2);
       kutu(d, R.sari, -29, 6, -24, 0.7, 12, 0.7); kutu(d, R.sari, -23, 12.2, -24, 14, 0.5, 0.5); kutu(d, R.gri, -29, 12.8, -24, 1.4, 1.2, 1.4); silL(d, R.siyah, -17.5, 10, -24, 0.05, 4.3, 0, 0, 6); kutu(d, R.turuncu, -17.5, 7.7, -24, 1.4, 0.6, 1.2);
+      for (let i = 0; i < 17; i++) {
+        kutu(d, i % 2 ? 0x4e6972 : 0x64808a, 26.34, 1.1, -9.45 + i * 0.43, 0.12, 2.12, 0.09);
+      }
+      for (const [x, z, s] of [[23,-11,1.15], [23,-13,1.28], [-29,21,1.3], [-27,21,0.94]]) {
+        K.cevre.kasaL(d, x, z, s, z * 0.1);
+        K.cevre.cayirL(d, x + 1.8, z, 0.8);
+      }
+      for (let j = 0; j < 8; j++) {
+        kutu(d, 0x796650, -29, 0.8 + j * 1.35, -23.58, 0.63, 0.09, 0.13);
+        kutu(d, 0xa88747, -29, j * 1.55 + 1, -24.32, 0.59, 1.5, 0.075, 0, 0, j % 2 ? 0.37 : -0.37);
+      }
       g.add(ag(d));
       yiginlar = YIGIN.map(([x, z]) => {
         const l = []; kureL(l, KUM, 0, 0, 0, 4.2, 3.4, 4.2, 14); for (let i = 0; i < 6; i++) kureL(l, i % 2 ? 0xd9b46c : 0xedcf8e, Math.cos(i * 1.1) * 3.1, 0, Math.sin(i * 1.1) * 3.1, 1.5 + (i % 3) * 0.3, 1.0, 1.5 + (i % 2) * 0.3, 10);

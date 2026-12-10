@@ -26,6 +26,17 @@ export default function uzayKur(O) {
       gz.position.set(-110, 60, -150); g.add(gz);
       const hl = new THREE.Mesh(new THREE.TorusGeometry(46, 2.2, 3, 40), new THREE.MeshBasicMaterial({ color: 0xffd29a, fog: false })); hl.rotation.set(1.2, 0.2, 0); hl.position.copy(gz.position); g.add(hl);
       const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.28; kureL(o, i % 2 ? 0x6ad8ff : 0xff6fa5, Math.cos(a) * (SINIR + 3), 0.2, Math.sin(a) * (SINIR + 3), 0.35, 0.35, 0.35, 5); } g.add(ag(o, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+      const ist = [], ikaz = [], x = 18, y = 7, z = 52;
+      silL(ist, 0xb1b5b2, x, y, z, 1.65, 12, 0, PI / 2, 24);
+      for (const dx of [-4.1, -1.9, 1.9, 4.1]) silL(ist, 0x697a80, x + dx, y, z, 1.73, 0.2, 0, PI / 2, 20);
+      silL(ist, 0x929c9e, x, y, z + 1.73, 1.04, 2.15, PI / 2, 0, 22);
+      silL(ist, 0x32404b, x, y, z + 2.85, 0.83, 0.12, PI / 2, 0, 18);
+      for (const yan of [-1, 1]) {
+        kutu(ist, 0x899498, x + yan * 8.3, y, z, 4.6, 0.16, 0.19);
+        for (let i = 0; i < 6; i++) kutu(ist, i % 2 ? 0x4d638c : 0x536b98, x + yan * (10.5 + i * 0.95), y + 0.08, z, 0.88, 0.12, 4.85, 0, 0.35);
+        kureL(ikaz, 0xa3dde1, x + yan * 4.8, y + 1.38, z + 0.88, 0.21, 0.17, 0.12, 8);
+      }
+      g.add(ag(ist, false, K.cevre.dogal), ag(ikaz, false, O.mParlak));
       ufukDekor(g, SINIR + 12, "uzay");
     }
     function goktasKur(a, x, z, vx, vz, boy) { a.canli = true; a.x = x; a.z = z; a.vx = vx; a.vz = vz; a.boy = boy; a.r = boy === 2 ? 2.0 : 0.95; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.m.visible = true; a.dn = (Math.random() - 0.5) * 1.4; }

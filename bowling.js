@@ -29,7 +29,7 @@ export default function bowlingKur(O) {
     function dunya(g) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const doku = O.dokuYap(256, 1024, (c, w, h) => { c.fillStyle = "#e0b277"; c.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? "rgba(150,100,50,.18)" : "rgba(255,230,180,.18)"; c.fillRect(i * w / 18, 0, w / 18, h); } c.fillStyle = "#7a4b20"; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(w / 2 + (i - 3) * 22, h * 0.62); c.lineTo(w / 2 + (i - 3) * 22 - 5, h * 0.62 + 24); c.lineTo(w / 2 + (i - 3) * 22 + 5, h * 0.62 + 24); c.fill(); } c.fillRect(0, h * 0.8, w, 5); });
-      const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.22, metalness: 0.12 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); g.add(pist);
+      const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.22, metalness: 0.12 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); K.cevre.kaplama.uygula(pist.material, "tahta"); g.add(pist);
       const o = [], par = [];
       kutu(o, 0x1e1928, -GENIS - 0.5, 0.0, 10, 0.9, 0.2, 30); kutu(o, 0x1e1928, GENIS + 0.5, 0.0, 10, 0.9, 0.2, 30);
       kutu(o, 0x3b2d52, -GENIS - 1.15, 0.35, 10, 0.45, 0.7, 30); kutu(o, 0x3b2d52, GENIS + 1.15, 0.35, 10, 0.45, 0.7, 30);
@@ -38,6 +38,17 @@ export default function bowlingKur(O) {
       kutu(par, 0xffd23f, 0, 3.85, 25.2, 8.6, 0.32, 0.12);
       kutu(o, R.kirmizi, -3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4); kutu(o, R.kirmizi, 3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4);
       for (let i = 0; i < 6; i++) { const x = -9 + i * 3.6; kureL(par, i % 2 ? 0xffd23f : 0x57b7ff, x, 5.5, 18, 0.5, 0.5, 0.5, 10); kutu(o, R.gri, x, 6.6, 18, 0.07, 2, 0.07); }
+      // Parke yanındaki top rafları ve pin makinesinin havalandırma panelleri.
+      for (const yan of [-1, 1]) {
+        const x = yan * (GENIS + 4.3);
+        for (const y of [0.33, 0.83]) {
+          kutu(o, 0x586076, x, y, 6.6, 1.18, 0.12, 3.7);
+          for (let i = 0; i < 5; i++) kureL(o, [0x556f91, 0xad665d, 0x9d8151, 0x647b71, 0x887395][i],
+            x, y + 0.33, 5.15 + i * 0.69, 0.28, 0.28, 0.28, 12);
+        }
+        for (const z of [4.77, 8.42]) kutu(o, 0x3c4254, x, 0.64, z, 1.2, 1.28, 0.11);
+        for (let j = 0; j < 7; j++) kutu(o, 0x586279, yan * 3.36, 1.36 + j * 0.23, 25.54, 2.06, 0.07, 0.09);
+      }
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
       ok = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 22), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.55 })); ok.rotation.x = -PI / 2; ok.position.set(0, 0.04, 6.8); g.add(ok);
     }

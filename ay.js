@@ -44,9 +44,24 @@ export default function ayKur(O) {
         for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; kureL(o, i % 2 ? 0xb4b6be : 0xa0a2aa, x + Math.cos(a) * r * 1.08, 0.18, z + Math.sin(a) * r * 1.08, 0.5, 0.32, 0.5, 6); }
       }
       for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; kureL(o, i % 3 ? 0x8b8d95 : 0x75777f, x, 0.25, z, 0.5 + (i % 4) * 0.25, 0.35 + (i % 3) * 0.15, 0.5 + (i % 5) * 0.15, 6); }
-      // üs: kubbe + bayrak
-      kureL(o, R.beyaz, -4, 0, -50, 5, 3.4, 5, 14); silL(o, R.gri, -4, 4.8, -50, 0.06, 3, 0, 0, 5); kutu(o, R.kirmizi, -3.4, 5.9, -50, 1.2, 0.7, 0.05); kutu(o, R.mavi, -4, 0.9, -45.2, 1.6, 1.8, 0.4);
-      for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 2), 0.3, Math.sin(a) * (SINIR + 2), 0.35, 0.8, 0, 0, 6); }
+      // Ay istasyonu: bağlantı tüneli, basınç kapağı, anten ve güneş paneli dizisi.
+      const ux = -4, uz = -50;
+      for (const x of [ux - 5.6, ux + 5.6]) {
+        silL(o, 0xd0ccc1, x, 1.65, uz, 1.65, 5.8, 0, PI / 2, 20);
+        for (const dx of [-1.8, 1.8]) silL(o, 0x849093, x + dx, 1.65, uz, 1.68, 0.21, 0, PI / 2, 20);
+        for (const dx of [-0.96, 0, 0.96]) kutu(o, 0x426271, x + dx, 1.82, uz + 1.55, 0.72, 0.49, 0.17);
+      }
+      silL(o, 0x9caaa7, ux, 1.22, uz, 0.94, 7.5, 0, PI / 2, 14);
+      kutu(o, 0x5a6b6b, ux, 0.55, uz + 0.95, 2.6, 0.18, 2.5);
+      for (const yan of [-1, 1]) {
+        const x = ux + yan * 11.1;
+        kutu(o, 0x747e82, x, 1.52, uz, 0.21, 3.04, 0.21);
+        kutu(o, 0x454c55, x, 2.85, uz, 5.5, 0.17, 3.05, 0, -0.34);
+        for (let i = -2; i <= 2; i++) kutu(o, i % 2 ? 0x486288 : 0x586b90, x + i, 2.99, uz, 0.94, 0.11, 2.8, 0, -0.34);
+      }
+      silL(o, 0xb3b7ba, ux - 5.6, 4.5, uz, 0.08, 2.75, 0, 0, 8);
+      kureL(o, 0xcacac2, ux - 5.6, 5.62, uz, 0.85, 0.16, 0.85, 16);
+
       g.add(ag(o)); ufukDekor(g, SINIR + 14, "uzay");
     }
     function yaz() {

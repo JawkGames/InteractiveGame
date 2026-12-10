@@ -13,12 +13,7 @@ export default function gazeteKur(O) {
 
   function evGeo(renk, cati, kapi) {      // +x tarafı için: yola bakan yüz -x
     const l = [], cam = [];
-    kutu(l, renk, 0, 2.1, 0, 7.4, 4.2, 6.4); kutu(l, R.krem, 0, 0.12, 0, 7.8, 0.24, 6.8);
-    l.push(p(koni(4), cati, 0, 5.6, 0, 0, PI / 4, 0, 5.9, 2.8, 5.0)); kutu(l, R.gri, 1.7, 5.5, 1.2, 0.8, 2.2, 0.8);
-    kutu(l, kapi, -3.72, 1.2, 0, 0.1, 2.3, 1.2); kureL(l, R.sari, -3.78, 1.2, 0.4, 0.09, 0.09, 0.09, 6);
-    kutu(l, R.beyaz, -4.1, 0.15, 0, 1.4, 0.3, 2.4); kutu(l, R.beyaz, -4.25, 2.45, 0, 1.0, 0.1, 2.0);
-    for (const dz of [-2.1, 2.1]) { kutu(l, R.beyaz, -3.72, 2.3, dz, 0.12, 1.5, 1.5); kutu(cam, 0xbfe8ff, -3.78, 2.3, dz, 0.05, 1.3, 1.3); kutu(l, R.beyaz, -3.8, 2.3, dz, 0.07, 1.4, 0.08); kutu(l, R.beyaz, -3.8, 2.3, dz, 0.07, 0.08, 1.4); kutu(l, R.kirmizi, -3.9, 1.5, dz, 0.3, 0.2, 1.6); }
-    kutu(l, R.beyaz, -3.9, 4.0, 0, 0.07, 0.9, 0.9);      // çatı penceresi
+    K.cevre.evL(l, 0, 0, 6.4, 4.2, 7.4, renk, cati, -PI / 2, { cam, kapi });
     for (let i = 0; i < 7; i++) kutu(l, R.beyaz, -6.5, 0.45, -3 + i, 0.14, 0.9, 0.4);      // beyaz çit
     kutu(l, R.beyaz, -6.5, 0.6, 0, 0.12, 0.12, 7); kutu(l, R.krem, -5.2, 0.05, 0, 3.4, 0.08, 1.1);      // patika
     return [ag(l), ag(cam, false, O.mCam)].map(m => m.geometry);
@@ -45,27 +40,38 @@ export default function gazeteKur(O) {
       const d = []; kutu(d, 0xc8873f, 0, 0.55, 0, 0.4, 0.5, 0.9); kureL(d, 0xc8873f, 0, 0.85, 0.55, 0.28, 0.26, 0.28, 8); kutu(d, 0x7a4a22, 0.13, 0.95, 0.5, 0.1, 0.22, 0.08); kutu(d, 0x7a4a22, -0.13, 0.95, 0.5, 0.1, 0.22, 0.08); kutu(d, R.siyah, 0, 0.82, 0.8, 0.1, 0.08, 0.06);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(d, 0x7a4a22, sx * 0.15, 0.2, sz * 0.32, 0.1, 0.4, 0.1); kutu(d, 0xc8873f, 0, 0.7, -0.55, 0.1, 0.1, 0.5, 0, 0.7); f.kopek = ag(d).geometry;
       const a = []; kutu(a, R.mavi, 0, 0.55, 0, 1.9, 0.7, 4.0); kutu(a, R.mavi, 0, 1.1, -0.2, 1.6, 0.55, 2.0); kutu(a, R.siyah, 0, 0.85, 0.0, 1.9, 0.06, 0.5);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(a, R.siyah, sx * 0.95, 0.35, sz * 1.3, 0.35, 0.28, 0, PI / 2, 12); for (const sx of [-1, 1]) kureL(a, 0xfff6c0, sx * 0.6, 0.65, 2.0, 0.17, 0.17, 0.08, 8); f.araba = ag(a).geometry;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.cevre.teker(a, sx * 0.95, 0.35, sz * 1.3, 0.35, 0.28); for (const sx of [-1, 1]) kureL(a, 0xfff6c0, sx * 0.6, 0.65, 2.0, 0.17, 0.17, 0.08, 8); f.araba = ag(a).geometry;
       const t = []; kutu(t, R.krem, 0, 0.18, 0, 0.8, 0.35, 0.5); kutu(t, R.beyaz, 0, 0.37, 0, 0.76, 0.05, 0.46); for (let i = 0; i < 4; i++) kutu(t, R.siyah, 0, 0.2 + i * 0.01, 0.0, 0.5, 0.02, 0.04); kutu(t, R.kirmizi, 0, 0.1, 0, 0.84, 0.05, 0.1); f.tomar = ag(t).geometry;
       const kg = []; kutu(kg, R.krem, 0, 0, 0, 0.5, 0.06, 0.34, 0, 0.2); kutu(kg, R.siyah, 0, 0.035, 0, 0.4, 0.01, 0.02, 0, 0.2); f.kagit = ag(kg).geometry; return f;
     }
     function yerKur(g) {
       zemin = zeminYap(400, (c, w, h) => {      // dikey şerit: çim | kaldırım | asfalt (X: 120 birim; Z döngüsü 18 birim)
         const U = 120, px = x => (x + U / 2) / U * w;
-        c.fillStyle = "#6fbf5e"; c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 9000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(60,140,60,.35)" : "rgba(160,220,110,.3)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 3); }
-        c.fillStyle = "#cfc9bd"; c.fillRect(px(-6.6), 0, px(6.6) - px(-6.6), h); c.fillStyle = "#b9b2a6"; for (let i = 0; i < 4; i++) { c.fillRect(px(-6.6), h * i / 4, px(6.6) - px(-6.6), 2); }
-        c.fillStyle = "#e4dfd4"; c.fillRect(px(-4.6), 0, px(4.6) - px(-4.6), h);
-        c.fillStyle = "#555a63"; c.fillRect(px(-YOL), 0, px(YOL) - px(-YOL), h);
-        for (let i = 0; i < 6000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.1)"; c.fillRect(px(-YOL) + Math.random() * (px(YOL) - px(-YOL)), Math.random() * h, 2, 2); }
+        c.fillStyle = "#899766"; c.fillRect(0, 0, w, h);
+        for (const taraf of [-1, 1]) {
+          const sol = Math.min(px(taraf * 4.45), px(taraf * 6.6)), sag = Math.max(px(taraf * 4.45), px(taraf * 6.6));
+          c.fillStyle = "#c4b9a7"; c.fillRect(sol, 0, sag - sol, h);
+          c.fillStyle = "#a29888";
+          for (let i = 0; i < 14; i++) c.fillRect(sol, h * i / 14, sag - sol, 2);
+          c.fillRect(px(taraf * 4.45) - 0.8, 0, 1.6, h);
+          c.fillStyle = "#d7c9b3"; c.fillRect(px(taraf * 6.45) - 0.7, 0, 1.4, h);
+        }
+        c.fillStyle = "#515556"; c.fillRect(px(-4.39), 0, px(4.39) - px(-4.39), h);
+        for (const taraf of [-1, 1]) {
+          const x = Math.min(px(taraf * 3.99), px(taraf * 4.38));
+          c.fillStyle = "#3e4546"; c.fillRect(x, 0, 1.6, h);
+          c.fillStyle = "#333b3d"; c.fillRect(x + 0.13, h * 0.23, 1.35, h * 0.047);
+          c.fillStyle = "#657071";
+          for (let i = 0; i < 7; i++) c.fillRect(x + 0.2, h * 0.231 + i * 3, 1.2, 1.15);
+        }
         c.fillStyle = "#f4d03f"; c.fillRect(px(-0.15), h * 0.1, px(0.15) - px(-0.15), h * 0.45);
       }, 1, 512);
-      zemin.material.map.repeat.set(1, 400 / ARA); zemin.scale.set(120 / 400, 1, 1); zemin.geometry = new THREE.PlaneGeometry(120, 400); zemin.scale.set(1, 1, 1);
+      zemin.material.map.repeat.set(1, 400 / ARA); zemin.geometry.dispose(); zemin.geometry = new THREE.PlaneGeometry(120, 400);
       g.add(zemin);
     }
     function slotYap(g, taraf, k) {
       const e = { taraf, g: new THREE.Group(), geoI: 0, abone: false, teslim: false, z: 0 };
-      e.m = new THREE.Mesh(geo.ev[0], O.mPlastik); e.m.castShadow = e.m.receiveShadow = true; e.cam = new THREE.Mesh(geo.ev[1], O.mCam);
+      e.m = new THREE.Mesh(geo.ev[0], K.cevre.dogal); e.m.castShadow = e.m.receiveShadow = true; e.cam = new THREE.Mesh(geo.ev[1], O.mCam);
       e.g.add(e.m, e.cam); e.m.position.x = 0; e.g.rotation.y = taraf > 0 ? 0 : PI;
       e.halka = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.05, 24), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.8 })); e.halka.position.set(-8.7, 0.08, 0); e.g.add(e.halka);
       e.bayrak = new THREE.Mesh(BOX1, new THREE.MeshBasicMaterial({ color: 0xff3040 })); e.bayrak.scale.set(0.05, 0.8, 0.5); e.bayrak.position.set(-7.4, 1.5, 2.6); e.g.add(e.bayrak);

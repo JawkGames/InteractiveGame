@@ -33,13 +33,21 @@ export default function tirmanisKur(O) {
       duvarGeo.computeVertexNormals();
       const duvar = new THREE.Mesh(duvarGeo,
         new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.13, roughness: 1, envMapIntensity: 0.23 }));
-      duvar.position.set(0, 35, -0.2); duvar.receiveShadow = true; g.add(duvar);
+      duvar.position.set(0, 35, -0.2); duvar.receiveShadow = true; K.cevre.kaplama.uygula(duvar.material, "kaya", "xy"); g.add(duvar);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), K.cevre.yuzey("cim", 200, 60, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.z = 15; g.add(yer);
       // Dağ eteklerine ortak çam ağaçları, kayalar ve yüksekliğe göre gökyüzü bulutları
       const dk = [];
       for (let i = 0; i < 14; i++) { const sx = i % 2 ? 1 : -1; camL(dk, sx * (12 + (i % 5) * 4.5), 2 + (i % 4) * 3.5, 1.3 + (i % 3) * 0.35); }
       for (let i = 0; i < 8; i++) kayaL(dk, (i % 2 ? 1 : -1) * (10 + i * 2), 2 + (i % 3) * 3, 1.4);
       for (let i = 0; i < 10; i++) bulutL(dk, (i % 2 ? 1 : -1) * (16 + (i % 3) * 7), 12 + i * 5.5, -14 - (i % 3) * 6, 1.6);
+      for (const yan of [-1, 1]) {
+        const kenar = iki ? 15.3 : 9.3;
+        for (let i = 0; i < 18; i++) {
+          const x = yan * (kenar + 2.2 + 0.41 * (i % 4)), y = 1.2 + i * 3.7, z = -1.35 - (i % 4) * 0.45;
+          dk.push(p(K.cevre.tasGeo, [0x8c8379, 0x9a8d7c, 0x746d65][i % 3], x, y, z, 0.15 * i, -yan * 0.2, i % 3 * 0.22, 3.1 + i % 4 * 0.46, 3.1 + i % 3 * 0.64, 2.2));
+        }
+        K.cevre.evL(dk, yan * (kenar + 5), 7.6, 4.7, 2.5, 3.3, 0xc1a588, 0x8c6352);
+      }
       g.add(ag(dk, false));
     }
     function tirmanisKur(i) {

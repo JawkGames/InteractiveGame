@@ -27,12 +27,20 @@ export default function cimKur(O) {
   function oyun(iki) {
     let grup, araclar = [], kam = [], ctx, doku, sahip, sayac = [0, 0], toplam, sure, bitti, bitisT, bitirildi, kirli, ts = [0, 0], kalan;
     const kamB = [kamYeni(), kamYeni()];
+    function cimCiz(c, w, h) {
+      c.fillStyle = "#507746"; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 14000; i++) {
+        c.fillStyle = Math.random() > 0.5 ? "rgba(38,72,35,.29)" : "rgba(138,154,90,.26)";
+        c.fillRect(Math.random() * w, Math.random() * h, 1.5, 3 + Math.random() * 4);
+      }
+      for (let i = 0; i < 96; i++) {
+        c.fillStyle = ["#e7d89a", "#ddd9bc", "#c2b690", "#c9d1ae"][i % 4];
+        c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1.2, 0, 7); c.fill();
+      }
+    }
+
     function dunya(g) {
-      doku = O.dokuYap(PX * N, PX * N, (c, w, h) => {
-        ctx = c; c.fillStyle = "#2f7d3b"; c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 14000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(20,90,35,.55)" : "rgba(70,150,60,.5)"; c.fillRect(Math.random() * w, Math.random() * h, 1.5, 3 + Math.random() * 4); }
-        for (let i = 0; i < 260; i++) { c.fillStyle = ["#fff4a0", "#ffffff", "#ffb3d1", "#b3d9ff"][i % 4]; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
-      });
+      doku = O.dokuYap(PX * N, PX * N, c => { ctx = c; });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); m.rotation.x = -PI / 2; m.position.y = 0.02; m.receiveShadow = true; g.add(m);
       // dış zemin + taş yol çerçevesi + çalı çiti
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
@@ -42,7 +50,9 @@ export default function cimKur(O) {
       const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
       ufukDekor(g, YARI + 12, "park");
       // bahçe ev: arkada
-      const e = []; kutu(e, 0xffe0c0, 0, 3.5, -YARI - 14, 18, 7, 9); e.push(p(koni(4), 0xb5483a, 0, 9.0, -YARI - 14, 0, PI / 4, 0, 14.5, 4.2, 7.2)); kutu(e, R.kirmizi, 0, 1.4, -YARI - 9.4, 1.8, 2.8, 0.2); for (const dx of [-5, 5]) kutu(e, 0xbfe8ff, dx, 3.6, -YARI - 9.45, 2.4, 2.0, 0.12); g.add(ag(e));
+      const e = [];
+      K.cevre.evL(e, 0, -YARI - 14, 15, 5.7, 8.5, 0xd7bd9a, 0x9d624b);
+      g.add(ag(e, true, K.cevre.dogal));
       // engeller
       const o = [], gg = [];
       for (const [x, z, r, tip] of ENGEL) {
@@ -95,9 +105,7 @@ export default function cimKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         // çimi sıfırla
-        ctx.fillStyle = "#2f7d3b"; ctx.fillRect(0, 0, PX * N, PX * N);
-        for (let i = 0; i < 14000; i++) { ctx.fillStyle = Math.random() > 0.5 ? "rgba(20,90,35,.55)" : "rgba(70,150,60,.5)"; ctx.fillRect(Math.random() * PX * N, Math.random() * PX * N, 1.5, 3 + Math.random() * 4); }
-        for (let i = 0; i < 260; i++) { ctx.fillStyle = ["#fff4a0", "#ffffff", "#ffb3d1", "#b3d9ff"][i % 4]; ctx.beginPath(); ctx.arc(Math.random() * PX * N, Math.random() * PX * N, 1.6, 0, 7); ctx.fill(); }
+        cimCiz(ctx, PX * N, PX * N);
         doku.needsUpdate = true; sahip.fill(-1); sayac = [0, 0];
         toplam = 0; for (let row = 0; row < N; row++) for (let col = 0; col < N; col++) { const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if (ENGEL.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r * 0.9) ** 2)) sahip[row * N + col] = -2; else toplam++; }
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));

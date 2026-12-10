@@ -278,6 +278,7 @@ export default function saklambac(O) {
     geo.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3));
     geo.computeVertexNormals();
     const yer = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));
+    O.cevre.kaplama.uygula(yer.material, "cim");
     yer.receiveShadow = true; grup.add(yer);
 
     // Dere yatağında parlayan saydam su şeridi (sığ dere — içinden/altından geçilebilir!)

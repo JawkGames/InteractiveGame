@@ -547,15 +547,7 @@ export default function oyunlar2Kur(O) {
               ...[0, 1, 2, 3].map(k => p(yKutu(0.55, 2.8, 0.08, 0.02), R.sari, ex + Math.sin(k * PI / 2 + 0.4) * 1.45, 4.7 + Math.cos(k * PI / 2 + 0.4) * 1.45, ez + 1.15, 0, 0, -k * PI / 2 - 0.4))
             );
           } else {                 // kır evi
-            vadi.push(
-              p(yKutu(4.2, 0.4, 3.6, 0.07), 0x9aa4b5, ex, 0.2, ez),
-              p(yKutu(3.9, 2.8, 3.3, 0.12), evRenk[i % 4], ex, 1.75, ez),
-              p(koni(4), i % 2 ? R.kirmizi : R.turuncu, ex, 4.3, ez, 0, PI / 4, 0, 3.5, 2.4, 3.1),
-              p(yKutu(0.55, 1.3, 0.55, 0.05), 0xb85842, ex + 1.1, 4.5, ez - 0.5),
-              p(yKutu(0.95, 1.55, 0.12, 0.03), R.koyuAhsap, ex, 1.15, ez + 1.68),
-              p(yKutu(0.9, 0.9, 0.12, 0.03), 0x8ad8ff, ex - 1.15, 2.0, ez + 1.68),
-              p(yKutu(0.9, 0.9, 0.12, 0.03), 0x8ad8ff, ex + 1.15, 2.0, ez + 1.68)
-            );
+            C.evL(vadi, ex, ez, 3.9, 2.8, 3.3, evRenk[i % 4], i % 2 ? 0x9e5f49 : 0x9c7857);
           }
         }
         grup.add(ag(vadi, false));
