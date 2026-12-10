@@ -150,8 +150,9 @@ export default function kungfuKur(O, Y) {
         if (e.y < 0 && e.vy < 0) { FX.duman(e.x, 0.2, e.z, 0.5, 0.8, 0, 0.5, 0xd8b884); kapatD(e); }
         if (e.t > 2) kapatD(e);
       }
-      e.m.position.set(e.x, e.y, e.z); if (e.tur === "yildiz") e.m.rotation.set(PI / 2, e.rz, 0, "XYZ");
-      else e.m.rotation.set(e.rx, e.ry, e.rz);
+      e.m.position.set(e.x, e.y, e.z);
+      if (e.tur === "yildiz") e.m.rotation.set(PI / 2, e.rz, 0, "YXZ");
+      else e.m.rotation.set(e.rx, e.ry, e.rz, "XYZ");
       if (e.isaret.visible) { e.isaret.position.set(e.x, (e.tur === "yuvarlan" ? 0.9 : e.tur === "yildiz" ? e.y + 0.75 : e.y + 1.75), e.z); e.isaret.material.opacity = 0.75 + Math.sin(O.zaman() * 10) * 0.25; }
     }
     function sahne_(dt) {
@@ -259,7 +260,10 @@ export default function kungfuKur(O, Y) {
         o.bL.gor = true; o.bL.za = o.lL.za = -0.9; o.bL.xa = o.lL.xa = 0.4;
         for (const [tur, x, y, z, ry] of [["zipla", 1.75, 0.75, -0.4, -PI / 2], ["yuvarlan", -1.6, 0.36, -0.4, 0], ["zipla", -0.4, 1.0, -4, 0], ["yildiz", 1.2, 2.3, -6, 0]]) {
           const e = dusmanAl(tur); Object.assign(e, { aktif: true, durum: "saldir", x, y, z, hx: x, hy: y, hz: z, t: 0, pencere: 99, rx: 0, ry, rz: 0.3 });
-          e.m.visible = e.isaret.visible = true; e.m.scale.setScalar(tur === "yildiz" ? 1.3 : 0.95); e.m.position.set(x, y, z); e.m.rotation.set(tur === "yildiz" ? PI / 2 : 0, ry, 0.3); e.isaret.position.set(x, tur === "yuvarlan" ? 0.9 : y + 1.75, z);
+          e.m.visible = e.isaret.visible = true; e.m.scale.setScalar(tur === "yildiz" ? 1.3 : 0.95); e.m.position.set(x, y, z);
+          if (tur === "yildiz") e.m.rotation.set(PI / 2, ry, 0, "YXZ");
+          else e.m.rotation.set(0, ry, 0.3, "XYZ");
+          e.isaret.position.set(x, tur === "yuvarlan" ? 0.9 : y + 1.75, z);
         }
         FX.halka(1.6, 1.8, -0.4, 0.4, 0.35); O.parAt(1.5, 1.9, -0.3, 14, 0xffd23f, 5, 0.11);
         sahne_(0.001);
