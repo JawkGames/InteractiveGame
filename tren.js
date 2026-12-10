@@ -99,12 +99,12 @@ export default function trenKur(O) {
         yolcular.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yolcuKoy(y); });
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("trenCuf", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); const n = trenler.map(t => t.nv); if (iki) { const k = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🚃 " + n[0] + "  •  🚃 " + n[1] }); } else O.bitir(n[0] * 10, { baslik: T("Süre doldu!"), satir: "🚃 " + n[0] }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("trenCuf", 0); const n = trenler.map(t => t.nv); if (iki) { const k = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🚃 " + n[0] + "  •  🚃 " + n[1] }); } else O.bitir(n[0] * 10, { baslik: T("Süre doldu!"), satir: "🚃 " + n[0] }); }
           return 0;
         }
         sure -= dt;
@@ -113,17 +113,17 @@ export default function trenKur(O) {
           surus(t, dt, { vmax: (iki ? 7.6 : 8.2) * (t.sersem > 0 ? 0.4 : 1), don: 1.9 }, iki);
           const d = Math.hypot(t.x, t.z); if (d > SINIR) { t.x *= SINIR / d; t.z *= SINIR / d; t.v *= 0.6; }
           t.mes += Math.hypot(t.x - t.iz[0][0], t.z - t.iz[0][1]); if (t.mes >= ADIM) { t.iz.unshift([t.x, t.z, t.a]); t.iz.length = Math.min(t.iz.length, 400); t.mes = 0; }
-          if (t.elH > 0.78 && t.el > 0.55 && t.dudukSoguk <= 0) { t.duduk = 1.0; t.dudukSoguk = 2.2; O.cal("dudukKisa", 0.6); }
+          if (t.elH > 0.78 && t.el > 0.55 && t.dudukSoguk <= 0) { t.duduk = 1.0; t.dudukSoguk = 2.2; O.cal("trenDuduk", 0.75); }
         });
         trenler.forEach((t, i) => {
           // yolcu
           yolcular.forEach(y => {
             if (!y.canli) return; const dx = t.x - y.x, dz = t.z - y.z, d = Math.hypot(dx, dz);
             if (t.duduk > 0 && d < 9) { y.x += dx / d * 6 * dt; y.z += dz / d * 6 * dt; y.m.position.x = y.x; y.m.position.z = y.z; }
-            if (d < 2.0 && t.nv < MAXV) { y.canli = false; y.m.visible = false; t.nv++; O.cal("elmas", 0.5, 0.9 + Math.min(t.nv, 14) * 0.03); O.parAt(y.x, 0.8, y.z, 6, 0xffd23f, 3, 0.1); }
+            if (d < 2.0 && t.nv < MAXV) { y.canli = false; y.m.visible = false; t.nv++; O.cal("vagonEkle", 0.65, 0.92 + Math.min(t.nv, 14) * 0.025); O.parAt(y.x, 0.8, y.z, 6, 0xffd23f, 3, 0.1); }
           });
           // vagon çarpışmaları
-          const kes = (hedef, bas) => { const dusen = hedef.nv - bas; if (dusen <= 0) return; for (let k = bas; k < hedef.nv; k++) { const q = hedef.iz[Math.min(hedef.iz.length - 1, (k + 1) * ARA + 4)], y = yolcular.find(z => !z.canli); if (y && k % 2 === 0) yolcuKoy(y, q[0] + (Math.random() - 0.5) * 3, q[1] + (Math.random() - 0.5) * 3); O.parAt(q[0], 0.8, q[1], 3, 0xffffff, 3, 0.1); } hedef.nv = bas; O.cal("kaza", 0.5); };
+          const kes = (hedef, bas) => { const dusen = hedef.nv - bas; if (dusen <= 0) return; for (let k = bas; k < hedef.nv; k++) { const q = hedef.iz[Math.min(hedef.iz.length - 1, (k + 1) * ARA + 4)], y = yolcular.find(z => !z.canli); if (y && k % 2 === 0) yolcuKoy(y, q[0] + (Math.random() - 0.5) * 3, q[1] + (Math.random() - 0.5) * 3); O.parAt(q[0], 0.8, q[1], 3, 0xffffff, 3, 0.1); } hedef.nv = bas; O.cal("vagonKop", 0.7); };
           if (t.sersem <= 0) {
             for (let k = 3; k < t.nv; k++) { const q = t.iz[Math.min(t.iz.length - 1, (k + 1) * ARA + 4)]; if ((t.x - q[0]) ** 2 + (t.z - q[1]) ** 2 < 1.05 * 1.05) { kes(t, Math.floor(k / 2)); t.sersem = 1.2; break; } }
             if (iki) { const o = trenler[1 - i]; for (let k = 0; k < o.nv; k++) { const q = o.iz[Math.min(o.iz.length - 1, (k + 1) * ARA + 4)]; if ((t.x - q[0]) ** 2 + (t.z - q[1]) ** 2 < 1.2 * 1.2) { kes(o, k); t.v *= 0.5; break; } } }
@@ -131,8 +131,8 @@ export default function trenKur(O) {
         });
         if (iki) { const a = trenler[0], b = trenler[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         const say = yolcular.filter(y => y.canli).length; if (say < (iki ? 16 : 12)) { const y = yolcular.find(q => !q.canli); if (y && Math.random() < dt * 1.5) yolcuKoy(y); }
-        O.sesDongu("arabaMotor", 0.14, 0.45 + Math.abs(trenler[0].v) * 0.04);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        O.sesDongu("trenCuf", Math.abs(trenler[0].v) > 0.35 ? 0.22 : 0.06, 0.75 + Math.abs(trenler[0].v) * 0.06);
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

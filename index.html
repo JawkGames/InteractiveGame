@@ -373,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.109";
+const SURUM = "5.110";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -576,12 +576,58 @@ const SES_YOL = {
   egilme: "assets/ses/oyunlar/egilme.mp3",
   caliHisirti: ["assets/ses/oyunlar/caliHisirti1.mp3", "assets/ses/oyunlar/caliHisirti2.mp3"],
   saklambacBasla: "assets/ses/oyunlar/saklambacBasla.mp3", aramaBasla: "assets/ses/oyunlar/aramaBasla.mp3",
-  sicakPing: "assets/ses/oyunlar/sicakPing.mp3", bulundu: "assets/ses/oyunlar/bulundu.mp3"
+  sicakPing: "assets/ses/oyunlar/sicakPing.mp3", bulundu: "assets/ses/oyunlar/bulundu.mp3",
+  // Yeni oyunların özel sesleri
+  sureBitti: "assets/ses/genel/sureBitti.mp3",
+  tankAtes: "assets/ses/oyunlar/tankAtes.mp3",
+  oyuncakEz: ["assets/ses/oyunlar/oyuncakEz1.mp3", "assets/ses/oyunlar/oyuncakEz2.mp3"],
+  metalCarp: ["assets/ses/oyunlar/metalCarp1.mp3", "assets/ses/oyunlar/metalCarp2.mp3"],
+  kumKaz: ["assets/ses/oyunlar/kumKaz1.mp3", "assets/ses/oyunlar/kumKaz2.mp3"],
+  kepceDolu: "assets/ses/oyunlar/kepceDolu.mp3", kumDok: "assets/ses/oyunlar/kumDok.mp3",
+  bisikletPedal: "assets/ses/oyunlar/bisikletPedal.ogg",
+  gazeteAt: ["assets/ses/oyunlar/gazeteAt1.mp3", "assets/ses/oyunlar/gazeteAt2.mp3"],
+  gazeteTeslim: "assets/ses/oyunlar/gazeteTeslim.mp3",
+  camKir: ["assets/ses/oyunlar/camKir1.mp3", "assets/ses/oyunlar/camKir2.mp3"],
+  kopekHav: "assets/ses/oyunlar/kopekHav.mp3", kagitAl: "assets/ses/oyunlar/kagitAl.mp3",
+  suSikma: "assets/ses/oyunlar/suSikma.ogg", yanginAlarm: "assets/ses/oyunlar/yanginAlarm.mp3",
+  suDoldur: "assets/ses/oyunlar/suDoldur.mp3", atesSondu: "assets/ses/oyunlar/atesSondu.mp3", binaYandi: "assets/ses/oyunlar/binaYandi.mp3",
+  sumoGong: "assets/ses/oyunlar/sumoGong.mp3", hamleAtil: "assets/ses/oyunlar/hamleAtil.mp3", asagiDus: "assets/ses/oyunlar/asagiDus.mp3",
+  cimBic: ["assets/ses/oyunlar/cimBic1.mp3", "assets/ses/oyunlar/cimBic2.mp3", "assets/ses/oyunlar/cimBic3.mp3"],
+  ipAdim: ["assets/ses/oyunlar/ipAdim1.mp3", "assets/ses/oyunlar/ipAdim2.mp3"],
+  hafizaNota1: "assets/ses/oyunlar/hafizaNota1.mp3", hafizaNota2: "assets/ses/oyunlar/hafizaNota2.mp3", hafizaNota3: "assets/ses/oyunlar/hafizaNota3.mp3",
+  hafizaHata: "assets/ses/oyunlar/hafizaHata.mp3",
+  parkTamam: "assets/ses/oyunlar/parkTamam.mp3",
+  penceIn: "assets/ses/oyunlar/penceIn.mp3",
+  pelusTut: ["assets/ses/oyunlar/pelusTut1.mp3", "assets/ses/oyunlar/pelusTut2.mp3"],
+  odulBirak: "assets/ses/oyunlar/odulBirak.mp3",
+  superZipla: "assets/ses/oyunlar/superZipla.mp3", bulutPuf: "assets/ses/oyunlar/bulutPuf.mp3",
+  bowlingAt: "assets/ses/oyunlar/bowlingAt.mp3",
+  lobutDevril: ["assets/ses/oyunlar/lobutDevril1.mp3", "assets/ses/oyunlar/lobutDevril2.mp3"],
+  tirmanAdim: ["assets/ses/oyunlar/tirmanAdim1.mp3", "assets/ses/oyunlar/tirmanAdim2.mp3", "assets/ses/oyunlar/tirmanAdim3.mp3"],
+  kayaUyar: "assets/ses/oyunlar/kayaUyar.mp3", kayaSek: "assets/ses/oyunlar/kayaSek.mp3", kayaCarp: "assets/ses/oyunlar/kayaCarp.mp3",
+  blokKoy: ["assets/ses/oyunlar/blokKoy1.mp3", "assets/ses/oyunlar/blokKoy2.mp3"],
+  blokKes: "assets/ses/oyunlar/blokKes.mp3", kuleYikil: "assets/ses/oyunlar/kuleYikil.mp3",
+  hokeyVur: ["assets/ses/oyunlar/hokeyVur1.mp3", "assets/ses/oyunlar/hokeyVur2.mp3"],
+  hokeyBant: "assets/ses/oyunlar/hokeyBant.mp3", buzKay: "assets/ses/oyunlar/buzKay.mp3",
+  trenCuf: "assets/ses/oyunlar/trenCuf.ogg", trenDuduk: "assets/ses/oyunlar/trenDuduk.mp3",
+  vagonEkle: "assets/ses/oyunlar/vagonEkle.mp3", vagonKop: "assets/ses/oyunlar/vagonKop.mp3",
+  uzayMotor: "assets/ses/oyunlar/uzayMotor.ogg",
+  lazerAtes: ["assets/ses/oyunlar/lazerAtes1.mp3", "assets/ses/oyunlar/lazerAtes2.mp3"],
+  goktasiKir: "assets/ses/oyunlar/goktasiKir.mp3", uzayHasar: "assets/ses/oyunlar/uzayHasar.mp3",
+  dalgaDongu: "assets/ses/oyunlar/dalgaDongu.ogg",
+  sorfZipla: "assets/ses/oyunlar/sorfZipla.mp3", suyaInis: "assets/ses/oyunlar/suyaInis.mp3", dalgaCarp: "assets/ses/oyunlar/dalgaCarp.mp3",
+  denizaltiMotor: "assets/ses/oyunlar/denizaltiMotor.ogg",
+  inciAl: "assets/ses/oyunlar/inciAl.mp3", suAltiCarp: "assets/ses/oyunlar/suAltiCarp.mp3", mayinPatla: "assets/ses/oyunlar/mayinPatla.mp3",
+  taksiKorna: "assets/ses/oyunlar/taksiKorna.mp3", yolcuBin: "assets/ses/oyunlar/yolcuBin.mp3", kasaPara: "assets/ses/oyunlar/kasaPara.mp3",
+  balonAlev: "assets/ses/oyunlar/balonAlev.ogg",
+  ayZipla: "assets/ses/oyunlar/ayZipla.mp3", ayInis: "assets/ses/oyunlar/ayInis.mp3",
+  agAt: "assets/ses/oyunlar/agAt.mp3",
+  balikTut: ["assets/ses/oyunlar/balikTut1.mp3", "assets/ses/oyunlar/balikTut2.mp3"]
 };
 let sesCtx = null, sesAna = null, sesAcik = true;      // sesAcik: tüm sesler (efekt + müzik), ana sayfadaki 🔊 düğmesi
 try { sesAcik = localStorage.getItem("ig_ses") !== "0"; } catch (e) {}
 const SES_ANA = 0.9;
-const sesTampon = {}, sesSonCal = {};
+const sesTampon = {}, sesSonCal = {}, sesTorba = {};
 function sesleriYukle() {
   if (sesCtx) { sesCtx.resume && sesCtx.resume(); return; }
   try {
@@ -671,7 +717,18 @@ function cal(ad, siddet = 1, perde = 1) {
   const l = sesTampon[ad];
   if (!l || !l.length || !sesCtx) return;
   const simdi = performance.now(); if (simdi - (sesSonCal[ad] || 0) < 60) return; sesSonCal[ad] = simdi;      // aynı ses aynı anda iki kez çalmasın
-  const t = l[rast(l.length)];
+  let t;
+  if (l.length === 1) t = l[0];
+  else {
+    let tb = sesTorba[ad];
+    if (!tb || !tb.length) {
+      tb = l.map((_, i) => i);
+      for (let i = tb.length - 1; i > 0; i--) { const j = rast(i + 1), g = tb[i]; tb[i] = tb[j]; tb[j] = g; }
+      if (tb.length > 1 && tb[tb.length - 1] === sesTorba[ad + "_son"]) { const g = tb[0]; tb[0] = tb[tb.length - 1]; tb[tb.length - 1] = g; }
+      sesTorba[ad] = tb;
+    }
+    const idx = tb.pop(); sesTorba[ad + "_son"] = idx; t = l[idx] || l[0];
+  }
   try {
     const k = sesCtx.createBufferSource(); k.buffer = t; k.playbackRate.value = perde;
     const g = sesCtx.createGain(); g.gain.value = siddet;

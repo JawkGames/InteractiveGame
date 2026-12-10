@@ -56,11 +56,12 @@ export default function hafizaKur(O) {
       tur++; let son = dizi.length ? dizi[dizi.length - 1] : -1, k; do { k = Math.floor(rng() * 3); } while (k === son); dizi.push(k); if (dizi.length === 1) { do { k = Math.floor(rng() * 3); } while (k === dizi[0]); dizi.push(k); }
       faz = "goster"; fazT = 1.0; gi = 0; ks.forEach(s => { s.i = 0; s.tamam = false; s.stab = 0; s.son = -2; s.sure = 0; });
     }
+    const NOTA = ["hafizaNota1", "hafizaNota2", "hafizaNota3"];
     function giris(s, i, lv) {
       if (faz !== "gir" || s.oldu || s.tamam) return;
-      parla(s, lv, 0.3); O.cal("zipla", 0.35, 0.8 + lv * 0.25);
+      parla(s, lv, 0.3); O.cal(NOTA[lv] || "hafizaNota1", 0.6);
       if (lv === dizi[s.i]) { s.i++; if (s.i >= dizi.length) { s.tamam = true; mesaj = (iki ? AD[i] + ": " : "") + "✔"; mesajT = 0.8; } }
-      else { s.oldu = true; O.cal("kaza", 0.6); mesaj = (iki ? AD[i] + ": " : "") + T("Yanlış!"); mesajT = 1.4; }
+      else { s.oldu = true; O.cal("hafizaHata", 0.7); mesaj = (iki ? AD[i] + ": " : "") + T("Yanlış!"); mesajT = 1.4; }
     }
     return {
       id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Hafıza Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
@@ -90,13 +91,13 @@ export default function hafizaKur(O) {
         ks.forEach(s => { s.x = 0; s.z = 0; });
         if (faz === "ara" && fazT <= 0) turBasla();
         else if (faz === "goster" && fazT <= 0) {
-          if (gi < dizi.length) { const k = dizi[gi++]; ks.forEach(s => parla(s, k, 0.55)); O.cal("zipla", 0.4, 0.8 + k * 0.25); fazT = 0.85; } else { faz = "gir"; fazT = 0; ks.forEach(s => { s.sure = 6 + dizi.length * 1.2; s.stab = 0; s.son = -2; }); }
+          if (gi < dizi.length) { const k = dizi[gi++]; ks.forEach(s => parla(s, k, 0.55)); O.cal(NOTA[k] || "hafizaNota1", 0.65); fazT = 0.85; } else { faz = "gir"; fazT = 0; ks.forEach(s => { s.sure = 6 + dizi.length * 1.2; s.stab = 0; s.son = -2; }); }
         } else if (faz === "gir") {
           ks.forEach((s, i) => {
             if (s.oldu || s.tamam) return; s.sure -= dt; const lv = seviye(s);
             if (lv >= 0 && lv === s.aday) s.stab += dt; else { s.aday = lv; s.stab = 0; }
             if (lv >= 0 && s.stab > 0.3 && lv !== s.son) { s.son = lv; giris(s, i, lv); } if (lv < 0 || (lv !== s.son)) { if (lv >= 0 && lv !== s.son) { } }
-            if (s.sure <= 0 && !s.oldu && !s.tamam) { s.oldu = true; O.cal("kaza", 0.5); mesaj = (iki ? AD[i] + ": " : "") + T("Süre doldu!"); mesajT = 1.4; }
+            if (s.sure <= 0 && !s.oldu && !s.tamam) { s.oldu = true; O.cal("hafizaHata", 0.65); mesaj = (iki ? AD[i] + ": " : "") + T("Süre doldu!"); mesajT = 1.4; }
           });
           const canli = ks.filter(s => !s.oldu), bekleyen = canli.filter(s => !s.tamam);
           if (canli.length === 0) { bitti = true; bitisT = 0; }

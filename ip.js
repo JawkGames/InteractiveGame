@@ -110,13 +110,14 @@ export default function ipKur(O) {
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0.05 * (i ? -1 : 1); s.om = 0; s.dus = null; s.v = 0; s.kor = 1.2; } return; }
           if (s.bitirdi) { s.v = 0; return; }
           s.kor = Math.max(0, s.kor - dt); s.z = Math.min(LEN, s.z + Math.max(0, s.v) * dt);
+          if (s.v > 0.7) { s.adT = (s.adT || 0) - dt; if (s.adT <= 0) { s.adT = 0.36; O.cal("ipAdim", 0.38, 0.95 + Math.random() * 0.15); } }
           const w = ruzgar(s.z, t0 + i * 0.0) * (0.6 + Math.max(0, s.v) * 0.12);
           s.om += (2.6 * s.th + w - 8.5 * s.dir - 2.2 * s.om) * dtc; s.th += s.om * dtc; s.kp = Math.floor(s.z / KP);
-          if (Math.abs(s.th) > 1.0 && s.kor <= 0) { s.dus = { t: 0, yon: Math.sign(s.th), vx: Math.sign(s.th) * -1.5 }; O.cal("kaza", 0.55); O.parAt(s.cx, 0.2, s.z, 10, 0xffffff, 4, 0.1); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.4; }
+          if (Math.abs(s.th) > 1.0 && s.kor <= 0) { s.dus = { t: 0, yon: Math.sign(s.th), vx: Math.sign(s.th) * -1.5 }; O.cal("asagiDus", 0.6); O.parAt(s.cx, 0.2, s.z, 10, 0xffffff, 4, 0.1); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.4; }
           else if (Math.abs(s.th) > 1.0) s.th = Math.sign(s.th) * 1.0;
           if (s.z >= LEN && !s.bitirdi) { s.bitirdi = true; O.cal("kazan", 0.8); O.parAt(s.cx, 1.5, LEN, 20, 0xffd23f, 5, 0.15); if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }
         });
-        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

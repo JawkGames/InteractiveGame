@@ -119,11 +119,11 @@ export default function ayKur(O) {
           else surus(s, dt, { vmax: iki ? 7.6 : 8.2, don: 1.6 }, iki);
           // zıplama
           s.zipT -= dt;
-          if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.4; s.zipT = 0.6; O.cal("zipla", 0.5, 0.7); }
-          if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
+          if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.4; s.zipT = 0.6; O.cal("ayZipla", 0.6); }
+          if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.cal("ayInis", 0.45); O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
           s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 5);
           // krater
-          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kaza", 0.5); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
+          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kayaCarp", 0.65); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
           if (!KRATER.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r)) s.krater = null;
           const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
           if (Math.abs(s.v) > 1 && s.y < 0.05 && Math.random() < dt * 14) O.parAt(s.x - Math.sin(s.a) * 1.6, 0.1, s.z - Math.cos(s.a) * 1.6, 1, 0xc4c6ce, 1, 0.1);
@@ -136,7 +136,7 @@ export default function ayKur(O) {
         metT -= dt; if (metT <= 0) { const m = met.find(q => q.t <= 0); if (m) { meteorKur(m); metT = (iki ? 2.2 : 2.6) * (O.Z().zor ? 0.7 : 1); } else metT = 0.5; }
         met.forEach(m => { if (m.t <= 0) return; m.t -= dt; if (m.t <= 0) { O.parAt(m.x, 0.4, m.z, 14, 0xff8a3d, 5, 0.14); O.sarsinti && O.sarsinti(0.25); O.cal("patlama", 0.4); araclar.forEach(s => { if (s.y < 0.5 && Math.hypot(s.x - m.x, s.z - m.z) < 3.0 && s.sersem <= 0) { s.sersem = 1.6; s.v = 0; } }); } });
         O.sesDongu("arabaMotor", 0.15, 0.45 + Math.abs(araclar[0].v) * 0.05);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

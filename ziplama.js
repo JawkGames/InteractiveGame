@@ -109,21 +109,21 @@ export default function ziplamaKur(O) {
         ks.forEach((s, i) => {
           if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); s.x0 = s.x; s.x = 0; s.z = 0;
           s.px = (s.px || 0) + s.dir * 7.4 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
-          if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("zipla", 0.5, 1.3); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
+          if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
           if (s.vy < 0) s.pl.forEach(q => {
             if (!q.a || q.kirik) return; const top = q.y + 0.35;
             if (oy >= top - 0.05 && s.y <= top && Math.abs(s.x - q.x) < q.w / 2 + 0.35) {
-              if (q.t === 1) { s.vy = VYAY; O.cal("zipla", 0.6, 1.5); O.parAt(s.cx + s.x, top, 0, 10, R.kirmizi, 4, 0.12); mesaj = "🍄"; mesajT = 0.6; } else { s.vy = V0; O.cal("zipla", 0.3, 0.9 + Math.random() * 0.2); }
-              s.y = top; if (q.t === 2) { q.kirik = true; q.kt = 0; O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
+              if (q.t === 1) { s.vy = VYAY; O.cal("trambolin", 0.65); O.parAt(s.cx + s.x, top, 0, 10, R.kirmizi, 4, 0.12); mesaj = "🍄"; mesajT = 0.6; } else { s.vy = V0; O.cal("zipla", 0.3, 0.9 + Math.random() * 0.2); }
+              s.y = top; if (q.t === 2) { q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
             }
           });
           s.pl.forEach(q => { if (q.kirik) q.kt += dt; });
           if (s.y > s.enY) s.enY = s.y; uret(s);
-          if (s.y < s.camY - 7.5) { s.oldu = true; O.cal("kaza", 0.6); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.6; }
+          if (s.y < s.camY - 7.5) { s.oldu = true; O.cal("asagiDus", 0.65); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.6; }
         });
         if (iki ? ks.every(s => s.oldu) : ks[0].oldu) { bitti = true; bitisT = 0; }
-        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

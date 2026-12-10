@@ -116,7 +116,10 @@ export default function cimKur(O) {
         const i = row * N + col, eski = sahip[i]; if (eski === k || eski === -2) continue;
         if (eski >= 0) sayac[eski]--; sahip[i] = k; sayac[k]++; cimDurum(i, k); degisti++;
       }
-      if (degisti) { cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true; if (Math.random() < 0.5) O.parAt(mx, 0.6, mz, 2, k ? 0x7fe8d0 : 0xa6e85c, 3, 0.09); }
+      if (degisti) {
+        cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true; if (Math.random() < 0.5) O.parAt(mx, 0.6, mz, 2, k ? 0x7fe8d0 : 0xa6e85c, 3, 0.09);
+        const sm = O.zaman(); if (!s.bicT || sm - s.bicT > 0.16) { s.bicT = sm; O.cal("cimBic", 0.35, 0.92 + Math.random() * 0.2); }
+      }
     }
     function yaz() {
       const y = i => Math.round(sayac[i] / toplam * 100), sn = Math.max(0, Math.ceil(sure));
@@ -163,13 +166,13 @@ export default function cimKur(O) {
         sure -= dt;
         araclar.forEach(s => {
           surus(s, dt, { vmax: iki ? 8.2 : 8.8, don: 1.7 }, iki);
-          for (const [x, z, r] of ENGEL) { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz), mn = r + 1.0; if (d < mn) { s.x = x + dx / d * mn; s.z = z + dz / d * mn; s.v *= 0.6; } }
+          for (const [x, z, r] of ENGEL) { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz), mn = r + 1.0; if (d < mn) { s.x = x + dx / d * mn; s.z = z + dz / d * mn; if (s.v > 2.8 && (!s.carpT || O.zaman() - s.carpT > 0.5)) { s.carpT = O.zaman(); O.cal("kosuCarp", 0.45); } s.v *= 0.6; } }
           const m = YARI - 1.2; s.x = sinirla(s.x, -m, m); s.z = sinirla(s.z, -m, m);
         });
         if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         araclar.forEach((s, i) => bic(s, i));
         O.sesDongu("arabaMotor", 0.2, 0.6 + Math.abs(araclar[0].v) * 0.05);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

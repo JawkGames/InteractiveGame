@@ -122,18 +122,18 @@ export default function taksiKur(O) {
       s.kaldirim = (s.kaldirim || 0) + ((kaldirim ? 0.2 : 0) - (s.kaldirim || 0)) * us(dt, 14);
       s.x = sinirla(s.x, -KENAR, KENAR); s.z = sinirla(s.z, -KENAR, KENAR);
       // korna
-      if (s.elH > 0.78 && s.el > 0.55 && kornaT <= 0) { kornaT = 1.3; O.cal("dudukKisa", 0.6); const fx = Math.sin(s.a), fz = Math.cos(s.a); trafik.forEach(t => { const dx = t.x - s.x, dz = t.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx; if (ileri > 0 && ileri < 20 && Math.abs(yan) < 6) t.dur = 1.8; }); mesaj("📯"); }
+      if (s.elH > 0.78 && s.el > 0.55 && kornaT <= 0) { kornaT = 1.3; O.cal("taksiKorna", 0.75); const fx = Math.sin(s.a), fz = Math.cos(s.a); trafik.forEach(t => { const dx = t.x - s.x, dz = t.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx; if (ileri > 0 && ileri < 20 && Math.abs(yan) < 6) t.dur = 1.8; }); mesaj("📯"); }
       // trafik
       trafik.forEach(t => {
         if (t.dur > 0) t.dur -= dt; else { if (t.eks) { t.x += t.yon * t.hiz * dt; if (Math.abs(t.x) > KENAR + 6) t.x = -Math.sign(t.x) * (KENAR + 6); } else { t.z += t.yon * t.hiz * dt; if (Math.abs(t.z) > KENAR + 6) t.z = -Math.sign(t.z) * (KENAR + 6); } }
         const dx = s.x - t.x, dz = s.z - t.z, d = Math.hypot(dx, dz); if (d < 2.5) { const it = (2.5 - d); s.x += dx / (d || 1) * it * 0.6; s.z += dz / (d || 1) * it * 0.6; if (s.v > 3) { O.cal("kaza", 0.5); sersem = 0.7; sure -= 1.5; mesaj("💥 -1.5 " + T("sn")); } s.v *= 0.4; t.dur = 0.8; }
       });
       // yolcu / hedef
-      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 3.8) { O.cal("tikla", 0.7); mesaj("🧍 +"); hedefKur(); } }
-      else { yolcuT -= dt; if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 4.2) { const ucret = 30 + Math.max(0, Math.round(yolcuT * 3)); kazanc += ucret; teslim++; sure += 8; O.cal("kazan", 0.6); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +8"); yolcuKur(); } else if (yolcuT <= 0) { mesaj("😠"); O.cal("yanlis", 0.5); yolcuKur(); } }
+      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 3.8) { O.cal("yolcuBin", 0.75); mesaj("🧍 +"); hedefKur(); } }
+      else { yolcuT -= dt; if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 4.2) { const ucret = 30 + Math.max(0, Math.round(yolcuT * 3)); kazanc += ucret; teslim++; sure += 8; O.cal("kasaPara", 0.75); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +8"); yolcuKur(); } else if (yolcuT <= 0) { mesaj("😠"); O.cal("yanlis", 0.5); yolcuKur(); } }
       if (Math.abs(s.v) > 1 && Math.random() < dt * 8) O.parAt(s.x - Math.sin(s.a) * 1.9, 0.1, s.z - Math.cos(s.a) * 1.9, 1, 0xc4c6ce, 1, 0.1);
       O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(s.v) * 0.05);
-      if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+      if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
       sahne_(dt); if (!bitti) yaz();
       return 0;
     },

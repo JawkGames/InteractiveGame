@@ -634,7 +634,7 @@ export default function tankKur(O, Y) {
     const PARCA = { asker: [0x4e7f2b, 0x436f24, 0x5d9237], robot: [0xbcc6d4, 0x768296, 0xffcf3a, R.kirmizi], dev: [0x355496, 0x1f325e, R.kirmizi, R.sari] };
     function ezildi(e) {      // oyuncak ezilmesi: yassılaşır, plastik / teneke parçalar ve yıldızlar saçılır
       e.durum = "ez"; e.ezT = 0; ezilen++; skor += TUR[e.tur].puan; skorYaz();
-      O.cal("tekme", 0.8, 0.8 + Math.random() * 0.3); O.sarsinti(0.06);
+      O.cal("oyuncakEz", 0.8, 0.9 + Math.random() * 0.25); O.sarsinti(0.06);
       FX.parcaAt(e.x, 0.6, e.z, 12, 4.2, PARCA[e.tur], 0.11); if (e.tur === "robot") O.cal("teneke", 0.7, 0.9 + Math.random() * 0.2); O.parAt(e.x, 1, e.z, 10, 0xffe066, 4, 0.1);
     }
     function oldu(e, buyuk) {
@@ -645,7 +645,7 @@ export default function tankKur(O, Y) {
     }
     function hasarAl(n, e) {
       if (hasarT > 0 || bitti) return;
-      can -= n; hasarT = 1.1; O.flas(); O.sarsinti(0.35); O.cal("kaza", 0.8); skorYaz();
+      can -= n; hasarT = 1.1; O.flas(); O.sarsinti(0.35); O.cal("metalCarp", 0.85, 0.85); skorYaz();
       if (e) { const [fx, fz] = [S.x - e.x, S.z - e.z], d = Math.hypot(fx, fz) || 1; S.x += fx / d * (e.tur === "dev" ? 1.6 : 0.4); S.z += fz / d * (e.tur === "dev" ? 1.6 : 0.4); }
       if (can <= 0) { bitti = true; O.cal("kaybet"); FX.patla(S.x, 1.5, S.z, 2.2, [0x687052, 0x24222c, R.sari], true);
         setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Oyuncaklar tankı sardı!", satir: "🪖 " + ezilen }); }, 1300); }
@@ -690,7 +690,7 @@ export default function tankKur(O, Y) {
       let m = mermiler.find(q => !q.aktif); if (!m) m = mermiler[0];
       Object.assign(m, { aktif: true, x: tmp.x, y: tmp.y, z: tmp.z, vx: fx * 30, vz: fz * 30, vy: 0.6, t: 0 }); m.m.visible = true; m.m.rotation.set(0, S.yon, 0);
       FX.ates(tmp.x, tmp.y, tmp.z, 0.82, 0.2); FX.duman(tmp.x, tmp.y, tmp.z, 0.65, 0.9, 0, 0.5); FX.isik(tmp.x, tmp.y, tmp.z, 6);
-      O.cal("patlama", 0.55, 1.35); O.sarsinti(0.18); S.geri = 0.28;
+      O.cal("tankAtes", 0.75, 0.95 + Math.random() * 0.1); O.sarsinti(0.18); S.geri = 0.28;
     }
     function mermiGuncelle(m, dt) {
       m.t += dt; m.vy -= 4 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.z += m.vz * dt; m.m.position.set(m.x, m.y, m.z);
@@ -703,7 +703,7 @@ export default function tankKur(O, Y) {
         for (const e of dusmanlar) {      // patlama alanı: küçükleri uçurur, deve yalnız tam isabet sayar
           if (!e.aktif || e.durum !== "gel") continue;
           const d = Math.hypot(e.x - m.x, e.z - m.z);
-          if (e.tur === "dev") { if (e === vurdu) { e.can--; e.bar.dolu.scale.x = Math.max(0.001, e.can / TUR.dev.can); e.bar.dolu.position.x = -0.44 * (1 - e.can / TUR.dev.can); if (e.can <= 0) oldu(e, true); else { O.cal("nakavt", 0.6, 0.8); const [fx, fz] = ileri(); e.x += fx * 1.2; e.z += fz * 1.2; } } }
+          if (e.tur === "dev") { if (e === vurdu) { e.can--; e.bar.dolu.scale.x = Math.max(0.001, e.can / TUR.dev.can); e.bar.dolu.position.x = -0.44 * (1 - e.can / TUR.dev.can); if (e.can <= 0) oldu(e, true); else { O.cal("metalCarp", 0.75, 0.8); const [fx, fz] = ileri(); e.x += fx * 1.2; e.z += fz * 1.2; } } }
           else if (d < 3.2) oldu(e, false);
         }
       }
@@ -1002,7 +1002,7 @@ export default function tankKur(O, Y) {
         can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; egzozT = 0;
         skorYaz(); O.fov(62); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("tankPalet", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt; yukleT -= dt; hasarT -= dt;
@@ -1015,7 +1015,8 @@ export default function tankKur(O, Y) {
         const [fx, fz] = ileri(); S.x += fx * S.hiz * dt; S.z += fz * S.hiz * dt; S.iler += S.hiz * dt / OL;
         const r = Math.hypot(S.x, S.z), sinir = ARENA - TANK_BOY - 1.5; if (r > sinir) { S.x *= sinir / r; S.z *= sinir / r; S.hiz *= 0.5; }
         izBirak(x0, z0, yon0);
-        O.sesDongu("arabaMotor", 0.3, 0.55 + Math.abs(S.hiz) * 0.06);
+        O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(S.hiz) * 0.06);
+        O.sesDongu("tankPalet", Math.abs(S.hiz) > 0.35 ? 0.22 : 0, 0.8 + Math.abs(S.hiz) * 0.05);
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 300); sayac = (2.6 - 1.5 * zor) / Z().yogun; } }
         for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt);
         for (const m of mermiler) if (m.aktif) mermiGuncelle(m, dt);

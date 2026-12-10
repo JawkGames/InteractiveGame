@@ -146,7 +146,7 @@ export default function gazeteKur(O) {
     function kagitAt(taraf) {
       if (kagit <= 0 || atT[taraf > 0 ? 0 : 1] > 0) return; atT[taraf > 0 ? 0 : 1] = 0.4;
       let q = kagitlar.find(k => !k.aktif); if (!q) { const m = new THREE.Mesh(geo.eng.kagit, O.mPlastik); m.castShadow = true; grup.add(m); q = { m, aktif: false }; kagitlar.push(q); }
-      kagit--; Object.assign(q, { aktif: true, x: s.x + taraf * 0.6, y: 1.5, z: s.z + 0.6, vx: taraf * 11, vy: 4.6, vz: s.v + 2.5, t: 0 }); q.m.visible = true; O.cal("tekme", 0.35, 1.7); s.atis = 0.35; s.atisT = taraf;
+      kagit--; Object.assign(q, { aktif: true, x: s.x + taraf * 0.6, y: 1.5, z: s.z + 0.6, vx: taraf * 11, vy: 4.6, vz: s.v + 2.5, t: 0 }); q.m.visible = true; O.cal("gazeteAt", 0.55, 0.95 + Math.random() * 0.12); s.atis = 0.35; s.atisT = taraf;
     }
     function uyar(y, taraf = 0) { O.durumYaz(y); ek.mesajT = 1.2; ek.mesaj = y; }
     function kagitGuncelle(dt) {
@@ -158,12 +158,12 @@ export default function gazeteKur(O) {
         const ev = evler.find(e => e.taraf === taraf && Math.abs(q.z - e.z) < 3.4);
         if (!ev) { O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07); continue; }
         if (ax >= 12.6) {      // duvara / cama çarptı
-          if (!ev.abone && !ev.kirik) { ev.kirik = true; ev.cam.visible = false; kalp--; kombo = 0; O.cal("kaza", 0.8); O.sarsinti(0.2); O.parAt(q.x, 2, q.z, 14, 0xbfe8ff, 5, 0.12); uyar("🪟💥 " + T("Camı kırdın!")); }
+          if (!ev.abone && !ev.kirik) { ev.kirik = true; ev.cam.visible = false; kalp--; kombo = 0; O.cal("camKir", 0.8); O.sarsinti(0.2); O.parAt(q.x, 2, q.z, 14, 0xbfe8ff, 5, 0.12); uyar("🪟💥 " + T("Camı kırdın!")); }
           continue;
         }
         if (ev.abone && !ev.teslim && ax >= 6.8) {
           ev.teslim = true; teslim++; kombo++; const puan = 10 + Math.min(10, kombo - 1) * 2; skor += puan; ev.halka.material.color.setHex(0x57d36a); ev.bayrak.material.color.setHex(0x57d36a); ev.bayrak.position.y = 1.9;
-          O.cal("elmas", 0.8, 1 + Math.min(0.5, kombo * 0.05)); O.parAt(q.x, 1, q.z, 14, 0xffe066, 5, 0.12); uyar("📰 +" + puan + (kombo > 2 ? "  🔥 x" + kombo : ""));
+          O.cal("gazeteTeslim", 0.75, 0.96 + Math.min(0.45, kombo * 0.045)); O.parAt(q.x, 1, q.z, 14, 0xffe066, 5, 0.12); uyar("📰 +" + puan + (kombo > 2 ? "  🔥 x" + kombo : ""));
         } else O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07);
       }
     }
@@ -207,10 +207,10 @@ export default function gazeteKur(O) {
         for (let z = 30; z < 140; z += 24) { engelEkle(z + Math.random() * 8); if (Math.random() < 0.5) tomarEkle(z + 12); }
         O.fov(64); sahne_(0.016);
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("bisikletPedal", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
-        if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(skor, { baslik: T(kalp <= 0 ? "Camlar kırıldı!" : "Gazeteler bitti!"), satir: "✅ " + teslim + " " + T("ev") + "  •  🚲 " + Math.floor(mesafe) + " m" }); } return 0; }
+        if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("bisikletPedal", 0); O.bitir(skor, { baslik: T(kalp <= 0 ? "Camlar kırıldı!" : "Gazeteler bitti!"), satir: "✅ " + teslim + " " + T("ev") + "  •  🚲 " + Math.floor(mesafe) + " m" }); } return 0; }
         const zr = O.Z(); ek.zorluk = Math.min(1, mesafe * zr.rampa / 900); ek.mesajT -= dt; atT[0] -= dt; atT[1] -= dt; s.atis -= dt; if (s.dok > 0) s.dok -= dt;
         // hız: yürüme enerjisi; yol boyunca ileri, yanlara direksiyonla
         let gaz, dir;
@@ -218,7 +218,7 @@ export default function gazeteKur(O) {
         else { gaz = 0.7; dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
         const vmax = (11 + ek.zorluk * 6) * zr.hiz, vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
         s.x = sinirla(s.x - s.dir * 7.5 * dt, -3.6, 3.6); s.z += s.v * dt; mesafe += s.v * dt;
-        O.sesDongu("arabaMotor", 0.18, 0.5 + s.v * 0.035);
+        O.sesDongu("bisikletPedal", s.v > 0.6 ? 0.22 : 0, 0.75 + s.v * 0.04);
         // çevre döngüsü
         for (const e of evler) if (e.z < s.z - 28) slotDoldur(e, e.z + SLOT_N * ARA);
         for (const m of geo.sokakM) if (m.position.z < s.z - 28) m.position.z += SLOT_N * ARA;
@@ -228,7 +228,7 @@ export default function gazeteKur(O) {
           if (e.t === "kopek") { e.x += e.vx * dt; e.m.position.x = e.x; e.m.rotation.y = e.vx > 0 ? PI / 2 : -PI / 2; if (Math.abs(e.x) > 3.6) e.vx = -Math.sign(e.x) * Math.abs(e.vx); }
           if (e.z < s.z - 20) { grup.remove(e.m); engeller.splice(i, 1); continue; }
           if (!e.vuruldu && s.dok <= 0 && Math.abs(e.z - s.z) < e.bz + 0.6 && Math.abs(e.x - s.x) < e.bx + 0.45) {
-            e.vuruldu = true; s.dok = 1.3; s.v *= 0.25; kombo = 0; const kay = Math.min(kagit, 3); kagit -= kay; O.cal(e.t === "kopek" ? "ipucuBoing" : "kaza", 0.8); O.sarsinti(0.3); O.parAt(s.x, 0.8, s.z + 0.8, 14, 0xffe066, 5, 0.13);
+            e.vuruldu = true; s.dok = 1.3; s.v *= 0.25; kombo = 0; const kay = Math.min(kagit, 3); kagit -= kay; O.cal(e.t === "kopek" ? "kopekHav" : e.t === "kon" ? "kosuCarp" : "kaza", 0.8); O.sarsinti(0.3); O.parAt(s.x, 0.8, s.z + 0.8, 14, 0xffe066, 5, 0.13);
             for (let q = 0; q < kay; q++) { const m = new THREE.Mesh(geo.eng.kagit, O.mPlastik); m.position.set(s.x + (Math.random() - 0.5) * 2, 0.1, s.z + 1 + Math.random() * 2); grup.add(m); engeller.push({ m, t: "yere", x: m.position.x, z: m.position.z, bx: 0, bz: 0, vx: 0, vuruldu: true }); }
             uyar("💥 " + T("Çarptın!") + (kay ? "  −" + kay + " 📰" : ""));
           }
@@ -236,7 +236,7 @@ export default function gazeteKur(O) {
         for (let i = tomarlar.length - 1; i >= 0; i--) {
           const t = tomarlar[i]; t.m.rotation.y += dt * 2; t.m.position.y = 0.3 + Math.sin(O.zaman() * 4 + t.z) * 0.08;
           if (t.z < s.z - 20) { grup.remove(t.m); tomarlar.splice(i, 1); continue; }
-          if (Math.abs(t.z - s.z) < 1.3 && Math.abs(t.x - s.x) < 1.3) { grup.remove(t.m); tomarlar.splice(i, 1); kagit = Math.min(35, kagit + 8); O.cal("hizBonus", 0.7); O.parAt(t.x, 0.8, t.z, 10, 0xfff6c0, 4, 0.1); uyar("📰 +8"); }
+          if (Math.abs(t.z - s.z) < 1.3 && Math.abs(t.x - s.x) < 1.3) { grup.remove(t.m); tomarlar.splice(i, 1); kagit = Math.min(35, kagit + 8); O.cal("kagitAl", 0.75); O.parAt(t.x, 0.8, t.z, 10, 0xfff6c0, 4, 0.1); uyar("📰 +8"); }
         }
         kagitGuncelle(dt);
         if (ek.mesajT <= 0 && ek.mesaj) { ek.mesaj = ""; K.hudSifirla(); }

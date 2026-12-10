@@ -95,12 +95,12 @@ export default function parkKur(O) {
           let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < 0.38, ic = Math.abs(yx) < SW * 0.55 && Math.abs(yz) < SL * 0.5;
           if (ic && hiza && Math.abs(s.v) < 1.0) s.dur += dt; else s.dur = 0;
           if (s.dur > 0.55) {
-            s.puan += 10; s.dur = 0; parkSay++; O.cal("kazan", 0.7); O.parAt(yer.x, 1, yer.z, 22, 0x2bdc6a, 5, 0.15); mesaj = (iki ? AD[i] + ": " : "") + "🅿 +10"; mesajT = 1.4; ks.forEach(q => { q.dur = 0; }); yeniYer(false);
+            s.puan += 10; s.dur = 0; parkSay++; O.cal("parkTamam", 0.8); O.parAt(yer.x, 1, yer.z, 22, 0x2bdc6a, 5, 0.15); mesaj = (iki ? AD[i] + ": " : "") + "🅿 +10"; mesajT = 1.4; ks.forEach(q => { q.dur = 0; }); yeniYer(false);
           }
         });
-        if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz) || 1; if (dd < 2.2) { const it = (2.2 - dd) / 2; a.x -= dx / dd * it; a.z -= dz / dd * it; b.x += dx / dd * it; b.z += dz / dd * it; } }
+        if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz) || 1; if (dd < 2.2) { const it = (2.2 - dd) / 2; a.x -= dx / dd * it; a.z -= dz / dd * it; b.x += dx / dd * it; b.z += dz / dd * it; if (Math.abs(a.v) + Math.abs(b.v) > 2.5 && (!a.arCarpT || O.zaman() - a.arCarpT > 0.5)) { a.arCarpT = O.zaman(); O.cal("kosuCarp", 0.45); } } }
         O.sesDongu("arabaMotor", 0.12, 0.45 + Math.abs(ks[0].v) * 0.08);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

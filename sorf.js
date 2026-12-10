@@ -112,13 +112,13 @@ export default function sorfKur(O) {
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.2, 0, 0.42, PI));
         const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(68); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("dalgaDongu", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         const pu = k => Math.round(k.mesafe) + k.inci * 15;
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("ruzgar", 0); if (iki) { const k = pu(ks[0]) === pu(ks[1]) ? -1 : pu(ks[0]) > pu(ks[1]) ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🏄 " + pu(ks[0]) + "  •  🏄 " + pu(ks[1]) }); } else O.bitir(pu(ks[0]), { baslik: T("Süre doldu!"), satir: "🏄 " + Math.round(ks[0].mesafe) + " m  •  🐚 " + ks[0].inci }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("dalgaDongu", 0); if (iki) { const k = pu(ks[0]) === pu(ks[1]) ? -1 : pu(ks[0]) > pu(ks[1]) ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🏄 " + pu(ks[0]) + "  •  🏄 " + pu(ks[1]) }); } else O.bitir(pu(ks[0]), { baslik: T("Süre doldu!"), satir: "🏄 " + Math.round(ks[0].mesafe) + " m  •  🐚 " + ks[0].inci }); }
           return 0;
         }
         sure -= dt;
@@ -127,18 +127,18 @@ export default function sorfKur(O) {
           const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0, kendi: 0.8 }, iki);
           s.a = 0; s.x = ox; s.z = oz + Math.max(s.v, 4.2) * (s.sersem > 0 ? 0.45 : 1) * dt;
           s.x = sinirla(s.x - s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
-          s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("zipla", 0.5, 0.9); }
-          if (s.y > 0 || s.vy > 0) { s.vy -= 15 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.2, s.z, 5, 0xffffff, 2, 0.1); } }
+          s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("sorfZipla", 0.6); }
+          if (s.y > 0 || s.vy > 0) { s.vy -= 15 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.cal("suyaInis", 0.45); O.parAt(s.x, 0.2, s.z, 5, 0xffffff, 2, 0.1); } }
           yerles(s);
           s.slots.forEach(q => {
             if (q.tip < 0 || q.alinan) return; const dx = s.x - q.x, dz = s.z - q.z;
-            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("elmas", 0.45, 0.9 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 0.8, q.z, 6, 0xffd1e6, 3, 0.1); } }
-            else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("kaza", 0.5); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
+            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("inciAl", 0.55, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 0.8, q.z, 6, 0xffd1e6, 3, 0.1); } }
+            else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("dalgaCarp", 0.65); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
           });
           if (Math.random() < dt * 20) O.parAt(s.x, 0.1, s.z - 1.2, 1, 0xffffff, 1, 0.1);
         });
-        O.sesDongu("ruzgar", 0.12, 0.8 + ks[0].v * 0.03);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        O.sesDongu("dalgaDongu", 0.18, 0.85 + ks[0].v * 0.025);
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

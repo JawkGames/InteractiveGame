@@ -137,14 +137,16 @@ export default function tekneKur(O) {
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } });
       const z = O.Z(); sure = z.kolay ? 90 : z.zor ? 65 : 78; puan = 0; agSayi = 0; agT = 0; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; hamle = false; O.fov(64); sahne_(0.016); yaz();
     },
-    kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("ruzgar", 0); },
+    kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); },
     bekle(dt) { sahne_(dt); },
     guncelle(dt) {
-      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(puan, { baslik: T("Süre doldu!"), satir: "🐟 " + puan }); } return 0; }
+      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); O.bitir(puan, { baslik: T("Süre doldu!"), satir: "🐟 " + puan }); } return 0; }
       sure -= dt; mesajT -= dt;
-      const hedef = s.el > 0.62 ? 1 : 0; agT += (hedef - agT) * us(dt, 4);
+      const hedef = s.el > 0.62 ? 1 : 0;
+      if (hedef !== (s.agSon || 0)) { s.agSon = hedef; O.cal("agAt", 0.5, hedef ? 0.95 : 1.15); }
+      agT += (hedef - agT) * us(dt, 4);
       surus(s, dt, { vmax: 7.4 * (1 - 0.28 * agT), don: 1.55 });
-      for (const [x, z, r] of KAYA) { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz), mn = r + 1.3; if (d < mn) { s.x = x + dx / d * mn; s.z = z + dz / d * mn; if (s.v > 2) O.cal("kaza", 0.5); s.v *= 0.4; } }
+      for (const [x, z, r] of KAYA) { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz), mn = r + 1.3; if (d < mn) { s.x = x + dx / d * mn; s.z = z + dz / d * mn; if (s.v > 2) O.cal("sandalCarp", 0.6); s.v *= 0.4; } }
       { const dx = s.x - 40, dz = s.z - 40, d = Math.hypot(dx, dz); if (d < 7.5) { s.x = 40 + dx / d * 7.5; s.z = 40 + dz / d * 7.5; s.v *= 0.5; } }
       { const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; } }
       const fx = Math.sin(s.a), fz = Math.cos(s.a), nx = s.x - fx * 4.6, nz = s.z - fz * 4.6;
@@ -157,7 +159,7 @@ export default function tekneKur(O) {
           const a = r.a + f.off, rd = f.rad * (r.yaris / 2.6), x = r.cx + Math.cos(a) * rd * 1.8, z = r.cz + Math.sin(a) * rd * 1.8;
           // tekne yaklaşırsa balıklar kaçar
           const dx = x - s.x, dz = z - s.z; if (dx * dx + dz * dz < 9) { r.cx += dx * dt * 0.8; r.cz += dz * dt * 0.8; }
-          if (agT > 0.8 && (x - nx) ** 2 + (z - nz) ** 2 < 2.3 * 2.3) { f.canli = false; f.m.visible = false; agSayi++; O.parAt(x, 0.3, z, 4, 0xbfe8ff, 3, 0.09); O.cal("elmas", 0.35, 0.8 + Math.min(agSayi, 10) * 0.05); kalan--; }
+          if (agT > 0.8 && (x - nx) ** 2 + (z - nz) ** 2 < 2.3 * 2.3) { f.canli = false; f.m.visible = false; agSayi++; O.parAt(x, 0.3, z, 4, 0xbfe8ff, 3, 0.09); O.cal("balikTut", 0.55, 0.9 + Math.min(agSayi, 10) * 0.04); kalan--; }
         });
         if (!kalan) { r.bekle += dt; if (r.bekle > 4) suruKur(i, null); }
       });
@@ -166,8 +168,8 @@ export default function tekneKur(O) {
       }
       if (agT > 0.5) hamle = false;
       if (Math.abs(s.v) > 0.7 && Math.random() < dt * 14) O.parAt(s.x - fx * 1.9, 0.12, s.z - fz * 1.9, 1, 0xffffff, 1.2, 0.1);
-      O.sesDongu("arabaMotor", 0.18, 0.5 + Math.abs(s.v) * 0.05); O.sesDongu("ruzgar", 0.05, 0.6);
-      if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+      O.sesDongu("arabaMotor", 0.14, 0.5 + Math.abs(s.v) * 0.05); O.sesDongu("dalgaDongu", 0.12, 0.85);
+      if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
       sahne_(dt); if (!bitti) yaz();
       return 0;
     },

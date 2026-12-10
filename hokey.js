@@ -66,7 +66,7 @@ export default function hokeyKur(O) {
       if (d >= SR + PR) return false;
       const nx = dx / d, nz = dz / d; disk.position.x = vurucu.x + nx * (SR + PR); disk.position.z = vurucu.z + nz * (SR + PR);
       const rel = (pv.x - vx) * nx + (pv.z - vz) * nz;
-      if (rel < 0) { pv.x -= 1.9 * rel * nx; pv.z -= 1.9 * rel * nz; const sp = Math.hypot(pv.x, pv.z); if (sp < 6) { pv.x = nx * 6; pv.z = nz * 6; } O.cal("tikla", 0.5, 0.9 + Math.min(sp / 30, 0.5)); O.parAt(disk.position.x, 0.3, disk.position.z, 3, 0xffffff, 2, 0.08); }
+      if (rel < 0) { pv.x -= 1.9 * rel * nx; pv.z -= 1.9 * rel * nz; const sp = Math.hypot(pv.x, pv.z); if (sp < 6) { pv.x = nx * 6; pv.z = nz * 6; } O.cal("hokeyVur", 0.65, 0.9 + Math.min(sp / 32, 0.35)); O.parAt(disk.position.x, 0.3, disk.position.z, 3, 0xffffff, 2, 0.08); }
       return true;
     }
     return {
@@ -106,7 +106,7 @@ export default function hokeyKur(O) {
         if (dur > 0) { dur -= dt; if (dur <= 0) merkez(0); sahne_(dt); yaz(); return 0; }
         ks.forEach((s, i) => {
           s.atilT = Math.max(0, s.atilT - dt); s.atilSoguk -= dt; const ox = s.x, oz = s.z;
-          if (s.elH > 0.78 && s.el > 0.55 && s.atilSoguk <= 0) { s.atilT = 0.4; s.atilSoguk = 1.8; O.cal("zipla", 0.45, 1.2); }
+          if (s.elH > 0.78 && s.el > 0.55 && s.atilSoguk <= 0) { s.atilT = 0.4; s.atilSoguk = 1.8; O.cal("buzKay", 0.55); }
           surus(s, dt, { vmax: s.atilT > 0 ? 14 : 7.2, don: 2.3, yurume: true }, iki);
           s.x = sinirla(s.x, -GX + SR + 0.2, GX - SR - 0.2); s.z = sinirla(s.z, -GZ + SR + 0.5, GZ - SR - 0.5); s.vx = (s.x - ox) / dt; s.vz = (s.z - oz) / dt;
         });
@@ -120,14 +120,14 @@ export default function hokeyKur(O) {
         const alic = bot ? [...ks, bot] : ks; alic.forEach(a => vur(a, a.vx, a.vz));
         disk.position.x += pv.x * dt; disk.position.z += pv.z * dt;
         const f = Math.exp(-0.28 * dt); pv.x *= f; pv.z *= f; const sp = Math.hypot(pv.x, pv.z); if (sp > 24) { pv.x *= 24 / sp; pv.z *= 24 / sp; }
-        const dx = disk.position.x; if (Math.abs(dx) > GX - PR) { disk.position.x = Math.sign(dx) * (GX - PR); pv.x *= -0.92; O.cal("duvarCarp", 0.25, 1.1); }
+        const dx = disk.position.x; if (Math.abs(dx) > GX - PR) { disk.position.x = Math.sign(dx) * (GX - PR); pv.x *= -0.92; O.cal("hokeyBant", 0.45, 1.05); }
         const dz = disk.position.z;
         if (Math.abs(dz) > GZ - PR) {
           if (Math.abs(disk.position.x) < KALE) {
-            if (Math.abs(dz) > GZ) { const sk = dz > 0 ? 0 : 1; gol[sk]++; O.cal("kazan", 0.8); O.parAt(disk.position.x, 1, dz, 24, sk ? R.mavi : R.kirmizi, 6, 0.16); mesaj = "🥅 " + (iki ? AD[sk] : (sk ? T("Robot") : T("Sen"))) + "!"; mesajT = 2; dur = 1.6; pv.x = pv.z = 0; if (gol[sk] >= HEDEF) { bitti = true; bitisT = 0; } }
-          } else { disk.position.z = Math.sign(dz) * (GZ - PR); pv.z *= -0.92; O.cal("duvarCarp", 0.25, 1.1); }
+            if (Math.abs(dz) > GZ) { const sk = dz > 0 ? 0 : 1; gol[sk]++; O.cal(!iki && sk === 1 ? "golYeme" : "gol", 0.8); O.parAt(disk.position.x, 1, dz, 24, sk ? R.mavi : R.kirmizi, 6, 0.16); mesaj = "🥅 " + (iki ? AD[sk] : (sk ? T("Robot") : T("Sen"))) + "!"; mesajT = 2; dur = 1.6; pv.x = pv.z = 0; if (gol[sk] >= HEDEF) { bitti = true; bitisT = 0; } }
+          } else { disk.position.z = Math.sign(dz) * (GZ - PR); pv.z *= -0.92; O.cal("hokeyBant", 0.45, 1.05); }
         }
-        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); mesaj = "⏰"; mesajT = 2; }
+        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); mesaj = "⏰"; mesajT = 2; }
         sahne_(dt); yaz();
         return 0;
       },

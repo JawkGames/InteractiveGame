@@ -69,13 +69,14 @@ export default function kuleKur(O) {
       if (s.bitti || !s.bm) return;
       const ust = s.ust, y = (s.n + 1) * BY + BY / 2 + 0.4;
       const l = Math.max(s.bx - s.bw / 2, ust.x - ust.w / 2), r = Math.min(s.bx + s.bw / 2, ust.x + ust.w / 2), ov = r - l;
-      s.dusT = 0.4; O.cal("dudukKisa", 0.35, 1.1);
-      if (ov <= 0.04) { s.bitti = true; s.bm.visible = false; dusur(s, s.bx, s.bw, y, s.renk, 0.5 * s.yon); O.cal("kaza", 0.6); mesaj = (iki ? AD[i] + ": " : "") + T("Kule yıkıldı!"); mesajT = 1.6; return; }
+      s.dusT = 0.4;
+      if (ov <= 0.04) { s.bitti = true; s.bm.visible = false; dusur(s, s.bx, s.bw, y, s.renk, 0.5 * s.yon); O.cal("kuleYikil", 0.75); mesaj = (iki ? AD[i] + ": " : "") + T("Kule yıkıldı!"); mesajT = 1.6; return; }
+      O.cal("blokKoy", 0.55, 0.94 + Math.min(s.n, 20) * 0.012);
       s.n++; let nx = s.bx, nw = s.bw;
       if (Math.abs(s.bx - ust.x) < 0.13) { nx = ust.x; s.mukemmel++; s.seri++; nw = Math.min(W0, s.bw + (s.seri > 2 ? 0.25 : 0)); O.cal("elmas", 0.5, 0.9 + Math.min(s.seri, 8) * 0.06); O.parAt(s.cx + nx, y, 0, 10, 0xffd23f, 4, 0.12); mesaj = "⭐ " + T("Mükemmel!"); mesajT = 1.0; }
       else {
         s.seri = 0; nx = (l + r) / 2; nw = ov;
-        const kes = s.bw - ov; if (kes > 0.05) { const sol = s.bx < ust.x; dusur(s, sol ? s.bx - s.bw / 2 + kes / 2 : s.bx + s.bw / 2 - kes / 2, kes, y, s.renk, sol ? -1.5 : 1.5); }
+        const kes = s.bw - ov; if (kes > 0.05) { const sol = s.bx < ust.x; dusur(s, sol ? s.bx - s.bw / 2 + kes / 2 : s.bx + s.bw / 2 - kes / 2, kes, y, s.renk, sol ? -1.5 : 1.5); O.cal("blokKes", 0.4); }
       }
       s.bm.position.set(s.cx + nx, y, 0); s.bm.scale.set(nw, BY, BD); s.ust = { x: nx, w: nw }; s.w = nw; s.bm = null; yeniBlok(s);
     }
@@ -120,7 +121,7 @@ export default function kuleKur(O) {
           if (s.arm && s.soguk <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.soguk = 0.35; birak(s, i); }
         });
         if (iki ? ks.every(s => s.bitti) : ks[0].bitti) { bitti = true; bitisT = 0; }
-        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

@@ -73,7 +73,7 @@ export default function bowlingKur(O) {
     }
     function at() {
       const s = ks[aktif]; if (faz !== "hazir" || fazT > 0 || bitti) return;
-      const pm = Math.abs(Math.sin(topS)); yer = { x: s.aim, z: Z0, hook: (pm - 0.7) * 2.2, v: 13 + pm * 6, ilk: s.aim, t: 0 }; faz = "yuru"; fazT = 0; O.cal("silah", 0.3, 0.7); O.cal("zipla", 0.3, 0.7);
+      const pm = Math.abs(Math.sin(topS)); yer = { x: s.aim, z: Z0, hook: (pm - 0.7) * 2.2, v: 13 + pm * 6, ilk: s.aim, t: 0 }; faz = "yuru"; fazT = 0; O.cal("bowlingAt", 0.65, 0.9 + pm * 0.2);
     }
     function dusur(pn, dx, dz) { if (!pn.ayakta) return; pn.ayakta = false; const l = Math.hypot(dx, dz) || 1; pn.dx = dx / l; pn.dz = dz / l; pn.dusT = 0.6; }
     function topAdim(dt) {
@@ -81,7 +81,7 @@ export default function bowlingKur(O) {
       if (Math.abs(yer.x) > GENIS - 0.1 && yer.z < ZP - 1) { yer.x = Math.sign(yer.x) * (GENIS + 0.3); top.position.x = yer.x; yer.hook = 0; yer.ilk = yer.x; if (!yer.oluk) { yer.oluk = true; O.cal("duvarCarp", 0.4, 0.7); } }
       if (!yer.oluk) pinler.forEach(pn => {
         if (!pn.ayakta) return; const dx = pn.x - yer.x, dz = pn.z - yer.z;
-        if (dx * dx + dz * dz < (TR + 0.26) ** 2) { dusur(pn, dx || 0.1, 0.5 + Math.abs(dz)); O.cal("tikla", 0.4, 0.8 + Math.random() * 0.4); pinler.forEach(q => { if (q.ayakta && Math.hypot(q.x - pn.x, q.z - pn.z) < 1.0 && Math.random() < 0.72) dusur(q, q.x - pn.x + (Math.random() - 0.5) * 0.4, q.z - pn.z + 0.3); }); }
+        if (dx * dx + dz * dz < (TR + 0.26) ** 2) { dusur(pn, dx || 0.1, 0.5 + Math.abs(dz)); O.cal("lobutDevril", 0.75, 0.92 + Math.random() * 0.18); pinler.forEach(q => { if (q.ayakta && Math.hypot(q.x - pn.x, q.z - pn.z) < 1.0 && Math.random() < 0.72) dusur(q, q.x - pn.x + (Math.random() - 0.5) * 0.4, q.z - pn.z + 0.3); }); }
       });
       if (yer.z > ZP + 4) { faz = "bekle"; fazT = 1.3; top.visible = false; if (!yer.oluk) pinler.forEach(pn => { if (pn.ayakta) pn.g.visible = true; }); }
     }
@@ -127,7 +127,7 @@ export default function bowlingKur(O) {
           else {
             atis = 0; kalanOnce = 10; pinSifirla(true); const son = !iki || aktif === 1;
             if (iki) { aktif = 1 - aktif; if (aktif === 0) kare++; } else kare++;
-            if (kare >= KARE) { bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); } else { faz = "hazir"; fazT = 0.7; top.visible = true; }
+            if (kare >= KARE) { bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); } else { faz = "hazir"; fazT = 0.7; top.visible = true; }
           }
         }
         sahne_(dt); yaz();

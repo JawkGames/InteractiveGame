@@ -58,7 +58,7 @@ export default function tirmanisKur(O) {
     }
     function adim(s, i) {
       if (s.bitirdi || s.sersem > 0 || bitti) return;
-      s.hy = Math.min(TEPE, s.hy + ADIM); O.cal("dudukKisa", 0.22, 1.2 + (s.hy % 3) * 0.1); s.adimT = 0.25;
+      s.hy = Math.min(TEPE, s.hy + ADIM); O.cal("tirmanAdim", 0.42, 0.95 + (s.hy % 3) * 0.08); s.adimT = 0.25;
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure)), h = k => Math.round(k.hy);
@@ -107,18 +107,18 @@ export default function tirmanisKur(O) {
         ks.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt); s.adimT = Math.max(0, s.adimT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0;
           const sikiTut = s.elH > 0.78 && s.el > 0.55;
-          s.kayaT -= dt; if (s.kayaT <= 0 && !s.bitirdi) { s.kayaT = (z.kolay ? 4.2 : z.zor ? 2.2 : 3.2) + Math.random() * 1.6; const k = s.kayalar.find(q => !q.a); if (k) { k.a = true; k.x = (Math.random() - 0.5) * 0.5; k.y = s.y + 13; O.cal("geriSayim", 0.2, 1.4); } }
+          s.kayaT -= dt; if (s.kayaT <= 0 && !s.bitirdi) { s.kayaT = (z.kolay ? 4.2 : z.zor ? 2.2 : 3.2) + Math.random() * 1.6; const k = s.kayalar.find(q => !q.a); if (k) { k.a = true; k.x = (Math.random() - 0.5) * 0.5; k.y = s.y + 13; O.cal("kayaUyar", 0.5); } }
           s.kayalar.forEach(k => {
             if (!k.a) return; k.y -= 8.2 * dt;
             if (Math.abs(k.y - (s.y + 1.0)) < 0.95 && !s.bitirdi) {
               k.a = false;
-              if (sikiTut) { O.cal("tikla", 0.5, 0.8); O.parAt(s.cx, s.y + 1.6, 0.5, 10, 0xcfcfcf, 3, 0.1); mesaj = (iki ? AD[i] + ": " : "") + "🛡"; mesajT = 0.8; }
-              else { s.hy = Math.max(0, s.hy - 4); s.sersem = 0.9; O.cal("kaza", 0.55); O.parAt(s.cx, s.y + 1.2, 0.5, 14, 0xff6a3d, 4, 0.14); mesaj = (iki ? AD[i] + ": " : "") + "🪨 " + T("Yakalandın!"); mesajT = 1.2; }
+              if (sikiTut) { O.cal("kayaSek", 0.65); O.parAt(s.cx, s.y + 1.6, 0.5, 10, 0xcfcfcf, 3, 0.1); mesaj = (iki ? AD[i] + ": " : "") + "🛡"; mesajT = 0.8; }
+              else { s.hy = Math.max(0, s.hy - 4); s.sersem = 0.9; O.cal("kayaCarp", 0.7); O.parAt(s.cx, s.y + 1.2, 0.5, 14, 0xff6a3d, 4, 0.14); mesaj = (iki ? AD[i] + ": " : "") + "🪨 " + T("Yakalandın!"); mesajT = 1.2; }
             } else if (k.y < s.y - 6) k.a = false;
           });
           if (s.hy >= TEPE && !s.bitirdi) { s.bitirdi = true; O.cal("kazan", 0.8); O.parAt(s.cx, TEPE + 2, 0.5, 20, 0xffd23f, 6, 0.16); if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }
         });
-        if (!bitti && sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        if (!bitti && sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

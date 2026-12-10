@@ -194,7 +194,8 @@ export default function kepceKur(O) {
           if (!L.yuksek || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
           const miktar = Math.min(1 - L.dolu, dt * 1.65);
           L.dolu += miktar; y.kum -= miktar * 0.25;
-          if (L.dolu >= 1) O.cal("tikla", 0.7);
+          L.kazT = (L.kazT || 0) - dt; if (L.kazT <= 0) { L.kazT = 0.26; O.cal("kumKaz", 0.45, 0.9 + Math.random() * 0.2); }
+          if (L.dolu >= 1) O.cal("kepceDolu", 0.7);
           if (Math.random() < dt * 15) O.parAt(bx, 0.5, bz, 2, KUM, 2.6, 0.1);
         }
         if (L.bosalt && L.dolu > 0) {
@@ -208,6 +209,7 @@ export default function kepceKur(O) {
             t.yuk += alinan; t.yuk_ = t.yuk;
             if (!iki) skorF += alinan * 15;
           }
+          L.dokT = (L.dokT || 0) - dt; if (L.dokT <= 0) { L.dokT = 0.38; O.cal("kumDok", 0.45, 0.92 + Math.random() * 0.16); }
           if (Math.random() < dt * 25) O.parAt(bx, 1.25, bz, 3, KUM, 1.25, 0.095);
           if (kasada && t.yuk >= KAPASITE - 0.02 && !iki && t.durum === "bekle") {
             t.durum = "git"; t.t = 0; kamyon.teslim++; yukSay += KAPASITE; skorF += 50; sure += 6;
@@ -223,12 +225,12 @@ export default function kepceKur(O) {
           if (t.kaldir > 0.7 && t.yuk > 0.01) {
             const am = Math.min(t.yuk, dt * 1.5); t.yuk -= am; t.yuk_ = t.yuk; yukSay += am; skorF += am * 25;
             bolge.yigin.scale.setScalar(Math.min(1, bolge.yigin.scale.x + am * 0.05)); if (Math.random() < 0.8) O.parAt(t.x - Math.sin(t.a) * 4.6, 1.2, t.z - Math.cos(t.a) * 4.6, 2, KUM, 3, 0.12);
-            if (!t.bosT || t.bosT < 0) { O.cal("rampa", 0.35); t.bosT = 0.6; } t.bosT -= dt;
+            if (!t.bosT || t.bosT < 0) { O.cal("kumDok", 0.5); t.bosT = 0.5; } t.bosT -= dt;
           }
         }
         t.yuk_ = t.yuk;
         O.sesDongu("arabaMotor", 0.3, 0.55 + Math.abs(L.v) * 0.05);
-        skor = Math.round(skorF); if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); O.durumYaz("⏰ " + T("Süre doldu!")); }
+        skor = Math.round(skorF); if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); O.durumYaz("⏰ " + T("Süre doldu!")); }
         sahne_(dt); kameralar(); if (!bitti) yaz();
         if (!iki) kutlaT = 0;
         return 0;

@@ -145,10 +145,10 @@ export default function itfaiyeKur(O) {
         ek = { zorluk: 0 }; kalp = 3; skor = 0; su = 1; soondu = 0; sure = 0; spawnT = 2.5; bitti = false; bitirildi = false; bitisT = 0; sprayT = 0;
         O.fov(62); sahne_(0.016);
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("ruzgar", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
-        if (bitti) { bitisT += dt; sahne_(dt); damlaGuncelle(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("ruzgar", 0); O.bitir(skor, { baslik: T("Şehir yandı!"), satir: "🔥 " + soondu + " " + T("yangın söndürüldü") }); } return 0; }
+        if (bitti) { bitisT += dt; sahne_(dt); damlaGuncelle(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); O.bitir(skor, { baslik: T("Şehir yandı!"), satir: "🔥 " + soondu + " " + T("yangın söndürüldü") }); } return 0; }
         const zr = O.Z(); sure += dt; ek.zorluk = Math.min(1, sure * zr.rampa / 240);
         surus(s, dt, { vmax: 10.5, don: 1.5 });
         for (const e of evler) { const dx = s.x - e.x, dz = s.z - e.z, d = Math.hypot(dx, dz), mn = 6.4; if (d < mn) { s.x = e.x + dx / d * mn; s.z = e.z + dz / d * mn; s.v *= 0.8; } }
@@ -158,12 +158,12 @@ export default function itfaiyeKur(O) {
         O.sesDongu("arabaMotor", 0.28, 0.55 + Math.abs(s.v) * 0.05);
         // su: kollar yukarı ve su varken fışkırtır; depo yakınında dolar
         const sikiyor = s.el > 0.6 && su > 0.005;
-        if (sikiyor) { su = Math.max(0, su - dt * 0.14); damlaAt(dt); } O.sesDongu("ruzgar", sikiyor ? 0.32 : 0, 1.3);
-        if (Math.hypot(s.x - SU_X, s.z - SU_Z) < 8.5 && !sikiyor) { if (su < 1) { su = Math.min(1, su + dt * 0.4); if (Math.random() < 0.3) O.parAt(s.x, 1.2, s.z, 1, 0x7fcaff, 2, 0.1); } }
+        if (sikiyor) { su = Math.max(0, su - dt * 0.14); damlaAt(dt); } O.sesDongu("suSikma", sikiyor ? 0.34 : 0, 1.05);
+        if (Math.hypot(s.x - SU_X, s.z - SU_Z) < 8.5 && !sikiyor) { if (su < 1) { su = Math.min(1, su + dt * 0.4); ek.dolT = (ek.dolT || 0) - dt; if (ek.dolT <= 0) { ek.dolT = 0.38; O.cal("suDoldur", 0.4, 0.9 + su * 0.25); } if (Math.random() < 0.3) O.parAt(s.x, 1.2, s.z, 1, 0x7fcaff, 2, 0.1); } }
         // ateş: yangınlar çıkar, büyür; araç baktığı yöne su tutuyorsa söner
         spawnT -= dt; const yananSay = evler.filter(e => e.int > 0.02 && !e.yanik).length;
         if (spawnT <= 0 && yananSay < 2 + Math.floor(ek.zorluk * 2.4)) {
-          const aday = evler.filter(e => e.int <= 0 && !e.yanik); if (aday.length) { const e = aday[Math.floor(Math.random() * aday.length)]; e.int = 0.12; O.cal("geriSayim", 0.35, 1.5); } spawnT = (7.5 - 4 * ek.zorluk) / zr.yogun;
+          const aday = evler.filter(e => e.int <= 0 && !e.yanik); if (aday.length) { const e = aday[Math.floor(Math.random() * aday.length)]; e.int = 0.12; O.cal("yanginAlarm", 0.55); } spawnT = (7.5 - 4 * ek.zorluk) / zr.yogun;
         }
         const fx = Math.sin(s.a), fz = Math.cos(s.a);
         for (const e of evler) {
@@ -174,10 +174,10 @@ export default function itfaiyeKur(O) {
             const dx = e.x - s.x, dz = e.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx;      // aracın ileri ve yan mesafesi
             if (ileri > 3 && ileri < 17.5 && Math.abs(yan) < 3.4 + ileri * 0.06) {
               e.int -= dt * 0.33; if (Math.random() < 0.4) O.parAt(e.x, 4.5, e.z, 2, 0xe6f4ff, 3, 0.18);
-              if (e.int <= 0.02) { e.int = 0; soondu++; skor += 100 + Math.round(Math.max(0, 1 - 0) * 0); O.cal("elmas", 0.8); O.parAt(e.x, 5, e.z, 26, 0xe6f4ff, 6, 0.2); O.parAt(e.x, 4, e.z, 10, 0xffe066, 5, 0.12); }
+              if (e.int <= 0.02) { e.int = 0; soondu++; skor += 100 + Math.round(Math.max(0, 1 - 0) * 0); O.cal("atesSondu", 0.8); O.parAt(e.x, 5, e.z, 26, 0xe6f4ff, 6, 0.2); O.parAt(e.x, 4, e.z, 10, 0xffe066, 5, 0.12); }
             }
           }
-          if (e.int >= 1) { e.yanik = true; e.int = 0; kalp--; O.cal("kaza", 0.8); O.sarsinti(0.3); O.parAt(e.x, 4, e.z, 30, 0x333333, 6, 0.3); if (kalp <= 0) { bitti = true; bitisT = 0; O.cal("kaybet", 0.8); } }
+          if (e.int >= 1) { e.yanik = true; e.int = 0; kalp--; O.cal("binaYandi", 0.8); O.sarsinti(0.3); O.parAt(e.x, 4, e.z, 30, 0x333333, 6, 0.3); if (kalp <= 0) { bitti = true; bitisT = 0; O.cal("kaybet", 0.8); } }
         }
         if (evler.every(e => e.yanik)) { bitti = true; bitisT = 0; }
         damlaGuncelle(dt); yaz(); sahne_(dt);

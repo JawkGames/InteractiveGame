@@ -105,7 +105,7 @@ export default function gokartKur(O) {
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
-        if (geri > 0) { const onc = Math.ceil(geri); geri -= dt; if (Math.ceil(geri) !== onc && geri > 0) O.cal("geriSayim", 0.5); karts.forEach(k => { k.kamT = 0.6; }); sahne_(dt); yaz(); if (geri <= 0) { O.cal("kazan", 0.5); hud("🏁"); } return 0; }
+        if (geri > 0) { const onc = Math.ceil(geri); geri -= dt; if (Math.ceil(geri) !== onc && geri > 0) O.cal("geriSayim", 0.5); karts.forEach(k => { k.kamT = 0.6; }); sahne_(dt); yaz(); if (geri <= 0) { O.cal("dudukUzun", 0.6); hud("🏁"); } return 0; }
         if (bitis) {
           bitisT += dt; sahne_(dt);
           if (bitisT > 2 && !bitirildi) {
@@ -124,17 +124,20 @@ export default function gokartKur(O) {
             let sp = 8.9 * k.hiz; const oyn = karts[0], d = k.prog - oyn.prog; if (d > 24) sp *= 0.9; else if (d < -24) sp *= 1.1;
             if (k.mes > YOLW) sp *= 0.55; k.v += (sp - k.v) * us(dt, 2.2); k.x += Math.sin(k.a) * k.v * dt; k.z += Math.cos(k.a) * k.v * dt; k.dir = sinirla(fark, -1, 1);
           } else if (!k.bitti) {
-            const turbo = k.elH > 0.7 && k.meter > 0.04; k.turbo = turbo ? 0.2 : Math.max(0, k.turbo - dt);
+            const turbo = k.elH > 0.7 && k.meter > 0.04;
+            if (turbo && !k.tbSes) { k.tbSes = true; O.cal("hizBonus", 0.55); } else if (!turbo && k.elH < 0.55) k.tbSes = false;
+            k.turbo = turbo ? 0.2 : Math.max(0, k.turbo - dt);
             if (turbo) k.meter = Math.max(0, k.meter - dt * 0.45); else k.meter = Math.min(1, k.meter + dt * 0.14);
             surus(k, dt, { vmax: 10.4 * (k.mes > YOLW + 0.6 ? 0.55 : 1) * (turbo ? 1.45 : 1), don: 1.75 }, iki);
           } else { k.v *= Math.exp(-dt * 2); k.x += Math.sin(k.a) * k.v * dt; k.z += Math.cos(k.a) * k.v * dt; }
           k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 6);
-          enYakin(k);
-          if (k.mes > DUVAR) { const c = YOL[k.idx], f = DUVAR / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f; if (k.v > 3 && !k.bot) O.cal("kaza", 0.4); k.v *= 0.6; }
+          const eskiTur = k.tur; enYakin(k);
+          if (!k.bot && k.tur > eskiTur && k.tur > 0 && k.tur < TUR) O.cal("bayrak", 0.65);
+          if (k.mes > DUVAR) { const c = YOL[k.idx], f = DUVAR / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f; if (k.v > 3 && !k.bot) O.cal("duvarCarp", 0.45); k.v *= 0.6; }
           if (k.turbo > 0 && Math.random() < dt * 30) O.parAt(k.x - Math.sin(k.a) * 1.4, 0.35, k.z - Math.cos(k.a) * 1.4, 2, 0xff8a3d, 2.5, 0.12);
           if (!k.bitti && k.tur >= TUR) { k.bitti = true; k.bitisSn = t0; O.cal("kazan", 0.6); }
         });
-        for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) { const A = karts[a], B = karts[b], dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 1; if (d < 2.0) { const it = (2.0 - d) / 2; A.x -= dx / d * it; A.z -= dz / d * it; B.x += dx / d * it; B.z += dz / d * it; } }
+        for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) { const A = karts[a], B = karts[b], dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 1; if (d < 2.0) { const it = (2.0 - d) / 2; A.x -= dx / d * it; A.z -= dz / d * it; B.x += dx / d * it; B.z += dz / d * it; if ((!A.bot || !B.bot) && Math.abs(A.v) + Math.abs(B.v) > 5 && (!A.kcT || O.zaman() - A.kcT > 0.5)) { A.kcT = O.zaman(); O.cal("kosuCarp", 0.45); } } }
         siraHesapla();
         if (iki ? karts.some(k => k.bitti) : karts[0].bitti) { bitis = true; bitisT = 0; hud("🏁"); }
         O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(karts[0].v) * 0.045);

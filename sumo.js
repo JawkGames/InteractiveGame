@@ -157,7 +157,7 @@ export default function sumoKur(O) {
       const gucA = (A.bot ? 5.2 : 6), gucB = (B.bot ? 5.2 : 6);
       B.kx += nx * kA * gucA * dt * 4; B.kz += nz * kA * gucA * dt * 4; A.kx -= nx * kB * gucB * dt * 4; A.kz -= nz * kB * gucB * dt * 4;
       A.v *= 1 - dt * 1.5; B.v *= 1 - dt * 1.5;
-      if (A.hitC <= 0 && (kA > 6 || kB > 6)) { A.hitC = 0.35; O.cal(kA > 9 || kB > 9 ? "nakavt" : "tekme", 0.55, 0.9 + Math.random() * 0.3); O.sarsinti(0.12); O.parAt((A.x + B.x) / 2, YUK + 1, (A.z + B.z) / 2, 8, 0xffe066, 4, 0.1); }
+      if (A.hitC <= 0 && (kA > 6 || kB > 6)) { A.hitC = 0.35; O.cal("metalCarp", kA > 9 || kB > 9 ? 0.8 : 0.55, (kA > 9 || kB > 9 ? 0.8 : 0.95) + Math.random() * 0.2); O.sarsinti(0.12); O.parAt((A.x + B.x) / 2, YUK + 1, (A.z + B.z) / 2, 8, 0xffe066, 4, 0.1); }
     }
     function yaz() {
       if (evre === "geri") { hud(geriN > 3 ? T("Hazır ol!") : "▶ " + geriN); }
@@ -190,7 +190,7 @@ export default function sumoKur(O) {
         if (bitti) { bitisT += dt; araclar.forEach(s => { s.hitC -= dt; }); sahne_(dt); if (bitisT > 2.0) bitir_(bitti.baslik, bitti.satir); return 0; }
         const zr = O.Z(); araclar.forEach(s => { s.hitC -= dt; });
         if (evre === "geri") {
-          evreT -= dt; const n = Math.ceil(evreT); if (n !== geriN && n >= 1 && n <= 3) { geriN = n; O.cal("geriSayim", 0.6); } if (evreT <= 0) { evre = "oyun"; O.cal("kazan", 0.4, 1.4); hudSifirla(); }
+          evreT -= dt; const n = Math.ceil(evreT); if (n !== geriN && n >= 1 && n <= 3) { geriN = n; O.cal("geriSayim", 0.6); } if (evreT <= 0) { evre = "oyun"; O.cal("sumoGong", 0.75); hudSifirla(); }
           sahne_(dt); yaz(); return 0;
         }
         if (evre === "oyun") {
@@ -200,7 +200,7 @@ export default function sumoKur(O) {
             else {
               s.dashC -= dt; if (s.dash > 0) { s.dash -= dt; s.gazZorla = 1; }
               surus(s, dt, { vmax: s.dash > 0 ? 14 : 8.4, don: 1.6 }, iki);
-              if (s.dash <= 0 && s.dashC <= 0 && s.el > 0.78) { s.dash = 0.55; s.dashC = 3.0; O.cal("rampa", 0.5, 1.3); }
+              if (s.dash <= 0 && s.dashC <= 0 && s.el > 0.78) { s.dash = 0.55; s.dashC = 3.0; O.cal("hamleAtil", 0.65); }
             }
             s.x += s.kx * dt; s.z += s.kz * dt; const k = Math.exp(-dt * 2.4); s.kx *= k; s.kz *= k;
           });
@@ -210,7 +210,7 @@ export default function sumoKur(O) {
         let dususOldu = false;
         for (const s of araclar) {
           if (s.dusuyor) { s.vy += 24 * dt; s.y -= s.vy * dt; s.x += s.kx * dt; s.z += s.kz * dt; s.v *= 1 - dt; s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt; if (s.y < -12) s.g.visible = false; continue; }
-          if (!s.canli) continue; if (Math.hypot(s.x, s.z) > SAHNE_R + 0.6) { s.dusuyor = true; s.vy = 1; dususOldu = true; s.dusT = 0; O.cal(s.bot ? "kazan" : "kaybet", 0.6, s.bot ? 1.2 : 1); O.parAt(s.x, YUK + 1, s.z, 14, 0xffe066, 5, 0.12); }
+          if (!s.canli) continue; if (Math.hypot(s.x, s.z) > SAHNE_R + 0.6) { s.dusuyor = true; s.vy = 1; dususOldu = true; s.dusT = 0; O.cal("asagiDus", 0.55); if (s.bot) O.cal("bonus", 0.45); O.parAt(s.x, YUK + 1, s.z, 14, 0xffe066, 5, 0.12); }
         }
         O.sesDongu("arabaMotor", 0.22, 0.55 + Math.abs(araclar[0].v) * 0.05);
         if (evre === "oyun") {

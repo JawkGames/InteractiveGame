@@ -96,12 +96,12 @@ export default function balonKur(O) {
         halkalar.forEach(halkaKoy); kuslar.forEach(kusKur); puan = [0, 0]; kombo = [0, 0]; komboT = [0, 0];
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 62 : 74); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); O.sesDongu("heliPervane", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); O.sesDongu("balonAlev", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("ruzgar", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⭕ " + puan[0] + "  •  ⭕ " + puan[1] }); } else O.bitir(puan[0], { baslik: T("Süre doldu!"), satir: "⭕ " + Math.round(puan[0] / 10) }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("ruzgar", 0); O.sesDongu("balonAlev", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⭕ " + puan[0] + "  •  ⭕ " + puan[1] }); } else O.bitir(puan[0], { baslik: T("Süre doldu!"), satir: "⭕ " + Math.round(puan[0] / 10) }); }
           return 0;
         }
         sure -= dt;
@@ -111,7 +111,7 @@ export default function balonKur(O) {
           const hedefVy = (s.el - 0.38) * 11 * (s.el > 0.38 ? 0.9 : 0.7); s.vy += (hedefVy - s.vy) * us(dt, 2.6); s.y += s.vy * dt;
           s.sal += (s.dir - s.sal) * us(dt, 4);
           s.y = sinirla(s.y, 0, YMAX); if (s.y >= YMAX && s.vy > 0) s.vy = 0;
-          const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("kaza", 0.5); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
+          const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("kosuCarp", 0.6); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
           if (s.y < 1.6) { s.y = 1.6; s.vy = Math.max(0, s.vy); }
           const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
           komboT[i] -= dt; if (komboT[i] <= 0) kombo[i] = 0;
@@ -120,14 +120,15 @@ export default function balonKur(O) {
         if (iki) { const a = balonlar[0], b = balonlar[1], dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, d = Math.hypot(dx, dz) || 1; if (d < 3 && Math.abs(dy) < 4) { const it = (3 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         halkalar.forEach(h => {
           if (!h.canli) { h.bekle += dt; if (h.bekle > 1.2) halkaKoy(h); return; }
-          balonlar.forEach((s, i) => { if (h.canli && (s.x - h.x) ** 2 + (s.y + 1.6 - h.y) ** 2 + (s.z - h.z) ** 2 < 3.3 * 3.3) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("elmas", 0.55, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
+          balonlar.forEach((s, i) => { if (h.canli && (s.x - h.x) ** 2 + (s.y + 1.6 - h.y) ** 2 + (s.z - h.z) ** 2 < 3.3 * 3.3) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("halka", 0.65, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
         });
         kuslar.forEach(k => {
           k.x += k.dx * k.hiz * dt; k.z += k.dz * k.hiz * dt; if (Math.abs(k.x) > SINIR + 12 || Math.abs(k.z) > SINIR + 12) kusKur(k);
-          balonlar.forEach(s => { if (s.sersem <= 0 && (s.x - k.x) ** 2 + (s.y + 1.2 - k.y) ** 2 + (s.z - k.z) ** 2 < 2.6 * 2.6) { s.sersem = 1.2; s.vy = -5; s.v *= 0.3; O.cal("kusCarp", 0.5); O.parAt(k.x, k.y, k.z, 8, 0xffffff, 3, 0.1); } });
+          balonlar.forEach(s => { if (s.sersem <= 0 && (s.x - k.x) ** 2 + (s.y + 1.2 - k.y) ** 2 + (s.z - k.z) ** 2 < 2.6 * 2.6) { s.sersem = 1.2; s.vy = -5; s.v *= 0.3; O.cal("kusCarp", 0.55); O.parAt(k.x, k.y, k.z, 8, 0xffffff, 3, 0.1); } });
         });
         O.sesDongu("ruzgar", 0.12, 0.7 + balonlar[0].y * 0.01);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        O.sesDongu("balonAlev", balonlar.some(s => s.el > 0.55) ? 0.24 : 0, 1.05);
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

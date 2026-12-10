@@ -110,23 +110,23 @@ export default function penceKur(O) {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0; s.ft += dt;
           if (s.faz === "gez") {
             s.sw += dt; s.px = sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5); s.pz = Math.sin(s.sw * 0.95) * (BZ - 0.5); s.py = YUK;
-            if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.faz = "in"; s.ft = 0; O.cal("tikla", 0.4, 0.8); }
+            if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.faz = "in"; s.ft = 0; O.cal("penceIn", 0.55); }
           } else if (s.faz === "in") { s.py = YUK - (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = "kapa"; s.ft = 0; } }
           else if (s.faz === "kapa") {
             if (s.ft >= 0.35 && s.ft - dt < 0.35) {
               let en = null, ed = 9; s.ot.forEach(t => { if (!t.a) return; const d = Math.hypot(t.x - s.px, t.z - s.pz); if (d < ed) { ed = d; en = t; } });
-              if (en && ed < 1.0 && Math.random() < 1.05 - ed * 0.6) { s.tutulan = en; en.a = false; O.cal("dudukKisa", 0.5, 1.2); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
+              if (en && ed < 1.0 && Math.random() < 1.05 - ed * 0.6) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
             }
-            if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; }
+            if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; O.cal("penceIn", 0.4, 1.18); }
           } else if (s.faz === "cik") { s.py = YDIP + (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = s.tutulan ? "tasi" : "don"; s.ft = 0; } }
           else if (s.faz === "tasi") {
             const dx = CX - s.px, dz = CZ - s.pz, d = Math.hypot(dx, dz), st = 6 * dt; if (d <= st) { s.px = CX; s.pz = CZ; s.faz = "birak"; s.ft = 0; } else { s.px += dx / d * st; s.pz += dz / d * st; }
           } else if (s.faz === "birak") {
-            if (s.ft >= 0.3 && s.tutulan) { const t = s.tutulan, pt = ptDeger(t.tip); s.puan += pt; s.tutulan = null; t.m.visible = false; yerles(s, t); O.cal("elmas", 0.6, 0.9 + pt * 0.12); O.parAt(s.cx + CX, 1.2, CZ, 10, 0xffd23f, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "+" + pt; mesajT = 1.0; }
+            if (s.ft >= 0.3 && s.tutulan) { const t = s.tutulan, pt = ptDeger(t.tip); s.puan += pt; s.tutulan = null; t.m.visible = false; yerles(s, t); O.cal("odulBirak", 0.7, 0.92 + pt * 0.1); O.parAt(s.cx + CX, 1.2, CZ, 10, 0xffd23f, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "+" + pt; mesajT = 1.0; }
             if (s.ft >= 0.6) { s.faz = "don"; s.ft = 0; }
           } else if (s.faz === "don") { s.px *= Math.exp(-dt * 4); s.pz *= Math.exp(-dt * 4); if (s.ft > 0.7) { s.faz = "gez"; s.ft = 0; s.arm = false; } }
         });
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); }
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },

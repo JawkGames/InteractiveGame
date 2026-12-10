@@ -61,7 +61,7 @@ export default function uzayKur(O) {
     }
     function goktasKur(a, x, z, vx, vz, boy) { a.canli = true; a.x = x; a.z = z; a.vx = vx; a.vz = vz; a.boy = boy; a.r = boy === 2 ? 2.0 : 0.95; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.m.visible = true; a.dn = (Math.random() - 0.5) * 1.4; }
     function dis() { const a = Math.random() * 6.28, x = Math.cos(a) * (SINIR + 5), z = Math.sin(a) * (SINIR + 5), hx = (Math.random() - 0.5) * 50, hz = (Math.random() - 0.5) * 50, d = Math.hypot(hx - x, hz - z), v = 3 + Math.random() * 3.2; const a2 = goktas.find(q => !q.canli); if (a2) goktasKur(a2, x, z, (hx - x) / d * v, (hz - z) / d * v, 2); }
-    function ates(s, i) { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.2; m.x = s.x + Math.sin(s.a) * 1.8; m.z = s.z + Math.cos(s.a) * 1.8; m.vx = Math.sin(s.a) * 26 + Math.sin(s.a) * Math.max(0, s.v) * 0.3; m.vz = Math.cos(s.a) * 26 + Math.cos(s.a) * Math.max(0, s.v) * 0.3; m.sahip = i; m.m.visible = true; m.m.material = i ? mBlue : mPink; O.cal("silah", 0.25, 1.4); }
+    function ates(s, i) { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.2; m.x = s.x + Math.sin(s.a) * 1.8; m.z = s.z + Math.cos(s.a) * 1.8; m.vx = Math.sin(s.a) * 26 + Math.sin(s.a) * Math.max(0, s.v) * 0.3; m.vz = Math.cos(s.a) * 26 + Math.cos(s.a) * Math.max(0, s.v) * 0.3; m.sahip = i; m.m.visible = true; m.m.material = i ? mBlue : mPink; O.cal("lazerAtes", 0.4, 0.95 + Math.random() * 0.15); }
     let mPink, mBlue;
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
@@ -98,12 +98,12 @@ export default function uzayKur(O) {
         goktas.forEach(a => { a.canli = false; a.m.visible = false; }); mermi.forEach(m => { m.t = 0; }); for (let i = 0; i < (iki ? 9 : 7); i++) dis();
         puan = [0, 0]; can = 3; const z = O.Z(); sure = iki ? 60 : (z.kolay ? 75 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; bekleT = 0; O.fov(66); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("uzayMotor", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "☄️ " + puan[0] + "  •  ☄️ " + puan[1] }); } else O.bitir(puan[0], { baslik: can <= 0 ? T("Gemi battı!") : T("Süre doldu!"), satir: "☄️ " + puan[0] }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("uzayMotor", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "☄️ " + puan[0] + "  •  ☄️ " + puan[1] }); } else O.bitir(puan[0], { baslik: can <= 0 ? T("Gemi battı!") : T("Süre doldu!"), satir: "☄️ " + puan[0] }); }
           return 0;
         }
         sure -= dt;
@@ -115,16 +115,16 @@ export default function uzayKur(O) {
         });
         if (iki) { const a = gemiler[0], b = gemiler[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         mermi.forEach(m => { if (m.t <= 0) return; m.t -= dt; m.x += m.vx * dt; m.z += m.vz * dt;
-          for (const a of goktas) { if (!a.canli) continue; if ((m.x - a.x) ** 2 + (m.z - a.z) ** 2 < (a.r + 0.3) ** 2) { m.t = 0; a.canli = false; puan[m.sahip] += a.boy === 2 ? 10 : 5; O.cal("patlama", 0.3, 1.3); O.parAt(a.x, 0.7, a.z, a.boy === 2 ? 12 : 6, 0xffb36b, 4, 0.12);
+          for (const a of goktas) { if (!a.canli) continue; if ((m.x - a.x) ** 2 + (m.z - a.z) ** 2 < (a.r + 0.3) ** 2) { m.t = 0; a.canli = false; puan[m.sahip] += a.boy === 2 ? 10 : 5; O.cal("goktasiKir", 0.55, a.boy === 2 ? 0.92 : 1.15); O.parAt(a.x, 0.7, a.z, a.boy === 2 ? 12 : 6, 0xffb36b, 4, 0.12);
             if (a.boy === 2) for (let k = 0; k < 2; k++) { const b = goktas.find(q => !q.canli); if (b) { const an = Math.atan2(a.vz, a.vx) + (k ? 1 : -1) * 0.9, v = 5 + Math.random() * 2; goktasKur(b, a.x, a.z, Math.cos(an) * v, Math.sin(an) * v, 1); } }
             break; } } });
         goktas.forEach(a => {
           if (!a.canli) return; a.x += a.vx * dt; a.z += a.vz * dt; if (Math.hypot(a.x, a.z) > SINIR + 14) a.canli = false;
-          gemiler.forEach((s, i) => { if (a.canli && s.sersem <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 1.0) ** 2) { s.sersem = 1.5; s.v = 0; O.cal("kaza", 0.5); O.parAt(s.x, 0.8, s.z, 10, 0xff8a3d, 4, 0.12); a.canli = false; if (iki) puan[i] = Math.max(0, puan[i] - 5); else { can--; if (can <= 0) { bitti = true; bitisT = 0; } } } });
+          gemiler.forEach((s, i) => { if (a.canli && s.sersem <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 1.0) ** 2) { s.sersem = 1.5; s.v = 0; O.cal("uzayHasar", 0.65); O.parAt(s.x, 0.8, s.z, 10, 0xff8a3d, 4, 0.12); a.canli = false; if (iki) puan[i] = Math.max(0, puan[i] - 5); else { can--; if (can <= 0) { bitti = true; bitisT = 0; } } } });
         });
         bekleT -= dt; if (bekleT <= 0) { if (goktas.filter(a => a.canli && a.boy === 2).length < (iki ? 9 : 7)) dis(); bekleT = 0.8; }
-        O.sesDongu("arabaMotor", 0.1, 0.8 + Math.abs(gemiler[0].v) * 0.04);
-        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("geriSayim", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        O.sesDongu("uzayMotor", 0.16, 0.85 + Math.abs(gemiler[0].v) * 0.045);
+        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

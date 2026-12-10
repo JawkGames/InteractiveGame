@@ -83,13 +83,13 @@ export default function ucurtmaKur(O) {
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0, 0, 0.35, PI));
         sure = iki ? 60 : (z.kolay ? 75 : z.zor ? 50 : 60); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; tt = 0; O.fov(66); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); },
       bekle(dt) { tt += dt; sahne_(dt); },
       guncelle(dt) {
         tt += dt;
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.6 && !bitirildi) { bitirildi = true; if (iki) { const a = ks[0].pu, b = ks[1].pu; O.bitir(1, { baslik: a === b ? T("Berabere") : "🏆 " + AD[a > b ? 0 : 1] + " " + T("kazandı!"), satir: "⭕ " + a + "  •  ⭕ " + b }); } else O.bitir(ks[0].pu * 10 + Math.round(ks[0].z / 4), { baslik: ks[0].z >= N * ADIM ? T("Karşıya ulaştın!") : T("Süre doldu!"), satir: "⭕ " + ks[0].pu + "  🪁 " + Math.round(ks[0].z) + " m" }); }
+          if (bitisT > 1.6 && !bitirildi) { bitirildi = true; O.sesDongu("ruzgar", 0); if (iki) { const a = ks[0].pu, b = ks[1].pu; O.bitir(1, { baslik: a === b ? T("Berabere") : "🏆 " + AD[a > b ? 0 : 1] + " " + T("kazandı!"), satir: "⭕ " + a + "  •  ⭕ " + b }); } else O.bitir(ks[0].pu * 10 + Math.round(ks[0].z / 4), { baslik: ks[0].z >= N * ADIM ? T("Karşıya ulaştın!") : T("Süre doldu!"), satir: "⭕ " + ks[0].pu + "  🪁 " + Math.round(ks[0].z) + " m" }); }
           return 0;
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt);
@@ -100,10 +100,11 @@ export default function ucurtmaKur(O) {
           s.x = sinirla(s.x - s.dir * 6 * dt, -XMAX, XMAX); s.egim = (s.egim || 0) + (-s.dir * 0.5 - (s.egim || 0)) * Math.min(1, dt * 6);
           s.y = sinirla(s.y + (s.elH - 0.45) * 9 * dt, YMIN, YMAX);
         });
-        halk.forEach(h => { if (h.al) return; const s = ks[h.s]; if (Math.abs(s.z - h.z) < 0.9 && Math.hypot(s.x - h.x, s.y - h.y) < 1.7) { h.al = true; s.pu++; O.cal("para", 0.5); O.parAt(h.x, h.y, h.z, 8, 0xffd23f, 3, 0.1); } });
-        kus.forEach(b => { b.x = b.x0 + Math.sin(tt * 1.4 + b.ph) * 2.2; const s = ks[b.s]; if (s.vur <= 0 && Math.abs(s.z - b.z) < 0.9 && Math.hypot(s.x - b.x, s.y - b.y) < 1.3) { s.vur = 1.2; s.pu = Math.max(0, s.pu - 1); O.cal("kaza", 0.5); O.parAt(b.x, b.y, b.z, 8, 0xffffff, 3, 0.1); mesaj = (iki ? AD[b.s] + ": " : "") + "🐦 -1"; mesajT = 1.2; } });
+        halk.forEach(h => { if (h.al) return; const s = ks[h.s]; if (Math.abs(s.z - h.z) < 0.9 && Math.hypot(s.x - h.x, s.y - h.y) < 1.7) { h.al = true; s.pu++; O.cal("halka", 0.6, 0.92 + Math.min(s.pu, 10) * 0.04); O.parAt(h.x, h.y, h.z, 8, 0xffd23f, 3, 0.1); } });
+        kus.forEach(b => { b.x = b.x0 + Math.sin(tt * 1.4 + b.ph) * 2.2; const s = ks[b.s]; if (s.vur <= 0 && Math.abs(s.z - b.z) < 0.9 && Math.hypot(s.x - b.x, s.y - b.y) < 1.3) { s.vur = 1.2; s.pu = Math.max(0, s.pu - 1); O.cal("kusCarp", 0.65); O.parAt(b.x, b.y, b.z, 8, 0xffffff, 3, 0.1); mesaj = (iki ? AD[b.s] + ": " : "") + "🐦 -1"; mesajT = 1.2; } });
+        O.sesDongu("ruzgar", 0.09, 0.95);
         const biten = ks.some(s => s.z >= N * ADIM);
-        if (sure <= 0 || biten) { sure = Math.max(0, sure); bitti = true; bitisT = 0; O.cal(biten ? "kazan" : "geriSayim", 0.8); }
+        if (sure <= 0 || biten) { sure = Math.max(0, sure); bitti = true; bitisT = 0; O.cal(biten ? "kazan" : "sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },
