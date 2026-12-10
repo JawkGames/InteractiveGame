@@ -10,11 +10,24 @@ export default function uzayKur(O) {
   const SINIR = 46, AD = ["Ponçik", "Zıpır"];
 
   function gemiYap(renk) {
-    const g = new THREE.Group(), l = [], par = [];
-    kureL(l, renk, 0, 0.5, 0, 0.6, 0.45, 1.5, 10); koniL(l, R.beyaz, 0, 0.5, 1.4, 0.35, 1.0, 8); kutu(l, renk, -1.0, 0.45, -0.4, 1.4, 0.08, 0.9, 0.5); kutu(l, renk, 1.0, 0.45, -0.4, 1.4, 0.08, 0.9, -0.5);
-    kutu(l, R.gri, 0, 0.9, -0.9, 0.08, 0.6, 0.7); kureL(par, 0xbfe8ff, 0, 0.82, 0.3, 0.32, 0.22, 0.5, 8);
-    const al = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.1, 7), new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.85, fog: false })); al.rotation.x = -PI / 2; al.position.set(0, 0.5, -1.9); g.userData.alev = al;
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak), al); return g;
+    const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
+    l.push(p(kure(20), 0xe4e7e3, 0, 0.23, 0.12, 0, 0, 0, 0.69, 0.34, 1.92));
+    l.push(p(kure(18), renk, 0, 0.29, 0.89, 0, 0, 0, 0.48, 0.3, 1.28));
+    cam.push(p(kure(20), 0x214866, 0, 0.56, 0.51, 0, 0, 0, 0.48, 0.27, 0.76));
+    for (const s of [-1, 1]) {
+      kutu(l, renk, s * 0.88, 0.13, -0.21, 1.39, 0.11, 1.63, s * 0.52);
+      kureL(l, 0xd8dedc, s * 1.27, 0.17, -0.66, 0.28, 0.24, 0.96, 16);
+      silL(l, 0x5a646e, s * 1.27, 0.19, -1.52, 0.228, 0.49, PI / 2, 0, 20);
+      l.push(p(O.simit(0.225, 0.035, PI * 2, 20), 0x344755, s * 1.27, 0.19, -1.77));
+      for (let j = 0; j < 6; j++) kutu(l, 0x324350, s * 1.25, 0.389, -1.11 + j * 0.117, 0.24, 0.055, 0.044);
+      kutu(l, 0xe7c974, s * 0.64, 0.52, -0.82, 0.068, 0.72, 0.59, 0, 0, s * 0.19);
+      kureL(isik, s > 0 ? 0x83fbdd : 0xff5865, 1.58 * s, 0.25, 0.06, 0.08, 0.07, 0.14, 12);
+      const al = new THREE.Mesh(new THREE.ConeGeometry(0.19, 1.26, 18), new THREE.MeshBasicMaterial({ color: 0x7cddff, transparent: true, opacity: 0.76, depthWrite: false }));
+      al.position.set(s * 1.27, 0.19, -2.28); al.rotation.x = -PI / 2; tahrik.add(al);
+    }
+    g.userData.alev = tahrik;
+    g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
+    return g;
   }
   const mermiG = new THREE.SphereGeometry(0.22, 6, 5);
 
@@ -37,6 +50,13 @@ export default function uzayKur(O) {
         kureL(ikaz, 0xa3dde1, x + yan * 4.8, y + 1.38, z + 0.88, 0.21, 0.17, 0.12, 8);
       }
       g.add(ag(ist, false, K.cevre.dogal), ag(ikaz, false, O.mParlak));
+      const enkaz = [];
+      for (let i = 0; i < 42; i++) {
+        const aci = i * 2.39996, r = SINIR + 22 + (i % 5) * 8, y = -10 - (i % 8) * 3.1;
+        const boy = 1.5 + i % 6 * 0.78;
+        enkaz.push(p(K.cevre.tasGeo, [0x827a73, 0x555669, 0x998370][i % 3], Math.cos(aci) * r, y, Math.sin(aci) * r, aci, i, 0.31, boy, boy * 0.81, boy * 1.4));
+      }
+      g.add(ag(enkaz, false, K.cevre.dogal));
       ufukDekor(g, SINIR + 12, "uzay");
     }
     function goktasKur(a, x, z, vx, vz, boy) { a.canli = true; a.x = x; a.z = z; a.vx = vx; a.vz = vz; a.boy = boy; a.r = boy === 2 ? 2.0 : 0.95; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.m.visible = true; a.dn = (Math.random() - 0.5) * 1.4; }
@@ -49,7 +69,7 @@ export default function uzayKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      gemiler.forEach((s, i) => { s.g.position.set(s.x, 0.5 + Math.sin(zm * 2 + i) * 0.05, s.z); s.g.rotation.set(0, s.a, -s.dir * 0.4); s.g.visible = s.sersem <= 0 || Math.floor(zm * 12) % 2 === 0; const al = s.g.userData.alev; al.scale.set(1, 0.6 + Math.abs(s.v) * 0.12 + Math.sin(zm * 40) * 0.08, 1); });
+      gemiler.forEach((s, i) => { s.g.position.set(s.x, 0.5 + Math.sin(zm * 2 + i) * 0.05, s.z); s.g.rotation.set(0, s.a, -s.dir * 0.4); s.g.visible = s.sersem <= 0 || Math.floor(zm * 12) % 2 === 0; const al = s.g.userData.alev; for (const a of al.children) a.scale.y = 0.55 + Math.abs(s.v) * 0.12 + Math.sin(zm * 40 + a.position.x) * 0.12; });
       goktas.forEach(a => { if (!a.canli) { a.m.visible = false; return; } a.m.position.set(a.x, 0.6, a.z); a.m.rotation.y += a.dn * dt; a.m.rotation.x += a.dn * 0.5 * dt; });
       mermi.forEach(m => { m.m.visible = m.t > 0; m.m.position.set(m.x, 0.7, m.z); });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, gemiler[i], i ? gemiler[i].D : O.D, gemiler[i].elH > 0.6 ? 1 : 0));
@@ -73,9 +93,8 @@ export default function uzayKur(O) {
         mermi = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(mermiG, mPink); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
       },
       ac() {
-        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla();
         gemiler.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -8, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, atT: 0, en: { onc: null, e: 0 } }));
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, gemiler[i].g, 0, 0.75, 0.1, 0.32, PI));
         goktas.forEach(a => { a.canli = false; a.m.visible = false; }); mermi.forEach(m => { m.t = 0; }); for (let i = 0; i < (iki ? 9 : 7); i++) dis();
         puan = [0, 0]; can = 3; const z = O.Z(); sure = iki ? 60 : (z.kolay ? 75 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; bekleT = 0; O.fov(66); sahne_(0.016); yaz();
       },

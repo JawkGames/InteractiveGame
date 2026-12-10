@@ -33,6 +33,10 @@ export default function kungfuKur(O, Y) {
       p(kapsul(0.08, 0.24), 0x24222e, -0.34, 0.8, 0.12, 0.9, 0, 0.7), p(kure(10), 0xffd2ac, -0.5, 0.92, 0.3, 0, 0, 0, 0.08),      // öne uzanan yumruk
       p(kapsul(0.08, 0.22), 0x24222e, 0.34, 0.72, -0.05, 0, 0, -1.0), p(kure(10), 0xffd2ac, 0.52, 0.6, -0.05, 0, 0, 0, 0.075),
       p(kapsul(0.09, 0.26), 0x24222e, -0.14, 0.28, 0.12, 1.1, 0, 0.2), p(kapsul(0.09, 0.26), 0x24222e, 0.16, 0.24, -0.05, -0.3, 0, -0.2),
+      p(kure(12), 0x384453, -0.25, 0.82, 0.19, 0, 0, -0.2, 0.13, 0.12, 0.095),
+      p(kure(12), 0x384453, 0.25, 0.81, 0.17, 0, 0, 0.2, 0.13, 0.12, 0.095),
+      p(yKutu(0.12, 0.12, 0.045, 0.024), 0xf3bf63, 0.015, 0.51, 0.261),
+      p(yKutu(0.07, 0.35, 0.05, 0.018), renk, 0.09, 0.37, 0.224, 0, 0, 0.28),
       p(yKutu(0.14, 0.08, 0.2, 0.03), renk, -0.16, 0.16, 0.38), p(yKutu(0.14, 0.08, 0.2, 0.03), renk, 0.18, 0.04, -0.12)
     ]);
   }
@@ -146,7 +150,8 @@ export default function kungfuKur(O, Y) {
         if (e.y < 0 && e.vy < 0) { FX.duman(e.x, 0.2, e.z, 0.5, 0.8, 0, 0.5, 0xd8b884); kapatD(e); }
         if (e.t > 2) kapatD(e);
       }
-      e.m.position.set(e.x, e.y, e.z); e.m.rotation.set(e.rx, e.ry, e.rz);
+      e.m.position.set(e.x, e.y, e.z); if (e.tur === "yildiz") e.m.rotation.set(PI / 2, e.rz, 0, "XYZ");
+      else e.m.rotation.set(e.rx, e.ry, e.rz);
       if (e.isaret.visible) { e.isaret.position.set(e.x, (e.tur === "yuvarlan" ? 0.9 : e.tur === "yildiz" ? e.y + 0.75 : e.y + 1.75), e.z); e.isaret.material.opacity = 0.75 + Math.sin(O.zaman() * 10) * 0.25; }
     }
     function sahne_(dt) {
@@ -166,7 +171,20 @@ export default function kungfuKur(O, Y) {
       }
       const l = [], kaba = [], KIR = 0xd9473a, KOYU = 0x3a2a24;
       // Avlu: taş kenarlı ahşap platform, kırmızı direkler, kiremit çatılı arka köşk, torii kapısı, gong
-      l.push(p(yKutu(13, 0.3, 11, 0.08), 0x8a6a4a, 0, -0.14, -3.5));
+      l.push(p(yKutu(13.2, 0.27, 11.2, 0.07), 0x464454, 0, -0.113, -3.5));
+      const tahtalar = [];
+      for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) {
+        const z = 1.72 - i * 0.612;
+        tahtalar.push(p(yKutu(4.28, 0.052, 0.596, 0.013),
+          [0xb17a49, 0xc58d53, 0xad7244, 0xca935b][(i + j * 3) % 4], (j - 1) * 4.32, 0.046, z));
+      }
+      const tahtaMalzeme = O.mBoya.clone();
+      O.cevre.kaplama.uygula(tahtaMalzeme, "tahta");
+      const doseme = new THREE.Mesh(O.birlestir(tahtalar), tahtaMalzeme);
+      doseme.receiveShadow = true; grup.add(doseme);
+      for (const x of [-6.54, 6.54]) for (let i = 0; i < 14; i++) {
+        l.push(p(yKutu(0.34, 0.14, 0.77, 0.043), i % 2 ? 0x6d7280 : 0x858990, x, 0.025, 1.55 - i * 0.8));
+      }
       for (const s of [-1, 1]) for (const z of [1.5, -4, -9.5]) l.push(p(sil(14), KIR, s * 6.2, 1.9, z, 0, 0, 0, 0.22, 3.8, 0.22), p(sil(14), KOYU, s * 6.2, 0.1, z, 0, 0, 0, 0.32, 0.2, 0.32));
       for (const s of [-1, 1]) l.push(p(yKutu(0.3, 0.3, 12, 0.04), KIR, s * 6.2, 3.8, -4), p(yKutu(1.6, 0.12, 12.6, 0.04), KOYU, s * 6.7, 4.0, -4, 0, 0, s * 0.35));
       const KZ = -14;
@@ -241,7 +259,7 @@ export default function kungfuKur(O, Y) {
         o.bL.gor = true; o.bL.za = o.lL.za = -0.9; o.bL.xa = o.lL.xa = 0.4;
         for (const [tur, x, y, z, ry] of [["zipla", 1.75, 0.75, -0.4, -PI / 2], ["yuvarlan", -1.6, 0.36, -0.4, 0], ["zipla", -0.4, 1.0, -4, 0], ["yildiz", 1.2, 2.3, -6, 0]]) {
           const e = dusmanAl(tur); Object.assign(e, { aktif: true, durum: "saldir", x, y, z, hx: x, hy: y, hz: z, t: 0, pencere: 99, rx: 0, ry, rz: 0.3 });
-          e.m.visible = e.isaret.visible = true; e.m.scale.setScalar(tur === "yildiz" ? 1.3 : 0.95); e.m.position.set(x, y, z); e.m.rotation.set(0, ry, 0.3); e.isaret.position.set(x, tur === "yuvarlan" ? 0.9 : y + 1.75, z);
+          e.m.visible = e.isaret.visible = true; e.m.scale.setScalar(tur === "yildiz" ? 1.3 : 0.95); e.m.position.set(x, y, z); e.m.rotation.set(tur === "yildiz" ? PI / 2 : 0, ry, 0.3); e.isaret.position.set(x, tur === "yuvarlan" ? 0.9 : y + 1.75, z);
         }
         FX.halka(1.6, 1.8, -0.4, 0.4, 0.35); O.parAt(1.5, 1.9, -0.3, 14, 0xffd23f, 5, 0.11);
         sahne_(0.001);

@@ -18,7 +18,7 @@ export default function ziplamaKur(O) {
   }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
+    let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("cim", 220, 160, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
       const o = [];
@@ -33,7 +33,16 @@ export default function ziplamaKur(O) {
           K.cevre.lambaL(o, x + 1.6, -11.5, 3.1);
         }
       }
+      // Alt vadiden stratosfere uzanan, oyun platformlarından ayrı bulut katmanları.
+      for (let kat = 0; kat < 7; kat++) for (let i = 0; i < 10; i++) {
+        const x = (i - 4.5) * 13 + Math.sin(kat * 1.4 + i) * 8;
+        bulutL(o, x, 26 + kat * 10 + i % 3 * 3, -24 - (i % 5) * 9, 2.2 + (i % 4) * 0.47);
+      }
       g.add(ag(o, false));
+      kuslar = [0, 1, 2].map(i => {
+        const kus = K.cevre.kusYap(i === 1 ? 0x6a7187 : 0xa9a8ad, 0xf0e8d6);
+        kus.scale.setScalar(0.8 + i * 0.14); g.add(kus); return kus;
+      });
     }
     function kuleKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 8 : -8) : 0; s.g = new THREE.Group(); grup.add(s.g);
@@ -57,6 +66,12 @@ export default function ziplamaKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
+      for (let i = 0; i < kuslar.length; i++) {
+        const kus = kuslar[i], a = zm * 0.61 + i * 2.1;
+        kus.position.set(Math.sin(a) * 26, 11 + i * 13 + Math.sin(a * 1.3) * 2.2, -16 + Math.cos(a) * 9);
+        kus.rotation.y = Math.atan2(26 * Math.cos(a), -9 * Math.sin(a));
+        K.cevre.kusCirp(kus, zm * 8 + i);
+      }
       ks.forEach((s, i) => {
         const hedef = Math.max(s.camY, s.enY + 2.5); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
         s.g.position.set(s.cx + s.x, s.y, 0.2); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;

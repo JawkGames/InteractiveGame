@@ -5,7 +5,7 @@
 import ortakKur from "./yeniOrtak.js";
 export default function gazeteKur(O) {
   const K = ortakKur(O);
-  const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
+  const { THREE, R, PI, p, sil, kure, koni, simit, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, PZ } = K;
   const T = s => O.t(s);
   const ARA = 18, SLOT_N = 9, YOL = 4.3;
@@ -22,8 +22,29 @@ export default function gazeteKur(O) {
     let grup, s, zemin, evler = [], engeller = [], tomarlar = [], kagitlar = [], bisiklet, hav = {}, bitti, bitisT, bitirildi, kam, sonAtis, kalp, kagit, teslim, kombo, skor, mesafe, sure, sonraki, ek, atT = [0, 0], oncY = [null, null], kafa;
     const geo = {};
     function bisikletYap() {
-      const g = new THREE.Group(), l = [], cam = [];
-      for (const z of [-0.75, 0.75]) { silL(l, R.siyah, 0, 0.42, z, 0.42, 0.1, 0, PI / 2, 20); silL(l, R.beyaz, 0, 0.42, z, 0.3, 0.12, 0, PI / 2, 16); silL(l, R.gri, 0, 0.42, z, 0.07, 0.16, 0, PI / 2, 8); }
+      const g = new THREE.Group(), l = [], tekerler = [];
+      for (const z of [-0.75, 0.75]) {
+        const dt = [
+          p(simit(0.375, 0.046, PI * 2, 36), 0x1d2631, 0, 0, 0, 0, PI / 2, 0),
+          p(simit(0.319, 0.023, PI * 2, 32), 0xcddce2, 0, 0, 0, 0, PI / 2, 0),
+          p(simit(0.289, 0.009, PI * 2, 32), 0x416177, 0, 0, 0, 0, PI / 2, 0),
+          p(sil(14), 0x9cb0b5, 0, 0, 0, 0, 0, PI / 2, 0.064, 0.16, 0.064)
+        ];
+        for (let i = 0; i < 16; i++) {
+          const a = i * PI / 8;
+          kutu(dt, 0xbbc7cb, i % 2 ? 0.022 : -0.022, Math.cos(a) * 0.175, Math.sin(a) * 0.175, 0.009, 0.29, 0.01, 0, a);
+        }
+        const teker = ag(dt, true, O.mBoya);
+        teker.position.set(0, 0.421, z); g.add(teker); tekerler.push(teker);
+        l.push(p(simit(0.441, 0.022, PI * 0.93, 24), 0xc7283b, 0, 0.42, z, 0, PI / 2, 0));
+      }
+      for (const sx of [-1, 1]) {
+        kutu(l, 0x28343b, sx * 0.38, 1.2, 0.72, 0.18, 0.11, 0.12);
+        kutu(l, R.kirmizi, sx * 0.075, 0.65, 0.73, 0.045, 0.53, 0.052, 0, -0.19);
+      }
+      kutu(l, 0xb3babe, 0.11, 0.48, -0.38, 0.038, 0.065, 0.79, 0, -0.09);
+      kureL(l, 0xfff1b7, 0, 1.06, 0.806, 0.096, 0.076, 0.042);
+      kureL(l, 0xff453f, 0, 0.91, -1.02, 0.092, 0.052, 0.027);
       kutu(l, R.kirmizi, 0, 0.8, 0, 0.1, 0.1, 1.15, 0, 0.25); kutu(l, R.kirmizi, 0, 0.9, 0.2, 0.1, 0.8, 0.1, 0, 0.35); kutu(l, R.kirmizi, 0, 0.75, -0.45, 0.1, 0.65, 0.1, 0, -0.3);
       kutu(l, R.siyah, 0, 1.08, -0.45, 0.28, 0.1, 0.5); kutu(l, R.gri, 0, 0.35, -0.05, 0.1, 0.1, 0.5); kutu(l, R.siyah, 0, 1.2, 0.72, 0.9, 0.08, 0.1); kutu(l, R.gri, 0, 0.8, 0.72, 0.08, 0.8, 0.08);
       kutu(l, R.turuncu, 0.45, 0.85, -0.95, 0.4, 0.5, 0.55); kutu(l, R.beyaz, 0.45, 1.13, -0.95, 0.4, 0.1, 0.5);      // gazete çantası
@@ -31,16 +52,37 @@ export default function gazeteKur(O) {
       kutu(l, R.sari, 0, 0.5, 0.45, 0.5, 0.06, 0.7);
       const pedal = new THREE.Group(); pedal.position.set(0, 0.35, -0.05); kutu(l, R.siyah, 0, 0.35, -0.05, 0.1, 0.1, 0.1); g.add(ag(l, true, O.mBoya));
       const pd = []; kutu(pd, R.gri, 0.3, 0, 0, 0.1, 0.5, 0.06); kutu(pd, R.gri, -0.3, 0, 0, 0.1, 0.5, 0.06, 0, 0, 0); kutu(pd, R.siyah, 0.3, 0.25, 0, 0.18, 0.05, 0.28); kutu(pd, R.siyah, -0.3, -0.25, 0, 0.18, 0.05, 0.28); pedal.add(ag(pd)); g.add(pedal);
-      g.userData.pedal = pedal; return g;
+      g.userData.pedal = pedal; g.userData.tekerler = tekerler; return g;
     }
     function engelGeo() {
       const f = {};
       const c = []; konL(c, -0.3, 0); konL(c, 0.3, 0.2); konL(c, 0, -0.35); f.kon = ag(c).geometry;
-      const b = []; silL(b, R.yesil, 0, 0.55, 0, 0.5, 1.1, 0, 0, 12); silL(b, R.siyah, 0, 1.12, 0, 0.53, 0.1, 0, 0, 12); kutu(b, R.beyaz, 0, 0.6, 0.5, 0.3, 0.3, 0.04); f.cop = ag(b).geometry;
-      const d = []; kutu(d, 0xc8873f, 0, 0.55, 0, 0.4, 0.5, 0.9); kureL(d, 0xc8873f, 0, 0.85, 0.55, 0.28, 0.26, 0.28, 8); kutu(d, 0x7a4a22, 0.13, 0.95, 0.5, 0.1, 0.22, 0.08); kutu(d, 0x7a4a22, -0.13, 0.95, 0.5, 0.1, 0.22, 0.08); kutu(d, R.siyah, 0, 0.82, 0.8, 0.1, 0.08, 0.06);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(d, 0x7a4a22, sx * 0.15, 0.2, sz * 0.32, 0.1, 0.4, 0.1); kutu(d, 0xc8873f, 0, 0.7, -0.55, 0.1, 0.1, 0.5, 0, 0.7); f.kopek = ag(d).geometry;
-      const a = []; kutu(a, R.mavi, 0, 0.55, 0, 1.9, 0.7, 4.0); kutu(a, R.mavi, 0, 1.1, -0.2, 1.6, 0.55, 2.0); kutu(a, R.siyah, 0, 0.85, 0.0, 1.9, 0.06, 0.5);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.cevre.teker(a, sx * 0.95, 0.35, sz * 1.3, 0.35, 0.28); for (const sx of [-1, 1]) kureL(a, 0xfff6c0, sx * 0.6, 0.65, 2.0, 0.17, 0.17, 0.08, 8); f.araba = ag(a).geometry;
+      const b = []; silL(b, R.yesil, 0, 0.55, 0, 0.5, 1.1, 0, 0, 12); silL(b, R.siyah, 0, 1.12, 0, 0.53, 0.1, 0, 0, 12); kutu(b, R.beyaz, 0, 0.6, 0.5, 0.3, 0.3, 0.04); for (let i = 0; i < 14; i++) {
+        const a = i * PI / 7;
+        kutu(b, 0x388a64, Math.sin(a) * 0.5, 0.53, Math.cos(a) * 0.5, 0.066, 0.91, 0.046, a);
+      }
+      kutu(b, R.siyah, 0, 1.21, 0, 0.25, 0.12, 0.07); f.cop = ag(b).geometry;
+      const d = [], post = 0xbc7137, koyu = 0x704123, krem = 0xffd29b;
+      kureL(d, post, 0, 0.59, -0.06, 0.24, 0.27, 0.54, 20);
+      kureL(d, krem, 0, 0.49, 0.26, 0.21, 0.23, 0.25, 16);
+      kureL(d, post, 0, 0.86, 0.48, 0.246, 0.24, 0.257, 18);
+      kureL(d, krem, 0, 0.784, 0.69, 0.145, 0.108, 0.17, 16);
+      kureL(d, 0x241923, 0, 0.817, 0.825, 0.083, 0.047, 0.048);
+      silL(d, 0xe32b38, 0, 0.69, 0.37, 0.223, 0.055, 0.38);
+      kureL(d, 0xffc34a, 0, 0.625, 0.59, 0.052, 0.059, 0.016);
+      for (const sx of [-1, 1]) {
+        d.push(p(kure(14), koyu, sx * 0.211, 0.83, 0.47, -0.24, 0, sx * 0.37, 0.087, 0.199, 0.11));
+        kureL(d, 0x30211c, sx * 0.123, 0.903, 0.674, 0.037, 0.045, 0.024);
+        kureL(d, R.beyaz, sx * 0.123, 0.92, 0.692, 0.011, 0.011, 0.01, 6);
+        for (const z of [-0.376, 0.23]) {
+          kureL(d, post, sx * 0.156, 0.374, z, 0.09, 0.185, 0.106);
+          kureL(d, krem, sx * 0.156, 0.14, z + 0.042, 0.075, 0.12, 0.085);
+          kureL(d, krem, sx * 0.156, 0.061, z + 0.087, 0.094, 0.062, 0.127);
+        }
+      }
+      d.push(p(kure(14), post, 0, 0.75, -0.62, -0.72, 0, -0.26, 0.062, 0.245, 0.061));
+      f.kopek = ag(d).geometry;
+      f.araba = K.cevre.arabaGeo(R.mavi, true);
       const t = []; kutu(t, R.krem, 0, 0.18, 0, 0.8, 0.35, 0.5); kutu(t, R.beyaz, 0, 0.37, 0, 0.76, 0.05, 0.46); for (let i = 0; i < 4; i++) kutu(t, R.siyah, 0, 0.2 + i * 0.01, 0.0, 0.5, 0.02, 0.04); kutu(t, R.kirmizi, 0, 0.1, 0, 0.84, 0.05, 0.1); f.tomar = ag(t).geometry;
       const kg = []; kutu(kg, R.krem, 0, 0, 0, 0.5, 0.06, 0.34, 0, 0.2); kutu(kg, R.siyah, 0, 0.035, 0, 0.4, 0.01, 0.02, 0, 0.2); f.kagit = ag(kg).geometry; return f;
     }
@@ -129,6 +171,7 @@ export default function gazeteKur(O) {
       const zm = O.zaman();
       bisiklet.position.set(s.x, 0, s.z); bisiklet.rotation.y = -s.dir * 0.28 * Math.min(1, s.v / 6); bisiklet.rotation.z = s.dir * 0.12;
       s.faz += s.v * dt * 1.4; bisiklet.userData.pedal.rotation.x = s.faz;
+      for (const teker of bisiklet.userData.tekerler) teker.rotation.x -= s.v * dt / 0.42;
       if (s.dok > 0 && Math.floor(zm * 14) % 2) bisiklet.visible = false; else bisiklet.visible = true;
       const k = O.karakter(), D = O.D; O.durusSifir(D); const sw = Math.sin(s.faz);
       D.lUst = 1.0 + sw * 0.5; D.rUst = 1.0 - sw * 0.5; D.lAlt = -1.35 + Math.max(0, -sw) * 0.5; D.rAlt = -1.35 + Math.max(0, sw) * 0.5;
@@ -159,7 +202,7 @@ export default function gazeteKur(O) {
         for (const e of engeller) { grup.remove(e.m); } engeller = []; for (const t of tomarlar) grup.remove(t.m); tomarlar = []; for (const q of kagitlar) { q.aktif = false; q.m.visible = false; }
         evler.forEach((e, i) => { const k = Math.floor(i / 2); slotDoldur(e, k * ARA + (e.taraf > 0 ? 0 : ARA / 2) - 18); });
         geo.sokakM.forEach((m, k) => { m.position.z = k * ARA - 9; });
-        O.karakterTak(O.karakter(), bisiklet, 0, 0.82, -0.45, 0.5, 0);
+        O.karakterTak(O.karakter(), bisiklet, 0, 0.82, -0.45, 0.5, PI);
         ek = { zorluk: 0, mesajT: 0 }; sonraki = 40; kagit = 22; teslim = 0; kombo = 0; skor = 0; mesafe = 0; kalp = 3; bitti = false; bitirildi = false; bitisT = 0; oncY = [null, null]; atT = [0, 0];
         for (let z = 30; z < 140; z += 24) { engelEkle(z + Math.random() * 8); if (Math.random() < 0.5) tomarEkle(z + 12); }
         O.fov(64); sahne_(0.016);

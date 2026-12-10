@@ -138,11 +138,10 @@ export default function itfaiyeKur(O) {
         damlalar = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(gm, mm); m.visible = false; grup.add(m); damlalar.push({ m, t: -1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }); }
       },
       ac() {
-        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla();
         Object.assign(s, { x: 0, z: -14, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } });
         for (const e of evler) { e.int = 0; e.yanik = false; if (e.yanan) { e.m.geometry = e.geo[0]; e.cam.geometry = e.geo[1]; e.yanan = false; } }
         for (const d of damlalar) { d.t = -1; d.m.visible = false; }
-        O.karakterTak(O.karakter(), trk, 0, 0.85, 2.0, 0.5, PI);
         ek = { zorluk: 0 }; kalp = 3; skor = 0; su = 1; soondu = 0; sure = 0; spawnT = 2.5; bitti = false; bitirildi = false; bitisT = 0; sprayT = 0;
         O.fov(62); sahne_(0.016);
       },

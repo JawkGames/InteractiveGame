@@ -12,12 +12,12 @@ const TEMALAR = {
 
 const OYUN_TEMALARI = {
   sehir: "araba motor gokart park taksi gazete itfaiye tren",
-  dag: "kayak tirmanis ip kus balon ucurtma ziplama kungfu",
+  dag: "kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
   col: "kovboy tank kepce",
   deniz: "sorf kano yuzme tekne",
   sualti: "denizalti",
   uzay: "ay uzay",
-  salon: "boks dans davul hokey bowling pence hafiza duvar"
+  salon: "boks dans davul hokey bowling pence hafiza duvar ip kirma"
 };
 
 export default function atmosferKur(THREE, sahne, dokuYap) {
@@ -33,7 +33,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
 
   const tonlar = new Map();
   const k = new THREE.Color();
-  let secim;
+  let secim, derinVadi = false;
   function gokDoku(tema) {
     return dokuYap(1024, 512, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h * 0.52);
@@ -87,14 +87,14 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     const konum = [], renk = [], yuz = [], dilim = 144;
     for (let i = 0; i < dilim; i++) {
       const a = i * Math.PI * 2 / dilim;
-      const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59);
+      const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
       const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz;
       const yuk = kar ? 42 : sahil ? 15 : 27;
       const yaricap = [108, 145, 170, 222, 250, 278];
       const yukseklik = [-1.5, yuk * (0.48 + sirti * 0.19), -2, yuk * (0.9 + sirti * 0.33), yuk * (1 + sirti * 0.45), -2];
-      const renkler = [tema.sis, tema.sirt[0], tema.sis, tema.sirt[1], kar ? 0xe4edf0 : tema.sirt[1], tema.sis];
+      const renkler = [tema.sis, kar ? 0x526e87 : tema.sirt[0], tema.sis, kar ? 0x7d97ab : tema.sirt[1], kar ? 0xe9f6ff : tema.sirt[1], tema.sis];
       for (let j = 0; j < yaricap.length; j++) {
-        const r = yaricap[j] + Math.sin(a * 7 + j) * (j ? 7 : 0);
+        const r = yaricap[j] + (Math.sin(a * 7 + j) + 0.36 * Math.cos(a * 19 - j * 2)) * (j ? 7 : 0);
         konum.push(Math.sin(a) * r, yukseklik[j], Math.cos(a) * r);
         k.set(renkler[j]).multiplyScalar(0.95 + 0.05 * Math.cos(a * 9 + j)).toArray(renk, renk.length);
         if (j + 1 < yaricap.length) {
@@ -110,10 +110,48 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
   }
 
+  const gunduz = gok.material;
+  const yukseklik = { value: 0 };
+  let yuksekGok, yukselis = false;
+  function yuksekGokYap() {
+    const yildiz = gokDoku(TEMALAR.uzay);
+    const mat = new THREE.MeshBasicMaterial({ map: gunduz.map, side: THREE.BackSide, fog: false, depthWrite: false });
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.yukseklik = yukseklik;
+      shader.uniforms.yildizDoku = { value: yildiz };
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform float yukseklik;\nuniform sampler2D yildizDoku;")
+        .replace("#include <map_fragment>", `#include <map_fragment>
+          float h = yukseklik;
+          vec2 uv = vMapUv;
+          float atmosfer = smoothstep(16.0, 69.0, h);
+          vec3 aksam = mix(vec3(0.87, 0.31, 0.14), vec3(0.11, 0.21, 0.49), smoothstep(0.37, 0.77, uv.y));
+          vec3 gece = mix(vec3(0.092, 0.123, 0.229), vec3(0.009, 0.021, 0.070), smoothstep(0.35, 0.88, uv.y));
+          vec3 uzay = texture2D(yildizDoku, uv).rgb;
+          vec3 alt = mix(diffuseColor.rgb, vec3(0.26,0.49,0.81), smoothstep(12.0, 46.0, h) * 0.33);
+          alt = mix(alt, aksam, atmosfer);
+          alt = mix(alt, gece + uzay * 0.24, smoothstep(70.0, 117.0, h));
+          float a = uv.x * 6.283185;
+          float perde = uv.y - 0.51 - sin(3.0*a + 0.5*sin(4.0*a))*0.095 - sin(7.0*a)*0.04;
+          float isik = exp(-abs(perde)*31.0) * (0.42+0.58*pow(abs(sin(35.0*a+sin(9.0*a))),2.0));
+          float ikinci = exp(-abs(perde + 0.081 + sin(a*11.0)*0.03)*38.0)*0.53;
+          float aurora = smoothstep(92.0, 142.0, h)*(1.0-smoothstep(174.0, 224.0, h));
+          alt += isik * aurora * vec3(0.035,0.58,0.35) + ikinci * aurora * vec3(0.34,0.22,0.53);
+          diffuseColor.rgb = mix(alt, uzay, smoothstep(176.0, 250.0, h));
+        `);
+    };
+    return mat;
+  }
+
   function sec(id) {
-    const temel = id.replace(/2$/, "");
+    const temel = id === "ip2" ? "ipcambazi" : id.replace(/2$/, "");
     const ad = Object.keys(OYUN_TEMALARI).find(a => OYUN_TEMALARI[a].split(" ").includes(temel)) || "kir";
-    if (ad === secim) return;
+    yukselis = temel === "ziplama";
+    derinVadi = temel === "ipcambazi";
+    if (ad === secim) {
+      gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
+      return;
+    }
     if (!tonlar.has(ad)) {
       const t = TEMALAR[ad], doku = gokDoku(t);
       doku.wrapT = THREE.ClampToEdgeWrapping;
@@ -124,8 +162,8 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     secim = ad;
     const tema = TEMALAR[ad], { doku, sirt } = tonlar.get(ad);
     if (sirt) ufuk.add(sirt);
-    gok.material.map = doku; gok.material.needsUpdate = true;
-    zemin.visible = !!sirt;
+    gunduz.map = doku; gunduz.needsUpdate = true;
+    gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
     zemin.material.color.set(tema.sis);
     sahne.fog.color.set(tema.sis);
     [sahne.fog.near, sahne.fog.far] = tema.uzak;
@@ -133,6 +171,9 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
 
   function izle(kamera) {
     gok.position.copy(kamera.position);
+    yukseklik.value = kamera.position.y;
+    ufuk.visible = !yukselis || yukseklik.value < 63;
+    zemin.visible = !derinVadi && !!tonlar.get(secim)?.sirt;
     ufuk.position.set(kamera.position.x, 0, kamera.position.z);
   }
 

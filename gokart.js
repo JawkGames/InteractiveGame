@@ -13,12 +13,10 @@ export default function gokartKur(O) {
   const YOL = []; (function () { const n = KP.length; for (let i = 0; i < N; i++) { const t = i / N * n, k = Math.floor(t), f = t - k, a = KP[(k + n - 1) % n], b = KP[k % n], c = KP[(k + 1) % n], d = KP[(k + 2) % n]; const cr = j => 0.5 * ((2 * b[j]) + (-a[j] + c[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * f * f * f); YOL.push([cr(0), cr(1)]); } })();
   const TEG = YOL.map((q, i) => { const a = YOL[(i + N - 1) % N], b = YOL[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; });
 
-  function kartYap(renk, kafaRenk) {
-    const g = new THREE.Group(), l = [];
-    kutu(l, renk, 0, 0.42, 0, 1.3, 0.28, 2.2); kutu(l, renk, 0, 0.55, 1.15, 1.0, 0.16, 0.7); kutu(l, R.siyah, 0, 0.3, 1.5, 1.7, 0.1, 0.3); kutu(l, R.siyah, 0, 0.95, -1.15, 1.3, 0.1, 0.35); for (const sx of [-1, 1]) kutu(l, renk, sx * 0.6, 0.78, -1.15, 0.08, 0.5, 0.35);
-    kutu(l, R.gri, 0, 0.62, -0.1, 0.9, 0.3, 0.5); kutu(l, R.siyah, 0, 0.82, 0.55, 0.7, 0.05, 0.05); silL(l, R.gri, 0, 0.75, 0.45, 0.04, 0.4, PI / 2 - 0.9, 0, 6);
-    for (const sx of [-1, 1]) { teker(l, sx * 0.78, 0.32, 0.95, 0.3, 0.26); teker(l, sx * 0.82, 0.36, -0.85, 0.36, 0.34); }
-    kutu(l, R.beyaz, 0, 0.5, 0.2, 0.3, 0.3, 0.9); g.add(ag(l, true, O.mBoya)); return g;
+  function kartYap(renk, i) {
+    const g = K.cevre.arabaYap(renk, ["kart", "kulup", "ralli", "spor"][i % 4]);
+    g.rotation.y = PI; g.scale.set(0.94, 0.76, i === 1 ? 0.79 : 0.85);
+    const kok = new THREE.Group(); kok.add(g); return kok;
   }
   function robotSurucu(renk) { const l = []; kureL(l, 0xf2c9a0, 0, 1.15, -0.1, 0.28, 0.28, 0.28, 8); silL(l, renk, 0, 0.82, -0.1, 0.24, 0.5, 0, 0, 8); kureL(l, renk, 0, 1.38, -0.1, 0.3, 0.2, 0.3, 8); return ag(l); }
 
@@ -93,7 +91,7 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(RENK[i]); s.bot = !iki && i > 0; if (s.bot) s.g.add(robotSurucu(RENK[i])); grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(RENK[i], i); s.bot = !iki && i > 0; if (s.bot && i !== 2) s.g.add(robotSurucu(RENK[i])); grup.add(s.g); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();

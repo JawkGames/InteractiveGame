@@ -93,6 +93,10 @@ export default function okcuKur(O, Y) {
       p(kure(12), B, 0, 1.4, 0, 0, 0, 0, 0.11, 0.08, 0.11)
     );
     for (let i = 0; i < 6; i++) ust.push(p(simit(0.74, 0.026, PI * 2, 28), i % 2 ? B : C, 0, 0.64, 0, 0, i * PI / 6, 0, 0.98, 1.02, 0.98));
+    for (let i = 0; i < 12; i++) {
+      const a = i * PI / 6, x = Math.sin(a), z = Math.cos(a);
+      ust.push(p(kure(8), 0xf3d59e, x * 0.76, 0.715, z * 0.76, 0, 0, 0, 0.037));
+    }
     if (altin) {
       // Altın balon: önde & arkada parlak yıldız arması, üstte yıldız tepelik, altta kırmızı-altın hediye kesesi
       ust.push(
@@ -144,6 +148,11 @@ export default function okcuKur(O, Y) {
       // Arka motor yuvası
       p(sil(12), 0x4b5563, -1.46, 0, 0, 0, 0, PI / 2, 0.15, 0.24, 0.15)
     ];
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+      const x = -0.77 + i * 0.225;
+      ust.push(p(simit(0.065, 0.014, PI * 2, 12), 0xd7a34a, x, -0.13, s * 0.603, 0, 0, 0),
+        p(kure(10), 0x5ca0c7, x, -0.13, s * 0.603, 0, 0, 0, 0.056, 0.056, 0.034));
+    }
     // 4 kuyruk yüzgeci + sarı kenar çizgisi
     for (const rz of [0, PI / 2, PI, -PI / 2]) {
       ust.push(
@@ -212,7 +221,9 @@ export default function okcuKur(O, Y) {
     return O.birlestir([
       p(sil(8), 0xc58a4f, 0, 0, 0, 0, 0, 0, 0.025, 1.15, 0.025),
       p(sil(8), R.sari, 0, 0.52, 0, 0, 0, 0, 0.036, 0.05, 0.036),
-      p(koni(4), 0xcbd3e0, 0, 0.62, 0, 0, 0, 0, 0.062, 0.17, 0.062),
+      p(koni(4), 0xceecf7, 0, 0.62, 0, 0, PI / 4, 0, 0.075, 0.22, 0.042),
+      p(sil(12), 0x464e63, 0, 0.506, 0, 0, 0, 0, 0.033, 0.045, 0.033),
+      p(sil(12), 0xe0a858, 0, -0.563, 0, 0, 0, 0, 0.033, 0.02, 0.033),
       p(yKutu(0.008, 0.24, 0.12, 0.003), R.kirmizi, 0, -0.45, 0.055),
       p(yKutu(0.008, 0.24, 0.12, 0.003), R.kirmizi, 0, -0.45, -0.055),
       p(yKutu(0.12, 0.24, 0.008, 0.003), R.beyaz, 0.055, -0.45, 0),
@@ -697,9 +708,16 @@ export default function okcuKur(O, Y) {
         p(kure(8), 0xffe480, -0.78, 1.36, 1.27, 0, 0, 0, 0.08),
         p(kure(8), 0xffe480, 0.78, 1.36, 1.27, 0, 0, 0, 0.08)
       );
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.103;
+        l.push(p(yKutu(0.015, 0.89, 0.028, 0.004), 0x694026, x, 0.58, 1.416));
+        for (const y of [0.38, 0.92]) l.push(p(kure(8), 0xc49358, x, y, 1.445, 0, 0, 0, 0.019, 0.019, 0.009));
+      }
       // Surlar iki yanda (mazgallı), köşe kuleleri + flamaları, detaylı köy evleri (kapı, pencere, baca)
       for (const s of [-1, 1]) {
         l.push(p(yKutu(4.2, 1.75, 0.85, 0.06), TAS, s * 3.6, 0.88, -0.6), p(yKutu(4.25, 0.12, 0.92, 0.03), TAS_K, s * 3.6, 1.72, -0.6));
+        O.cevre.surIsle(l, s * 3.6, -0.16, 4.18, 1.75, TAS, TAS_K);
+        O.cevre.kuleIsle(l, s * 5.75, -0.6, 0.8, 2.95, TAS, TAS_K);
         for (let i = 0; i < 6; i++) l.push(p(yKutu(0.38, 0.36, 0.84, 0.04), TAS, s * (1.9 + i * 0.68), 1.94, -0.6));
         l.push(
           p(sil(20), TAS, s * 5.75, 1.48, -0.6, 0, 0, 0, 0.8, 2.95, 0.8),
@@ -711,14 +729,7 @@ export default function okcuKur(O, Y) {
         const yf = new THREE.Mesh(O.birlestir([p(koni(3), s < 0 ? R.sari : R.turkuaz, 0.28, 0, 0, 0, 0, -PI / 2, 0.18, 0.56, 0.03)]), mPlastik);
         yf.position.set(s * 5.75, 4.55, -0.6); grup.add(yf); yanFlamalar.push(yf);
         for (const [x, z, renk] of [[2.6, -3.3, R.turuncu], [4.5, -3.9, R.mavi], [7.6, -3.1, R.mor]]) {
-          l.push(
-            p(yKutu(1.45, 1.15, 1.25, 0.06), R.krem, s * x, 0.58, z),
-            p(koni(4), renk, s * x, 1.52, z, 0, PI / 4, 0, 1.22, 0.86, 1.08),
-            p(yKutu(0.24, 0.45, 0.24, 0.03), 0x8a5233, s * x + 0.35, 1.62, z - 0.15),      // baca
-            p(yKutu(0.32, 0.52, 0.06, 0.03), 0x7a4c22, s * x, 0.28, z + 0.63),             // kapı
-            p(yKutu(0.26, 0.26, 0.06, 0.03), 0x8fe6ff, s * x - 0.38, 0.68, z + 0.63),      // pencere
-            p(yKutu(0.26, 0.26, 0.06, 0.03), 0x8fe6ff, s * x + 0.38, 0.68, z + 0.63)
-          );
+          O.cevre.evL(l, s * x, z, 1.7, 1.35, 1.48, 0xf0d2a0, renk, 0);
         }
       }
       // Ön planda sevimli çiçek ve çalı öbekleri

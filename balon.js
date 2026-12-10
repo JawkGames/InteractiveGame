@@ -23,7 +23,7 @@ export default function balonKur(O) {
     g.add(ag(l, true, O.mBoya), alev); return g;
   }
   function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xffc83a, emissive: 0xc88a00, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.5 })); return m; }
-  function kusYap() { const l = []; kureL(l, R.beyaz, 0, 0, 0, 0.35, 0.28, 0.7, 8); kureL(l, R.beyaz, 0, 0.05, 0.6, 0.2, 0.2, 0.22, 8); koniL(l, R.sari, 0, 0, 0, 0.001, 0.001); kutu(l, R.gri, -0.6, 0.15, 0, 1.0, 0.05, 0.4, 0, 0, 0.4); kutu(l, R.gri, 0.6, 0.15, 0, 1.0, 0.05, 0.4, 0, 0, -0.4); const m = ag(l, false); return m; }
+  const kusYap = () => K.cevre.kusYap(0xaab1bd, 0xf1eee1);
 
   function oyun(iki) {
     let grup, balonlar = [], kamB = [kamYeni(), kamYeni()], halkalar = [], kuslar = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, kombo = [0, 0], komboT = [0, 0];
@@ -49,6 +49,14 @@ export default function balonKur(O) {
       silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
       for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], [R.kirmizi, R.mavi, R.turuncu][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
+      // Havadan okunabilecek tarlalar, bahçeler ve köy patikaları.
+      for (let i = 0; i < 11; i++) {
+        const x = -40 + i % 4 * 25, z = -4 + Math.floor(i / 4) * 18, ry = (i % 4 - 1.5) * 0.14;
+        for (let j = -4; j <= 4; j++) kutu(o, [0xa8a459, 0x849249, 0x8f704e][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
+          z - Math.sin(ry) * j * 1.45, 1.22, 0.069, 10.8, ry);
+        K.cevre.evL(o, x + 8, z - 6.2, 3.9, 2.8, 3.3, 0xc3ab8b, 0xa45e41, -ry);
+        for (let j = 0; j < 4; j++) agacL(o, x - 7, z - 4.2 + j * 2.2, 0.83);
+      }
       g.add(ag(o));
     }
     function yaz() {
@@ -59,7 +67,7 @@ export default function balonKur(O) {
       const zm = O.zaman();
       balonlar.forEach((s, i) => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(Math.sin(zm * 1.4 + i) * 0.03 - s.vy * 0.01, s.a, Math.sin(zm * 1.1 + i) * 0.03 + s.sal * 0.1); const al = s.g.userData.alev; al.visible = s.elH > 0.5 || s.el > 0.6; al.scale.set(1, 0.8 + Math.sin(zm * 30) * 0.3, 1); });
       halkalar.forEach((h, i) => { h.m.visible = h.canli; h.m.rotation.y = h.ry; h.m.rotation.z = Math.sin(zm * 1.5 + i) * 0.05; });
-      kuslar.forEach(k => { k.m.position.set(k.x, k.y, k.z); k.m.rotation.y = Math.atan2(k.dx, k.dz); k.m.children.length; const kn = k.m.children[0]; if (kn) kn.rotation.z = Math.sin(zm * 14 + k.ph) * 0.3; });
+      kuslar.forEach(k => { k.m.position.set(k.x, k.y, k.z); k.m.rotation.y = Math.atan2(k.dx, k.dz); K.cevre.kusCirp(k.m, zm * 13 + k.ph); });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, balonlar[i], i ? balonlar[i].D : O.D, balonlar[i].sersem > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], balonlar[0], 11, balonlar[0].y + 4.5, 7, balonlar[0].y + 2); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { balonlar.forEach((s, i) => kamAyarla(kamB[i], s, 11, s.y + 4.5, 7, s.y + 2)); O.hPoz.set(0, 70, 55); O.hBak.set(0, 10, 0); O.ikiTakip({ x: balonlar[0].x, z: balonlar[0].z }, { x: balonlar[1].x, z: balonlar[1].z }, { y: 18, geri: 11, ileri: 7, hep: true, kameralar: kamB }); }

@@ -1,6 +1,6 @@
 // Interactive Game — KEPÇE YÜKLEYİCİ (1 kişi) ve KEPÇE & KAMYON (2 kişi)
 // Şantiyede sarı oyuncak kepçe: yerinde yürüyerek gider, yumruklar direksiyondur, ELLERİN kepçedir (eller aşağı: kepçe yerde, eller yukarı: kepçe kalkar).
-// Kum yığınına alçak kepçeyle gir → kepçe dolar. Kollarını kaldır, kamyonun kasasına boşalt.
+// Kum yığınının yanında kollarını kaldırıp kovayı doldur. Kollarını indirince kova boşalır.
 // 2 kişi: soldaki oyuncu kepçeyi, sağdaki kamyonu sürer. Kamyon dolunca boşaltma alanına gider, kollarını kaldırarak kasayı yatırır. Süre dolana kadar birlikte en çok yükü taşıyın!
 import ortakKur from "./yeniOrtak.js";
 export default function kepceKur(O) {
@@ -101,13 +101,13 @@ export default function kepceKur(O) {
     }
     const yakin = (a, b, d) => Math.hypot(a.x - b.x, a.z - b.z) < d;
     function kamyonBas(i = 0) { const t = kamyon[0], s = SLOT[kamyonSira % 3]; kamyonSira++; Object.assign(t, { durum: "gel", t: 0, yuk: 0, x: s.x - Math.sin(s.a) * 38, z: s.z - Math.cos(s.a) * 38, a: s.a, hx: s.x, hz: s.z, v: 0 }); t.g.visible = true; }
-    function yatak(t) { return { x: t.x - Math.sin(t.a) * 0.4, z: t.z - Math.cos(t.a) * 0.4 }; }
+    function yatak(t) { return { x: t.x - Math.sin(t.a), z: t.z - Math.cos(t.a) }; }
     function sahne_(dt) {
       const zm = O.zaman();
       pl.forEach((s, i) => {
         const k = kep[i]; if (!k) return;
         k.g.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 22) * 0.012 : 0, s.z); k.g.rotation.y = s.a;
-        const th = 0.45 - 1.2 * s.el; k.kol.rotation.x = th; const dump = s.el > 0.62 && s.dolu > 0.02 ? 1 : 0; s.dumpA = (s.dumpA || 0) + (dump - (s.dumpA || 0)) * us(dt || 0.016, 8);
+        const th = 0.45 - 1.2 * s.el; k.kol.rotation.x = th; const dump = s.bosalt ? 1 : 0; s.dumpA = (s.dumpA || 0) + (dump - (s.dumpA || 0)) * us(dt || 0.016, 8);
         k.kova.rotation.x = -th - 0.18 + s.dumpA * 1.15; k.kum.visible = s.dolu > 0.03; k.kum.scale.set(0.85, 0.12 + 0.5 * s.dolu, 0.5); k.kum.position.y = -0.38 + 0.14 * s.dolu;
         surucuDurus(iki ? O.oyuncular()[0] : O.karakter(), s, O.D);
       });
@@ -137,16 +137,16 @@ export default function kepceKur(O) {
     }
     return {
       id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Kepçe Yükleyici", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: yerinde yürüyün, yumruklarla dönün. Kepçeyle kum doldur, kamyona boşalt; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Yerinde yürü: kepçe gider. Yumruklarınla dön, ellerin kepçedir: aşağıdayken kum dolar, kaldırınca kamyona boşalır",
+      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: yerinde yürüyün, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Yerinde yürü: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
       ogretici: iki ? [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
-        { tr: "Kepçe: kum yığınına alçak gir, doldur, kollarını kaldırıp kamyona boşalt", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
+        { tr: "Kepçe: kumun yanında kollarını kaldır, kamyon kasasının yanında indir", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
         { tr: "Kamyon: yeşil alanda kollarını kaldır, kasa yatar", a: PZ.onde, b: PZ.yukari, efekt: "🚛⬆️🟢", sonuc: "Birlikte en çok yükü taşıyın" }
       ] : [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
-        { tr: "Kepçeyi alçak tutup kum yığınına gir: kepçe dolar", a: PZ.onde, b: PZ.onde, efekt: "⛏️🏖️", sonuc: "" },
-        { tr: "Kollarını kaldır: kepçe yükselir, kamyonun üstünde boşalır", a: PZ.onde, b: PZ.yukari, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }
+        { tr: "Kumun yanında kollarını kaldır: kepçe dolar", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️", sonuc: "" },
+        { tr: "Kollarını indir: kasanın yanında kamyona, diğer yerlerde yere boşaltır", a: PZ.yukari, b: PZ.onde, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }
       ],
       kur() {
         grup = grupYap(); dunya(grup);
@@ -158,7 +158,7 @@ export default function kepceKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         const ks = O.oyuncular(), k0 = iki ? ks[0] : O.karakter();
-        pl.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 8 : -9) : 0, z: iki ? 12 : -14, a: iki ? (i ? PI * 0.9 : 0.2) : 0, v: 0, don: 0, el: 0, elH: 0, dolu: 0, dumpA: 0, kamT: 0, en: { onc: null, e: 0 } }));
+        pl.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 8 : -9) : 0, z: iki ? 12 : -14, a: iki ? (i ? PI * 0.9 : 0.2) : 0, v: 0, don: 0, el: 0, elH: 0, dolu: 0, yuksek: false, bosalt: false, dumpA: 0, kamT: 0, en: { onc: null, e: 0 } }));
         yiginlar.forEach(y => { y.kum = 1; });
         O.karakterTak(k0, kep[0].g, 0, 1.0, -0.4, 0.55, PI);
         const t = kamyon[0]; kamyon.teslim = 0; t.yuk_ = 0; t.kaldir = 0; kamyonSira = 0;
@@ -180,26 +180,39 @@ export default function kepceKur(O) {
         }
         for (const s of pl) { const m = YARI - 2.4; s.x = sinirla(s.x, -m, m); s.z = sinirla(s.z, -m, m); }
         // araçlar birbirinden geçmesin
-        if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; } }
+        if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; } t.x = P.x; t.z = P.z; }
         else if (t.durum === "bekle" || t.durum === "git" || t.durum === "gel") { const b = yatak(t), dx = L.x - b.x, dz = L.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < 3.1) { L.x = b.x + dx / d * 3.1; L.z = b.z + dz / d * 3.1; L.v *= 0.7; } }
         const bx = L.x + Math.sin(L.a) * 3.0, bz = L.z + Math.cos(L.a) * 3.0;
-        // kum yüklemek
+        // Histerezis kollar omuz hizasındayken kepçenin durumunu korur.
+        const kaldirildi = L.el >= 0.59 && !L.yuksek;
+        if (kaldirildi) { L.yuksek = true; L.bosalt = false; }
+        else if (L.el <= 0.32 && L.yuksek) { L.yuksek = false; L.bosalt = L.dolu > 0; }
         for (const y of yiginlar) {
-          const sc = 0.4 + 0.6 * y.kum; y.m.scale.set(sc, 0.3 + 0.7 * sc, sc);
+          const sc = 0.4 + 0.6 * y.kum;
+          y.m.scale.set(sc, 0.3 + 0.7 * sc, sc);
           y.kum = Math.min(1, y.kum + dt * 0.03);
-          if (L.el < 0.38 && L.dolu < 1 && L.v > 0.8 && Math.hypot(bx - y.x, bz - y.z) < y.r * sc + 0.4 && y.kum > 0.08) {
-            const ek = Math.min(1 - L.dolu, dt * 0.5 * Math.min(1, L.v / 5)); L.dolu += ek; y.kum -= ek * 0.1;
-            if (Math.random() < 0.5) O.parAt(bx, 0.5, bz, 2, KUM, 2.6, 0.1); if (L.dolu >= 1 && !L.tam) { L.tam = true; O.cal("tikla", 0.7); }
-          }
+          if (!L.yuksek || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
+          const miktar = Math.min(1 - L.dolu, dt * 1.65);
+          L.dolu += miktar; y.kum -= miktar * 0.25;
+          if (L.dolu >= 1) O.cal("tikla", 0.7);
+          if (Math.random() < dt * 15) O.parAt(bx, 0.5, bz, 2, KUM, 2.6, 0.1);
         }
-        if (L.dolu < 0.9) L.tam = false;
-        // boşaltmak
-        if (L.el > 0.62 && L.dolu > 0.01) {
-          const yt = iki ? yatak(t) : (t.durum === "bekle" ? yatak(t) : null), hedef = yt && Math.hypot(bx - yt.x, bz - yt.z) < 3.0 && t.yuk_ < KAPASITE;
-          const am = Math.min(L.dolu, dt * (hedef ? 1.1 : 0.45), hedef ? KAPASITE - t.yuk : 9); L.dolu -= am;
-          if (hedef) { t.yuk += am; t.yuk_ = t.yuk; if (!iki) skorF += am * 15; if (Math.random() < 0.6) O.parAt(bx, 1.8, bz, 2, KUM, 1.4, 0.1); }
-          else if (Math.random() < 0.4) O.parAt(bx, 1.5, bz, 1, KUM, 1.2, 0.08);
-          if (hedef && t.yuk >= KAPASITE - 0.02 && !iki && t.durum === "bekle") { t.durum = "git"; t.t = 0; kamyon.teslim++; yukSay += KAPASITE; skorF += 50; sure += 6; O.cal("kazan", 0.8); O.parAt(t.x, 3, t.z, 24, 0xffe066, 6, 0.14); }
+        if (L.bosalt && L.dolu > 0) {
+          const yt = iki || t.durum === "bekle" ? yatak(t) : null;
+          const kasada = yt && Math.hypot(bx - yt.x, bz - yt.z) < 2.75;
+          const am = Math.min(L.dolu, dt * 2.25);
+          const alinan = kasada ? Math.min(am, Math.max(0, KAPASITE - t.yuk)) : 0;
+          L.dolu -= am;
+          if (L.dolu <= 0.001) { L.dolu = 0; L.bosalt = false; }
+          if (alinan > 0) {
+            t.yuk += alinan; t.yuk_ = t.yuk;
+            if (!iki) skorF += alinan * 15;
+          }
+          if (Math.random() < dt * 25) O.parAt(bx, 1.25, bz, 3, KUM, 1.25, 0.095);
+          if (kasada && t.yuk >= KAPASITE - 0.02 && !iki && t.durum === "bekle") {
+            t.durum = "git"; t.t = 0; kamyon.teslim++; yukSay += KAPASITE; skorF += 50; sure += 6;
+            O.cal("kazan", 0.8); O.parAt(t.x, 3, t.z, 24, 0xffe066, 6, 0.14);
+          }
         }
         if (!iki) {
           t.t += dt;

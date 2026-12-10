@@ -5,26 +5,19 @@ import ortakKur from "./yeniOrtak.js";
 export default function taksiKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const PITCH = 32, BLOK = 22, YOLLAR = [-80, -48, -16, 16, 48, 80], KENAR = 86;
+  const binalar = [];
   const BLOKLAR = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) BLOKLAR.push([i * PITCH, j * PITCH]);
   const RENK = [0xe86a5a, 0x6aa8e8, 0xf2c14e, 0x8fd18f, 0xc79be8, 0xf2a35e, 0x7fd6d0, 0xe8d6b0];
 
-  function arabaYap(renk, taksi) {
-    const g = new THREE.Group(), l = [], par = [];
-    kutu(l, renk, 0, 0.62, 0, 1.7, 0.6, 3.6); kutu(l, renk, 0, 1.12, -0.15, 1.5, 0.5, 1.9); kutu(par, 0xbfe8ff, 0, 1.16, -0.15, 1.52, 0.34, 1.7); kutu(l, renk, 0, 1.4, -0.15, 1.5, 0.06, 1.9);
-    kutu(par, 0xfff6c0, -0.55, 0.7, 1.82, 0.3, 0.2, 0.05); kutu(par, 0xfff6c0, 0.55, 0.7, 1.82, 0.3, 0.2, 0.05); kutu(par, 0xff4a4a, -0.55, 0.7, -1.82, 0.3, 0.2, 0.05); kutu(par, 0xff4a4a, 0.55, 0.7, -1.82, 0.3, 0.2, 0.05);
-    for (const sx of [-1, 1]) for (const z of [-1.15, 1.15]) teker(l, sx * 0.88, 0.34, z, 0.34, 0.28);
-    if (taksi) { kutu(l, R.beyaz, 0, 0.62, 0, 1.72, 0.14, 3.62); kutu(l, R.siyah, 0, 0.62, 0.9, 1.74, 0.05, 0.12, 0); for (let i = 0; i < 6; i++) kutu(l, i % 2 ? R.siyah : R.beyaz, 0, 0.62, -1.45 + i * 0.18, 1.74, 0.06, 0.09); kutu(par, 0xffe14a, 0, 1.58, -0.15, 0.7, 0.2, 0.3); }
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
-  }
+  function arabaYap(renk, taksi) { const g = K.cevre.arabaYap(renk, taksi ? "taksi" : "ralli"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }
   function okYap() { const l = []; kutu(l, 0xffd23f, 0, 0, 0, 0.35, 0.18, 1.0); l.push(p(koni(3), 0xffd23f, 0, 0, 0.9, PI / 2, 0, 0, 0.55, 0.7, 0.55)); const m = ag(l, false); return m; }
   function insanYap(renk) { const l = []; silL(l, renk, 0, 0.55, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.15, 0, 0.24, 0.24, 0.24, 8); kureL(l, R.siyah, 0, 1.28, 0, 0.26, 0.14, 0.26, 8); return ag(l); }
   function isaretYap(renk) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.position.y = 7; return m; }
 
   let grup, s, taksi, ok, kamB = kamYeni(), trafik = [], yolcu, hedef, isaretM, isaretY, insan, bayrak, sure, kazanc, teslim, bitti, bitisT, bitirildi, durum, yolcuT, mesajT, sonYaz, kornaT, sersem;
-  const yolHizada = (x, z) => YOLLAR.some(c => Math.abs(x - c) < 5.5) || YOLLAR.some(c => Math.abs(z - c) < 5.5);
 
   function dunya(g) {
     const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("asfalt", 600, 600, 0x777a80)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
@@ -36,7 +29,8 @@ export default function taksiKur(O) {
       kutu(o, 0xc9c6bd, bx, 0.1, bz, BLOK + 1.5, 0.2, BLOK + 1.5);
       const n = k % 3 === 0 ? 1 : 2;
       for (let q = 0; q < n; q++) {
-        const w = n === 1 ? 17 : 9, d = n === 1 ? 17 : 17, ox = n === 1 ? 0 : (q ? 4.8 : -4.8), h = 8 + ((k * 7 + q * 5) % 9) * 2.2, renk = RENK[(k + q * 3) % RENK.length];
+        const w = n === 1 ? 17 : 9, d = 17, ox = n === 1 ? 0 : (q ? 4.8 : -4.8), h = 8 + ((k * 7 + q * 5) % 9) * 2.2, renk = RENK[(k + q * 3) % RENK.length];
+        binalar.push({ x: bx + ox, z: bz, w, d });
         const cephe = new THREE.Color(renk).lerp(new THREE.Color(0xbbaea0), 0.58);
         K.cevre.binaL(o, bx + ox, bz, w, h, d, cephe, 0, 0.2);
       }
@@ -70,12 +64,11 @@ export default function taksiKur(O) {
   }
   function sahne_(dt) {
     const zm = O.zaman();
-    taksi.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 25) * 0.012 : 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05);
+    taksi.position.set(s.x, s.kaldirim || 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05);
     trafik.forEach(t => { t.g.position.set(t.x, 0, t.z); t.g.rotation.y = t.ry; });
     const h = durum === "tasi" ? hedef : yolcu; if (h) { ok.visible = true; ok.position.set(s.x, 3.2 + Math.sin(zm * 4) * 0.1, s.z); ok.rotation.y = Math.atan2(h.x - s.x, h.z - s.z); } else ok.visible = false;
     if (insan.visible) insan.position.y = 0.2 + Math.abs(Math.sin(zm * 3)) * 0.2;
     if (bayrak.visible) bayrak.rotation.y = zm * 2;
-    const k = O.karakter(); surucuDurus(k, s, O.D, sersem > 0 ? 1 : 0);
     kamAyarla(kamB, s, 9.5, 7.2, 6, 0.6); O.hPoz.copy(kamB.poz); O.hBak.copy(kamB.bak);
   }
   function trafikKur() {
@@ -106,8 +99,8 @@ export default function taksiKur(O) {
     ac() {
       grup.visible = true; O.zeminGoster(false); hudSifirla();
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, en: { onc: null, e: 0 } });
-      s.x = 16; s.z = -8; trafikKur();
-      O.karakterTak(O.karakter(), taksi, 0, 0.55, -0.15, 0.42, PI);
+      s.x = 16; s.z = -8; s.kaldirim = 0; trafikKur();
+      O.karakter().kok.visible = false;
       const z = O.Z(); sure = z.kolay ? 110 : z.zor ? 80 : 95; kazanc = 0; teslim = 0; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; kornaT = 0; sersem = 0; yolcuKur(); O.fov(64); sahne_(0.016); yaz();
     },
     kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
@@ -117,7 +110,16 @@ export default function taksiKur(O) {
       sure -= dt; mesajT -= dt; sersem = Math.max(0, sersem - dt); kornaT -= dt;
       surus(s, dt, { vmax: 9.6 * (sersem > 0 ? 0.4 : 1), don: 1.8 });
       // binalar
-      for (const [bx, bz] of BLOKLAR) { const hx = BLOK / 2 + 1.0; const dx = s.x - bx, dz = s.z - bz; if (Math.abs(dx) < hx && Math.abs(dz) < hx) { const px = hx - Math.abs(dx), pz = hx - Math.abs(dz); if (px < pz) s.x += Math.sign(dx || 1) * px; else s.z += Math.sign(dz || 1) * pz; if (s.v > 3) { O.cal("duvarCarp", 0.5); sersem = 0.5; } s.v *= 0.35; } }
+      for (const b of binalar) {
+        const hx = b.w / 2 + 0.83, hz = b.d / 2 + 0.83, dx = s.x - b.x, dz = s.z - b.z;
+        if (Math.abs(dx) >= hx || Math.abs(dz) >= hz) continue;
+        const px = hx - Math.abs(dx), pz = hz - Math.abs(dz);
+        if (px < pz) s.x += Math.sign(dx || 1) * px; else s.z += Math.sign(dz || 1) * pz;
+        if (Math.abs(s.v) > 2.5) { O.cal("duvarCarp", 0.5); sersem = 0.5; }
+        s.v *= 0.35;
+      }
+      const kaldirim = BLOKLAR.some(([x, z]) => Math.abs(s.x - x) < 11.75 && Math.abs(s.z - z) < 11.75);
+      s.kaldirim = (s.kaldirim || 0) + ((kaldirim ? 0.2 : 0) - (s.kaldirim || 0)) * us(dt, 14);
       s.x = sinirla(s.x, -KENAR, KENAR); s.z = sinirla(s.z, -KENAR, KENAR);
       // korna
       if (s.elH > 0.78 && s.el > 0.55 && kornaT <= 0) { kornaT = 1.3; O.cal("dudukKisa", 0.6); const fx = Math.sin(s.a), fz = Math.cos(s.a); trafik.forEach(t => { const dx = t.x - s.x, dz = t.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx; if (ileri > 0 && ileri < 20 && Math.abs(yan) < 6) t.dur = 1.8; }); mesaj("📯"); }

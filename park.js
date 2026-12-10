@@ -9,17 +9,7 @@ export default function parkKur(O) {
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9;
 
-  function arabaYap(renk) {
-    const g = new THREE.Group(), b = [], l = [], camL = [], par = [];
-    kutu(b, renk, 0, 0.56, 0, 1.46, 0.54, 2.66); kutu(b, renk, 0, 1.32, -0.1, 1.24, 0.1, 1.38);
-    kutu(b, R.beyaz, 0, 0.84, 0.72, 0.24, 0.03, 1.12);
-    kutu(camL, 0x8be2ff, 0, 1.04, -0.1, 1.22, 0.44, 1.32);
-    kutu(l, 0x9aa3b2, 0, 0.36, 1.36, 1.48, 0.16, 0.14); kutu(l, 0x9aa3b2, 0, 0.36, -1.36, 1.48, 0.16, 0.14);
-    for (const sx of [-1, 1]) for (const z of [-0.85, 0.9]) teker(l, sx * 0.74, 0.32, z, 0.32, 0.24);
-    kureL(par, 0xfff6c0, -0.44, 0.62, 1.34, 0.15, 0.14, 0.06, 8); kureL(par, 0xfff6c0, 0.44, 0.62, 1.34, 0.15, 0.14, 0.06, 8);
-    kureL(par, 0xff3b4d, -0.46, 0.62, -1.34, 0.13, 0.12, 0.06, 8); kureL(par, 0xff3b4d, 0.46, 0.62, -1.34, 0.13, 0.12, 0.06, 8);
-    g.add(ag(b, true, O.mBoya), ag(l), ag(camL, false, O.mCam), ag(par, false, O.mParlak)); return g;
-  }
+  function arabaYap(renk) { const g = K.cevre.arabaYap(renk, "kulup"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }
   function koniYap() { const l = []; konL(l, 0, 0); return ag(l); }
 
   function oyun(iki) {

@@ -353,7 +353,6 @@ import bowling from "./bowling.js";
 import tirmanis from "./tirmanis.js";
 import kule from "./kule.js";
 import hokey from "./hokey.js";
-import isik from "./isik.js";
 import tren from "./tren.js";
 import uzay from "./uzay.js";
 import sorf from "./sorf.js";
@@ -374,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.108";
+const SURUM = "5.109";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -608,7 +607,7 @@ const MUZIK = {
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4", kepce: "cocuk2", gazete: "cocuk6", itfaiye: "komik", sumo: "komedi2", cim: "esinti", kepce2: "cocuk2", sumo2: "komedi2", cim2: "esinti", tekne: "cocuk5", ay: "komedi1", ay2: "komedi1", gokart: "komik", gokart2: "komik", balon: "esinti", balon2: "esinti", taksi: "komik", denizalti: "cocuk5", denizalti2: "cocuk5", sorf: "cocuk6", sorf2: "cocuk6", uzay: "komedi1", uzay2: "komedi1", tren: "komedi1", tren2: "komedi1", isik: "komedi1", isik2: "komedi1", hokey: "komedi1", hokey2: "komedi1", kule: "komedi1", kule2: "komedi1", tirmanis: "komedi1", tirmanis2: "komedi1", bowling: "komedi1", bowling2: "komedi1", ziplama: "komedi1", ziplama2: "komedi1", pence: "komedi1", pence2: "komedi1", park: "komedi1", park2: "komedi1", hafiza: "komedi1", hafiza2: "komedi1", ip2: "komedi1", ucurtma: "komedi1", ucurtma2: "komedi1"
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", ipcambazi: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4", kepce: "cocuk2", gazete: "cocuk6", itfaiye: "komik", sumo: "komedi2", cim: "esinti", kepce2: "cocuk2", sumo2: "komedi2", cim2: "esinti", tekne: "cocuk5", ay: "komedi1", ay2: "komedi1", gokart: "komik", gokart2: "komik", balon: "esinti", balon2: "esinti", taksi: "komik", denizalti: "cocuk5", denizalti2: "cocuk5", sorf: "cocuk6", sorf2: "cocuk6", uzay: "komedi1", uzay2: "komedi1", tren: "komedi1", tren2: "komedi1", hokey: "komedi1", hokey2: "komedi1", kule: "komedi1", kule2: "komedi1", tirmanis: "komedi1", tirmanis2: "komedi1", bowling: "komedi1", bowling2: "komedi1", ziplama: "komedi1", ziplama2: "komedi1", pence: "komedi1", pence2: "komedi1", park: "komedi1", park2: "komedi1", hafiza: "komedi1", hafiza2: "komedi1", ip2: "komedi1", ucurtma: "komedi1", ucurtma2: "komedi1"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
@@ -724,7 +723,14 @@ addEventListener("click", e => { if (e.target.closest && e.target.closest("butto
 const tuval = $("oyun");
 const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: "high-performance", stencil: false });
 cizer.toneMapping = THREE.ACESFilmicToneMapping;
-cizer.toneMappingExposure = 1.06;
+cizer.toneMappingExposure = 0.99;
+// Kırmızı, mavi ve sarı gibi oyuncak renkleri güçlü ışık altında da okunur.
+THREE.ShaderChunk.tonemapping_fragment += `
+  #ifdef TONE_MAPPING
+    float parlaklik = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    gl_FragColor.rgb = clamp(mix(vec3(parlaklik), gl_FragColor.rgb, 1.24), 0.0, 1.0);
+  #endif
+`;
 cizer.shadowMap.enabled = true;
 cizer.shadowMap.type = THREE.PCFSoftShadowMap;
 const sahne = new THREE.Scene();
@@ -1221,7 +1227,7 @@ for (let i = 0; i < SUS_ADET; i++) {
 //  KARAKTERLER: Ponçik (bez bebek) ve Zıpır (kurmalı oyuncak) — eklemli, tamamı kodla çizilir
 // =====================================================================================================
 function karakterYap(tip) {
-  const kiz = tip === "kiz", mal = kiz ? mKumas : mPlastik;
+  const bekci = tip === "bekci", kiz = tip === "kiz" || bekci, mal = kiz ? mKumas : mPlastik;
   const kok = new THREE.Group(), kalca = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group();
   kalca.position.y = KALCA_Y; bas.position.y = 0.88; kok.add(kalca); kalca.add(govde); govde.add(bas);
   const ag = (parcalar, ebeveyn, m = mal) => { const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; ebeveyn.add(a); return a; };
@@ -1230,8 +1236,8 @@ function karakterYap(tip) {
   const gulus = (renk, r) => p(simit(r, 0.013, PI, 12), renk, 0, -0.085, -0.297, 0.25, 0, PI);
 
   if (kiz) {
-    const ten = 0xffd6bb, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = 0xff7a3d, sacAcik = 0xff9459, sacKoyu = 0xdc5b22;
-    const elb = 0x2ec4b6, elbKoyu = 0x22a699, c1 = 0xff5fa2, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
+    const ten = 0xffd6bb, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = bekci ? 0x42241c : 0xff7130, sacAcik = bekci ? 0x745036 : 0xff8a4d, sacKoyu = bekci ? 0x2d1a16 : 0xdc5b22;
+    const elb = bekci ? 0xe96d1e : 0x00bfa9, elbKoyu = bekci ? 0xc34712 : 0x009d86, c1 = bekci ? 0xe59426 : 0xff468e, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
     const etek = new THREE.LatheGeometry([[0.395, -0.16], [0.382, -0.11], [0.34, -0.02], [0.275, 0.07], [0.226, 0.145]].map(a => new THREE.Vector2(a[0], a[1])), 32);
     const icEtek = new THREE.LatheGeometry([[0.404, -0.182], [0.388, -0.14], [0.34, -0.06]].map(a => new THREE.Vector2(a[0], a[1])), 28);
     // Gövde: dokuma kumaş elbise, alttan taşan fırfırlı dantel jüpon, incili Peter Pan yaka, çiçek nakışlı cep, kuşak ve kıvrımlı sırt fiyonğu
@@ -1531,7 +1537,7 @@ function karakterYap(tip) {
     }
   } else if (tip === "kotu") {
     // Kötü boksör (boks rakibi): kırmızı mohikan, siyah haydut maskesi, çatık kaş, asık surat, iri omuzlar, şampiyon kemeri
-    const ten = 0xe0a37a, cene = 0xc98c66, sac = 0xc0182a, sacAcik = 0xe6293d, atlet = 0x3a2a4a, sort = 0x1d1d26, bot = 0x1d1d26, kemer = 0xe63946;
+    const ten = 0xe0a37a, cene = 0xc98c66, sac = 0xc0182a, sacAcik = 0xe6293d, atlet = 0x4d2769, sort = 0x252b45, bot = 0x1d1d26, kemer = 0xf52a38;
     // Gövde: dokuma atlet + kuru kafa amblemi + şort + kırmızı şampiyon kemeri ve altın tokası
     const gDok = [
       p(kure(22), atlet, 0, 0.3, 0, 0, 0, 0, 0.345, 0.325, 0.265),
@@ -1549,6 +1555,11 @@ function karakterYap(tip) {
       p(yKutu(0.01, 0.028, 0.012, 0.002), sort, -0.018, 0.265, -0.276),
       p(yKutu(0.01, 0.028, 0.012, 0.002), sort, 0.018, 0.265, -0.276)
     ];
+    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
+      gDok.push(p(yKutu(0.046, 0.026, 0.026, 0.007), 0xebe2d1, sx * (0.234 + (i % 2) * 0.012), 0.185 + i * 0.055, -0.189, 0, -sx * 0.27, sx * -0.45));
+    }
+    gDok.push(p(yKutu(0.09, 0.083, 0.02, 0.012), 0xe73747, 0.223, 0.306, -0.207),
+      p(yKutu(0.062, 0.023, 0.012, 0.006), 0xffeac4, 0.223, 0.309, -0.219));
     ag(gDok, govde, mDokuma);
     ag([p(kure(16), ten, 0, 0.5, 0, 0, 0, 0, 0.2, 0.105, 0.165), p(sil(14), ten, 0, 0.58, 0, 0, 0, 0, 0.102, 0.12, 0.102)], govde, mTen);
     // Şampiyon kemeri altın plakası + perçinler
@@ -3410,7 +3421,8 @@ function disBaslat() {      // yarım ekran kopyası: menü yok, doğrudan ölç
   document.body.classList.add("dis");
   const q = new URLSearchParams(location.search), k = q.get("k") === "erkek" ? "erkek" : "kiz";
   secili = k; K = KARAKTER[k]; KARAKTER.kiz.kok.visible = k === "kiz"; KARAKTER.erkek.kok.visible = k === "erkek";
-  const o = OYUNLAR.find(x => x.id === q.get("oyun")) || KOSU;
+  const id = q.get("oyun");
+  const o = OYUNLAR.find(x => x.id === ({ isik: "durkalk", isik2: "durkalk2" }[id] || id)) || KOSU;
   modGec(o); sonSecilen = o; hub.style.display = "none"; elSkor.style.display = elElmas.style.display = "";
   kameraVar = true; pozDurum = "hazir"; basladi = true; engel = false; durum = "olcum";
   olcumeGec();
@@ -3455,12 +3467,12 @@ const KOSU = { id: "kosu", ad: "Oyuncak Koşusu", yerlesik: true, ipucu: "Yerind
   } };
 const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
-  oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
+  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...isik(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
-const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "isik2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
+const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
+const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi && o.esi) { const e = OYUNLAR.find(x => x.id === o.esi);
@@ -3503,6 +3515,8 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   hasYaz(); kamHizD = 4; $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
   O.cevre.salonGoster(o.id);
+  O.cevre.odaGoster(o.id);
+  O.cevre.kosuUfukGoster(o.id === "kosu" || o.id === "kosu2");
   zemin.visible = true; zeminHarita(null);
   if (o.yerlesik) { kosuGoster(true); sifirla(); }
   else { kosuGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } o.ac(); }

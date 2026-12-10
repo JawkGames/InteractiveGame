@@ -12,11 +12,29 @@ export default function denizaltiKur(O) {
   const yukH = (x, z) => { let h = 0; for (const [tx, tz, r, th] of KAYA) { const d = Math.hypot(x - tx, z - tz); if (d < r) h = Math.max(h, th * (1 - d / r)); } return h; };
 
   function denizaltiYap(renk) {
-    const g = new THREE.Group(), l = [], par = [];
-    kureL(l, renk, 0, 0, 0, 1.1, 1.0, 2.6, 12); kutu(l, renk, 0, 0.95, -0.1, 0.8, 0.5, 1.0); silL(l, R.gri, 0, 1.6, -0.1, 0.05, 0.6, 0, 0, 5); kutu(l, R.gri, 0, 1.9, 0.1, 0.1, 0.1, 0.35);
-    kutu(l, R.gri, 0, 0.4, -2.55, 0.12, 1.0, 0.5); kutu(l, R.gri, 0, 0.4, -2.55, 1.0, 0.1, 0.5); for (let i = 0; i < 3; i++) kureL(par, 0xbfe8ff, 0, 0.05, 0.7 - i * 0.7, 1.12, 0.3, 0.2, 8);
-    kureL(par, 0xffd86e, 0, 1.0, 0.4, 0.3, 0.3, 0.05, 8);
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
+    const g = new THREE.Group(), l = [], kas = [], cam = [], isik = [];
+    kureL(l, renk, 0, 0, 0, 1.08, 0.94, 2.58, 24);
+    kureL(l, 0x35485d, 0, -0.32, -0.12, 1.06, 0.63, 2.4, 24);
+    kureL(l, renk, 0, 0.86, 0.23, 0.63, 0.57, 1.05, 18);
+    silL(l, 0xd2b453, 0, 1.52, 0.28, 0.073, 0.65);
+    kutu(l, 0x454b4f, 0, 1.84, 0.43, 0.17, 0.15, 0.42);
+    const vizor = p(kure(24), 0x2d6885, 0, 0.14, 1.91, 0, 0, 0, 0.79, 0.69, 0.67);
+    cam.push(vizor);
+    for (const s of [-1, 1]) {
+      kutu(l, renk, s * 0.98, -0.13, -1.2, 1.4, 0.12, 0.75, s * 0.32);
+      kureL(l, 0x4c5758, s * 1.02, -0.18, 0.34, 0.18, 0.22, 1.32, 16);
+      for (const z of [-1.08, 0, 1.04]) {
+        kas.push(p(O.simit(0.217, 0.04, PI * 2, 20), 0xa1abb1, s * 0.92, 0.15, z, 0, PI / 2, 0));
+        kas.push(p(sil(16), 0x172c3b, s * 0.955, 0.15, z, 0, 0, PI / 2, 0.178, 0.09, 0.178));
+      }
+      for (let i = 0; i < 9; i++) kutu(kas, 0x2c3b42, s * 0.68, 0.73, -0.67 + i * 0.15, 0.13, 0.07, 0.055);
+      kureL(kas, 0x575e60, s * 0.66, -0.25, 1.87, 0.27, 0.26, 0.27, 14);
+      kureL(isik, 0xfff4ba, s * 0.66, -0.25, 2.09, 0.18, 0.175, 0.09, 12);
+    }
+    silL(kas, 0x596977, 0, 0, -2.44, 0.45, 0.46, PI / 2, 0, 18);
+    kas.push(p(O.simit(0.45, 0.058, PI * 2, 24), 0xb1a578, 0, 0, -2.68));
+    for (let i = 0; i < 4; i++) kutu(kas, 0xc4b283, 0, 0, -2.67, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
+    g.add(ag(l, true, O.mBoya), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak)); return g;
   }
   function inciYap() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xff9ad0, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3 })); return m; }
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
@@ -99,9 +117,8 @@ export default function denizaltiKur(O) {
         mayin = []; for (let i = 0; i < 6; i++) { const m = mayinYap(); grup.add(m); mayin.push({ m, x: 0, y: 0, z: 0, dx: 0, dz: 0, ph: i }); }
       },
       ac() {
-        grup.visible = true; O.zeminGoster(false); hudSifirla();
+        grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla();
         subs.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -40, a: 0, y: 14, vy: 0, v: 0, don: 0, el: 0, elH: 0.4, dir: 0, kamT: 0, sersem: 0, sal: 0, en: { onc: null, e: 0 } }));
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, subs[i].g, 0, 1.15, 0.2, 0.34, PI));
         incis.forEach(inciKoy); mayin.forEach(m => { const [x, y, z] = rastgele(); m.x = x; m.y = y; m.z = z; const a = Math.random() * 6.28; m.dx = Math.cos(a); m.dz = Math.sin(a); }); puan = [0, 0];
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 62 : 74); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },

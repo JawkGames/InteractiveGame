@@ -12,22 +12,46 @@ export default function ipKur(O) {
   function direkYap(renk) { const l = []; kutu(l, renk, 0, 0.0, 0, 7.0, 0.1, 0.1); kureL(l, R.kirmizi, -3.5, 0, 0, 0.18, 0.18, 0.18, 6); kureL(l, R.kirmizi, 3.5, 0, 0, 0.18, 0.18, 0.18, 6); return ag(l); }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, t0;
+    let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, t0;
     function dunya(g) {
-      const o = [];
-      for (let i = 0; i < 26; i++) {
-        const sx = i % 2 ? 1 : -1, h = 24 + (i * 17 % 20), bx = sx * (9 + (i % 4) * 4), bz = -4 + i * 3.4;
-        kutu(o, [0xaeb9be, 0xb8a794, 0x9da99e][i % 3], bx, -h / 2 - 1.5, bz, 5, h, 4);
-        kutu(o, 0x717b7c, bx, -1.35, bz, 5.3, 0.35, 4.3);
-        for (let y = -3.5; y > -h; y -= 2.7) for (const dz of [-1.2, 0, 1.2]) {
-          kutu(o, 0x607e88, bx - sx * 2.52, y, bz + dz, 0.08, 1.63, 0.79);
-          kutu(o, 0x989c93, bx - sx * 2.56, y - 0.87, bz + dz, 0.2, 0.09, 0.95);
+      const o = [], kayalar = [], dokular = [0x746857, 0x88806f, 0x959184, 0x768164];
+      // İki kuleyi ayıran geçidin tabanı ve derinliği görünen kaya sırtları.
+      const taban = new THREE.Mesh(new THREE.PlaneGeometry(270, 260), K.cevre.yuzey("tas", 270, 260, 0xa49983));
+      taban.rotation.x = -PI / 2; taban.position.set(0, -39, LEN / 2); g.add(taban);
+      for (const yan of [-1, 1]) for (let i = 0; i < 23; i++) {
+        const z = -19 + i * 5.0, x = yan * (20 + Math.sin(i * 0.58) * 5 + i % 4);
+        const yuk = 20 + 8 * (1 + Math.sin(i * 0.63)) + (i % 3) * 4.7;
+        kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], x, -39 + yuk * 0.39, z,
+          i * 0.13, i * 0.29, yan * 0.16, 10 + i % 3 * 2, yuk * 0.73, 7.8 + i % 5));
+        if (i % 2 === 0) {
+          const kx = x + yan * 6, y = -9 + i % 4 * 2;
+          kayalar.push(p(K.cevre.tasGeo, 0x718064, kx, y, z, 0.24, i, 0.12, 7, 7, 8));
+          const agaclar = [];
+          K.cevre.camAgacParca(agaclar, kx - yan, z + 1.8, 0.92);
+          K.cevre.camAgacParca(agaclar, kx + yan * 4.2, z + 0.7, 1.14);
+          const yosun = ag(agaclar, false, K.cevre.dogal);
+          yosun.position.y = y + 4.15; g.add(yosun);
         }
       }
-      for (let i = 0; i < 16; i++) bulutL(o, (i % 2 ? 1 : -1) * (8 + (i * 7 % 10)), -9 - (i % 3) * 2, i * 6, 1.35);
+      for (const z of [-2.5, LEN + 3]) {
+        for (let i = 0; i < 9; i++) {
+          const y = -2.3 - i * 3.5;
+          kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], 0, y, z, i * 0.13, i * 0.12, 0.08, 9 + i * 0.53, 4.55, 4.5 + i * 0.55));
+        }
+      }
+      const kayaMalzeme = K.cevre.dogal.clone();
+      K.cevre.kaplama.uygula(kayaMalzeme, "tas", "xy");
+      g.add(ag(kayalar, false, kayaMalzeme));
+      const dere = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 210), K.cevre.suMalzeme(K.cevre.suDoku(1, 14)));
+      dere.rotation.x = -PI / 2; dere.rotation.z = 0.12; dere.position.set(0, -38.94, 34); g.add(dere);
+      for (let i = 0; i < 12; i++) bulutL(o, (i % 2 ? 1 : -1) * (22 + i % 5 * 4.7), -15 - i % 3 * 3, i * 7.7, 1.5);
       kutu(o, 0xcfc3b0, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); kutu(o, 0xcfc3b0, 0, -2.5, LEN + 3, iki ? 16 : 10, 5, 6); kutu(o, R.kirmizi, 0, 0.9, LEN + 3.2, iki ? 16.4 : 10.4, 0.6, 5.6);
       kutu(o, R.sari, iki ? -4.5 : -2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, iki ? 4.5 : 2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, 0, 4.3, LEN + 1.2, iki ? 9.3 : 4.3, 0.5, 0.3);
       g.add(ag(o));
+      kuslar = [0, 1, 2].map(i => {
+        const kus = K.cevre.kusYap(0x8b7968, 0xddd1b4);
+        kus.scale.setScalar(0.78 + i * 0.11); g.add(kus); return kus;
+      });
     }
     function ipKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 3.4 : -3.4) : 0; const l = []; kutu(l, 0x6b4a2b, s.cx, -0.05, LEN / 2, 0.09, 0.09, LEN + 6); for (let k = 0; k <= LEN; k += KP) { kutu(l, R.gri, s.cx, -0.9, k, 0.18, 1.8, 0.18); kutu(l, R.sari, s.cx, -0.05, k, 0.5, 0.06, 0.5); } grup.add(ag(l));
@@ -40,16 +64,23 @@ export default function ipKur(O) {
       else hud("⏱ " + sn + "   🎪 " + Math.round(ks[0].z) + "/" + LEN + " m   " + bar(ks[0]) + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function sahne_(dt) {
+      const zm = O.zaman();
+      for (let i = 0; i < kuslar.length; i++) {
+        const kus = kuslar[i], a = zm * 0.42 + i * 2.1;
+        kus.position.set(Math.cos(a) * 11, -13 - i * 2.3 + Math.sin(a * 1.1) * 3, 34 + Math.sin(a) * 28);
+        kus.rotation.y = Math.atan2(-11 * Math.sin(a), 28 * Math.cos(a));
+        K.cevre.kusCirp(kus, zm * 7 + i);
+      }
       ks.forEach((s, i) => {
         if (s.dus) { s.g.position.set(s.cx + s.dus.vx * s.dus.t, -s.dus.t * s.dus.t * 9, s.z); s.g.rotation.set(0, 0, s.dus.yon * s.dus.t * 3); }
         else { s.g.position.set(s.cx, 0.05, s.z); s.g.rotation.set(0, 0, s.th * 0.6); }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, Math.abs(ks[i].th) > 0.6 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], { x: ks[0].cx, z: ks[0].z, a: 0 }, 6.5, 3.4, 9, 1.0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.cx, z: s.z, a: 0 }, 6.5, 3.4, 9, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 6, zz - 9); O.hBak.set(0, 0.8, zz + 12); O.ikiTakip({ x: ks[0].cx, z: ks[0].z }, { x: ks[1].cx, z: ks[1].z }, { y: 3.4, geri: 6.5, ileri: 9, hep: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], { x: ks[0].cx, z: ks[0].z, a: 0 }, 6.5, 5.8, 6, -3.2); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.cx, z: s.z, a: 0 }, 6.5, 3.4, 9, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 8, zz - 9); O.hBak.set(0, -4.5, zz + 11); O.ikiTakip({ x: ks[0].cx, z: ks[0].z }, { x: ks[1].cx, z: ks[1].z }, { y: 5.8, geri: 6.5, ileri: 6, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "ip2" : "ip", esi: iki ? "ip" : undefined, ad: iki ? "İp Yarışı" : "İp Cambazı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "ip2" : "ipcambazi", esi: iki ? "ipcambazi" : undefined, ad: iki ? "İp Yarışı" : "İp Cambazı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyerek ilerleyin; rüzgâr sizi yana yatırır, yumruklarınızı yatış tarafına çevirip dengenizi koruyun. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Yerinde yürüyerek ilerle; rüzgâr seni yana yatırır, yumruklarını yatış tarafına çevirip dengeni koru. Düşersen son kontrol noktasından devam edersin. Karşı kuleye ulaş",
       ogretici: [
         { tr: "Yerinde yürü: cambaz ipte ilerler", a: PZ.onde, b: PZ.onde, efekt: "🎪🚶", sonuc: "" },

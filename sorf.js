@@ -12,7 +12,12 @@ export default function sorfKur(O) {
 
   function tahtaYap(renk) {
     const g = new THREE.Group(), l = [];
-    kureL(l, renk, 0, 0.12, 0, 0.52, 0.1, 1.55, 12); kureL(l, R.beyaz, 0, 0.18, 0, 0.14, 0.06, 1.35, 10); koniL(l, R.siyah, 0, 0.1, -1.42, 0.12, 0.36, 4);
+    kureL(l, 0x223651, 0, 0.09, 0, 0.57, 0.095, 1.64, 24);
+    kureL(l, renk, 0, 0.147, 0, 0.53, 0.104, 1.59, 24);
+    for (const x of [-0.16, 0.16]) kureL(l, 0xffebbb, x, 0.235, 0.17, 0.057, 0.015, 1.3, 14);
+    for (let i = 0; i < 8; i++) kutu(l, i % 2 ? 0x253a50 : 0x32485e, 0, 0.235, -0.81 + i * 0.115, 0.60, 0.024, 0.089);
+    for (const x of [-0.21, 0.21]) l.push(p(koni(4), 0x2d3945, x, -0.06, -0.91, PI, 0, 0, 0.09, 0.29, 0.25));
+    l.push(p(O.simit(0.12, 0.02, PI, 12), 0xebda91, 0, 0.20, -1.29, PI / 2, 0, PI));
     g.add(ag(l, true, O.mBoya)); return g;
   }
   function slotYap() {
@@ -40,12 +45,21 @@ export default function sorfKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
     function dunya(g) {
       doku = K.cevre.suDoku(4, 6);
-      const taban = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: K.cevre.suDoku(22, 22), roughness: 0.56, envMapIntensity: 0.5 })); taban.rotation.x = -PI / 2; taban.position.y = -0.2; g.add(taban);
+      const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), K.cevre.suMalzeme(K.cevre.suDoku(23, 31), { bumpScale: 0.035 })); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
+      const sahil = [];
+      for (const yan of [-1, 1]) for (let i = 0; i < 39; i++) {
+        const x = yan * (44 + i % 3 * 4), z = -12 + i * 21;
+        sahil.push(p(kure(18), 0xd5b587, x, -0.36, z, 0, 0.36, 0, 5.3, 1.1, 8.5));
+        cevre.kayaL(sahil, x + yan * 4.6, z, 2.2 + i % 3, -0.38, false);
+        cevre.palmiyeParca(sahil, x, z + 2.5, 1.32);
+        if (i % 3 === 1) cevre.evL(sahil, x + yan * 2, z + 3, 3, 2.3, 2.75, 0xe2c598, 0xb7573c, yan * PI / 2);
+      }
+      g.add(ag(sahil, false, cevre.dogal));
     }
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 14 : -14) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
       s.g = tahtaYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
-      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.12, roughness: 0.4, envMapIntensity: 0.52 })); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
+      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
       s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
       s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
       return s;
@@ -67,6 +81,15 @@ export default function sorfKur(O) {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
         s.su.position.set(s.cx, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;
         s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = q % 2 ? 1 : -1; m.position.set(s.cx + side * (iki ? 12.8 : 24 + (q % 3) * 3), 0, base); });
+        if (dt > 0 && Math.abs(s.v) > 0.45 && s.y <= 0.22) {
+          s.suT = (s.suT || 0) - dt;
+          if (s.suT <= 0) {
+            s.suT = 0.052;
+            const yon = s.a || 0;
+            for (const yan of [-1, 1]) O.parAt(s.x + Math.cos(yon) * yan * 0.49, 0.14, s.z - 1.04,
+              4, yan < 0 ? 0xf2ffff : 0x99ddf4, 2.4 + Math.abs(s.v) * 0.17, 0.085);
+          }
+        }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 7.5, 4.2, 8, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }

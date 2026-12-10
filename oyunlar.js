@@ -71,148 +71,7 @@ export default function oyunlariKur(O) {
   //  OYUNCAK YARIŞ ve GAZLI MOTOR — karşıya giden yol; direksiyon yumuşak (şerit atlamalı değil)
   // ===================================================================================================
   // Oyuncunun üstü açık spor oyuncak arabası (çok malzemeli: parlak boya, krom, cam, yanan farlar, mat kokpit & lastikler)
-  function arabaYap(renk) {
-    const g = new THREE.Group();
-    const koyu = new THREE.Color(renk).multiplyScalar(0.74).getHex();
-    const ekle = (parcalar, m, golge = true) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; g.add(a); return a; };
-
-    // 1) Parlak boyalı spor kaporta: çamurluk kemerleri, kaput hava girişi, ikiz yarış şeritleri, yan aynalar ve kanat spoyler
-    const boya = [
-      p(yKutu(1.74, 0.44, 3.36, 0.17), renk, 0, 0.53, 0),
-      p(yKutu(1.54, 0.15, 1.35, 0.08), renk, 0, 0.75, -0.96, 0.08, 0, 0),       // eğimli spor kaput
-      p(yKutu(0.46, 0.08, 0.55, 0.04), koyu, 0, 0.83, -0.98, 0.06, 0, 0),       // kaput hava girişi
-      p(yKutu(1.58, 0.2, 0.88, 0.09), renk, 0, 0.74, 1.24),                     // arka bagaj/motor kapağı
-      // İkiz beyaz yarış şeritleri (burundan arkaya)
-      p(yKutu(0.17, 0.03, 1.32, 0.01), R.beyaz, -0.16, 0.835, -0.96, 0.08, 0, 0),
-      p(yKutu(0.17, 0.03, 1.32, 0.01), R.beyaz, 0.16, 0.835, -0.96, 0.08, 0, 0),
-      p(yKutu(0.17, 0.03, 0.86, 0.01), R.beyaz, -0.16, 0.845, 1.24),
-      p(yKutu(0.17, 0.03, 0.86, 0.01), R.beyaz, 0.16, 0.845, 1.24),
-      // Arka GT spoyler kanadı + dikmeler + yan kanatçıklar
-      p(yKutu(1.76, 0.065, 0.42, 0.03), renk, 0, 1.12, 1.54, 0.1, 0, 0),
-      p(yKutu(0.055, 0.18, 0.48, 0.02), koyu, -0.88, 1.13, 1.54, 0.1, 0, 0),
-      p(yKutu(0.055, 0.18, 0.48, 0.02), koyu, 0.88, 1.13, 1.54, 0.1, 0, 0),
-      p(yKutu(0.08, 0.3, 0.14, 0.025), koyu, -0.58, 0.94, 1.52, -0.15, 0, 0),
-      p(yKutu(0.08, 0.3, 0.14, 0.025), koyu, 0.58, 0.94, 1.52, -0.15, 0, 0)
-    ];
-    for (const s of [-1, 1]) {
-      boya.push(
-        // Geniş çamurluk çıkıntıları & yan marşpiyel
-        p(yKutu(0.14, 0.24, 0.92, 0.06), renk, s * 0.88, 0.58, -1.05),
-        p(yKutu(0.14, 0.24, 0.92, 0.06), renk, s * 0.88, 0.58, 1.05),
-        p(yKutu(0.1, 0.14, 1.38, 0.04), koyu, s * 0.87, 0.34, 0),
-        // Kapı yan aynaları
-        p(kure(10), renk, s * 0.95, 0.88, -0.44, 0, 0, 0, 0.12, 0.075, 0.09),
-        p(yKutu(0.12, 0.05, 0.06, 0.015), koyu, s * 0.84, 0.84, -0.44, 0, 0, s * 0.35)
-      );
-    }
-    ekle(boya, mBoya);
-
-    // 2) Krom parçalar: ön/arka tampon, panjur ızgarası, cam çerçevesi, takla barı, ikiz egzozlar ve 5 kollu alaşım jantlar
-    const celik = [
-      p(yKutu(1.78, 0.13, 0.24, 0.055), 0, 0, 0.36, -1.68),
-      p(yKutu(1.78, 0.13, 0.22, 0.055), 0, 0, 0.36, 1.68),
-      // Ön ızgara çerçevesi ve yatay çubuklar
-      p(yKutu(0.76, 0.2, 0.08, 0.03), 0, 0, 0.5, -1.67),
-      // Ön cam krom çerçevesi
-      p(yKutu(1.5, 0.045, 0.065, 0.018), 0, 0, 1.15, -0.63, -0.42, 0, 0),
-      p(yKutu(0.05, 0.48, 0.065, 0.018), 0, -0.73, 0.94, -0.54, -0.42, 0, 0),
-      p(yKutu(0.05, 0.48, 0.065, 0.018), 0, 0.73, 0.94, -0.54, -0.42, 0, 0),
-      // Sürücü arkası krom takla barı
-      p(simit(0.46, 0.042, PI, 20), 0, 0, 0.88, 0.84),
-      // İkiz krom egzoz boruları
-      p(sil(12), 0, -0.34, 0.33, 1.72, PI / 2, 0, 0, 0.065, 0.22, 0.065),
-      p(sil(12), 0, 0.34, 0.33, 1.72, PI / 2, 0, 0, 0.065, 0.22, 0.065)
-    ];
-    for (const s of [-1, 1]) {
-      celik.push(p(simit(0.165, 0.025, PI * 2, 16), 0, s * 0.58, 0.58, -1.67));      // far krom halkası
-      for (const z of [-1.05, 1.05]) {
-        celik.push(p(sil(16), 0, s * 0.99, 0.35, z, 0, 0, PI / 2, 0.21, 0.065, 0.21));
-        for (let k = 0; k < 5; k++) {
-          const a = k / 5 * PI * 2;
-          celik.push(p(yKutu(0.055, 0.18, 0.04, 0.01), 0, s * 1.02, 0.35 + Math.cos(a) * 0.09, z + Math.sin(a) * 0.09, a, 0, 0));
-        }
-      }
-    }
-    ekle(celik, mCelik);
-
-    // 3) Altın kaput arması ve jant göbekleri
-    ekle([p(sil(12), 0, 0, 0.79, -1.48, 0.2, 0, 0, 0.085, 0.025, 0.085),
-      ...[-1, 1].flatMap(s => [-1.05, 1.05].map(z => p(kure(8), 0, s * 1.04, 0.35, z, 0, 0, 0, 0.065, 0.065, 0.065)))], mMetal, false);
-
-    // 4) Parlak cam ön rüzgarlık
-    ekle([p(yKutu(1.42, 0.42, 0.045, 0.015), 0x8be0ff, 0, 0.95, -0.55, -0.42, 0, 0)], mCam, false);
-
-    // 5) Yanan farlar ve LED stoplar
-    ekle([
-      p(kure(12), 0xfff8cf, -0.58, 0.58, -1.66, 0, 0, 0, 0.145, 0.145, 0.065),
-      p(kure(12), 0xfff8cf, 0.58, 0.58, -1.66, 0, 0, 0, 0.145, 0.145, 0.065),
-      p(yKutu(0.36, 0.12, 0.06, 0.03), 0xff2838, -0.56, 0.62, 1.68),
-      p(yKutu(0.36, 0.12, 0.06, 0.03), 0xff2838, 0.56, 0.62, 1.68),
-      p(yKutu(0.12, 0.07, 0.05, 0.02), 0xffa018, -0.78, 0.5, -1.66),
-      p(yKutu(0.12, 0.07, 0.05, 0.02), 0xffa018, 0.78, 0.5, -1.66)
-    ], mParlak, false);
-
-    // 6) Mat plastik parçalar: geniş lastikler, kokpit içi, spor koltuk, direksiyon, ön ızgara içi, plaka & arka difüzör
-    const mat = [
-      p(yKutu(1.32, 0.24, 1.15, 0.06), 0x262130, 0, 0.68, 0.18),                // kokpit havuzu
-      p(yKutu(1.36, 0.22, 0.34, 0.06), 0x1e1a28, 0, 0.84, -0.34),               // ön konsol
-      p(sil(12), R.beyaz, -0.26, 0.89, -0.24, -0.5, 0, 0, 0.08, 0.025, 0.08),   // hız göstergesi
-      p(sil(12), R.beyaz, 0.0, 0.89, -0.24, -0.5, 0, 0, 0.08, 0.025, 0.08),     // devir göstergesi
-      p(yKutu(1.18, 0.54, 0.22, 0.08), 0x2d2638, 0, 0.9, 0.74),                 // spor koltuk sırtlığı
-      p(yKutu(0.54, 0.22, 0.16, 0.06), renk, 0, 1.2, 0.76),                     // baş dayanağı
-      p(simit(0.21, 0.036, PI * 2, 20), 0x1e1a28, 0, 0.94, -0.25, -0.52, 0, 0), // 3 kollu direksiyon
-      p(yKutu(0.36, 0.035, 0.035, 0.01), R.gri, 0, 0.94, -0.25, -0.52, 0, 0),
-      p(yKutu(0.68, 0.15, 0.05, 0.02), 0x1c1824, 0, 0.5, -1.69),                // panjur içi
-      p(yKutu(0.52, 0.17, 0.04, 0.015), R.beyaz, 0, 0.52, 1.69),                // arka plaka
-      p(yKutu(0.42, 0.05, 0.02, 0.006), R.mavi, 0, 0.52, 1.71),
-      p(yKutu(1.1, 0.12, 0.16, 0.03), 0x1e1a28, 0, 0.29, 1.62)                  // arka difüzör
-    ];
-    for (const s of [-1, 1]) for (const z of [-1.05, 1.05]) {
-      mat.push(
-        p(sil(20), 0x221d2b, s * 0.86, 0.35, z, 0, 0, PI / 2, 0.35, 0.33, 0.35),
-        p(simit(0.34, 0.03, PI * 2, 20), 0x322b3d, s * 0.94, 0.35, z, 0, PI / 2, 0)
-      );
-    }
-    ekle(mat, mPlastik);
-    return g;
-  }
-
-  // Trafik arabaları (tek çizim çağrısı, havuzlu; çamurluk, panjur, aynalar, cam direkleri, plaka ve jant detaylı)
-  function arabaGeo(renk, ustu) {
-    const koyu = new THREE.Color(renk).multiplyScalar(0.75).getHex();
-    const l = [
-      p(yKutu(1.74, 0.46, 3.34, 0.16), renk, 0, 0.53, 0),
-      p(yKutu(1.78, 0.14, 0.24, 0.05), R.gri, 0, 0.35, -1.68),
-      p(yKutu(1.78, 0.14, 0.24, 0.05), R.gri, 0, 0.35, 1.68),
-      p(yKutu(0.72, 0.18, 0.08, 0.025), 0x2a2233, 0, 0.52, -1.68),
-      p(yKutu(0.46, 0.15, 0.05, 0.015), R.beyaz, 0, 0.48, 1.69),
-      p(yKutu(0.46, 0.15, 0.05, 0.015), R.beyaz, 0, 0.38, -1.78)
-    ];
-    for (const s of [-1, 1]) {
-      l.push(
-        p(yKutu(0.12, 0.22, 0.88, 0.05), koyu, s * 0.87, 0.56, -1.05),
-        p(yKutu(0.12, 0.22, 0.88, 0.05), koyu, s * 0.87, 0.56, 1.05),
-        p(kure(12), 0xfff6c8, s * 0.58, 0.58, -1.66, 0, 0, 0, 0.16, 0.13, 0.07),
-        p(yKutu(0.32, 0.12, 0.06, 0.025), 0xff2a3a, s * 0.56, 0.62, 1.66),
-        p(kure(8), renk, s * 0.92, 0.88, -0.35, 0, 0, 0, 0.1, 0.07, 0.08)
-      );
-      for (const z of [-1.05, 1.05]) l.push(
-        p(sil(18), 0x241f2e, s * 0.86, 0.34, z, 0, 0, PI / 2, 0.34, 0.31, 0.34),
-        p(sil(14), 0xe6ecf5, s * 1.0, 0.34, z, 0, 0, PI / 2, 0.19, 0.06, 0.19),
-        p(kure(8), R.gri, s * 1.04, 0.34, z, 0, 0, 0, 0.065)
-      );
-    }
-    if (ustu) l.push(
-      p(yKutu(1.52, 0.54, 1.72, 0.22), renk, 0, 0.98, 0.12),
-      p(yKutu(1.56, 0.29, 1.12, 0.08), 0x86d8ff, 0, 1.02, 0.12),
-      p(yKutu(1.28, 0.29, 1.75, 0.08), 0x86d8ff, 0, 1.02, 0.12),
-      p(yKutu(1.58, 0.34, 0.1, 0.02), renk, 0, 1.02, 0.16),          // orta kapı direği
-      p(yKutu(1.1, 0.05, 0.08, 0.02), R.gri, 0, 1.28, -0.18),        // tavan portbagaj çıtaları
-      p(yKutu(1.1, 0.05, 0.08, 0.02), R.gri, 0, 1.28, 0.48),
-      p(sil(6), R.siyah, 0.45, 1.44, 0.65, -0.3, 0, 0, 0.015, 0.38, 0.015)
-    );
-    return birlestir(l);
-  }
+  const { arabaYap, arabaGeo } = C;
 
   // Oyuncunun spor oyuncak motosikleti (çok malzemeli: parlak grenaj, krom maşa/egzoz, cam rüzgarlık, yanan far)
   function motorYap(renk) {
@@ -579,6 +438,18 @@ export default function oyunlariKur(O) {
           p(yKutu(0.08, 0.08, 10.85, 0.02), R.kirmizi, -5.42, 0.11, 0),
           p(yKutu(0.08, 0.08, 10.85, 0.02), R.kirmizi, 5.42, 0.11, 0)
         ];
+        for (const sx of [-1, 1]) {
+          const x = sx * 5.92;
+          l.push(p(yKutu(1.1, 0.16, 1.35, 0.04), 0x434b62, x, 0.09, -3.07),
+            p(yKutu(0.81, 0.47, 0.82, 0.06), sx < 0 ? 0xd63e45 : 0x276fd1, x, 0.25, -2.97),
+            p(yKutu(0.82, 0.14, 0.84, 0.043), 0xf1ebd6, x, 0.56, -3.01),
+            p(yKutu(0.18, 0.15, 0.34, 0.039), 0xf6dcb0, x - 0.18, 0.67, -2.89),
+            p(sil(16), 0x1cc4cf, x + 0.18, 0.82, -3.1, 0, 0, 0, 0.12, 0.45, 0.12),
+            p(sil(16), 0x203b5b, x + 0.18, 1.04, -3.1, 0, 0, 0, 0.091, 0.05, 0.091));
+        }
+        for (let i = 0; i < 12; i++) {
+          l.push(p(yKutu(0.28, 0.041, 0.039, 0.01), 0xd0ddef, -3.85 + i * 0.7, 0.182, -4.44));
+        }
         const cel = [], spot = [];
         for (const [a, b, renk] of [[-1, -1, R.kirmizi], [1, -1, R.mavi], [-1, 1, R.beyaz], [1, 1, R.beyaz]]) {
           l.push(

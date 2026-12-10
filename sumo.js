@@ -8,14 +8,23 @@ export default function sumoKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SAHNE_R = 13, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
+  const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
   const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
 
   function dozerYap(renk, bot) {
     const g = new THREE.Group(), l = [], cam = [], par = [];
     for (const sx of [-1, 1]) {      // paletler
       kutu(l, R.siyah, sx * 1.15, 0.45, 0, 0.7, 0.9, 3.0); silL(l, R.gri, sx * 1.15, 0.45, 1.5, 0.45, 0.72, 0, PI / 2, 14); silL(l, R.gri, sx * 1.15, 0.45, -1.5, 0.45, 0.72, 0, PI / 2, 14);
-      for (let i = 0; i < 6; i++) kutu(l, R.gri, sx * 1.15, 0.92, -1.2 + i * 0.5, 0.74, 0.05, 0.22);
+      for (let i = 0; i < 12; i++) {
+        const z = -1.4 + i * 0.255;
+        kutu(l, 0x303947, sx * 1.15, 0.91, z, 0.75, 0.09, 0.13);
+        kutu(l, 0x667582, sx * 1.5, 0.75, z, 0.045, 0.18, 0.12);
+      }
+      for (const z of [-1.45, -0.72, 0, 0.72, 1.45]) {
+        silL(l, 0x353e48, sx * 1.512, 0.45, z, 0.29, 0.08, 0, PI / 2, 18);
+        silL(l, renk, sx * 1.557, 0.45, z, 0.18, 0.09, 0, PI / 2, 14);
+        silL(l, 0x9cabb7, sx * 1.615, 0.45, z, 0.075, 0.055, 0, PI / 2, 8);
+      }
     }
     kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); kutu(l, renk, 0, 1.55, 0.7, 1.7, 0.6, 1.1); kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
     kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
@@ -27,7 +36,18 @@ export default function sumoKur(O) {
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.62, 0.95, 2.1, 0.18, 1.1, 0.8); kutu(l, R.siyah, sx * 1.55, 0.85, 2.35, 0.1, 0.12, 0.4); }
     kutu(l, bot ? R.kirmizi : R.turuncu, 0, 1.25, 2.58, 0.9, 0.4, 0.05);
     for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
-    kutu(cam, 0xbfe8ff, 0, 2.05, 0.2, 1.4, 0.04, 0.04);
+    for (let i = 0; i < 8; i++) {
+      kutu(l, 0x26313b, -0.55 + i * 0.157, 1.55, 1.306, 0.046, 0.27, 0.033);
+      kutu(l, 0x555e67, -1.34 + i * 0.38, 0.42, 2.743, 0.11, 0.09, 0.037);
+    }
+    for (const sx of [-1, 1]) {
+      kutu(l, 0x293340, sx * 0.8, 2.53, -0.83, 0.13, 0.12, 1.46);
+      kutu(l, 0x8b969f, sx * 0.88, 1.35, 1.63, 0.11, 0.11, 1.42, 0, 0.24);
+      kutu(l, 0x414b56, sx * 0.88, 1.42, 1.32, 0.19, 0.2, 0.84, 0, 0.24);
+      kutu(par, 0xff4438, sx * 0.63, 1.22, -1.435, 0.22, 0.13, 0.055);
+    }
+    kutu(cam, 0xbfe8ff, 0, 2.05, 0.12, 1.36, 0.83, 0.05);
+    for (const sx of [-1, 1]) kutu(cam, 0x95cde8, sx * 0.72, 2.07, -0.83, 0.04, 0.75, 0.81);
     if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
     g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;
   }
@@ -36,13 +56,24 @@ export default function sumoKur(O) {
       const n = 16, k = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { c.fillStyle = (x + y) % 2 ? "#7ec8e3" : "#a9dff0"; c.fillRect(x * k, y * k, k, k); }
       for (let i = 0; i < 5000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.1)" : "rgba(0,60,90,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
     }, 8, 512));
-    const l = [], ust = [], dis = [];
+    const l = [], dis = [];
     silL(l, R.krem, 0, YUK / 2 - 0.2, 0, SAHNE_R + 0.9, YUK + 0.4, 0, 0, 40); silL(l, R.kirmizi, 0, YUK - 0.35, 0, SAHNE_R + 1.05, 0.5, 0, 0, 40);
     for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; kutu(l, i % 2 ? R.beyaz : R.kirmizi, Math.sin(a) * (SAHNE_R + 1.07), YUK - 0.35, Math.cos(a) * (SAHNE_R + 1.07), 1.6, 0.52, 0.4, a); }
     g.add(ag(l));
     const top = O.dokuYap(512, 512, (c, w, h) => {
-      const cx = w / 2, cy = h / 2; c.fillStyle = "#f2e2b6"; c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? "#e9d19a" : "#f6e8c3"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, w * 0.5, i / 16 * PI * 2, (i + 1) / 16 * PI * 2); c.fill(); }
+      const cx = w / 2, cy = h / 2;
+      for (let j = 0; j < 16; j++) {
+        const y = j * h / 16, boy = h / 16;
+        c.fillStyle = ["#cfa06d", "#dab47d", "#c49561", "#dfb985"][(j * 7) % 4];
+        c.fillRect(0, y, w, boy);
+        c.fillStyle = "#815644"; c.fillRect(0, y, w, 1.4);
+        for (let x = (j % 3) * 37; x < w; x += 151) c.fillRect(x, y, 1.4, boy);
+      }
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * w, y = Math.random() * h;
+        c.strokeStyle = i % 2 ? "#6a423231" : "#ffeecc45"; c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y - 3, x + 28, y); c.stroke();
+      }
       c.strokeStyle = "#d4503c"; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, w * 0.47, 0, 7); c.stroke(); c.strokeStyle = "#c9a85c"; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, w * 0.2, 0, 7); c.stroke();
       for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(120,90,40,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
       c.fillStyle = "#3a3340"; c.fillRect(cx - 40, cy - 3, 80, 6);

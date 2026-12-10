@@ -48,7 +48,7 @@ export default function ucurtmaKur(O) {
         halk.push({ s, g, z: i * ADIM, x: rx * (XMAX - 1.5), y: 2.5 + ry * (YMAX - 4.5), al: false });
       }
       for (let i = 2; i <= N; i += 2) for (let s = 0; s < (iki ? 2 : 1); s++) {
-        const g = new THREE.Group(); const l = []; kureL(l, 0x333333, 0, 0, 0, 0.5, 0.35, 0.6, 8); kutu(l, 0x333333, -0.7, 0.1, 0, 1.2, 0.08, 0.35); kutu(l, 0x333333, 0.7, 0.1, 0, 1.2, 0.08, 0.35); koniL(l, R.sari, 0, 0, 0.45, 0.14, 0.3, 4); g.add(ag(l)); grup.add(g);
+        const g = K.cevre.kusYap(i % 4 ? 0x76869b : 0x956746, 0xe1d2ad); grup.add(g);
         const rx = ((i * 71 + s * 13) % 100) / 100 * 2 - 1, ry = ((i * 29 + s * 7) % 100) / 100;
         kus.push({ s, g, z: i * ADIM + ADIM / 2, x0: rx * XMAX, y: 2 + ry * (YMAX - 3), ph: i });
       }
@@ -61,7 +61,7 @@ export default function ucurtmaKur(O) {
     function sahne_(dt) {
       ks.forEach(s => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-0.2 + (s.hiz || 0) * 0, 0, s.egim || 0); });
       halk.forEach(h => { h.g.visible = !h.al; h.g.position.set(h.x, h.y, h.z); h.g.rotation.y = tt * 0.8; });
-      kus.forEach(b => { b.g.position.set(b.x, b.y, b.z); b.g.rotation.z = Math.sin(tt * 9 + b.ph) * 0.5; b.g.rotation.y = Math.PI; });
+      kus.forEach(b => { b.g.position.set(b.x, b.y, b.z); b.g.rotation.z = Math.sin(tt * 9 + b.ph) * 0.5; b.g.rotation.y = Math.PI; K.cevre.kusCirp(b.g, tt * 13 + b.ph); });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, 1));
       if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0 }, 7, 3 + ks[0].y * 0.55, 10, 1.0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 7, 3 + s.y * 0.55, 10, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }

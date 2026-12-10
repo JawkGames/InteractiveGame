@@ -7,8 +7,9 @@ export default function cimKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 18, N = 96, HUCRE = YARI * 2 / N, PX = 4, AD = ["Ponçik", "Zıpır"];
-  const BICILI = [["#a6e85c", "#94da4a"], ["#5ee3c6", "#4cd2b4"]];
+  const YARI = 18, N = 96, HUCRE = YARI * 2 / N, AD = ["Ponçik", "Zıpır"];
+  const BICILI = [0x97b34b, 0x41b595];
+  const UZUN = [0x60763b, 0x84964b, 0x728941, 0x4c6634, 0x71834d];
   const ENGEL = [[-12, -11, 1.5, "agac"], [12, -11, 1.5, "agac"], [-12, 10, 1.5, "agac"], [12, 10, 1.5, "agac"], [0, 0, 2.0, "havuz"], [-6, -14, 1.5, "cicek"], [6, -14, 1.5, "cicek"], [-6, 14, 1.5, "cicek"], [6, 14, 1.5, "cicek"],
     [-5, 4.5, 0.7, "cuce"], [5, 4.5, 0.7, "cuce"], [-5, -4.5, 0.7, "cuce"], [5, -4.5, 0.7, "cuce"], [-15.5, 0, 1.0, "bank"], [15.5, 0, 1.0, "bank"]];
 
@@ -25,23 +26,35 @@ export default function cimKur(O) {
     return g;
   }
   function oyun(iki) {
-    let grup, araclar = [], kam = [], ctx, doku, sahip, sayac = [0, 0], toplam, sure, bitti, bitisT, bitirildi, kirli, ts = [0, 0], kalan;
+    let grup, araclar = [], kam = [], cimAg, sahip, sayac = [0, 0], toplam, sure, bitti, bitisT, bitirildi, kirli, ts = [0, 0], kalan;
     const kamB = [kamYeni(), kamYeni()];
-    function cimCiz(c, w, h) {
-      c.fillStyle = "#507746"; c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 14000; i++) {
-        c.fillStyle = Math.random() > 0.5 ? "rgba(38,72,35,.29)" : "rgba(138,154,90,.26)";
-        c.fillRect(Math.random() * w, Math.random() * h, 1.5, 3 + Math.random() * 4);
-      }
-      for (let i = 0; i < 96; i++) {
-        c.fillStyle = ["#e7d89a", "#ddd9bc", "#c2b690", "#c9d1ae"][i % 4];
-        c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1.2, 0, 7); c.fill();
-      }
+    const cimMatris = new THREE.Matrix4(), cimRenk = new THREE.Color();
+    function cimDurum(i, k) {
+      const col = i % N, row = Math.floor(i / N);
+      const x = -YARI + (col + 0.28 + (i * 7 % 9) / 22) * HUCRE;
+      const z = -YARI + (row + 0.24 + (i * 13 % 11) / 23) * HUCRE;
+      const boy = k === -2 ? 0 : k < 0 ? 0.75 + (i * 37 % 23) / 36 : 0.16 + i % 3 * 0.03;
+      cimMatris.makeRotationY(i * 2.39996).scale(cimBoy.set(1, boy, 1)).setPosition(x, 0.031, z);
+      cimAg.setMatrixAt(i, cimMatris);
+      cimAg.setColorAt(i, cimRenk.set(k < 0 ? UZUN[i % 5] : BICILI[k]));
     }
-
+    const cimBoy = new THREE.Vector3();
     function dunya(g) {
-      doku = O.dokuYap(PX * N, PX * N, c => { ctx = c; });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); m.rotation.x = -PI / 2; m.position.y = 0.02; m.receiveShadow = true; g.add(m);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0x829760));
+      m.rotation.x = -PI / 2; m.position.y = 0.02; m.receiveShadow = true; g.add(m);
+      // Her hücrede dört kıvrık yaprak. Bıçak geçince gövde kısalır ve saplar kalır.
+      const gCim = new THREE.BufferGeometry(), yaprak = [], ucgen = [];
+      for (let i = 0; i < 4; i++) {
+        const x = (i - 1.5) * 0.062, y = 0.33 + (i % 3) * 0.069, z = (i % 2 ? -1 : 1) * 0.068;
+        const n = yaprak.length / 3, eg = (i - 1.5) * 0.061;
+        yaprak.push(x - 0.025, 0, z, x + 0.025, 0, z, x + eg * 0.45 - 0.014, y * 0.62, z - 0.044,
+          x + eg * 0.45 + 0.014, y * 0.62, z - 0.044, x + eg, y, z - 0.11);
+        ucgen.push(n,n+1,n+2,n+1,n+3,n+2,n+2,n+3,n+4);
+      }
+      gCim.setAttribute("position", new THREE.Float32BufferAttribute(yaprak, 3)); gCim.setIndex(ucgen); gCim.computeVertexNormals();
+      cimAg = new THREE.InstancedMesh(gCim, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.19 }), N * N);
+      cimAg.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      cimAg.receiveShadow = true; cimAg.frustumCulled = false; g.add(cimAg);
       // dış zemin + taş yol çerçevesi + çalı çiti
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = []; for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 3, 1.4], [0, 1, YARI * 2 + 3, 1.4], [-1, 0, 1.4, YARI * 2 + 3], [1, 0, 1.4, YARI * 2 + 3]]) kutu(c, 0xd8cdb7, ax * (YARI + 0.75), 0.06, az * (YARI + 0.75), w, 0.12, d);
@@ -58,25 +71,52 @@ export default function cimKur(O) {
       for (const [x, z, r, tip] of ENGEL) {
         if (tip === "agac") { agacL(o, x, z, 1.1); }
         else if (tip === "havuz") { silL(o, 0xd8cdb7, x, 0.3, z, 2.1, 0.6, 0, 0, 22); silL(o, 0x57b7ff, x, 0.61, z, 1.8, 0.05, 0, 0, 22); silL(o, R.gri, x, 0.9, z, 0.3, 1.3, 0, 0, 10); silL(o, 0x9fdcff, x, 1.6, z, 0.9, 0.12, 0, 0, 12); }
-        else if (tip === "cicek") { silL(o, R.koyuAhsap, x, 0.2, z, 1.7, 0.4, 0, 0, 16); silL(o, 0x6b4a2e, x, 0.41, z, 1.5, 0.04, 0, 0, 16); for (let i = 0; i < 11; i++) { const a = i * 2.4, rr = (i % 4) * 0.34; const cx = x + Math.cos(a) * rr, cz = z + Math.sin(a) * rr; silL(o, 0x2f8f43, cx, 0.7, cz, 0.03, 0.6, 0, 0, 4); kureL(o, [R.kirmizi, R.sari, R.pembe, R.mor][i % 4], cx, 1.05, cz, 0.2, 0.2, 0.2, 8); } }
-        else if (tip === "cuce") { kureL(o, R.beyaz, x, 0.5, z, 0.3, 0.38, 0.3, 8); kureL(o, R.krem, x, 0.95, z, 0.2, 0.2, 0.2, 8); koniL(o, R.kirmizi, x, 1.4, z, 0.26, 0.7, 8); silL(o, R.mavi, x, 0.2, z, 0.28, 0.4, 0, 0, 8); kureL(o, R.beyaz, x, 1.05, z + 0.12, 0.1, 0.1, 0.1, 6); }
+        else if (tip === "cicek") {
+          silL(o, 0x785642, x, 0.16, z, 1.67, 0.32, 0, 0, 24);
+          silL(o, 0x463d2d, x, 0.332, z, 1.53, 0.056, 0, 0, 24);
+          o.push(p(O.simit(1.58, 0.105, PI * 2, 28), 0xb79070, x, 0.33, z, PI/2, 0, 0));
+          for (let i = 0; i < 18; i++) {
+            const a = i * 2.39996, rr = 0.22 + i % 6 * 0.214, h = 0.43 + i % 5 * 0.116;
+            const dx = x + Math.cos(a) * rr, dz = z + Math.sin(a) * rr;
+            silL(o, 0x52723b, dx, 0.34 + h / 2, dz, 0.023, h, 0, 0, 7);
+            for (const yan of [-1, 1]) o.push(p(kure(9), 0x66914d, dx + yan * 0.105, 0.36 + h * 0.44, dz, 0.35, a, yan * 0.42, 0.15, 0.037, 0.079));
+            for (let j = 0; j < 6; j++) {
+              const aci = j * PI / 3;
+              o.push(p(kure(9), [0xec6c56, 0xf0c341, 0xd86599, 0xa176b9][i % 4], dx + Math.cos(aci) * 0.097, 0.34 + h, dz + Math.sin(aci) * 0.097, 0, -aci, 0, 0.098, 0.034, 0.05));
+            }
+            kureL(o, 0xafa046, dx, 0.38 + h, dz, 0.068, 0.045, 0.068, 10);
+          }
+        } else if (tip === "cuce") {
+          kutu(o, 0x73736d, x, 0.08, z, 0.79, 0.16, 0.58);
+          for (const yan of [-1, 1]) {
+            kureL(o, 0x29292d, x + yan * 0.15, 0.22, z + 0.11, 0.137, 0.12, 0.23, 12);
+            silL(o, 0x48556c, x + yan * 0.135, 0.38, z, 0.104, 0.32, 0, 0, 12);
+            kureL(o, 0x3c6c9a, x + yan * 0.3, 0.66, z + 0.02, 0.12, 0.22, 0.12, 12);
+            kureL(o, 0xe4ab7b, x + yan * 0.307, 0.52, z + 0.08, 0.074, 0.09, 0.08, 12);
+          }
+          kureL(o, 0x4479a8, x, 0.64, z, 0.29, 0.29, 0.24, 16);
+          kutu(o, 0x473a34, x, 0.52, z + 0.184, 0.47, 0.09, 0.12);
+          kutu(o, 0xd3a958, x, 0.53, z + 0.257, 0.115, 0.105, 0.04);
+          kureL(o, 0xe8ac82, x, 1.03, z, 0.215, 0.23, 0.221, 18);
+          kureL(o, 0xe3e2d6, x, 0.86, z + 0.135, 0.194, 0.221, 0.113, 17);
+          kureL(o, 0xeeb48a, x, 0.998, z + 0.205, 0.071, 0.075, 0.079, 12);
+          for (const yan of [-1, 1]) kureL(o, 0x42352c, x + yan * 0.087, 1.063, z + 0.193, 0.033, 0.035, 0.025, 10);
+          koniL(o, 0xb53532, x, 1.403, z, 0.243, 0.53, 20);
+          o.push(p(O.simit(0.229, 0.021, PI * 2, 22), 0xe15842, x, 1.15, z, PI / 2, 0, 0));
+        }
         else if (tip === "bank") { kutu(o, R.ahsap, x, 0.55, z, 0.6, 0.12, 2.4); kutu(o, R.ahsap, x + (x > 0 ? 0.28 : -0.28), 0.95, z, 0.1, 0.7, 2.4); for (const dz of [-1, 1]) kutu(o, R.siyah, x, 0.28, z + dz * 1.0, 0.5, 0.56, 0.1); }
       }
       g.add(ag(o));
-    }
-    function hucreYaz(col, row, k) {
-      const par = ((Math.floor(row * HUCRE / 2.2)) & 1), r = Math.random() * 0.04; ctx.fillStyle = BICILI[k][par]; ctx.fillRect(col * PX, row * PX, PX, PX);
-      if (r > 0.032) { ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(col * PX + 1, row * PX + 1, 2, 2); }
     }
     function bic(s, k) {
       const mx = s.x + Math.sin(s.a) * 1.7, mz = s.z + Math.cos(s.a) * 1.7, r = 1.35, rc = Math.ceil(r / HUCRE), c0 = Math.floor((mx + YARI) / HUCRE), r0 = Math.floor((mz + YARI) / HUCRE); let degisti = 0;
       for (let dr = -rc; dr <= rc; dr++) for (let dc = -rc; dc <= rc; dc++) {
         const col = c0 + dc, row = r0 + dr; if (col < 0 || row < 0 || col >= N || row >= N) continue;
         const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if ((cx - mx) * (cx - mx) + (cz - mz) * (cz - mz) > r * r) continue;
-        const i = row * N + col, eski = sahip[i]; if (eski === k) continue;
-        if (eski >= 0) sayac[eski]--; sahip[i] = k; sayac[k]++; hucreYaz(col, row, k); degisti++;
+        const i = row * N + col, eski = sahip[i]; if (eski === k || eski === -2) continue;
+        if (eski >= 0) sayac[eski]--; sahip[i] = k; sayac[k]++; cimDurum(i, k); degisti++;
       }
-      if (degisti) { doku.needsUpdate = true; if (Math.random() < 0.5) O.parAt(mx, 0.6, mz, 2, k ? 0x7fe8d0 : 0xa6e85c, 3, 0.09); }
+      if (degisti) { cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true; if (Math.random() < 0.5) O.parAt(mx, 0.6, mz, 2, k ? 0x7fe8d0 : 0xa6e85c, 3, 0.09); }
     }
     function yaz() {
       const y = i => Math.round(sayac[i] / toplam * 100), sn = Math.max(0, Math.ceil(sure));
@@ -105,9 +145,9 @@ export default function cimKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         // çimi sıfırla
-        cimCiz(ctx, PX * N, PX * N);
-        doku.needsUpdate = true; sahip.fill(-1); sayac = [0, 0];
-        toplam = 0; for (let row = 0; row < N; row++) for (let col = 0; col < N; col++) { const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if (ENGEL.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r * 0.9) ** 2)) sahip[row * N + col] = -2; else toplam++; }
+        sahip.fill(-1); sayac = [0, 0];
+        toplam = 0; for (let row = 0; row < N; row++) for (let col = 0; col < N; col++) { const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if (ENGEL.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r * 0.9) ** 2)) sahip[row * N + col] = -2; else toplam++; cimDurum(row * N + col, sahip[row * N + col]); }
+        cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true;
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 0.95, -0.7, 0.5, PI));
         const z = O.Z(); sure = iki ? 75 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();

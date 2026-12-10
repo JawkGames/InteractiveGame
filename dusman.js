@@ -42,6 +42,15 @@ export default function dusmanKur(O, Y) {
       for (const z of [-0.68, 0.68]) l.push(p(sil(14), 0x5b5f68, s * 0.56, 0.2, z, 0, 0, PI / 2, 0.075, 0.055, 0.075));
       for (let i = 0; i < 12; i++) l.push(p(yKutu(0.245, 0.02, 0.05, 0.005), 0x1c1a22, s * 0.48, 0.305, -0.62 + i * 0.113));      // palet dişleri
     }
+    for (const sx of [-1, 1]) {
+      l.push(p(yKutu(0.078, 0.17, 0.91, 0.022), KY, sx * 0.407, 0.407, 0),
+        p(yKutu(0.082, 0.032, 0.82, 0.009), AC, sx * 0.413, 0.466, 0));
+      for (let i = 0; i < 5; i++) {
+        l.push(p(yKutu(0.027, 0.061, 0.045, 0.009), TEK, sx * 0.452, 0.423, -0.35 + i * 0.173));
+      }
+      l.push(p(simit(0.061, 0.013, PI * 2, 12), PAL, sx * 0.27, 0.413, 0.681));
+    }
+    for (let i = 0; i < 6; i++) l.push(p(yKutu(0.43, 0.012, 0.029, 0.004), 0x303420, 0, 0.516, -0.21 - i * 0.062));
     const govde = ag(l); g.add(govde);
     const kule = new THREE.Group(); kule.position.set(0, 0.5, -0.06); g.add(kule);
     kule.add(ag([
@@ -71,6 +80,17 @@ export default function dusmanKur(O, Y) {
       p(sil(8), 0x2f2d40, -0.24, -0.33, -0.22, 0, 0, 0.4, 0.022, 0.26, 0.022), p(sil(8), 0x2f2d40, 0.24, -0.33, -0.22, 0, 0, -0.4, 0.022, 0.26, 0.022),
       p(yKutu(0.5, 0.06, 0.04, 0.01), SR, 0, 0.05, -0.6), p(kure(6), R.kirmizi, 0, -0.38, 0.32, 0, 0, 0, 0.04)
     ]));
+    const govdeDetay = [];
+    for (const sx of [-1, 1]) {
+      govdeDetay.push(
+        p(yKutu(0.045, 0.136, 0.47, 0.035), 0xf4af35, sx * 0.389, -0.034, -0.10),
+        p(yKutu(0.056, 0.152, 0.25, 0.041), 0x25395a, sx * 0.366, 0.16, -0.11),
+        p(yKutu(0.044, 0.03, 0.103, 0.006), 0xd8d4c4, sx * 0.41, -0.012, -0.27),
+        p(kure(10), sx < 0 ? 0xff4b42 : 0x48db87, sx * 0.43, -0.072, 0.03, 0, 0, 0, 0.042)
+      );
+    }
+    govdeDetay.push(p(kure(12), 0xfff2af, 0, -0.3, 0.46, 0, 0, 0, 0.085, 0.06, 0.07));
+    g.add(ag(govdeDetay));
     const camM = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), mCam); camM.scale.set(0.33, 0.27, 0.34); camM.position.set(0, 0.06, 0.36); g.add(camM);
     camM.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Array(camM.geometry.attributes.position.count * 3).fill(0).map((_, i) => [0.62, 0.88, 1][i % 3]), 3));
     const rotor = ag([p(yKutu(1.72, 0.025, 0.12, 0.01), 0x2b2a36, 0, 0, 0), p(yKutu(0.12, 0.025, 1.72, 0.01), 0x2b2a36, 0, 0, 0), p(sil(12), SR, 0, 0.02, 0, 0, 0, 0, 0.08, 0.05, 0.08),
@@ -94,6 +114,17 @@ export default function dusmanKur(O, Y) {
       p(sil(8), 0x3c4658, 0.12, -0.05, 0.6, 0, 0, PI / 2, 0.03, 0.12, 0.03), p(sil(8), 0x3c4658, -0.12, -0.05, 0.6, 0, 0, PI / 2, 0.03, 0.12, 0.03),
       p(yKutu(0.5, 0.012, 0.06, 0.005), R.sari, 0, 0.12, -0.2)
     ]));
+    const kanatDetay = [];
+    for (const sx of [-1, 1]) {
+      kanatDetay.push(
+        p(yKutu(0.67, 0.033, 0.19, 0.024), 0x8294aa, sx * 0.62, -0.052, -0.156, 0, sx * 0.15, 0),
+        p(yKutu(0.6, 0.014, 0.026, 0.006), 0x34465b, sx * 0.62, -0.03, -0.102, 0, sx * 0.15, 0),
+        p(kure(10), sx < 0 ? 0xff4b42 : 0x48db87, sx * 1.07, -0.043, 0.155, 0, 0, 0, 0.047, 0.023, 0.04),
+        p(yKutu(0.024, 0.092, 0.42, 0.012), 0x314254, sx * 0.187, 0.04, -0.16)
+      );
+      for (let i = 0; i < 4; i++) kanatDetay.push(p(kure(6), 0xd4deea, sx * (0.31 + i * 0.15), -0.012, 0.23, 0, 0, 0, 0.018, 0.009, 0.018));
+    }
+    g.add(ag(kanatDetay));
     const camM = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), mCam); camM.scale.set(0.15, 0.13, 0.27); camM.position.set(0, 0.17, 0.1); g.add(camM);
     camM.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Array(camM.geometry.attributes.position.count * 3).fill(0).map((_, i) => [0.62, 0.88, 1][i % 3]), 3));
     const pervane = ag([p(yKutu(0.07, 0.66, 0.02, 0.01), 0x2b2833, 0, 0, 0), p(yKutu(0.66, 0.07, 0.02, 0.01), 0x2b2833, 0, 0, 0), p(koni(12), 0xe8e8ee, 0, 0, 0.05, PI / 2, 0, 0, 0.08, 0.15, 0.08)]);
@@ -278,7 +309,17 @@ export default function dusmanKur(O, Y) {
       kaba.push(p(yKutu(18, 2.2, 1.4, 0.1), 0x7b7f8e, 0, 1.1, KZ));
       for (let i = -8; i <= 8; i += 1.4) kaba.push(p(yKutu(0.7, 0.5, 1.45, 0.06), 0x7b7f8e, i, 2.45, KZ));
       for (const x of [-9, -3.2, 3.2, 9]) kaba.push(p(sil(16), 0x6a6e7c, x, 2, KZ, 0, 0, 0, 1.1, 4, 1.1), p(koni(16), 0x3e3b55, x, 4.7, KZ, 0, 0, 0, 1.35, 1.4, 1.35), p(sil(6), 0x2b2833, x, 5.9, KZ, 0, 0, 0, 0.04, 1.2, 0.04), p(yKutu(0.8, 0.5, 0.04, 0.02), 0x3a2850, x + 0.42, 6.25, KZ));
-      kaba.push(p(yKutu(4, 1.6, 0.3, 0.1), 0x2b2833, 0, 0.8, KZ + 0.6));
+      O.cevre.surIsle(kaba, 0, KZ + 0.72, 17.9, 2.2, 0x7b7f8e, 0x5a5d74);
+      for (const x of [-9, -3.2, 3.2, 9]) {
+        O.cevre.kuleIsle(kaba, x, KZ, 1.1, 4, 0x6a6e7c, 0x8b8fa3);
+        for (let i = 0; i < 5; i++) {
+          const r = 1.32 - i * 0.206;
+          kaba.push(p(simit(r, 0.034, PI * 2, 24), 0x595570, x, 4.04 + i * 0.214, KZ, PI / 2));
+        }
+      }
+      kaba.push(p(yKutu(4.28, 2.0, 0.3, 0.39), 0x5d6072, 0, 1, KZ + 0.79),
+        p(yKutu(3.67, 1.79, 0.3, 0.35), 0x2b2833, 0, 0.895, KZ + 0.93));
+      for (let i = -4; i <= 4; i++) kaba.push(p(yKutu(0.09, 1.49, 0.06, 0.012), 0x777889, i * 0.365, 0.79, KZ + 1.09));
       for (let i = 0; i < 9; i++) kaba.push(p(kure(14), [0x5fae58, 0x6cbd62, 0x52a04e][i % 3], -40 + i * 10 + Math.random() * 4, -2, -80 - Math.random() * 10, 0, 0, 0, 9 + Math.random() * 5, 6 + Math.random() * 3, 6));
       for (let i = 0; i < 7; i++) { const x = -30 + i * 10 + Math.random() * 5, y = 13 + Math.random() * 6, z = -50 - Math.random() * 30; for (let k = 0; k < 4; k++) kaba.push(p(kure(12), 0xffffff, x + k * 1.3 - 2, y + Math.sin(k * 2) * 0.4, z, 0, 0, 0, 1.3 + Math.random(), 0.9 + Math.random() * 0.5, 1.2)); }
       grup.add(ag(l), ag(kaba, false));

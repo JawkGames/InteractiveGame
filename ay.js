@@ -99,7 +99,7 @@ export default function ayKur(O) {
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
-        araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -36, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
+        araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -46, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, krater: null, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 1.15, -0.1, 0.5, PI));
         kris.forEach(kristalKoy); met.forEach(m => { m.t = 0; }); puan = [0, 0]; metT = 3;
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
@@ -123,7 +123,8 @@ export default function ayKur(O) {
           if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
           s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 5);
           // krater
-          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0) { s.sersem = 1.4; s.v *= 0.2; O.cal("kaza", 0.5); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
+          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kaza", 0.5); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
+          if (!KRATER.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r)) s.krater = null;
           const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
           if (Math.abs(s.v) > 1 && s.y < 0.05 && Math.random() < dt * 14) O.parAt(s.x - Math.sin(s.a) * 1.6, 0.1, s.z - Math.cos(s.a) * 1.6, 1, 0xc4c6ce, 1, 0.1);
         });
