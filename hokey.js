@@ -70,7 +70,7 @@ export default function hokeyKur(O) {
       return true;
     }
     return {
-      id: iki ? "hokey2" : "hokey", esi: iki ? "hokey" : undefined, ad: iki ? "Hokey Düellosu" : "Buz Hokeyi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "hokey2" : "hokey", esi: iki ? "hokey" : undefined, ad: iki ? "Hokey Düellosu" : "Hokey Kupası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla yön verin, ellerinizi kaldırıp atılın. Diski rakibin kalesine sokun; 5 golü ilk atan ya da süre bitince önde olan kazanır" : "Yerinde yürü, yumruklarınla yön ver. Ellerini kaldır: atıl! Diski robotun kalesine sok. 5 golü ilk atan ya da süre bitince önde olan kazanır",
       ogretici: [
         { tr: "Yerinde yürü: oyuncağın buzda ilerler", a: PZ.onde, b: PZ.onde, efekt: "🏒💨", sonuc: "" },

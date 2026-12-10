@@ -124,7 +124,7 @@ export default function itfaiyeKur(O) {
     }
     function yaz() { hud("🔥 " + evler.filter(e => e.int > 0.02 && !e.yanik).length + "   💧 " + Math.round(su * 100) + "%   " + "❤️".repeat(Math.max(0, kalp)) + "   ⭐ " + skor); }
     return {
-      id: "itfaiye", ad: "İtfaiye", elSerbest: true, elGerek: true, ayakGerek: true,
+      id: "itfaiye", ad: "Yangın Avcısı", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: itfaiye aracı gider, yumruklarınla dön. Kollarını kaldır: su fışkırır. Evleri alevden kurtar, suyu mavi depoda doldur",
       ogretici: [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚒↪️", sonuc: "" },

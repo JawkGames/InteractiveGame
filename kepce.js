@@ -136,7 +136,7 @@ export default function kepceKur(O) {
       else O.bitir(skor, { baslik: T("Süre doldu!"), satir: "🚛 " + kamyon.teslim + "  📦 " + Math.floor(yukSay) });
     }
     return {
-      id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Kepçe Yükleyici", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Şantiye Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: yerinde yürüyün, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Yerinde yürü: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
       ogretici: iki ? [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },

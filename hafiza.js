@@ -64,7 +64,7 @@ export default function hafizaKur(O) {
       else { s.oldu = true; O.cal("hafizaHata", 0.7); mesaj = (iki ? AD[i] + ": " : "") + T("Yanlış!"); mesajT = 1.4; }
     }
     return {
-      id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Hafıza Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Renk Hafızası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Düğmeler yanıp sönünce sırayı aklınızda tutun, sonra tekrarlayın: eller başın üstünde = kırmızı, omuz hizasında = sarı, göğüs hizasında = mavi. Yanlış yapan elenir; daha çok tur geçen kazanır" : "Düğmeler yanıp sönünce sırayı aklında tut, sonra tekrarla: eller başının üstünde = kırmızı, omuz hizasında = sarı, göğüs hizasında = mavi. Her turda dizi uzar",
       ogretici: [
         { tr: "Önce düğmelerin yanış sırasını izle", a: PZ.duz, b: PZ.duz, efekt: "👀🔴🟡🔵", sonuc: "" },

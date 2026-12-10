@@ -77,7 +77,7 @@ export default function uzayKur(O) {
       else { gemiler.forEach((s, i) => kamAyarla(kamB[i], s, 9, 8, 6, 0.4)); O.hPoz.set(0, 62, 46); O.hBak.set(0, 0, 0); O.ikiTakip({ x: gemiler[0].x, z: gemiler[0].z }, { x: gemiler[1].x, z: gemiler[1].z }, { y: 9, geri: 9, ileri: 6, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Uzay Gemisi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Avcısı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Yerinde yürü: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

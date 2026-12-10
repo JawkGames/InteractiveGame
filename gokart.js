@@ -81,7 +81,7 @@ export default function gokartKur(O) {
       else { const k = karts[0]; hud("🏁 " + Math.min(TUR, Math.max(1, k.tur + 1)) + "/" + TUR + "   🥇 " + k.sira + "/" + karts.length + "   ⚡ " + "▮".repeat(Math.round(k.meter * 5))); }
     }
     return {
-      id: iki ? "gokart2" : "gokart", esi: iki ? "gokart" : undefined, ad: iki ? "Gokart Düellosu" : "Gokart Yarışı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "gokart2" : "gokart", esi: iki ? "gokart" : undefined, ad: iki ? "Gokart Düellosu" : "Gokart Kupası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp turbo yapın. Pist dışında yavaşlarsınız. 2 turu ilk bitiren kazanır" : "Yerinde yürü: gokart gider, yumruklarınla dön. Ellerini kaldır: turbo. Pist dışında yavaşlarsın. 3 robot rakibe karşı 2 tur at",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🏎️💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

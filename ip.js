@@ -80,7 +80,7 @@ export default function ipKur(O) {
       else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.cx, z: s.z, a: 0 }, 6.5, 3.4, 9, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 8, zz - 9); O.hBak.set(0, -4.5, zz + 11); O.ikiTakip({ x: ks[0].cx, z: ks[0].z }, { x: ks[1].cx, z: ks[1].z }, { y: 5.8, geri: 6.5, ileri: 6, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "ip2" : "ipcambazi", esi: iki ? "ipcambazi" : undefined, ad: iki ? "İp Yarışı" : "İp Cambazı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "ip2" : "ipcambazi", esi: iki ? "ipcambazi" : undefined, ad: iki ? "Cambaz Yarışı" : "Cambaz", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyerek ilerleyin; rüzgâr sizi yana yatırır, yumruklarınızı yatış tarafına çevirip dengenizi koruyun. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Yerinde yürüyerek ilerle; rüzgâr seni yana yatırır, yumruklarını yatış tarafına çevirip dengeni koru. Düşersen son kontrol noktasından devam edersin. Karşı kuleye ulaş",
       ogretici: [
         { tr: "Yerinde yürü: cambaz ipte ilerler", a: PZ.onde, b: PZ.onde, efekt: "🎪🚶", sonuc: "" },

@@ -102,7 +102,7 @@ export default function denizaltiKur(O) {
     }
     function inciKoy(c) { const [x, y, z] = rastgele(); c.x = x; c.y = y; c.z = z; c.canli = true; c.bekle = 0; c.m.position.set(x, y, z); }
     return {
-      id: iki ? "denizalti2" : "denizalti", esi: iki ? "denizalti" : undefined, ad: iki ? "Denizaltı Yarışı" : "Denizaltı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "denizalti2" : "denizalti", esi: iki ? "denizalti" : undefined, ad: iki ? "Denizaltı Yarışı" : "İnci Avcısı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip dalın. Incileri paylaşıyorsunuz: çok inci toplayan kazanır" : "Yerinde yürü: denizaltı gider, yumruklarınla dön. Ellerini kaldır: yüksel, indir: dal. Incileri topla, mayınlara ve kayalara çarpma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

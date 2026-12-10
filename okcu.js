@@ -775,7 +775,7 @@ export default function okcuKur(O, Y) {
     }
     let agacGeo, camGeo;
     return {
-      id: "okcu", ad: "Okçu", elSerbest: true, elGerek: true,
+      id: "okcu", ad: "Kale Okçusu", elSerbest: true, elGerek: true,
       ipucu: "Bir kolunu yaya uzat, öbür elinle kirişi çek ve bırak! Kaleye gelen balonları vur",
       ogretici: [
         { tr: "Bir kolunu yana uzat: yayın", a: Pz("duz"), b: Pz("duz", { ru: 1.4, rl: 1.4 }), efekt: "🏹", sonuc: "Kolun hangi açıdaysa ok oraya gider" },

@@ -76,7 +76,7 @@ export default function tirmanisKur(O) {
       else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx, s.y + 3.2, 12); kamB[i].bak.set(s.cx, s.y + 3.4, 0); }); const my = Math.max(ks[0].y, ks[1].y); O.hPoz.set(0, my + 5, 24); O.hBak.set(0, my + 3, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 5, geri: 12, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "tirmanis2" : "tirmanis", esi: iki ? "tirmanis" : undefined, ad: iki ? "Tırmanış Yarışı" : "Dağ Tırmanışı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "tirmanis2" : "tirmanis", esi: iki ? "tirmanis" : undefined, ad: iki ? "Tırmanış Yarışı" : "Zirve Yolu", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Ellerinizi sırayla yukarı kaldırın (sol, sağ, sol, sağ): her hamlede bir basamak çıkarsınız. Kaya düşerken iki elinizi birden kaldırıp sıkı tutun. Zirveye önce çıkan kazanır" : "Ellerini sırayla yukarı kaldır (sol, sağ, sol, sağ): her hamlede bir basamak çıkarsın. Kaya düşerken iki elini birden kaldırıp sıkı tut. Zirveye ulaş",
       ogretici: [
         { tr: "Ellerini sırayla yukarı kaldır", a: PZ.yukari, b: PZ.duz, efekt: "🧗⬆️", sonuc: "" },

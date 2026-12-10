@@ -57,7 +57,7 @@ export default function parkKur(O) {
       else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 8, 7.5, 6, 0.6)); O.hPoz.set(0, 32, -20); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 7.5, geri: 8, ileri: 6, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "park2" : "park", esi: iki ? "park" : undefined, ad: iki ? "Park Kapışması" : "Park Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "park2" : "park", esi: iki ? "park" : undefined, ad: iki ? "Park Kapışması" : "Park Et!", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün. Yeşil park yerine düzgün hizalayıp durun; ilk park eden 10 puan alır. Konilere çarpmayın" : "Yerinde yürü: araba gider, durunca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur. Konilere çarpma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚗💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

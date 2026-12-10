@@ -167,7 +167,7 @@ export default function sumoKur(O) {
     }
     function bitir_(baslik, satir) { if (bitirildi) return; bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(iki ? 1 : skor, { baslik, satir }); }
     return {
-      id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Sumo Dozer", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Dozer Arenası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "İkiniz de yerinde yürüyün, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Yerinde yürü, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
       ogretici: [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
