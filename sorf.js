@@ -65,11 +65,10 @@ export default function sorfKur(O) {
       else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 7.5, 4.2, 8, 0.4)); O.hPoz.set(0, 8, ks[0].z - 14); O.hBak.set(0, 0, ks[0].z + 10); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 5, geri: 7.5, ileri: 8, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Dalga Sörfü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Dalga Sörfü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Yerinde yürüyüp hızlanın, yumruklarla sağa sola kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Yerinde yürü: hızlan, yumruklarınla sağa sola kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
       ogretici: [
-        { tr: "Yerinde yürü: sörf hızlanır", a: PZ.onde, b: PZ.onde, efekt: "🏄💨", sonuc: "" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Sağa sola kayarsın" },
+        { tr: "Sağa ya da sola yatın", a: PZ.onde, b: PZ.onde, efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
         { tr: "Ellerini hızla kaldır: zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌊", sonuc: "Engellerin üstünden atla" },
         { tr: "İstiridyeleri topla", a: PZ.onde, b: PZ.onde, efekt: "🐚✨", sonuc: "Kayalara ve yüzgeçlere çarpma" }
       ],
@@ -94,7 +93,7 @@ export default function sorfKur(O) {
         sure -= dt;
         ks.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt);
-          const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0, yurume: true }, iki);
+          const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0, kendi: 0.8 }, iki);
           s.a = 0; s.x = ox; s.z = oz + Math.max(s.v, 4.2) * (s.sersem > 0 ? 0.45 : 1) * dt;
           s.x = sinirla(s.x - s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
           s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("zipla", 0.5, 0.9); }

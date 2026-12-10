@@ -137,7 +137,7 @@ export default function gazeteKur(O) {
       id: "gazete", ad: "Gazete Dağıtımı", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: pedal çevirirsin. Yumruklarınla dön. Sol ya da sağ elini hızla kaldır: o tarafa gazete atar. Sarı halkalı evlere at, camları kırma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yolda sağa sola gidersin" },
         { tr: "Sol ya da sağ elini hızla yukarı kaldır", a: { lu: 0.15, ll: 0.1, ru: 0.15, rl: 0.1 }, b: { lu: 0.15, ll: 0.1, ru: 2.95, rl: 2.95 }, efekt: "📰➡️🏠", sonuc: "O tarafa gazete fırlar" },
         { tr: "Sarı halkalı evlere at, camları kırma", a: PZ.onde, b: PZ.onde, efekt: "🟡🏠✅", sonuc: "Üst üste isabet puanı katlar" }

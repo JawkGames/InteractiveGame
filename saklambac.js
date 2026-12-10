@@ -1039,15 +1039,11 @@ export default function saklambac(O) {
         // Arama aşamasında saklanan oyuncunun pozisyonu ve eğik durumu dondurulur (değişmez!)
         if (evre === "ara" && i === saklanan) return;
         const s = oyuncular[i];
-        if (!h.var || h.kalcaG < 0.4) { s.once = null; s.adim = s.egim = 0; s.tirman = false; return; }
+        if (!h.var || h.kalcaG < 0.4) { s.once = null; s.adD = null; s.adim = s.egim = 0; s.tirman = false; return; }
         const boy = Math.max(0.05, h.tgovde || 0.25);
         const egim = (h.ox - h.kalcaX) * h.oran / boy * O.has();
         s.egim = Math.sign(egim) * sinirla((Math.abs(egim) - 0.15) * 2.4, 0, 1);
-        const v = [h.dizSol, h.dizSag, h.ayakSol, h.ayakSag].map(a => a.g > 0.4 ? (a.y - h.kalcaY) / boy : null);
-        const farklar = s.once ? v.flatMap((a, j) => a !== null && s.once[j] !== null ? [Math.abs(a - s.once[j])] : []) : [];
-        const enerji = farklar.reduce((a, b) => a + b, 0) / Math.max(1, farklar.length) / Math.max(0.02, dt || 0.033);
-        s.adim += (enerji - s.adim) * 0.25;
-        s.once = v;
+        s.adim = O.adimHiz(s.adD || (s.adD = {}), h, dt || 0.033);      // ortak yürüme: ayak kaldır-indir
         s.tirman = [h.sol, h.sag].some(el => el.g > 0.4 && el.y < h.oy - boy * 0.2);
         // Çömelme / eğilme algılama: omuz yüksekliği referans dik duruşun altına inerse veya dizler kalçaya çok yaklaşırsa
         if (s.dikY === null || h.oy < s.dikY) s.dikY = s.dikY === null ? h.oy : s.dikY + (h.oy - s.dikY) * 0.12;

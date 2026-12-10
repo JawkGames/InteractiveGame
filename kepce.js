@@ -133,7 +133,7 @@ export default function kepceKur(O) {
         { tr: "Kepçe: kum yığınına alçak gir, doldur, kollarını kaldırıp kamyona boşalt", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
         { tr: "Kamyon: yeşil alanda kollarını kaldır, kasa yatar", a: PZ.onde, b: PZ.yukari, efekt: "🚛⬆️🟢", sonuc: "Birlikte en çok yükü taşıyın" }
       ] : [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
         { tr: "Kepçeyi alçak tutup kum yığınına gir: kepçe dolar", a: PZ.onde, b: PZ.onde, efekt: "⛏️🏖️", sonuc: "" },
         { tr: "Kollarını kaldır: kepçe yükselir, kamyonun üstünde boşalır", a: PZ.onde, b: PZ.yukari, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }

@@ -50,7 +50,7 @@ export default function denizaltiKur(O) {
       id: iki ? "denizalti2" : "denizalti", esi: iki ? "denizalti" : undefined, ad: iki ? "Denizaltı Yarışı" : "Denizaltı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip dalın. Incileri paylaşıyorsunuz: çok inci toplayan kazanır" : "Yerinde yürü: denizaltı gider, yumruklarınla dön. Ellerini kaldır: yüksel, indir: dal. Incileri topla, mayınlara ve kayalara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Denizaltı sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: yüksel, indir: dal", a: PZ.yukari, b: PZ.duz, efekt: "⬆️⬇️", sonuc: "Kayaların altından ve üstünden geç" },
         { tr: "Parlayan incileri topla", a: PZ.onde, b: PZ.onde, efekt: "🦪✨", sonuc: iki ? "Çok inci toplayan kazanır" : "Dikenli mayınlara çarpma" }
