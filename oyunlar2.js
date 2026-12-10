@@ -245,7 +245,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(-yon * 1.2, by + 2.0 + sinirla(vy, -8, 8) * 0.12, 6.0); O.hBak.set(0, by + 0.4 + sinirla(vy, -8, 8) * 0.2, -7);      // düşerken kamera önden takip eder
     }
     return {
-      id: "kus", ad: "Kanat Çırp", elSerbest: true, elGerek: true, ipucu: "Kollarını çırp: yüksel. Kollar açık: süzül. Yana yatın: dön",
+      id: "kus", ad: "Kuş Gibi Uç", elSerbest: true, elGerek: true, ipucu: "Kollarını çırp: yüksel. Kollar açık: süzül. Yana yatın: dön",
       ogretici: [
         { tr: "Kollarını kanat gibi aşağı çırp", a: Pz("yukari", { lu: -2.4, ru: 2.4, ll: -2.4, rl: 2.4 }), b: Pz("yanaAsagi"), efekt: "🐦⬆️", sonuc: "Kuş yükselir" },
         { tr: "Kollarını yana açık tut", a: Pz("yana"), b: Pz("yana", { y: 0.03 }), efekt: "🐦〰️", sonuc: "Kuş süzülerek yavaşça alçalır" },
@@ -488,7 +488,7 @@ export default function oyunlar2Kur(O) {
       isaretGuncelle(camX);
     }
     return {
-      id: "vurus", ad: "Süper Şut", elSerbest: true, elGerek: false, ayakGerek: true, ipucu: "Kameraya yan dur. Bacağını iyice geri al, sonra hızla öne savur",
+      id: "vurus", ad: "Uzun Şut", elSerbest: true, elGerek: false, ayakGerek: true, ipucu: "Kameraya yan dur. Bacağını iyice geri al, sonra hızla öne savur",
       ogretici: [
         { tr: "Kameraya yan dur, telefon uzakta olsun (bütün vücudun görünsün)", a: Pz("duz", { yan: true }), b: Pz("duz", { yan: true }), efekt: "📱↔️🧍", sonuc: "" },
         { tr: "Bacağını geri al", a: Pz("duz", { yan: true, bacak: 0 }), b: Pz("duz", { yan: true, bacak: -0.9 }), efekt: "🦵", sonuc: "" },
@@ -720,7 +720,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(0, 3.0, 6.4); O.hBak.set(0, 1.9, -8);
     }
     return {
-      id: "duvar", ad: "Delikten Geç", elSerbest: true, elGerek: true, ipucu: "Duvardaki deliğin şeklini al, delikten geç!",
+      id: "duvar", ad: "Şekil Duvarı", elSerbest: true, elGerek: true, ipucu: "Duvardaki deliğin şeklini al, delikten geç!",
       ogretici: [
         { tr: "Duvarda bir poz şeklinde delik var", a: Pz("yana"), b: Pz("yana"), efekt: "🧱", sonuc: "Duvar sana doğru gelir" },
         { tr: "Duvar gelmeden aynı pozu al", a: Pz("duz"), b: Pz("yukari"), efekt: "🙆", sonuc: "Oyuncağın senin gibi durur" },
@@ -828,7 +828,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(o.x * 0.15, 2.4, 7.4); O.hBak.set(o.x * 0.2, 1.75, KZ);
     }
     return {
-      id: "kaleci", ad: "Çılgın Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru",
+      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru",
       ogretici: [
         { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Oyuncağın topu tutar" },
         { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz"), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
@@ -1022,7 +1022,7 @@ export default function oyunlar2Kur(O) {
     }
     function bolge(w, P, sol) { return sol ? 0 : 3; }      // sadece iki davul: sol el kırmızı, sağ el mavi (ziller kaldırıldı)
     return {
-      id: "davul", ad: "Davul Ritmi", elSerbest: true, elGerek: true, ipucu: "Nota inince: sol yumruk kırmızı, sağ yumruk mavi davul!",
+      id: "davul", ad: "Davul Çal", elSerbest: true, elGerek: true, ipucu: "Nota inince: sol yumruk kırmızı, sağ yumruk mavi davul!",
       ogretici: [
         { tr: "Sol yumruğunu biraz kaldırıp indir: kırmızı davul", a: Pz("onde", { lu: -0.9, ll: -1.9 }), b: Pz("onde", { lu: -0.6, ll: -0.9 }), efekt: "🥁", sonuc: "Az kaldırmak yeter" },
         { tr: "Sağ yumruğunu biraz kaldırıp indir: mavi davul", a: Pz("onde", { ru: 0.9, rl: 1.9 }), b: Pz("onde", { ru: 0.6, rl: 0.9 }), efekt: "🥁", sonuc: "" },
@@ -1201,7 +1201,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(x * 0.6, 3.6 + py * 0.4, 7.2); O.hBak.set(x * 0.6, 0.8, -8);
     }
     return {
-      id: "kayak", ad: "Zirveden İniş", elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
+      id: "kayak", ad: "Kayak", elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
       ogretici: [
         { tr: "Sağa ya da sola yatın", a: Pz("yanaAsagi", { egim: -0.3 }), b: Pz("yanaAsagi", { egim: 0.3 }), efekt: "⛷️↔️", sonuc: "Kayakçı o yöne kayar" },
         { tr: "Dizlerini bük, çömel", a: Pz("onde"), b: Pz("onde", { cok: 0.8 }), efekt: "⛷️💨", sonuc: "Hızlanırsın" },
@@ -1347,7 +1347,7 @@ export default function oyunlar2Kur(O) {
       else { const z = yuzucu[0].z; O.hPoz.set(6.5, 5.5, -z + 6.5); O.hBak.set(0, 0, -z - 6); }
     }
     return {
-      id: iki ? "yuzme2" : "yuzme", esi: iki ? "yuzme" : undefined, ikiKisi: iki, ad: "Kulaç Şampiyonu", elSerbest: true, elGerek: true, ipucu: iki ? "İkiniz de kollarınızı sırayla çevirerek kulaç atın!" : "Kollarını sırayla başının üstünden çevirerek kulaç at!",
+      id: iki ? "yuzme2" : "yuzme", esi: iki ? "yuzme" : undefined, ikiKisi: iki, ad: "Yüzme Yarışı", elSerbest: true, elGerek: true, ipucu: iki ? "İkiniz de kollarınızı sırayla çevirerek kulaç atın!" : "Kollarını sırayla başının üstünden çevirerek kulaç at!",
       ogretici: [
         { tr: "Sol kolunu başının üstünden öne çevir", a: Pz("duz"), b: Pz("duz", { lu: -2.9, ll: -2.9 }), efekt: "🏊", sonuc: "Bir kulaç" },
         { tr: "Sonra sağ kolunu çevir; sırayla devam", a: Pz("duz", { lu: -2.9, ll: -2.9 }), b: Pz("duz", { ru: 2.9, rl: 2.9 }), efekt: "🏊💨", sonuc: "Ne kadar hızlı, o kadar hızlı yüzersin" },
@@ -1545,7 +1545,7 @@ export default function oyunlar2Kur(O) {
       }
     }
     return {
-      id: iki ? "durkalk2" : "durkalk", esi: iki ? "durkalk" : undefined, ikiKisi: iki, ad: "Kıpırdama!", elSerbest: true, elGerek: false,
+      id: iki ? "durkalk2" : "durkalk", esi: iki ? "durkalk" : undefined, ikiKisi: iki, ad: "Kırmızı Işık Yeşil Işık", elSerbest: true, elGerek: false,
       ipucu: iki ? "Bebek arkasını dönünce koşun, size baktığında donun. Bitişe ilk varan kazanır" : "Bebek arkasını dönünce yerinde koş. Sana döndüğünde kıpırdama!",
       ogretici: [
         { tr: "Yeşil ışıkta yerinde koş", a: Pz("onde", { bacak: 0.6 }), b: Pz("onde", { bacak: -0.6 }), efekt: "🟢🏃", sonuc: "Oyuncağın ileri koşar" },
@@ -1674,7 +1674,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(0, 2.2, 7.6); O.hBak.set(0, 1.3, 0);
     }
     return {
-      id: "ip", ad: "Zıp Zıp İp", elSerbest: false, elGerek: false, ipucu: "İp ayağının altından geçerken zıpla!",
+      id: "ip", ad: "İp Atlama", elSerbest: false, elGerek: false, ipucu: "İp ayağının altından geçerken zıpla!",
       ogretici: [
         { tr: "İp döner; aşağı gelirken zıpla", a: Pz("yanaAsagi"), b: Pz("yanaAsagi", { y: 0.3 }), efekt: "🪢⤴️", sonuc: "Oyuncağın ipin üstünden atlar" },
         { tr: "Küçük bir zıplama yeter", a: Pz("yanaAsagi"), b: Pz("yanaAsagi", { y: 0.15 }), efekt: "👍", sonuc: "" },
@@ -1800,7 +1800,7 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(x * 0.7, 4.2, 7.8); O.hBak.set(x * 0.7, 0.4, -8);
     }
     return {
-      id: iki ? "kano2" : "kano", esi: iki ? "kano" : undefined, ikiKisi: iki, ad: "Kürek Macerası", elSerbest: true, elGerek: true,
+      id: iki ? "kano2" : "kano", esi: iki ? "kano" : undefined, ikiKisi: iki, ad: "Kürek Çek", elSerbest: true, elGerek: true,
       ipucu: iki ? "Soldaki kürek çekince sandal sağa, sağdaki çekince sola döner. Birlikte çekin: hızlanın!" : "Sol el sol kürek: sağa döner. Sağ el sağ kürek: sola. İkisi birlikte: hızlan",
       ogretici: [
         { tr: "Sol elin sol kürek: aşağı ve geri çek", a: Pz("duz", { lu: -1.9, ll: -2.4 }), b: Pz("duz", { lu: -0.5, ll: -0.3 }), efekt: "🚣↪️", sonuc: "Sandal sağa döner" },
@@ -1993,7 +1993,7 @@ export default function oyunlar2Kur(O) {
     }
     function enerjiOlc(i, H, dt) { en[i].e = e[i]; e[i] = O.adimHiz(en[i], H, dt); }      // ortak yürüme / adım hızı
     return {
-      id: "kosu2", esi: "kosu", ad: "Dino Kaçışı", ikiKisi: true, elSerbest: true, elGerek: false, ipucu: "İkiniz de yerinde koşun: hızlı koşan öne geçer!",
+      id: "kosu2", esi: "kosu", ad: "Dinozordan Kaç", ikiKisi: true, elSerbest: true, elGerek: false, ipucu: "İkiniz de yerinde koşun: hızlı koşan öne geçer!",
       ogretici: [
         { tr: "Yerinde koşun: kim hızlı koşarsa o öne geçer", a: Pz("onde", { bacak: 0.6 }), b: Pz("onde", { bacak: -0.6 }), efekt: "🏃💨", sonuc: "" },
         { tr: "Bitiş çizgisine ilk varan kazanır", a: Pz("duz"), b: Pz("yukari"), efekt: "🏁🏆", sonuc: "" }
@@ -2066,7 +2066,7 @@ export default function oyunlar2Kur(O) {
       ])
     };
     return yarisIkili(O, {
-      id: "kayak2", esi: "kayak", ad: "Zirveden İniş", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, donusYum: 6, kamY: 6.5, kamZ: 9, geo, zipla: true, dongu: "ruzgar", kaza: "kayakCarp",
+      id: "kayak2", esi: "kayak", ad: "Kayak", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, donusYum: 6, kamY: 6.5, kamZ: 9, geo, zipla: true, dongu: "ruzgar", kaza: "kayakCarp",
       ipucu: "İkiniz de sağa sola yatarak kayın, engellerden birlikte kaçın",
       kur(g) { karT = karDoku(); kayakUfku(g); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; this.iz = O.izYap(g); },
       ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); this.iz.sifirla(); },

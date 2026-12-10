@@ -82,7 +82,7 @@ export default function penceKur(O) {
       if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.set(0, 12, 22); O.hBak.set(0, 2, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 8.4, geri: 12.5, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Oyuncak Kapmaca", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Pençe Makinesi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Yumruklarınızı çevirerek pençeyi sağa sola götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken ellerinizi kaldırın: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan" : "Yumruklarını çevirerek pençeyi sağa sola götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken ellerini kaldır: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan",
       ogretici: [
         { tr: "Yumruklarınla pençeyi sağa sola götür", a: PZ.dire, b: PZ.onde, efekt: "🎡↔️", sonuc: "" },

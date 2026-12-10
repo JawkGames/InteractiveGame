@@ -82,7 +82,7 @@ export default function taksiKur(O) {
   }
 
   return [{
-    id: "taksi", ad: "Taksi Telaşı", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
+    id: "taksi", ad: "Taksi Şoförü", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
     ipucu: "Yerinde yürü: taksi gider, yumruklarınla dön. Mavi ışıktaki yolcuyu al, yeşil ışığa hızla götür. Ellerini kaldır: korna, trafik çekilir. Binalara ve arabalara çarpma",
     ogretici: [
       { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚕💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

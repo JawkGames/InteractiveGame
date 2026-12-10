@@ -273,7 +273,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(x * 0.7, araba ? 3.3 : 3.0, araba ? 7.4 : 6.6); O.hBak.set(x * 0.7, 1.0, -8);
     }
     return {
-      id: tur, ad: araba ? "Turbo Otoyol" : "Motor Fırtınası", elSerbest: true, elGerek: true,
+      id: tur, ad: araba ? "Araba Yarışı" : "Motosiklet", elSerbest: true, elGerek: true,
       ipucu: araba ? "Yumruklarını direksiyon gibi tut ve çevir" : "Gidonu tut, vücudunu sağa-sola yatır",
       kur() {
         yolOrtakKur();
@@ -423,7 +423,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 2.0, 3.7); O.hBak.set(0, 1.7, 0);
     }
     return {
-      id: "boks", baslaSes: "zil", ad: "Nakavt Ringi", elSerbest: true, elGerek: true, ipucu: "Kroşe at: yumruğunu yandan içeri savur. Yukarıdan indir = kafa. Yüzünü kapat = kalkan",
+      id: "boks", baslaSes: "zil", ad: "Boks Ringi", elSerbest: true, elGerek: true, ipucu: "Kroşe at: yumruğunu yandan içeri savur. Yukarıdan indir = kafa. Yüzünü kapat = kalkan",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         // Şampiyonluk boks ringi: katmanlı tuval, köşe yastıkları, halat gerdiricileri, ring eteği, üst ışık kafesi ve spotlar
@@ -633,7 +633,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 2.75, 8.8); O.hBak.set(0, 1.95, 0);
     }
     return {
-      id: "dans", ad: "Dans Ateşi", elSerbest: true, elGerek: true, ipucu: "Sağdaki oyuncağın duruşunu taklit et — soldaki sensin",
+      id: "dans", ad: "Dans Pisti", elSerbest: true, elGerek: true, ipucu: "Sağdaki oyuncağın duruşunu taklit et — soldaki sensin",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 30);
@@ -815,7 +815,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 3.2, 9.6); O.hBak.set(0, 2.75, 0);
     }
     return {
-      id: "kirma", ad: "Paramparça", elSerbest: true, elGerek: true, ipucu: "Beliren nesneye uzan ve yumrukla kır. Bombaya dokunma!",
+      id: "kirma", ad: "Yumrukla Kır", elSerbest: true, elGerek: true, ipucu: "Beliren nesneye uzan ve yumrukla kır. Bombaya dokunma!",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         // Alt podyum + halkalı sahne halısı
@@ -1023,7 +1023,7 @@ export default function oyunlariKur(O) {
     const olu_ = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
     const egri = (v, o, u) => { const d = sinirla(olu_(v * O.has(), o), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), u); };
     return yarisIkili(O, {
-      id: tur + "2", esi: tur, ad: araba ? "Turbo Otoyol" : "Motor Fırtınası", elGerek: true, yari: YARI, bitis: araba ? 1400 : 1600, hiz0: araba ? 15 : 19, hiz1: araba ? 30 : 36,
+      id: tur + "2", esi: tur, ad: araba ? "Araba Yarışı" : "Motosiklet", elGerek: true, yari: YARI, bitis: araba ? 1400 : 1600, hiz0: araba ? 15 : 19, hiz1: araba ? 30 : 36,
       yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: 7.2, kamZ: 9.5, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza",
       ipucu: araba ? "İkiniz de yumruklarınızı direksiyon gibi tutup çevirin" : "İkiniz de gidonu tutup vücudunuzu yatırın",
       kur(g) {
@@ -1094,7 +1094,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 3.0, 10.5); O.hBak.set(0, 1.9, 0);
     }
     return {
-      id: "dans2", esi: "dans", ad: "Dans Ateşi", ikiKisi: true, elSerbest: true, elGerek: true, ipucu: "Ortadaki ayıcığın duruşunu ikiniz de taklit edin!",
+      id: "dans2", esi: "dans", ad: "Dans Pisti", ikiKisi: true, elSerbest: true, elGerek: true, ipucu: "Ortadaki ayıcığın duruşunu ikiniz de taklit edin!",
       kur() {
         grup = new THREE.Group(); grup.visible = false; sahne.add(grup);
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 42);

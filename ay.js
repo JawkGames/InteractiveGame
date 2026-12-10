@@ -83,7 +83,7 @@ export default function ayKur(O) {
       m.x = sinirla(hd.x + Math.cos(a) * r, -SINIR + 3, SINIR - 3); m.z = sinirla(hd.z + Math.sin(a) * r, -SINIR + 3, SINIR - 3); m.t = 1.4; m.m.position.set(m.x, 0.06, m.z); m.roket.position.x = m.x; m.roket.position.z = m.z;
     }
     return {
-      id: iki ? "ay2" : "ay", esi: iki ? "ay" : undefined, ad: iki ? "Ay Yarışı" : "Ay Kaşifi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "ay2" : "ay", esi: iki ? "ay" : undefined, ad: iki ? "Ay Yarışı" : "Ay Gezgini", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi hızla kaldırıp zıplayın. Parlayan kristalleri paylaşıyorsunuz: çok toplayan kazanır" : "Yerinde yürü: araç gider, yumruklarınla dön. Ellerini hızla kaldır: zıpla. Kristalleri topla, kraterlere ve meteor gölgelerine dikkat",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

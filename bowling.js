@@ -86,7 +86,7 @@ export default function bowlingKur(O) {
       if (yer.z > ZP + 4) { faz = "bekle"; fazT = 1.3; top.visible = false; if (!yer.oluk) pinler.forEach(pn => { if (pn.ayakta) pn.g.visible = true; }); }
     }
     return {
-      id: iki ? "bowling2" : "bowling", esi: iki ? "bowling" : undefined, ad: iki ? "Bowling Düellosu" : "Lobut Devir", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "bowling2" : "bowling", esi: iki ? "bowling" : undefined, ad: iki ? "Bowling Düellosu" : "Bowling", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Yumruklarınızı çevirip nişan alın; güç çubuğu ortadayken ellerinizi kaldırıp topu fırlatın. Sırayla oynanır, 5 turun toplamı yüksek olan kazanır" : "Yumruklarını çevirip nişan al; güç çubuğu ortadayken ellerini kaldırıp topu fırlat. 5 turda mümkün olduğunca çok lobut devir; strike ve spare bonus verir",
       ogretici: [
         { tr: "Yumruklarını çevirerek nişan al", a: PZ.dire, b: PZ.onde, efekt: "🎯↔️", sonuc: "" },

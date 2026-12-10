@@ -883,7 +883,7 @@ export default function saklambac(O) {
   }
 
   return {
-    id: "saklambac", ad: "Sobe!", ikiKisi: true, elSerbest: true, ayakGerek: true,
+    id: "saklambac", ad: "Saklambaç", ikiKisi: true, elSerbest: true, ayakGerek: true,
     ipucu: "Yerinde yürü, yana eğilerek dön, çömelerek saklan! Merdivene yürürken elini kaldır. Arayan sıcak-soğuk ipucuyla arar, saklanan arada hapşırır! Klavye: ↑/↓ yürü, ←/→ dön, Shift/C eğil, Enter tırman.",
     kur() {
       grup = new THREE.Group(); grup.visible = false; O.sahne.add(grup);

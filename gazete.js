@@ -184,7 +184,7 @@ export default function gazeteKur(O) {
     }
     function yaz() { const h = "❤️".repeat(Math.max(0, kalp)); if (ek.mesajT > 0) return; K.hud("📰 " + kagit + "   ✅ " + teslim + "   " + h + "   🚲 " + Math.floor(mesafe) + " m"); }
     return {
-      id: "gazete", ad: "Gazete Fırlat", elSerbest: true, elGerek: true, ayakGerek: true,
+      id: "gazete", ad: "Gazete Dağıtımı", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: pedal çevirirsin. Yumruklarınla dön. Sol ya da sağ elini hızla kaldır: o tarafa gazete atar. Sarı halkalı evlere at, camları kırma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

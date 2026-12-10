@@ -81,7 +81,7 @@ export default function kuleKur(O) {
       s.bm.position.set(s.cx + nx, y, 0); s.bm.scale.set(nw, BY, BD); s.ust = { x: nx, w: nw }; s.w = nw; s.bm = null; yeniBlok(s);
     }
     return {
-      id: iki ? "kule2" : "kule", esi: iki ? "kule" : undefined, ad: iki ? "Kule Düellosu" : "Gökdelen", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "kule2" : "kule", esi: iki ? "kule" : undefined, ad: iki ? "Kule Düellosu" : "Kule Yap", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Blok sağa sola kayar: ellerinizi kaldırınca düşer. Kulenin tam üstüne oturtun, taşan kısım kesilir. Kulesi daha yüksek olan kazanır" : "Blok sağa sola kayar: ellerini kaldırınca düşer. Kulenin tam üstüne oturt, taşan kısım kesilir. Mükemmel oturtursan blok büyür",
       ogretici: [
         { tr: "Blok sağa sola kayar", a: PZ.duz, b: PZ.duz, efekt: "↔️🧱", sonuc: "" },

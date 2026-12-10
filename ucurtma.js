@@ -67,7 +67,7 @@ export default function ucurtmaKur(O) {
       else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 7, 3 + s.y * 0.55, 10, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "ucurtma2" : "ucurtma", esi: iki ? "ucurtma" : undefined, ad: iki ? "Uçurtma Yarışı" : "Uçurtma Şenliği", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "ucurtma2" : "ucurtma", esi: iki ? "ucurtma" : undefined, ad: iki ? "Uçurtma Yarışı" : "Uçurtma", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyerek uçurtmayı ilerletin, yumruklarınızı yana çevirerek yönlendirin, ellerinizi yukarı kaldırarak yükselin. Altın halkalardan geçin, kuşlara çarpmayın. Çok halka toplayan kazanır" : "Yerinde yürüyerek uçurtmayı ilerlet, yumruklarını yana çevirerek yönlendir, ellerini yukarı kaldırarak yüksel. Altın halkalardan geç, kuşlara çarpma",
       ogretici: [
         { tr: "Yerinde yürü: uçurtma ileri uçar", a: PZ.onde, b: PZ.onde, efekt: "🪁🚶", sonuc: "" },

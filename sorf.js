@@ -96,7 +96,7 @@ export default function sorfKur(O) {
       else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 7.5, 4.2, 8, 0.4)); O.hPoz.set(0, 8, ks[0].z - 14); O.hBak.set(0, 0, ks[0].z + 10); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 5, geri: 7.5, ileri: 8, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Dev Dalga", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Sörf", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Yerinde yürüyüp hızlanın, yumruklarla sağa sola kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Yerinde yürü: hızlan, yumruklarınla sağa sola kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
       ogretici: [
         { tr: "Sağa ya da sola yatın", a: PZ.onde, b: PZ.onde, efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },

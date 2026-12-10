@@ -212,7 +212,7 @@ export default function kungfuKur(O, Y) {
       band = new THREE.Mesh(bandGeo(), mBoya); band.position.set(0, 0.12, 0);
     }
     return {
-      id: "kungfu", ad: "Kung Fu Ustası", elSerbest: true, elGerek: true, ayakGerek: true,
+      id: "kungfu", ad: "Ninja Dövüşü", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Zıplayan ninjaya yumruk, yuvarlanan ninjaya tekme! Uçan yıldıza eğilerek kaç",
       ogretici: [
         { tr: "👊 işaretli ninjaya yumruk at", a: Pz("duz"), b: Pz("duz", { ru: 1.5, rl: 1.5 }), efekt: "👊💥", sonuc: "Ninja uçup gider" },

@@ -82,7 +82,7 @@ export default function ziplamaKur(O) {
       else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx, s.camY + 1.5, 15); kamB[i].bak.set(s.cx, s.camY + 1.8, 0); }); const my = Math.max(ks[0].camY, ks[1].camY); O.hPoz.set(0, my + 3, 30); O.hBak.set(0, my + 1.5, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 4, geri: 15, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulutlara Zıpla", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulut Zıplama", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Oyuncağınız bulutlara değince kendiliğinden zıplar: yumruklarla sağa sola yönlendirin, ellerinizi kaldırıp süper zıplayın. En alttaki bulutun altına düşen elenir; daha yükseğe çıkan kazanır" : "Oyuncağın bulutlara değince kendiliğinden zıplar: yumruklarınla sağa sola yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
       ogretici: [
         { tr: "Bulutlara değince kendiliğinden zıplar", a: PZ.duz, b: PZ.duz, efekt: "☁️⬆️", sonuc: "" },

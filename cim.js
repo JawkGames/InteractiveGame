@@ -134,7 +134,7 @@ export default function cimKur(O) {
       else { kamAyarla(kamB[0], araclar[0], 9, 7.6, 5, 0.4); kamAyarla(kamB[1], araclar[1], 9, 7.6, 5, 0.4); O.hPoz.set(0, 30, 24); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "cim2" : "cim", esi: iki ? "cim" : undefined, ad: "Çim Canavarı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "cim2" : "cim", esi: iki ? "cim" : undefined, ad: "Çim Biçme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün. Biçtiğin yer senin rengin olur; rakibin yerini yeniden biçip geri al. Süre bitince çok yer biçen kazanır" : "Yerinde yürü: traktör gider, yumruklarınla dön. Süre dolmadan bahçenin çoğunu biç, ağaçlara ve çiçeklere çarpma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },

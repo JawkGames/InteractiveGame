@@ -81,7 +81,7 @@ export default function trenKur(O) {
       else { trenler.forEach((t, i) => kamAyarla(kamB[i], t, 9, 7.8, 5, 0.6)); O.hPoz.set(0, 46, 38); O.hBak.set(0, 0, 0); O.ikiTakip({ x: trenler[0].x, z: trenler[0].z }, { x: trenler[1].x, z: trenler[1].z }, { y: 9, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
     }
     return {
-      id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Düdüklü Tren", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Yolcu Treni", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp düdük çalın. Yolcu toplayıp vagonlarınızı uzatın; rakibin vagonuna çarparsanız onun vagonlarını koparırsınız" : "Yerinde yürü: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
       ogretici: [
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚂💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
