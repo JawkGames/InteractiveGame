@@ -173,7 +173,6 @@
   #hubBilgi .gorev.tamam { background: #d6f7dc; }
   .oyunKart .otur { position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.9); font-size: 13px; }
   .oyunKart .yildiz { color: #ffb400; letter-spacing: 1px; font-size: 13px; }
-  .oyunKart.gunluk { outline: 4px dashed #ffb400; outline-offset: -4px; }
   #panel .yildizlar { font-size: 30px; color: #ffb400; letter-spacing: 4px; margin: 2px 0; }
   #kilitMesaj { min-height: 18px; margin: 8px 0 0; font-weight: 800; font-size: 14px; color: #ff4f9a; }
   .oyunKart { position: relative; display: flex; flex-direction: column; min-height: 96px; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
@@ -231,8 +230,9 @@
   .oyunKart .yildiz { color: #ffd23f; }
   .oyunKart .kilitRozet { left: 7%; top: 6%; background: rgba(20,40,90,.8); font-weight: 700; }
   .oyunKart .otur { right: 7%; top: 6%; }
-  .oyunKart.secim { outline: 5px solid #ffd23f; outline-offset: 3px; box-shadow: 0 0 0 3px #1677e6, 0 7px 0 #0b5fc4, 0 0 22px 6px rgba(255,210,63,.7); }
-  .oyunKart.gunluk { outline: 4px dashed #ffd23f; outline-offset: 3px; }
+  /* Seçili oyun karesi: kalın sarı çerçeve, yanıp söner (başka karede ikinci işaret yok) */
+  .oyunKart.secim { outline: 6px solid #ffd23f; outline-offset: 3px; box-shadow: 0 0 0 4px #1677e6, 0 7px 0 #0b5fc4, 0 0 26px 8px rgba(255,210,63,.8); animation: secimYan .9s ease-in-out infinite; z-index: 2; }
+  @keyframes secimYan { 0%, 100% { outline-color: #ffd23f; box-shadow: 0 0 0 4px #1677e6, 0 7px 0 #0b5fc4, 0 0 26px 8px rgba(255,210,63,.85); } 50% { outline-color: #fff6c8; box-shadow: 0 0 0 4px #ff4f9a, 0 7px 0 #0b5fc4, 0 0 8px 2px rgba(255,210,63,.25); } }
   /* Tam ekran pencereler de reklam şeridinin üstünde biter (butonlar reklamın altında kalmasın) */
   #ogretici, #ayarPanel, #cikisPanel, #bilgiPanel, #kilit, #cift { bottom: var(--alt); }
   @media (orientation: portrait) { #kartlar { grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto; flex: 1; } }
@@ -373,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.112";
+const SURUM = "5.113";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -3069,29 +3069,69 @@ const kaliteSabit = new URLSearchParams(location.search).get("kalite");
 let kalite = kaliteSabit !== null ? sinirla(parseInt(kaliteSabit) || 0, 0, 3) : (devicePixelRatio >= 2.5 || (navigator.hardwareConcurrency || 8) <= 4 || dokunmatik) ? 1 : 0;
 let dar = false, fpsSay = 0, fpsSure = 0;
 let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun üstüne çizilir
-// Sahneyi tek kamerayla ya da (2 kişilik yarışta oyuncular açılınca) ikiye bölünmüş iki kamerayla çizer
+// Sahneyi tek kamerayla ya da (2 kişilik oyunda oyuncular açılınca) ikiye bölünmüş iki kamerayla çizer.
+// 2 kişilikte: yakınken tek ortak kamera (ikisini de kadraja sığdırmak için biraz geri çekilir); çok uzaklaşıp BOL_SURE saniye uzak kalırlarsa
+// ekran ortadan ikiye ayrılır. Ayrılırken her yarı ortak kameranın aynı açısıyla başlar (setViewOffset: iki yarı birlikte tam ortak görüntüyü verir),
+// sonra yavaşça kendi oyuncusuna yaklaşır. BOL_SURE saniye yakın kalırlarsa iki kamera ortak kameraya döner ve aynı açıda tek görüntüde birleşir.
 const ciz2 = new THREE.Vector2();
 function kameraCiz(k) { atmosfer.izle(k); cizer.render(sahne, k); }
+const bolV = new THREE.Vector3(), bolD = new THREE.Vector3(), bolF = new THREE.Vector3(), bolP = new THREE.Vector3(), bolB = new THREE.Vector3();
+const yumusak = x => x * x * (3 - 2 * x);
+function ikiKamGuncelle(ist, dt, kk, w, h) {
+  const a = ist.ayar, yeni = !ikiAcik; ikiAcik = true;
+  ist.o.forEach((o, i) => {      // her oyuncunun kendi kamerası (oyunun verdiği ya da arkasından takip)
+    const b = bolKam[i], hp = a.kameralar?.[i].poz || bolP.set(o.x * 0.6, a.y, o.z + a.geri), hb = a.kameralar?.[i].bak || bolB.set(o.x * 0.6, 1, o.z - a.ileri);
+    if (yeni) { b.poz.copy(hp); b.bak.copy(hb); } else { b.poz.lerp(hp, kk); b.bak.lerp(hb, kk); }
+  });
+  // Ortak kamera: iki kameranın ortası, ikisini de sığdıracak kadar geri çekilmiş
+  const P0 = bolKam[0].poz, P1 = bolKam[1].poz;
+  bolP.addVectors(P0, P1).multiplyScalar(0.5); bolB.addVectors(bolKam[0].bak, bolKam[1].bak).multiplyScalar(0.5);
+  bolV.subVectors(bolP, bolB); if (bolV.lengthSq() < 0.25) bolV.set(0, 3, 6);
+  const L = bolV.length(), Vh = Math.max(0.5, Math.hypot(bolV.x, bolV.z));
+  bolF.set(-bolV.x, 0, -bolV.z); if (bolF.lengthSq() < 1e-4) bolF.set(0, 0, -1); bolF.normalize();
+  bolD.subVectors(P1, P0);
+  const uzun = Math.abs(bolD.x * bolF.x + bolD.z * bolF.z), yan = bolD.x * -bolF.z + bolD.z * bolF.x, dik = Math.abs(bolD.y);
+  const tv = Math.tan(THREE.MathUtils.degToRad(kamera.fov) / 2), th = tv * w / h;
+  const gerek = Math.max(1, 1 + uzun / (2 * Vh), (Math.abs(yan) / 2 + 1.2) / (th * L * 0.6), (dik / 2 + 1) / (tv * L * 0.6));
+  const k = Math.min(gerek, BOL_KMAX), hedefP = bolV.multiplyScalar(k).add(bolB);
+  if (yeni) { ortak.poz.copy(hedefP); ortak.bak.copy(bolB); } else { const ko = 1 - Math.exp(-dt * 2.2); ortak.poz.lerp(hedefP, ko); ortak.bak.lerp(bolB, ko); }
+  // Ayrılma / birleşme kararı: hemen değil, BOL_SURE saniye aynı durumda kalınca
+  const uzak = gerek > BOL_UZAK, yakin = gerek < BOL_YAKIN;
+  bolUzakS = uzak ? bolUzakS + dt : 0; bolYakinS = yakin ? bolYakinS + dt : 0;
+  if (yeni) { bolHedef = uzak; bolT = uzak ? 1 : 0; bolSol = yan < 0 ? 1 : 0; }
+  else if (!bolHedef && bolUzakS >= BOL_SURE) { bolHedef = true; if (bolT <= 0) bolSol = yan < 0 ? 1 : 0; }
+  else if (bolHedef && bolYakinS >= BOL_SURE) bolHedef = false;
+  bolT = sinirla(bolT + (bolHedef ? dt / 2.4 : -dt / 1.8), 0, 1);
+}
 function ekranCiz(dt, kk) {
   const ist = ikiTakipIstek; ikiTakipIstek = null;
-  const ara = ist ? Math.abs(ist.o[0].z - ist.o[1].z) : 0, onceki = bolunmus;
-  bolunmus = !!ist && (ist.ayar.hep || (bolunmus ? ara > BOL_KAPA : ara > BOL_AC));      // ayar.hep: baştan sona bölünmüş
-  $("bolucu").style.display = bolunmus ? "block" : "none";
-  if (!bolunmus) { kameraCiz(kamera); return; }
-  cizer.getSize(ciz2); const w = ciz2.x, h = ciz2.y, yari = Math.floor(w / 2);
+  cizer.getSize(ciz2); const w = ciz2.x, h = ciz2.y;
+  if (!ist) { ikiAcik = false; bolT = 0; bolucuYaz(0); kameraCiz(kamera); return; }
+  ikiKamGuncelle(ist, dt, kk, w, h);
+  const sars = () => sarsinti > 0 ? (Math.random() - 0.5) * sarsinti * 0.7 : 0;
+  if (bolT <= 0) {      // tek ortak görüntü
+    const c = ortak.kam; c.position.copy(ortak.poz); c.position.x += sars(); c.position.y += sars(); c.lookAt(ortak.bak);
+    c.fov = kamera.fov; c.aspect = w / h; c.clearViewOffset(); c.updateProjectionMatrix();
+    bolucuYaz(0); kameraCiz(c); return;
+  }
+  const e = yumusak(bolT), yari = Math.floor(w / 2);
+  bolucuYaz(e);
   cizer.setScissorTest(true);
-  ist.o.forEach((o, i) => {
-    const b = bolKam[i], a = ist.ayar;
-    const hp = new THREE.Vector3(o.x * 0.6, a.y, o.z + a.geri), hb = new THREE.Vector3(o.x * 0.6, 1, o.z - a.ileri);
-    if (!onceki) { b.poz.copy(kamPoz); b.bak.copy(kamBak); }      // bölünürken ortak kameradan yumuşakça ayrılır
-    b.poz.lerp(a.kameralar?.[i].poz || hp, kk); b.bak.lerp(a.kameralar?.[i].bak || hb, kk);
-    b.kam.position.copy(b.poz); if (sarsinti > 0) { b.kam.position.x += (Math.random() - 0.5) * sarsinti * 0.7; b.kam.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
-    b.kam.lookAt(b.bak); b.kam.fov = kamera.fov; b.kam.aspect = yari / h; b.kam.updateProjectionMatrix();
-    const x0 = i ? w - yari : 0; cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
-    if (a.etkin != null && a.etkin !== i) cizer.clear();
-    else kameraCiz(b.kam);
-  });
+  for (let yer = 0; yer < 2; yer++) {      // yer 0: sol yarı, 1: sağ yarı
+    const i = yer === 0 ? bolSol : 1 - bolSol, b = bolKam[i], c = b.kam;
+    c.position.lerpVectors(ortak.poz, b.poz, e); c.position.x += sars(); c.position.y += sars();
+    bolB.lerpVectors(ortak.bak, b.bak, e); c.lookAt(bolB);
+    const x0 = yer ? w - yari : 0, ofs = x0 + ((w - yari) / 2 - x0) * e;      // ortak görüntünün dilimi → kendi ortalanmış görüntüsü
+    c.fov = kamera.fov; c.aspect = w / h; c.setViewOffset(w, h, ofs, 0, yari, h); c.updateProjectionMatrix();
+    cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
+    kameraCiz(c);
+  }
   cizer.setScissorTest(false); cizer.setViewport(0, 0, w, h);
+}
+let bolucuSon = -1;
+function bolucuYaz(e) {      // ortadaki ayırıcı çizgi ayrılırken belirir, birleşirken kaybolur (değer değişince yazılır)
+  const q = Math.round(e * 20) / 20; if (q === bolucuSon) return; bolucuSon = q;
+  const d = $("bolucu"); d.style.display = q > 0 ? "block" : "none"; d.style.opacity = q;
 }
 function boyutla() {
   const y = Math.max(1, innerHeight - altPx);
@@ -3116,11 +3156,13 @@ kaliteUygula();
 //  ANA DÖNGÜ
 // =====================================================================================================
 const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0), hPoz = new THREE.Vector3(), hBak = new THREE.Vector3();
-// 2 kişilik yarışlarda oyuncular birbirinden uzaklaşınca ekran ikiye bölünür: sol yarı soldaki oyuncuyu (Ponçik), sağ yarı sağdakini (Zıpır) izler.
-// Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri }); çağırmazsa ekran tektir. Aradaki mesafe kapanınca yeniden birleşir.
-const BOL_AC = 20, BOL_KAPA = 12;
+// 2 kişilik oyunlarda oyuncular uzaklaşınca ekran ikiye bölünür: her yarı ekranda o tarafta kalan oyuncuyu izler.
+// Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri, kameralar }); çağırmazsa ekran tektir. Bölünme ekranCiz'de (yakın: tek ortak kamera).
+// gerek: ikisini kadraja sığdırmak için kameranın ne kadar geri çekilmesi gerektiği (1 = hiç). BOL_UZAK üstü uzak, BOL_YAKIN altı yakın sayılır.
+const BOL_UZAK = 1.8, BOL_YAKIN = 1.45, BOL_KMAX = 2.4, BOL_SURE = 5;
 const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
-let ikiTakipIstek = null, bolunmus = false;
+const ortak = { kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() };
+let ikiTakipIstek = null, ikiAcik = false, bolT = 0, bolHedef = false, bolSol = 0, bolUzakS = 0, bolYakinS = 0;
 const ikiTakip = (a, b, ayar) => { ikiTakipIstek = { o: [a, b], ayar }; };
 let hFov = 46;
 
@@ -3366,7 +3408,6 @@ function hubBilgiYaz() {
     "<span class='rozet gorev" + (g.tamam ? " tamam" : "") + "' id='gorevRozet'>📅 " + t("Günün görevi") + ": " + t(g.o.ad) + " → " + g.hedef + (g.tamam ? " ✅" : "") + "</span>" +
     (seri ? "<span class='rozet'>🔥 " + seri + " " + t("gün seri") + "</span>" : "") + "<span class='rozet'>🪑 = " + t("oturarak da oynanır") + "</span>";
   $("gorevRozet").addEventListener("click", () => { secIdx = OYUNLAR.indexOf(g.o); secimYaz(true); secimBaslat(); });
-  OYUNLAR.forEach(o => o.kart && o.kart.classList.toggle("gunluk", o === g.o && !g.tamam));
 }
 let bilgiSonuc = null, bilgiTac = null;
 const bilgiAcik = () => $("bilgiPanel").style.display === "flex";
