@@ -12,27 +12,47 @@ export default function penceKur(O) {
 
   function oyuncakYap(tip) {
     const l = [];
-    if (tip === 0) { kureL(l, 0xb87b4a, 0, 0.35, 0, 0.33, 0.36, 0.3, 10); kureL(l, 0xb87b4a, 0, 0.82, 0, 0.26, 0.26, 0.25, 10); kureL(l, 0xb87b4a, -0.2, 1.02, 0, 0.1, 0.1, 0.07, 6); kureL(l, 0xb87b4a, 0.2, 1.02, 0, 0.1, 0.1, 0.07, 6); kureL(l, 0xe9c9a0, 0, 0.78, 0.2, 0.12, 0.09, 0.07, 6); kureL(l, R.siyah, -0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 4); kureL(l, R.siyah, 0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 4); }
-    else if (tip === 1) { kureL(l, R.sari, 0, 0.3, 0, 0.32, 0.26, 0.38, 10); kureL(l, R.sari, 0, 0.72, 0.15, 0.2, 0.2, 0.19, 10); koniL(l, 0xff9a4a, 0, 0.7, 0.4, 0.09, 0.2, 5); kureL(l, R.siyah, -0.07, 0.78, 0.31, 0.03, 0.03, 0.03, 4); kureL(l, R.siyah, 0.07, 0.78, 0.31, 0.03, 0.03, 0.03, 4); }
-    else { kureL(l, 0x57b7ff, 0, 0.3, 0, 0.3, 0.3, 0.3, 10); kureL(l, R.beyaz, 0, 0.3, 0, 0.31, 0.06, 0.31, 10); }
-    return ag(l, false, O.mPlastik);
+    if (tip === 0) {
+      kureL(l, 0xb87b4a, 0, 0.36, 0, 0.34, 0.37, 0.31, 12); kureL(l, 0xe9c9a0, 0, 0.34, 0.24, 0.18, 0.22, 0.12, 8);
+      kureL(l, 0xb87b4a, 0, 0.82, 0, 0.27, 0.27, 0.26, 12); kureL(l, 0xb87b4a, -0.21, 1.03, 0, 0.1, 0.1, 0.08, 8); kureL(l, 0xb87b4a, 0.21, 1.03, 0, 0.1, 0.1, 0.08, 8);
+      kureL(l, 0xe9c9a0, 0, 0.78, 0.21, 0.12, 0.09, 0.07, 8); kureL(l, R.siyah, 0, 0.81, 0.27, 0.04, 0.03, 0.03, 6);
+      kureL(l, R.siyah, -0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6); kureL(l, R.siyah, 0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6);
+      kutu(l, R.kirmizi, 0, 0.6, 0.25, 0.22, 0.08, 0.06);
+    } else if (tip === 1) {
+      kureL(l, R.sari, 0, 0.3, 0, 0.33, 0.27, 0.39, 12); kureL(l, 0xf2c12e, -0.28, 0.34, 0, 0.09, 0.16, 0.22, 8); kureL(l, 0xf2c12e, 0.28, 0.34, 0, 0.09, 0.16, 0.22, 8);
+      kureL(l, R.sari, 0, 0.72, 0.15, 0.21, 0.21, 0.2, 12); koniL(l, 0xff7b29, 0, 0.7, 0.4, 0.09, 0.22, 6);
+      kureL(l, R.siyah, -0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6); kureL(l, R.siyah, 0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6);
+    } else {
+      kureL(l, 0x57b7ff, 0, 0.31, 0, 0.31, 0.31, 0.31, 14); kureL(l, R.beyaz, 0, 0.31, 0, 0.32, 0.07, 0.32, 14); kureL(l, R.sari, 0, 0.31, 0, 0.07, 0.32, 0.32, 12);
+    }
+    return ag(l, true, O.mBoya);
   }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2d2540, roughness: 1 })); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
-      const o = []; for (let i = 0; i < 12; i++) { kutu(o, [0xff6fa5, 0x57b7ff, 0xffd23f, 0x7bd96b][i % 4], -22 + i * 4, 3, -14, 3, 6 + (i % 3) * 2, 1); } g.add(ag(o));
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x261e38, roughness: 0.9 })); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
+      const o = [], par = [];
+      for (let i = 0; i < 12; i++) {
+        const renk = [0xff6fa5, 0x57b7ff, 0xffd23f, 0x7bd96b][i % 4], hh = 6 + (i % 3) * 2;
+        kutu(o, renk, -22 + i * 4, hh / 2, -14, 3, hh, 1.1);
+        kutu(par, renk, -22 + i * 4, hh + 0.15, -13.4, 2.6, 0.22, 0.14);
+      }
+      g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }
     function makineKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7.2 : -7.2) : 0;
-      const l = []; kutu(l, i ? R.mavi : R.kirmizi, s.cx, 0.35, 0, BX * 2 + 1.6, 0.7, BZ * 2 + 1.6); kutu(l, 0xfff1d0, s.cx, 0.72, 0, BX * 2, 0.06, BZ * 2);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.gri, s.cx + sx * (BX + 0.7), YUK / 2 + 0.7, sz * (BZ + 0.7), 0.25, YUK + 1.4, 0.25);
-      kutu(l, i ? R.mavi : R.kirmizi, s.cx, YUK + 1.5, 0, BX * 2 + 1.6, 0.35, BZ * 2 + 1.6); kutu(l, R.siyah, s.cx + CX, 0.8, CZ, 1.9, 0.3, 1.9); kutu(l, 0xffd23f, s.cx + CX, 0.82, CZ, 1.5, 0.3, 1.5);
-      grup.add(ag(l));
-      s.cam = new THREE.Group(); grup.add(s.cam); const tl = []; kutu(tl, R.gri, 0, YUK + 1.0, 0, 0.9, 0.35, 0.9); s.kar = ag(tl); s.kar.position.set(0, 0, 0); s.cam.add(s.kar);
-      const kl = []; silL(kl, R.siyah, 0, 0.0, 0, 0.12, 0.5, 0, 0, 8); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28; kutu(kl, R.gri, Math.cos(a) * 0.38, -0.35, Math.sin(a) * 0.38, 0.08, 0.7, 0.08, a); }
-      s.kl = ag(kl); s.cam.add(s.kl); s.tel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), new THREE.MeshBasicMaterial({ color: 0x111111 })); s.cam.add(s.tel);
+      const l = [], par = [], cam = [];
+      kutu(l, i ? R.mavi : R.kirmizi, s.cx, 0.35, 0, BX * 2 + 1.6, 0.72, BZ * 2 + 1.6); kutu(l, 0xfff1d0, s.cx, 0.72, 0, BX * 2, 0.06, BZ * 2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { kutu(l, 0xc8d2dc, s.cx + sx * (BX + 0.7), YUK / 2 + 0.7, sz * (BZ + 0.7), 0.28, YUK + 1.4, 0.28); kutu(par, 0xffd23f, s.cx + sx * (BX + 0.7), YUK + 1.5, sz * (BZ + 0.7), 0.34, 0.34, 0.34); }
+      kutu(l, i ? R.mavi : R.kirmizi, s.cx, YUK + 1.5, 0, BX * 2 + 1.6, 0.4, BZ * 2 + 1.6);
+      kutu(par, i ? 0x6ce5ff : 0xffd23f, s.cx, YUK + 1.5, BZ + 0.84, BX * 2 + 0.8, 0.18, 0.08);
+      kutu(cam, 0xdff6ff, s.cx, YUK / 2 + 0.7, -BZ - 0.7, BX * 2 + 1.1, YUK + 0.9, 0.06);
+      kutu(l, R.siyah, s.cx + CX, 0.8, CZ, 1.9, 0.3, 1.9); kutu(l, 0xffd23f, s.cx + CX, 0.82, CZ, 1.5, 0.32, 1.5);
+      grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak)); grup.add(ag(cam, false, O.mCam));
+      s.cam = new THREE.Group(); grup.add(s.cam); const tl = []; kutu(tl, 0x9aa5b1, 0, YUK + 1.0, 0, 0.95, 0.36, 0.95); s.kar = ag(tl, true, O.mBoya); s.kar.position.set(0, 0, 0); s.cam.add(s.kar);
+      const kl = []; silL(kl, 0x262a32, 0, 0.0, 0, 0.14, 0.5, 0, 0, 10); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28; kutu(kl, 0xd0d8e0, Math.cos(a) * 0.38, -0.35, Math.sin(a) * 0.38, 0.09, 0.72, 0.09, a); kureL(kl, R.kirmizi, Math.cos(a) * 0.38, -0.7, Math.sin(a) * 0.38, 0.07, 0.07, 0.07, 6); }
+      s.kl = ag(kl, true, O.mBoya); s.cam.add(s.kl); s.tel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), new THREE.MeshBasicMaterial({ color: 0x111111 })); s.cam.add(s.tel);
       s.ot = []; for (let k = 0; k < ADET; k++) { const tip = k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2, m = oyuncakYap(tip); m.visible = false; grup.add(m); s.ot.push({ m, tip, x: 0, z: 0, a: false }); }
       return s;
     }

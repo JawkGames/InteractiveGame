@@ -13,12 +13,21 @@ export default function hafizaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], dizi, faz, fazT, gi, tur, bitti, bitisT, bitirildi, mesaj, mesajT, rng;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x241d3b, roughness: 1 })); zem.rotation.x = -PI / 2; g.add(zem);
-      const o = []; for (let i = 0; i < 20; i++) kureL(o, [0xff6fa5, 0x57b7ff, 0xffd23f][i % 3], -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.35, 0.35, 0.35, 5); g.add(ag(o));
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x1d1633, roughness: 0.85 })); zem.rotation.x = -PI / 2; g.add(zem);
+      const o = [], par = [];
+      for (let i = 0; i < 20; i++) kureL(par, [0xff6fa5, 0x57b7ff, 0xffd23f][i % 3], -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
+      for (let i = -3; i <= 3; i++) { kutu(o, 0x322659, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, i % 2 ? 0x57b7ff : 0xff6fa5, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
+      g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }
     function panelKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 6.5 : -6.5) : 0; s.pads = [];
-      const l = []; kutu(l, i ? R.mavi : 0x4a3a8a, s.cx, 2.6, -0.5, 4.2, 5.8, 0.4); grup.add(ag(l));
+      const l = [], par = [];
+      kutu(l, i ? R.mavi : 0x4a3a8a, s.cx, 2.75, -0.5, 4.4, 6.1, 0.45);
+      kutu(l, 0x261d4a, s.cx, 0.12, 0.6, 5.2, 0.24, 3.2);
+      kutu(par, i ? 0x6ce5ff : 0xffd23f, s.cx, 5.85, -0.25, 4.5, 0.16, 0.12);
+      kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx - 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
+      kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx + 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
+      grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak));
       for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 0.5), new THREE.MeshStandardMaterial({ color: RENK[k], emissive: RENK[k], emissiveIntensity: 0.05, roughness: 0.4 })); m.position.set(s.cx, YP[k], 0); grup.add(m); s.pads.push({ m, ys: 0 }); }
       s.g = new THREE.Group(); s.g.position.set(s.cx - (iki ? 0 : 3.6), 0, 1.4); if (iki) s.g.position.set(s.cx, 0, 2.6); grup.add(s.g);
       s.noktalar = []; for (let k = 0; k < MAXTUR + 2; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshBasicMaterial({ color: 0x555555 })); d.position.set(s.cx - 2.0 + k * 0.28, 5.9, 0); grup.add(d); s.noktalar.push(d); }

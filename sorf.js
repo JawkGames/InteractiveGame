@@ -5,15 +5,15 @@ import ortakKur from "./yeniOrtak.js";
 export default function sorfKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, cevre, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], SLOT = 26, SERIT = 9;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function tahtaYap(renk) {
     const g = new THREE.Group(), l = [];
-    kureL(l, renk, 0, 0.12, 0, 0.5, 0.1, 1.5, 10); kureL(l, R.beyaz, 0, 0.17, 0, 0.12, 0.06, 1.3, 8); koniL(l, R.siyah, 0, 0.1, -1.4, 0.12, 0.35, 4);
-    g.add(ag(l)); return g;
+    kureL(l, renk, 0, 0.12, 0, 0.52, 0.1, 1.55, 12); kureL(l, R.beyaz, 0, 0.18, 0, 0.14, 0.06, 1.35, 10); koniL(l, R.siyah, 0, 0.1, -1.42, 0.12, 0.36, 4);
+    g.add(ag(l, true, O.mBoya)); return g;
   }
   function slotYap() {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
@@ -24,7 +24,7 @@ export default function sorfKur(O) {
     g.userData.ms = ms; return g;
   }
   function l_fin(l) { koniL(l, 0x6b7380, 0, 0.7, 0, 0.5, 1.4, 4); kutu(l, 0x6b7380, 0, 0.1, 0, 0.5, 0.2, 1.4); l.push(p(sil(10), 0xdff4ff, 0, 0.02, 0, 0, 0, 0, 1.1, 0.04, 1.1)); }
-  function palmYap() { const l = []; silL(l, R.koyuAhsap, 0, 2.2, 0, 0.18, 4.4, 0, 0, 6); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; kutu(l, 0x3da251, Math.cos(a) * 0.8, 4.5, Math.sin(a) * 0.8, 0.2, 0.08, 1.8, -a + PI / 2 + 0.0, 0, 0.0); } kureL(l, R.kirmizi, 0, 4.3, 0, 0.2, 0.2, 0.2, 5); return ag(l); }
+  function palmYap() { const m = new THREE.Mesh(cevre.palmiyeGeo(), O.mPlastik); m.scale.setScalar(1.35); m.castShadow = true; return m; }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;

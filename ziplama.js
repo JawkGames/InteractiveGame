@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function ziplamaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -22,7 +22,10 @@ export default function ziplamaKur(O) {
     function dunya(g) {
       const gok = new THREE.Mesh(new THREE.SphereGeometry(260, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7cc8ff, side: THREE.BackSide, fog: false })); g.add(gok);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
-      const o = []; for (let i = 0; i < 14; i++) kureL(o, 0xffffff, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 5 + i % 3, 1.8, 2, 8); g.add(ag(o));
+      const o = [];
+      for (let i = 0; i < 14; i++) bulutL(o, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 1.8 + (i % 2) * 0.5);
+      for (let i = 0; i < 12; i++) { const tx = -36 + i * 6.5; agacL(o, tx, -12 - (i % 3) * 4, 1.2); if (i % 2 === 0) caliL(o, tx + 2, -8, 1.0); }
+      g.add(ag(o, false));
     }
     function kuleKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 8 : -8) : 0; s.g = new THREE.Group(); grup.add(s.g);

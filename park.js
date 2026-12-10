@@ -5,18 +5,22 @@ import ortakKur from "./yeniOrtak.js";
 export default function parkKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9;
 
   function arabaYap(renk) {
-    const g = new THREE.Group(), l = [];
-    kutu(l, renk, 0, 0.55, 0, 1.4, 0.55, 2.6); kutu(l, 0xbfe8ff, 0, 1.05, -0.1, 1.2, 0.45, 1.3); kutu(l, renk, 0, 1.32, -0.1, 1.25, 0.08, 1.35);
-    for (const sx of [-1, 1]) for (const z of [-0.85, 0.9]) silL(l, R.siyah, sx * 0.72, 0.3, z, 0.3, 0.2, 0, PI / 2, 12);
-    kureL(l, 0xfff6c0, -0.4, 0.62, 1.31, 0.14, 0.14, 0.05, 6); kureL(l, 0xfff6c0, 0.4, 0.62, 1.31, 0.14, 0.14, 0.05, 6); kureL(l, R.kirmizi, -0.45, 0.62, -1.31, 0.12, 0.12, 0.05, 6); kureL(l, R.kirmizi, 0.45, 0.62, -1.31, 0.12, 0.12, 0.05, 6);
-    g.add(ag(l)); return g;
+    const g = new THREE.Group(), b = [], l = [], camL = [], par = [];
+    kutu(b, renk, 0, 0.56, 0, 1.46, 0.54, 2.66); kutu(b, renk, 0, 1.32, -0.1, 1.24, 0.1, 1.38);
+    kutu(b, R.beyaz, 0, 0.84, 0.72, 0.24, 0.03, 1.12);
+    kutu(camL, 0x8be2ff, 0, 1.04, -0.1, 1.22, 0.44, 1.32);
+    kutu(l, 0x9aa3b2, 0, 0.36, 1.36, 1.48, 0.16, 0.14); kutu(l, 0x9aa3b2, 0, 0.36, -1.36, 1.48, 0.16, 0.14);
+    for (const sx of [-1, 1]) for (const z of [-0.85, 0.9]) teker(l, sx * 0.74, 0.32, z, 0.32, 0.24);
+    kureL(par, 0xfff6c0, -0.44, 0.62, 1.34, 0.15, 0.14, 0.06, 8); kureL(par, 0xfff6c0, 0.44, 0.62, 1.34, 0.15, 0.14, 0.06, 8);
+    kureL(par, 0xff3b4d, -0.46, 0.62, -1.34, 0.13, 0.12, 0.06, 8); kureL(par, 0xff3b4d, 0.46, 0.62, -1.34, 0.13, 0.12, 0.06, 8);
+    g.add(ag(b, true, O.mBoya), ag(l), ag(camL, false, O.mCam), ag(par, false, O.mParlak)); return g;
   }
-  function koniYap() { const l = []; kutu(l, R.siyah, 0, 0.05, 0, 0.8, 0.1, 0.8); koniL(l, 0xff7a1a, 0, 0.55, 0, 0.3, 1.0, 10); silL(l, R.beyaz, 0, 0.55, 0, 0.21, 0.16, 0, 0, 10); return ag(l); }
+  function koniYap() { const l = []; konL(l, 0, 0); return ag(l); }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], konilar = [], yer, sure, bitti, bitisT, bitirildi, mesaj, mesajT, rng, bayrak, parkSay;
@@ -27,11 +31,11 @@ export default function parkKur(O) {
       const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; g.add(asf);
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); cim.rotation.x = -PI / 2; cim.position.y = -0.03; g.add(cim);
       const o = []; for (let i = 0; i < 26; i++) { const t = i / 26 * 4; const q = t | 0, f = t - q, e = SINIR + 1.2; const pts = [[-e + f * 2 * e, -e], [e, -e + f * 2 * e], [e - f * 2 * e, e], [-e, e - f * 2 * e]][q]; kutu(o, i % 2 ? R.beyaz : R.kirmizi, pts[0], 0.45, pts[1], 1.5, 0.9, 0.5); }
-      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; agacL(o, Math.cos(a) * (SINIR + 7), Math.sin(a) * (SINIR + 7), 1.3); }
-      g.add(ag(o));
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; agacL(o, Math.cos(a) * (SINIR + 7), Math.sin(a) * (SINIR + 7), 1.3); if (i % 2 === 0) caliL(o, Math.cos(a + 0.15) * (SINIR + 4.5), Math.sin(a + 0.15) * (SINIR + 4.5), 1.1); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) lambaL(o, sx * (SINIR + 2.2), sz * (SINIR + 2.2), 4.6);
+      g.add(ag(o)); ufukDekor(g, SINIR + 8, "park");
       bayrak = new THREE.Group(); const b = []; kutu(b, R.beyaz, 0, 0.03, 0, SW * 2, 0.04, SL * 2); const bm = ag(b, false, O.mParlak); bayrak.add(bm); const cc = []; kutu(cc, 0xffd23f, 0, 3.0, 0, 0.1, 6, 0.1); kureL(cc, 0x2bdc6a, 0, 6.2, 0, 0.5, 0.5, 0.5, 8); bayrak.add(ag(cc)); bayrak.add(new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshBasicMaterial({ color: 0x2bdc6a, transparent: true, opacity: 0.42 }))); bayrak.children[2].rotation.x = -PI / 2; bayrak.children[2].position.y = 0.05; g.add(bayrak);
     }
-    function agacL(l, x, z, s) { silL(l, R.koyuAhsap, x, 0.9 * s, z, 0.22 * s, 1.8 * s, 0, 0, 6); kureL(l, 0x2f9e4f, x, 2.4 * s, z, 1.1 * s, 1.1 * s, 1.1 * s, 8); }
     function yeniYer(ilk) {
       let tr = 0; do { yer = { x: (rng() - 0.5) * 2 * (SINIR - 5), z: (rng() - 0.5) * 2 * (SINIR - 5), th: Math.floor(rng() * 4) * PI / 2 + (rng() - 0.5) * 0.5 }; tr++; } while (tr < 20 && ks.some(s => Math.hypot(s.x - yer.x, s.z - yer.z) < 7));
       bayrak.position.set(yer.x, 0, yer.z); bayrak.rotation.y = yer.th;

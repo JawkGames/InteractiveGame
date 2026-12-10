@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function gokartKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, konL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, sar } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, sar } = K;
   const T = s => O.t(s);
   const N = 220, YOLW = 6.2, DUVAR = 9.2, TUR = 2, AD = ["Ponçik", "Zıpır"], RENK = [R.kirmizi, R.mavi, R.sari, 0x7bd96b];
   // kapalı eğri: Catmull-Rom
@@ -18,7 +18,7 @@ export default function gokartKur(O) {
     kutu(l, renk, 0, 0.42, 0, 1.3, 0.28, 2.2); kutu(l, renk, 0, 0.55, 1.15, 1.0, 0.16, 0.7); kutu(l, R.siyah, 0, 0.3, 1.5, 1.7, 0.1, 0.3); kutu(l, R.siyah, 0, 0.95, -1.15, 1.3, 0.1, 0.35); for (const sx of [-1, 1]) kutu(l, renk, sx * 0.6, 0.78, -1.15, 0.08, 0.5, 0.35);
     kutu(l, R.gri, 0, 0.62, -0.1, 0.9, 0.3, 0.5); kutu(l, R.siyah, 0, 0.82, 0.55, 0.7, 0.05, 0.05); silL(l, R.gri, 0, 0.75, 0.45, 0.04, 0.4, PI / 2 - 0.9, 0, 6);
     for (const sx of [-1, 1]) { teker(l, sx * 0.78, 0.32, 0.95, 0.3, 0.26); teker(l, sx * 0.82, 0.36, -0.85, 0.36, 0.34); }
-    kutu(l, R.beyaz, 0, 0.5, 0.2, 0.3, 0.3, 0.9); g.add(ag(l)); return g;
+    kutu(l, R.beyaz, 0, 0.5, 0.2, 0.3, 0.3, 0.9); g.add(ag(l, true, O.mBoya)); return g;
   }
   function robotSurucu(renk) { const l = []; kureL(l, 0xf2c9a0, 0, 1.15, -0.1, 0.28, 0.28, 0.28, 8); silL(l, renk, 0, 0.82, -0.1, 0.24, 0.5, 0, 0, 8); kureL(l, renk, 0, 1.38, -0.1, 0.3, 0.2, 0.3, 8); return ag(l); }
 
@@ -49,9 +49,9 @@ export default function gokartKur(O) {
       kutu(o, R.kirmizi, s0[0], 4.6, s0[1], 0.4, 1.3, YOLW * 2 + 3.2, ry + PI / 2 * 0 + PI / 2); // kemer üst: yola dik
       // lastik duvarı + ağaçlar + tribün
       for (let i = 0; i < N; i += 4) { const c = YOL[i], n = [-TEG[i][1], TEG[i][0]]; for (const sx of [-1, 1]) { const x = c[0] + n[0] * sx * (DUVAR + 0.6), z = c[1] + n[1] * sx * (DUVAR + 0.6); silL(o, i % 8 ? R.siyah : 0x33363f, x, 0.35, z, 0.55, 0.7, 0, 0, 8); silL(o, R.beyaz, x, 0.7, z, 0.36, 0.06, 0, 0, 8); } }
-      for (let i = 2; i < N; i += 7) { const c = YOL[i], n = [-TEG[i][1], TEG[i][0]], sx = i % 2 ? 1 : -1, d = DUVAR + 5 + (i * 13 % 7); agacL(o, c[0] + n[0] * sx * d, c[1] + n[1] * sx * d, 1.1 + (i % 3) * 0.25); }
+      for (let i = 2; i < N; i += 7) { const c = YOL[i], n = [-TEG[i][1], TEG[i][0]], sx = i % 2 ? 1 : -1, d = DUVAR + 5 + (i * 13 % 7); agacL(o, c[0] + n[0] * sx * d, c[1] + n[1] * sx * d, 1.1 + (i % 3) * 0.25); if (i % 14 === 2) caliL(o, c[0] + n[0] * sx * (DUVAR + 3), c[1] + n[1] * sx * (DUVAR + 3), 1.1); }
       kutu(o, 0xd8cdb7, s0[0] + (-t0_[1]) * (YOLW + 9), 1.0, s0[1] + t0_[0] * (YOLW + 9), 3, 2, 14, ry); for (let i = 0; i < 4; i++) kutu(o, i % 2 ? R.kirmizi : R.sari, s0[0] + (-t0_[1]) * (YOLW + 9.6 + i * 0.1), 2.4 + i * 0.4, s0[1] + t0_[0] * (YOLW + 9.6 + i * 0.1), 2.4 - i * 0.2, 0.4, 13 - i, ry);
-      g.add(ag(o));
+      g.add(ag(o)); ufukDekor(g, 74, "park");
     }
     function enYakin(k) {
       let bi = k.idx, bd = 1e9; for (let d = -14; d <= 14; d++) { const i = (k.idx + d + N) % N, dx = k.x - YOL[i][0], dz = k.z - YOL[i][1], q = dx * dx + dz * dz; if (q < bd) { bd = q; bi = i; } }

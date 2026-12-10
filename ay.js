@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function ayKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 56, AD = ["Ponçik", "Zıpır"];
   const KRATER = [[-10, -14, 3.2], [14, -8, 2.8], [-22, 8, 3.4], [8, 16, 3.0], [26, 20, 2.8], [-12, 30, 3.2], [30, -26, 3.4], [-34, -22, 3.0], [0, -34, 3.2], [-4, 2, 2.6], [20, 38, 3.0], [-40, 20, 2.8]];
@@ -19,7 +19,7 @@ export default function ayKur(O) {
     silL(l, R.gri, -0.5, 1.5, 0.9, 0.03, 1.0, 0, 0, 5); kutu(l, renk, -0.35, 1.9, 0.9, 0.5, 0.3, 0.04);
     for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { teker(l, sx * 0.95, 0.4, z, 0.4, 0.34); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
     kureL(par, 0xfff6c0, -0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8); kureL(par, 0xfff6c0, 0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8);
-    g.add(ag(l), ag(par, false, O.mParlak)); return g;
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
   }
   function kristalYap() {
     const l = []; l.push(p(koni(5), 0x7ff3ff, 0, 0.75, 0, 0, 0, 0, 0.32, 1.0, 0.32)); l.push(p(koni(5), 0x4fd0f0, 0, 0.75, 0, PI, 0, 0, 0.32, 0.7, 0.32)); l.push(p(koni(5), 0xbafaff, 0.28, 0.5, 0.1, 0, 0, -0.4, 0.18, 0.6, 0.18));
@@ -49,7 +49,7 @@ export default function ayKur(O) {
       // üs: kubbe + bayrak
       kureL(o, R.beyaz, -4, 0, -50, 5, 3.4, 5, 14); silL(o, R.gri, -4, 4.8, -50, 0.06, 3, 0, 0, 5); kutu(o, R.kirmizi, -3.4, 5.9, -50, 1.2, 0.7, 0.05); kutu(o, R.mavi, -4, 0.9, -45.2, 1.6, 1.8, 0.4);
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 2), 0.3, Math.sin(a) * (SINIR + 2), 0.35, 0.8, 0, 0, 6); }
-      g.add(ag(o));
+      g.add(ag(o)); ufukDekor(g, SINIR + 14, "uzay");
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

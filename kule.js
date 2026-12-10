@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function kuleKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
   const kutuG = new THREE.BoxGeometry(1, 1, 1);
@@ -18,8 +18,8 @@ export default function kuleKur(O) {
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: 0x8fd16a, roughness: 1 })); yer.rotation.x = -PI / 2; g.add(yer);
       const o = [];
-      for (let i = 0; i < 18; i++) { const x = -60 + i * 7.2, h = 8 + (i * 37 % 19); kutu(o, [0xb8c6d9, 0xd9c6b8, 0xc3d9b8, 0xd9b8d0][i % 4], x, h / 2, -26 - (i % 3) * 6, 5, h, 5); }
-      for (let i = 0; i < 10; i++) { const a = -50 + i * 11; kureL(o, 0xffffff, a, 24 + (i % 3) * 4, -40, 5, 2.2, 2, 8); }
+      for (let i = 0; i < 18; i++) { const x = -60 + i * 7.2, h = 8 + (i * 37 % 19); kutu(o, [0xb8c6d9, 0xd9c6b8, 0xc3d9b8, 0xd9b8d0][i % 4], x, h / 2, -26 - (i % 3) * 6, 5, h, 5); kutu(o, [R.kirmizi, R.mavi, R.sari, R.turuncu][i % 4], x, h + 0.2, -26 - (i % 3) * 6, 5.3, 0.4, 5.3); if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2); }
+      for (let i = 0; i < 10; i++) { const a = -50 + i * 11; bulutL(o, a, 24 + (i % 3) * 4, -40, 2.0); }
       g.add(ag(o));
     }
     function kuleYap(i) {

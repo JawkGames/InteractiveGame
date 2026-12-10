@@ -5,19 +5,19 @@ import ortakKur from "./yeniOrtak.js";
 export default function ucurtmaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], N = 26, ADIM = 9, YMIN = 1.5, YMAX = 11, XMAX = 6;
 
-  function ucurtmaYap(renk) { const l = []; kutu(l, renk, 0, 2.2, 0, 1.6, 1.6, 0.06); kutu(l, R.beyaz, 0, 2.2, 0.04, 0.12, 1.6, 0.04); kutu(l, R.beyaz, 0, 2.2, 0.05, 1.6, 0.12, 0.04); for (let i = 0; i < 4; i++) kureL(l, i % 2 ? R.sari : R.kirmizi, 0, 1.2 - i * 0.45, 0, 0.18, 0.12, 0.18, 6); return ag(l); }
+  function ucurtmaYap(renk) { const l = []; kutu(l, renk, 0, 2.2, 0, 1.65, 1.65, 0.06, 0, 0, PI / 4); kutu(l, R.beyaz, 0, 2.2, 0.04, 0.12, 1.65, 0.04); kutu(l, R.beyaz, 0, 2.2, 0.05, 1.65, 0.12, 0.04); for (let i = 0; i < 5; i++) kureL(l, i % 2 ? R.sari : R.kirmizi, Math.sin(i * 0.8) * 0.15, 1.1 - i * 0.42, 0, 0.18, 0.12, 0.18, 8); return ag(l, true, O.mBoya); }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
     function dunya(g) {
       const gok = new THREE.Mesh(new THREE.SphereGeometry(300, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7ec8ff, side: THREE.BackSide, fog: false })); g.add(gok);
       const o = []; kutu(o, 0x6fbf5a, 0, -0.2, N * ADIM / 2, 60, 0.4, N * ADIM + 120);
-      for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1; kutu(o, 0x2f8f3a, sx * (9 + (i * 5 % 9)), 1.2, i * 6, 1.2, 2.4, 1.2); kureL(o, 0x3da84a, sx * (9 + (i * 5 % 9)), 3.2, i * 6, 1.6, 1.6, 1.6, 8); }
-      for (let i = 0; i < 18; i++) kureL(o, 0xffffff, (i % 2 ? 1 : -1) * (7 + (i * 7 % 15)), 14 + (i % 4) * 2, i * 13, 4, 1.3, 2.3, 8);
+      for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1, tx = sx * (10 + (i * 5 % 11)), tz = i * 6.5; agacL(o, tx, tz, 1.15 + (i % 3) * 0.25); if (i % 3 === 0) caliL(o, sx * 7.5, tz + 2, 1.0); }
+      for (let i = 0; i < 18; i++) bulutL(o, (i % 2 ? 1 : -1) * (9 + (i * 7 % 16)), 14 + (i % 4) * 2.2, i * 13, 1.35 + (i % 2) * 0.3);
       kutu(o, R.kirmizi, 0, 0.1, N * ADIM + 6, 14, 0.2, 2);
       g.add(ag(o));
     }

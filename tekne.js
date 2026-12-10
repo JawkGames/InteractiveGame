@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function tekneKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, palmiyeL, bulutL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 58, KAYA = [[-14, -22, 2.4], [18, -14, 2.0], [-30, 10, 2.8], [26, 18, 2.2], [4, 30, 2.6], [-12, 40, 2.0], [36, -34, 2.6], [-38, -30, 2.2], [0, -44, 2.4], [-24, 28, 1.8]];
   const RENKLER = [0xff8a3d, 0x57b7ff, 0xffd23f, 0xff6fa5, 0x6fe0b0];
@@ -20,7 +20,7 @@ export default function tekneKur(O) {
     silL(l, R.gri, 0, 2.3, 0.35, 0.05, 1.8, 0, 0, 6); kutu(l, R.sari, 0, 3.05, 0.35, 0.5, 0.1, 0.1); kureL(par, 0xfff6c0, 0, 2.2, 0.45, 0.14, 0.14, 0.14, 8);
     kutu(l, R.gri, 0, 1.15, -2.0, 1.2, 0.12, 0.12); silL(l, R.siyah, 0, 0.9, -2.0, 0.28, 0.5, 0, PI / 2, 10); kutu(l, R.ahsap, 0, 0.9, 0.3, 0.4, 0.4, 0.4);
     silL(l, R.beyaz, 0.7, 0.62, 0.9, 0.18, 0.12, 0, 0, 10); silL(l, R.beyaz, -0.7, 0.62, 0.9, 0.18, 0.12, 0, 0, 10);
-    g.add(ag(l), ag(par, false, O.mParlak));
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak));
     return g;
   }
   function baligiYap(renk) {
@@ -44,13 +44,12 @@ export default function tekneKur(O) {
       for (let i = 0; i < 4; i++) { const a = i * 1.9, rr = r * (0.35 + 0.15 * (i % 2)); kureL(o, i % 2 ? 0x8a8f99 : 0x6e7380, x + Math.cos(a) * rr, 0.4 + (i % 3) * 0.3, z + Math.sin(a) * rr, r * 0.62, r * (0.55 + 0.12 * i), r * 0.62, 7); }
       silL(o, 0xffffff, x, 0.04, z, r * 1.25, 0.08, 0, 0, 16);
     }
-    // fener adası
-    kureL(o, 0xd8cdb7, 40, 0.2, 40, 6, 1.6, 6, 10); silL(o, R.beyaz, 40, 5.0, 40, 1.2, 8, 0, 0, 12); silL(o, R.kirmizi, 40, 3.2, 40, 1.22, 1.6, 0, 0, 12); silL(o, R.kirmizi, 40, 6.8, 40, 1.24, 1.6, 0, 0, 12); kureL(o, 0xfff6c0, 40, 9.4, 40, 1.0, 0.8, 1.0, 10); koniL(o, R.kirmizi, 40, 10.6, 40, 1.3, 1.4, 10);
+    // fener adası + ortak palmiyeler
+    kureL(o, 0xd8cdb7, 40, 0.2, 40, 6, 1.6, 6, 10); palmiyeL(o, 43.2, 38.5, 1.2); palmiyeL(o, 37.2, 42.5, 1.0);
+    silL(o, R.beyaz, 40, 5.0, 40, 1.2, 8, 0, 0, 12); silL(o, R.kirmizi, 40, 3.2, 40, 1.22, 1.6, 0, 0, 12); silL(o, R.kirmizi, 40, 6.8, 40, 1.24, 1.6, 0, 0, 12); kureL(o, 0xfff6c0, 40, 9.4, 40, 1.0, 0.8, 1.0, 10); koniL(o, R.kirmizi, 40, 10.6, 40, 1.3, 1.4, 10);
     // dış duvar şamandıraları
     for (let i = 0; i < 40; i++) { const a = i / 40 * PI * 2; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 2), 0.3, Math.sin(a) * (SINIR + 2), 0.45, 0.9, 0, 0, 8); }
-    g.add(ag(o));
-    const b = []; for (let i = 0; i < 7; i++) { const a = i * 0.9; kutu(b, R.beyaz, Math.cos(a) * 20, 12 + i % 3 * 3, Math.sin(a) * 20 - 70, 5 + i % 3, 1.2, 2.5); } // bulutlar
-    g.add(ag(b, false));
+    g.add(ag(o)); ufukDekor(g, SINIR + 10, "deniz");
   }
   function suruKur(i, merkez) {
     const r = suru[i] || (suru[i] = { b: [], renk: RENKLER[i % RENKLER.length], cx: 0, cz: 0, a: 0, hz: 0, yaris: 0, bekle: 0 });

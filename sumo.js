@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function sumoKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SAHNE_R = 13, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
   const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
@@ -29,7 +29,7 @@ export default function sumoKur(O) {
     for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
     kutu(cam, 0xbfe8ff, 0, 2.05, 0.2, 1.4, 0.04, 0.04);
     if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
-    g.add(ag(l), ag(par, false, O.mParlak)); return g;
+    g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;
   }
   function sahneYap(g) {
     g.add(zeminYap(260, (c, w, h) => {      // oyuncak odası halısı: büyük kareler
@@ -54,6 +54,7 @@ export default function sumoKur(O) {
     for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2 + 0.25, r = 20 + (i % 2) * 3; silL(dis, R.beyaz, Math.sin(a) * r, 4, Math.cos(a) * r, 0.03, 8, 0, 0, 4); kureL(dis, harf[i % 6], Math.sin(a) * r, 8.9, Math.cos(a) * r, 1.0, 1.25, 1.0, 12); }
     g.add(ag(dis, false));
     const bay = []; for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2, r = SAHNE_R + 5.5; kutu(bay, harf[i % 6], Math.sin(a) * r, 5.4 - Math.sin(i * 1.7) * 0.2, Math.cos(a) * r, 1.2, 0.8, 0.05, a + PI / 2); } silL(bay, R.gri, 0, 1, 0, 0.0, 0.0); g.add(ag(bay, false));
+    ufukDekor(g, 36, "park");
   }
   function oyun(iki) {
     let grup, araclar = [], kam = [], bitti, bitisT, bitirildi, tur, kalp, skor, evre, evreT, mesaj, galibiyet = [0, 0], sonKaz, cNo, geriN, kutla, mesajT;

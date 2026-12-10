@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function kepceKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, konL, citYap, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const YARI = 32, KUM = 0xe4c27c, KAPASITE = 4, AD = ["Ponçik", "Zıpır"];
   const YIGIN = [[-20, -14], [18, -16], [4, 22]];
@@ -23,7 +23,7 @@ export default function kepceKur(O) {
     kutu(b, R.beyaz, 0, 2.7, -0.1, 1.5, 0.09, 1.45); kutu(b, R.siyah, 0, 1.45, -0.25, 0.6, 0.28, 0.5); kutu(b, R.kirmizi, 0, 1.62, -0.45, 0.6, 0.3, 0.1);      // tavan, koltuk
     silL(par, R.turuncu, 0.4, 2.85, -0.5, 0.11, 0.2, 0, 0, 10); for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.15, 1.37, 0.14, 0.14, 0.06, 8);
     kutu(cam, 0xbfe8ff, 0, 1.95, 0.6, 1.3, 0.55, 0.05);
-    g.add(ag(b), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
+    g.add(ag(b, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     const kol = new THREE.Group(); kol.position.set(0, 1.05, 0.55); g.add(kol);
     const ka = []; for (const sx of [-1, 1]) { kutu(ka, R.sari, sx * 0.78, 0, 1.15, 0.2, 0.28, 2.4); silL(ka, R.gri, sx * 0.5, 0.2, 0.7, 0.07, 1.4, PI / 2, 0, 8); }
     silL(ka, R.siyah, 0, 0, 2.3, 0.09, 1.8, 0, PI / 2, 8);
@@ -44,7 +44,7 @@ export default function kepceKur(O) {
     kutu(b, renk, 0, 2.52, 2.05, 1.9, 0.09, 1.3); kutu(b, R.kirmizi, 0, 2.62, 2.0, 1.2, 0.1, 0.25);
     for (const z of [2.2, -1.05, -2.05]) for (const sx of [-1, 1]) { teker(b, sx * 1.0, 0.65, z, 0.65, 0.45); kutu(b, renk, sx * 0.95, 1.4, z, 0.5, 0.08, 1.2); }
     kutu(cam, 0xbfe8ff, 0, 1.9, 2.97, 1.5, 0.45, 0.05); kutu(cam, 0xbfe8ff, 0, 2.15, 1.55, 1.5, 0.05, 0.05);
-    g.add(ag(b), ag(cam, false, O.mCam));
+    g.add(ag(b, true, O.mBoya), ag(cam, false, O.mCam));
     const kasa = new THREE.Group(); kasa.position.set(0, 0.95, -2.7); g.add(kasa);
     const k = []; kutu(k, 0x8a8f98, 0, 0.05, 1.7, 2.1, 0.16, 3.5); for (const sx of [-1, 1]) { kutu(k, renk, sx * 1.0, 0.55, 1.7, 0.14, 1.0, 3.5); kutu(k, R.sari, sx * 1.0, 0.95, 1.7, 0.16, 0.12, 3.5); }
     kutu(k, renk, 0, 0.55, 3.4, 2.1, 1.0, 0.14); kutu(k, R.gri, 0, 0.5, -0.05, 2.1, 0.9, 0.12);
@@ -68,7 +68,7 @@ export default function kepceKur(O) {
       const d = [], yesil = [];
       for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(yesil, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); }
       for (let i = 0; i < 6; i++) kureL(yesil, 0x6fb35a, Math.cos(i * 1.05) * 70, -4, Math.sin(i * 1.05) * 70, 26 + i * 3, 12, 26 + i * 3, 10);      // uzak tepeler
-      g.add(ag(yesil, false));
+      g.add(ag(yesil, false)); ufukDekor(g, YARI + 12, "park");
       for (const [x, z] of [[-26, 24], [26, 24], [-28, -4], [27, -24]]) konL(d, x, z);
       for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) { silL(d, R.mavi, x, 0.55, z, 0.45, 1.1, 0, 0, 14); silL(d, R.siyah, x, 1.12, z, 0.46, 0.06, 0, 0, 14); }      // varil
       // konteyner ofisi + vinç

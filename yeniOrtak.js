@@ -2,8 +2,10 @@
 //   Araç: dik dur = gider, öne eğil = yavaşlar/durur, çok eğil = geri (O.egilmeGaz). Yürüme oyunları (a.yurume): ayak kaldır-indir (O.adimHiz).
 //   Kendi giden oyunlar (a.kendi = gaz): sağa sola yatmak yön verir (O.yatis).  Direksiyon: iki yumruğun eğimi.  Kepçe / hortum / pedal: ellerin yüksekliği.
 //   Klavye (kamera yokken): 1 kişilik oyunda ok tuşları + A/D, W/S; 2 kişilik oyunda sol oyuncu A/D W/S, sağ oyuncu ok tuşları.
+import cevreKur from "./cevre.js";
 export default function ortakKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, mPlastik, sinirla, sahne } = O;
+  const C = O.cevre || (O.cevre = cevreKur(O));
   const us = (dt, k) => 1 - Math.exp(-dt * k);
   const BOX = new THREE.BoxGeometry(1, 1, 1);
   // parça listesine ucuz (bevelsiz) kutu / silindir / küre ekler
@@ -14,24 +16,8 @@ export default function ortakKur(O) {
   const ag = (l, golge = true, m = mPlastik) => { const a = new THREE.Mesh(birlestir(l), m); a.castShadow = golge; a.receiveShadow = true; return a; };
   const grupYap = () => { const g = new THREE.Group(); g.visible = false; sahne.add(g); return g; };
   const sar = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
-  // teker: lastik + jant (eksen x)
-  const teker = (l, x, y, z, r, en) => { silL(l, R.siyah, x, y, z, r, en, 0, PI / 2, 16); silL(l, R.gri, x + Math.sign(x) * en * 0.06, y, z, r * 0.52, en * 1.02, 0, PI / 2, 12); };
-  const agacL = (l, x, z, s = 1) => {
-    silL(l, R.koyuAhsap, x, 0.9 * s, z, 0.22 * s, 1.8 * s, 0, 0, 8);
-    kureL(l, 0x3f9a45, x, 2.5 * s, z, 1.25 * s, 1.1 * s, 1.25 * s, 10); kureL(l, 0x52b04f, x + 0.4 * s, 3.1 * s, z - 0.2 * s, 0.85 * s, 0.8 * s, 0.85 * s, 10);
-  };
-  const konL = (l, x, z) => { silL(l, R.turuncu, x, 0.3, z, 0.26, 0.6, 0, 0, 10); koniL(l, R.turuncu, x, 0.3, z, 0.3, 0.62, 10); silL(l, R.beyaz, x, 0.34, z, 0.2, 0.1, 0, 0, 10); silL(l, R.siyah, x, 0.01, z, 0.38, 0.03, 0, 0, 4); };
-  // kare çit: halkalı direkler + iki yatay tahta
-  function citYap(yari, renk = R.beyaz, renk2 = R.kirmizi) {
-    const l = [], n = Math.round(yari * 2 / 3);
-    for (const [ax, az, rot] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) {
-      const bx = ax * yari, bz = az * yari;
-      kutu(l, renk, bx, 0.8, bz, rot ? 0.12 : yari * 2 + 0.3, 0.14, rot ? yari * 2 + 0.3 : 0.12);
-      kutu(l, renk2, bx, 0.45, bz, rot ? 0.1 : yari * 2 + 0.3, 0.12, rot ? yari * 2 + 0.3 : 0.1);
-      for (let i = 0; i <= n; i++) { const t = -yari + i * (yari * 2 / n); kutu(l, renk, rot ? bx : t, 0.55, rot ? t : bz, 0.2, 1.1, 0.2); }
-    }
-    return ag(l);
-  }
+  // ortak detaylı tekerlek, ağaç (yapraklı/çam/palmiye), koni, çit, çalı, kaya, ev, bulut, lamba ve ufuk dekorları cevre.js'den gelir
+  const { teker, agacL, camAgacParca: camL, palmiyeParca: palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor } = C;
   // zemin: canvas dokusu
   function zeminYap(boyut, cizim, tekrar = 1, px = 1024) {
     const doku = O.dokuYap(px, px, cizim); doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(tekrar, tekrar);
@@ -78,5 +64,5 @@ export default function ortakKur(O) {
     O.durusUygula(k, D);
   }
   const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: 1.2, ru: -1.2, ll: -1.9, rl: 1.9 } };
-  return { THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, konL, citYap, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
+  return { THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
 }

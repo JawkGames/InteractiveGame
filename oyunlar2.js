@@ -8,8 +8,10 @@ import kovboyKur from "./kovboy.js";
 import okcuKur from "./okcu.js";
 import kungfuKur from "./kungfu.js";
 import tankKur from "./tank.js";
+import cevreKur from "./cevre.js";
 export default function oyunlar2Kur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
+  const C = O.cevre || (O.cevre = cevreKur(O));
   const T = s => O.t(s);
   const us = (dt, k) => 1 - Math.exp(-dt * k);
   const kalp = n => "❤️".repeat(Math.max(0, n));
@@ -99,22 +101,9 @@ export default function oyunlar2Kur(O) {
     for (let i = 0; i < 160; i++) { c.fillStyle = "rgba(255,255,255,1)"; c.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5); }      // parıltı
   }, O.ZEMIN_EN / 16, O.ZEMIN_BOY / 16);
 
-  // Ortak modeller (zenginleştirilmiş çok katmanlı ağaçlar, doğa ve oyuncak nesneleri)
-  const cam = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 0.7, 0, 0, 0, 0, 0.28, 1.4, 0.28), p(koni(10), 0x80502a, 0, 0.28, 0, 0, 0, 0, 0.48, 0.56, 0.48),
-    p(kure(8), 0x3b9e4f, 0.32, 0.24, 0.2, 0, 0, 0, 0.34, 0.24, 0.32), p(kure(8), 0x4db862, -0.28, 0.2, -0.18, 0, 0, 0, 0.3, 0.2, 0.28),
-    p(koni(14), 0x2b8c46, 0, 1.82, 0, 0, 0, 0, 1.85, 1.9, 1.85), p(koni(14), 0x369f52, 0, 2.68, 0, 0, 0.5, 0, 1.58, 1.85, 1.58),
-    p(koni(14), 0x43b560, 0, 3.55, 0, 0, 1.0, 0, 1.28, 1.72, 1.28), p(koni(14), 0x54ca72, 0, 4.35, 0, 0, 1.5, 0, 0.94, 1.5, 0.94),
-    p(koni(14), 0x6ce088, 0, 5.05, 0, 0, 2.0, 0, 0.58, 1.2, 0.58)
-  ]);
-  const karliCam = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 0.7, 0, 0, 0, 0, 0.28, 1.4, 0.28),
-    p(kure(10), 0xf0f7ff, 0, 0.14, 0, 0, 0, 0, 0.92, 0.26, 0.92),
-    p(koni(14), 0x247840, 0, 1.85, 0, 0, 0, 0, 1.82, 1.95, 1.82), p(koni(14), 0xf6fbff, 0, 2.42, 0, 0, 0, 0, 1.52, 0.68, 1.52),
-    p(koni(14), 0x2f8c4e, 0, 2.88, 0, 0, 0.45, 0, 1.48, 1.85, 1.48), p(koni(14), 0xf6fbff, 0, 3.48, 0, 0, 0.45, 0, 1.18, 0.62, 1.18),
-    p(koni(14), 0x3ba05d, 0, 3.85, 0, 0, 0.9, 0, 1.12, 1.65, 1.12), p(koni(14), 0xffffff, 0, 4.44, 0, 0, 0.9, 0, 0.84, 0.54, 0.84),
-    p(koni(14), 0x48b56c, 0, 4.72, 0, 0, 1.3, 0, 0.72, 1.35, 0.72), p(koni(14), 0xffffff, 0, 5.2, 0, 0, 1.3, 0, 0.44, 0.45, 0.44)
-  ]);
+  // Ortak modeller (tüm oyunlarla paylaşılan merkezi cevre.js ağaçları)
+  const cam = () => C.camAgacGeo(false);
+  const karliCam = () => C.camAgacGeo(true);
   const kardanAdam = () => birlestir([
     p(kure(16), 0xf7fbff, 0, 0.72, 0, 0, 0, 0, 0.78, 0.74, 0.78), p(kure(16), 0xf7fbff, 0, 1.66, 0, 0, 0, 0, 0.54), p(kure(14), 0xffffff, 0, 2.38, 0, 0, 0, 0, 0.39),
     p(koni(12), R.turuncu, 0, 2.36, 0.5, PI / 2, 0, 0, 0.085, 0.38, 0.085),
@@ -136,23 +125,7 @@ export default function oyunlar2Kur(O) {
     p(new THREE.DodecahedronGeometry(1, 1), 0x7a8496, -0.52 * r, 0.26 * r, -0.24 * r, 0.2, 0.9, 0, 0.46 * r, 0.36 * r, 0.44 * r),
     p(kure(8), 0x55b864, -0.15 * r, 0.78 * r, 0.18 * r, 0, 0, 0, 0.34 * r, 0.12 * r, 0.28 * r)
   ]);
-  const agac = () => birlestir([
-    p(sil(12), R.koyuAhsap, 0, 1.1, 0, 0, 0, 0, 0.34, 2.2, 0.34), p(koni(10), 0x80502a, 0, 0.28, 0, 0, 0, 0, 0.58, 0.58, 0.58),
-    p(kure(8), 0x3b9e4f, 0.38, 0.26, 0.24, 0, 0, 0, 0.36, 0.26, 0.34), p(kure(8), 0x4db862, -0.32, 0.22, -0.2, 0, 0, 0, 0.32, 0.22, 0.3),
-    p(kapsul(0.12, 0.78), R.koyuAhsap, 0.44, 2.18, 0.12, 0, 0, -0.68), p(kapsul(0.12, 0.78), R.koyuAhsap, -0.44, 2.12, -0.1, 0, 0, 0.68),
-    p(kapsul(0.1, 0.65), R.koyuAhsap, 0.05, 2.35, -0.35, -0.6, 0, 0),
-    // 8 kümeli çok tonlu yaprak tacı (uzak çekimde dolgun ve canlı silüet)
-    p(kure(16), 0x39a150, 0, 2.95, 0, 0, 0, 0, 1.62, 1.12, 1.55),
-    p(kure(16), 0x4ec264, 0, 3.55, 0.08, 0, 0, 0, 1.48, 1.25, 1.42),
-    p(kure(14), 0x62d476, 1.02, 2.9, 0.38, 0, 0, 0, 1.08, 0.95, 1.02),
-    p(kure(14), 0x3ead55, -1.02, 2.95, -0.25, 0, 0, 0, 1.12, 0.98, 1.06),
-    p(kure(14), 0x56ca6c, 0.52, 3.35, -0.88, 0, 0, 0, 1.0, 0.92, 0.96),
-    p(kure(14), 0x58ce6e, -0.55, 3.25, 0.82, 0, 0, 0, 0.96, 0.9, 0.94),
-    p(kure(14), 0x76e388, 0.25, 4.35, 0.15, 0, 0, 0, 0.98, 0.82, 0.94),
-    p(kure(12), 0x84eb95, -0.38, 4.22, -0.22, 0, 0, 0, 0.78, 0.68, 0.76),
-    p(kure(8), R.kirmizi, 0.6, 3.5, 1.32, 0, 0, 0, 0.17), p(kure(8), R.kirmizi, -0.66, 2.9, 1.22, 0, 0, 0, 0.17),
-    p(kure(8), R.kirmizi, 1.24, 2.8, 1.12, 0, 0, 0, 0.16), p(kure(8), R.kirmizi, -0.28, 4.02, 1.08, 0, 0, 0, 0.16)
-  ]);
+  const agac = () => C.yaprakAgacGeo();
   const topGeo = (r = 0.3) => {
     const l = [p(kure(20), 0xfbfdff, 0, 0, 0, 0, 0, 0, r)];
     for (let i = 0; i < 12; i++) {

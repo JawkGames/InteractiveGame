@@ -5,23 +5,27 @@ import ortakKur from "./yeniOrtak.js";
 export default function trenKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 40, AD = ["Ponçik", "Zıpır"], ADIM = 0.3, ARA = 8, MAXV = 32;
   const VR = [0xffd23f, 0x7bd96b, 0xc79be8, 0xff9a4a, 0x57b7ff, 0xff6fa5];
 
   function lokoYap(renk) {
-    const g = new THREE.Group(), l = [];
-    silL(l, renk, 0, 0.95, 0.35, 0.5, 1.5, PI / 2, 0, 12); kutu(l, R.beyaz, 0, 1.0, -0.85, 1.0, 1.3, 0.9); kutu(l, renk, 0, 1.75, -0.85, 1.15, 0.12, 1.05); silL(l, R.siyah, 0, 1.7, 0.95, 0.18, 0.5, 0, 0, 8); silL(l, R.siyah, 0, 1.97, 0.95, 0.26, 0.1, 0, 0, 8);
-    kutu(l, R.gri, 0, 0.3, 0, 1.1, 0.2, 2.8); koniL(l, R.gri, 0, 0.35, 1.7, 0.4, 0.4, 4);
-    for (const sx of [-1, 1]) { silL(l, R.siyah, sx * 0.55, 0.38, 0.9, 0.36, 0.14, 0, PI / 2, 12); silL(l, R.siyah, sx * 0.55, 0.38, -0.2, 0.36, 0.14, 0, PI / 2, 12); silL(l, R.siyah, sx * 0.55, 0.45, -1.0, 0.45, 0.14, 0, PI / 2, 12); }
-    kureL(l, 0xfff6c0, 0, 0.95, 1.2, 0.2, 0.2, 0.1, 6); g.add(ag(l)); return g;
+    const g = new THREE.Group(), l = [], par = [];
+    silL(l, renk, 0, 0.95, 0.35, 0.52, 1.55, PI / 2, 0, 14); kutu(l, R.beyaz, 0, 1.0, -0.85, 1.04, 1.32, 0.92); kutu(l, renk, 0, 1.75, -0.85, 1.2, 0.14, 1.08);
+    silL(l, 0x26242e, 0, 1.72, 0.95, 0.19, 0.54, 0, 0, 10); silL(l, R.sari, 0, 2.0, 0.95, 0.27, 0.1, 0, 0, 10);
+    silL(l, R.sari, 0, 0.95, 0.72, 0.54, 0.08, PI / 2, 0, 14); silL(l, R.sari, 0, 0.95, 0.0, 0.54, 0.08, PI / 2, 0, 14);
+    kutu(l, 0x4b5563, 0, 0.3, 0, 1.14, 0.22, 2.86); koniL(l, R.sari, 0, 0.35, 1.72, 0.42, 0.44, 4);
+    for (const sx of [-1, 1]) { teker(l, sx * 0.58, 0.38, 0.9, 0.36, 0.16); teker(l, sx * 0.58, 0.38, -0.2, 0.36, 0.16); teker(l, sx * 0.58, 0.45, -1.0, 0.45, 0.16); }
+    kureL(par, 0xfff6c0, 0, 0.98, 1.18, 0.22, 0.22, 0.1, 8); g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
   }
   const vagonGeo = new Map();
   function vagonYap(renk) {
-    const l = []; kutu(l, R.gri, 0, 0.3, 0, 1.0, 0.18, 2.0); kutu(l, renk, 0, 0.95, 0, 1.25, 0.9, 1.85); kutu(l, R.beyaz, 0, 1.45, 0, 1.4, 0.12, 2.0); kutu(l, 0xbfe8ff, 0, 1.0, 0, 1.28, 0.38, 1.4);
-    for (const sx of [-1, 1]) for (const z of [-0.6, 0.6]) silL(l, R.siyah, sx * 0.55, 0.36, z, 0.3, 0.12, 0, PI / 2, 10);
-    return ag(l);
+    const g = new THREE.Group(), l = [], camL = [];
+    kutu(l, 0x4b5563, 0, 0.3, 0, 1.04, 0.2, 2.05); kutu(l, renk, 0, 0.95, 0, 1.28, 0.92, 1.88); kutu(l, R.beyaz, 0, 1.46, 0, 1.42, 0.14, 2.02);
+    kutu(camL, 0x8be2ff, 0, 1.0, 0, 1.32, 0.38, 1.44);
+    for (const sx of [-1, 1]) for (const z of [-0.62, 0.62]) teker(l, sx * 0.58, 0.36, z, 0.3, 0.14);
+    g.add(ag(l, true, O.mBoya), ag(camL, false, O.mCam)); return g;
   }
   function yolcuYap(renk) { const l = []; silL(l, renk, 0, 0.5, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.05, 0, 0.23, 0.23, 0.23, 8); kutu(l, R.beyaz, 0, 1.3, 0, 0.5, 0.06, 0.5); return ag(l); }
 
@@ -33,11 +37,12 @@ export default function trenKur(O) {
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(10, 10);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
-      for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = SINIR + 4 + (i % 3) * 3; agacL(o, Math.cos(a) * r, Math.sin(a) * r, 1.2 + (i % 4) * 0.2); }
+      for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = SINIR + 4 + (i % 3) * 3; agacL(o, Math.cos(a) * r, Math.sin(a) * r, 1.2 + (i % 4) * 0.2); if (i % 4 === 0) caliL(o, Math.cos(a + 0.08) * (SINIR + 2.5), Math.sin(a + 0.08) * (SINIR + 2.5), 1.1); }
       for (let i = 0; i < 52; i++) { const a = i / 52 * 6.28; kutu(o, i % 2 ? R.beyaz : R.kirmizi, Math.cos(a) * (SINIR + 1), 0.5, Math.sin(a) * (SINIR + 1), 0.25, 1.0, 0.25); }
-      // istasyon
+      // istasyon + lambalar
       kutu(o, 0xffe0c0, 0, 1.6, -34, 9, 3.2, 4); o.push(p(koni(4), 0xb5483a, 0, 4.2, -34, 0, PI / 4, 0, 7.4, 2.2, 3.4)); kutu(o, R.beyaz, 0, 2.6, -31.9, 2.4, 0.9, 0.1);
-      g.add(ag(o));
+      lambaL(o, -6, -31.5, 4.2); lambaL(o, 6, -31.5, 4.2);
+      g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i, bas) {
       const t = oyuncuYeni(i); t.g = lokoYap(i ? R.mavi : R.kirmizi); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(VR[(k + i * 2) % VR.length]); m.visible = false; grup.add(m); t.vag.push(m); }

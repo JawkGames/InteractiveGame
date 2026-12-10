@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function tirmanisKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 0.95, KAYA = 5;
   const kayaG = new THREE.DodecahedronGeometry(0.62, 0);
@@ -26,6 +26,12 @@ export default function tirmanisKur(O) {
       const duvar = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 30 : 18, 90), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); duvar.position.set(0, 35, -0.2); g.add(duvar);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); yer.rotation.x = -PI / 2; yer.position.z = 15; g.add(yer);
       const gok = new THREE.Mesh(new THREE.SphereGeometry(180, 14, 10), new THREE.MeshBasicMaterial({ color: 0x9ed8ff, side: THREE.BackSide, fog: false })); g.add(gok);
+      // Dağ eteklerine ortak çam ağaçları, kayalar ve yüksekliğe göre gökyüzü bulutları
+      const dk = [];
+      for (let i = 0; i < 14; i++) { const sx = i % 2 ? 1 : -1; camL(dk, sx * (12 + (i % 5) * 4.5), 2 + (i % 4) * 3.5, 1.3 + (i % 3) * 0.35); }
+      for (let i = 0; i < 8; i++) kayaL(dk, (i % 2 ? 1 : -1) * (10 + i * 2), 2 + (i % 3) * 3, 1.4);
+      for (let i = 0; i < 10; i++) bulutL(dk, (i % 2 ? 1 : -1) * (16 + (i % 3) * 7), 12 + i * 5.5, -14 - (i % 3) * 6, 1.6);
+      g.add(ag(dk, false));
     }
     function tirmanisKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 5.5 : -5.5) : 0; s.g = sirtYap(i ? R.mavi : R.kirmizi); grup.add(s.g);

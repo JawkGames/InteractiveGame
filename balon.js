@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function balonKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 62, AD = ["Ponçik", "Zıpır"], YMAX = 46;
   // [x, z, taban yarıçapı, yükseklik, tür]
@@ -20,7 +20,7 @@ export default function balonKur(O) {
     kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
-    g.add(ag(l), alev); return g;
+    g.add(ag(l, true, O.mBoya), alev); return g;
   }
   function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xffc83a, emissive: 0xc88a00, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.5 })); return m; }
   function kusYap() { const l = []; kureL(l, R.beyaz, 0, 0, 0, 0.35, 0.28, 0.7, 8); kureL(l, R.beyaz, 0, 0.05, 0.6, 0.2, 0.2, 0.22, 8); koniL(l, R.sari, 0, 0, 0, 0.001, 0.001); kutu(l, R.gri, -0.6, 0.15, 0, 1.0, 0.05, 0.4, 0, 0, 0.4); kutu(l, R.gri, 0.6, 0.15, 0, 1.0, 0.05, 0.4, 0, 0, -0.4); const m = ag(l, false); return m; }
@@ -36,10 +36,10 @@ export default function balonKur(O) {
         else { o.push(p(koni(10), 0x8a8f99, x, h / 2, z, 0, 0, 0, r * 0.92, h, r * 0.92)); o.push(p(koni(10), 0xffffff, x, h * 0.82, z, 0, 0, 0, r * 0.3, h * 0.38, r * 0.3)); }
       }
       silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
-      for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 5, z = 14 + Math.floor(i / 3) * 5; kutu(o, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], x, 0.9, z, 2.2, 1.8, 2.2); o.push(p(koni(4), 0xb5483a, x, 2.45, z, 0, PI / 4, 0, 1.9, 1.3, 1.9)); }
+      for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], [R.kirmizi, R.mavi, R.turuncu][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
       g.add(ag(o));
-      const b = []; for (let i = 0; i < 9; i++) { const x = Math.cos(i * 1.7) * 70, z = Math.sin(i * 2.3) * 70, y = 28 + (i % 4) * 7; kureL(b, R.beyaz, x, y, z, 6, 2.4, 3.6, 8); kureL(b, R.beyaz, x + 3, y + 0.8, z + 1, 4, 2.2, 3, 8); kureL(b, R.beyaz, x - 3, y + 0.5, z - 1, 4, 2, 3, 8); } g.add(ag(b, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+      const b = []; for (let i = 0; i < 12; i++) { const x = Math.cos(i * 1.7) * 70, z = Math.sin(i * 2.3) * 70, y = 26 + (i % 4) * 7; bulutL(b, x, y, z, 2.4 + (i % 2) * 0.7); } g.add(ag(b, false));
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

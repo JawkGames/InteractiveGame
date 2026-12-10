@@ -16,7 +16,7 @@ export default function denizaltiKur(O) {
     kureL(l, renk, 0, 0, 0, 1.1, 1.0, 2.6, 12); kutu(l, renk, 0, 0.95, -0.1, 0.8, 0.5, 1.0); silL(l, R.gri, 0, 1.6, -0.1, 0.05, 0.6, 0, 0, 5); kutu(l, R.gri, 0, 1.9, 0.1, 0.1, 0.1, 0.35);
     kutu(l, R.gri, 0, 0.4, -2.55, 0.12, 1.0, 0.5); kutu(l, R.gri, 0, 0.4, -2.55, 1.0, 0.1, 0.5); for (let i = 0; i < 3; i++) kureL(par, 0xbfe8ff, 0, 0.05, 0.7 - i * 0.7, 1.12, 0.3, 0.2, 8);
     kureL(par, 0xffd86e, 0, 1.0, 0.4, 0.3, 0.3, 0.05, 8);
-    g.add(ag(l), ag(par, false, O.mParlak)); const pr = ag([], false); return g;
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); const pr = ag([], false); return g;
   }
   function inciYap() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xff9ad0, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3 })); return m; }
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }

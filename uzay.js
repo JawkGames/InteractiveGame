@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function uzayKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 46, AD = ["Ponçik", "Zıpır"];
 
@@ -14,7 +14,7 @@ export default function uzayKur(O) {
     kureL(l, renk, 0, 0.5, 0, 0.6, 0.45, 1.5, 10); koniL(l, R.beyaz, 0, 0.5, 1.4, 0.35, 1.0, 8); kutu(l, renk, -1.0, 0.45, -0.4, 1.4, 0.08, 0.9, 0.5); kutu(l, renk, 1.0, 0.45, -0.4, 1.4, 0.08, 0.9, -0.5);
     kutu(l, R.gri, 0, 0.9, -0.9, 0.08, 0.6, 0.7); kureL(par, 0xbfe8ff, 0, 0.82, 0.3, 0.32, 0.22, 0.5, 8);
     const al = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.1, 7), new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.85, fog: false })); al.rotation.x = -PI / 2; al.position.set(0, 0.5, -1.9); g.userData.alev = al;
-    g.add(ag(l), ag(par, false, O.mParlak), al); return g;
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak), al); return g;
   }
   const mermiG = new THREE.SphereGeometry(0.22, 6, 5);
 
@@ -27,6 +27,7 @@ export default function uzayKur(O) {
       const gz = new THREE.Mesh(new THREE.SphereGeometry(30, 20, 14), new THREE.MeshBasicMaterial({ color: 0xff9a4a, fog: false })); gz.position.set(-110, 60, -150); g.add(gz);
       const hl = new THREE.Mesh(new THREE.TorusGeometry(46, 2.2, 3, 40), new THREE.MeshBasicMaterial({ color: 0xffd29a, fog: false })); hl.rotation.set(1.2, 0.2, 0); hl.position.copy(gz.position); g.add(hl);
       const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.28; kureL(o, i % 2 ? 0x6ad8ff : 0xff6fa5, Math.cos(a) * (SINIR + 3), 0.2, Math.sin(a) * (SINIR + 3), 0.35, 0.35, 0.35, 5); } g.add(ag(o, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+      ufukDekor(g, SINIR + 12, "uzay");
     }
     function goktasKur(a, x, z, vx, vz, boy) { a.canli = true; a.x = x; a.z = z; a.vx = vx; a.vz = vz; a.boy = boy; a.r = boy === 2 ? 2.0 : 0.95; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.m.visible = true; a.dn = (Math.random() - 0.5) * 1.4; }
     function dis() { const a = Math.random() * 6.28, x = Math.cos(a) * (SINIR + 5), z = Math.sin(a) * (SINIR + 5), hx = (Math.random() - 0.5) * 50, hz = (Math.random() - 0.5) * 50, d = Math.hypot(hx - x, hz - z), v = 3 + Math.random() * 3.2; const a2 = goktas.find(q => !q.canli); if (a2) goktasKur(a2, x, z, (hx - x) / d * v, (hz - z) / d * v, 2); }

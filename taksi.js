@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function taksiKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const PITCH = 32, BLOK = 22, YOLLAR = [-80, -48, -16, 16, 48, 80], KENAR = 86;
   const BLOKLAR = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) BLOKLAR.push([i * PITCH, j * PITCH]);
@@ -17,7 +17,7 @@ export default function taksiKur(O) {
     kutu(par, 0xfff6c0, -0.55, 0.7, 1.82, 0.3, 0.2, 0.05); kutu(par, 0xfff6c0, 0.55, 0.7, 1.82, 0.3, 0.2, 0.05); kutu(par, 0xff4a4a, -0.55, 0.7, -1.82, 0.3, 0.2, 0.05); kutu(par, 0xff4a4a, 0.55, 0.7, -1.82, 0.3, 0.2, 0.05);
     for (const sx of [-1, 1]) for (const z of [-1.15, 1.15]) teker(l, sx * 0.88, 0.34, z, 0.34, 0.28);
     if (taksi) { kutu(l, R.beyaz, 0, 0.62, 0, 1.72, 0.14, 3.62); kutu(l, R.siyah, 0, 0.62, 0.9, 1.74, 0.05, 0.12, 0); for (let i = 0; i < 6; i++) kutu(l, i % 2 ? R.siyah : R.beyaz, 0, 0.62, -1.45 + i * 0.18, 1.74, 0.06, 0.09); kutu(par, 0xffe14a, 0, 1.58, -0.15, 0.7, 0.2, 0.3); }
-    g.add(ag(l), ag(par, false, O.mParlak)); return g;
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
   }
   function okYap() { const l = []; kutu(l, 0xffd23f, 0, 0, 0, 0.35, 0.18, 1.0); l.push(p(koni(3), 0xffd23f, 0, 0, 0.9, PI / 2, 0, 0, 0.55, 0.7, 0.55)); const m = ag(l, false); return m; }
   function insanYap(renk) { const l = []; silL(l, renk, 0, 0.55, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.15, 0, 0.24, 0.24, 0.24, 8); kureL(l, R.siyah, 0, 1.28, 0, 0.26, 0.14, 0.26, 8); return ag(l); }
@@ -45,7 +45,7 @@ export default function taksiKur(O) {
     });
     // ışıklar
     for (const cx of YOLLAR.slice(1, 5)) for (const cz of YOLLAR.slice(1, 5)) { silL(o, R.gri, cx + 5.4, 2.0, cz + 5.4, 0.1, 4, 0, 0, 5); kureL(o, 0x4aff6a, cx + 5.4, 4.1, cz + 5.4, 0.25, 0.25, 0.25, 6); }
-    g.add(ag(o));
+    g.add(ag(o)); ufukDekor(g, KENAR + 12, "sehir");
   }
   function mesaj(y) { sonYaz = y; mesajT = 1.3; }
   function rastgeleNokta(minUz = 0) {

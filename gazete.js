@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function gazeteKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, konL, zeminYap, oyuncuYeni, girdiOku, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, PZ } = K;
   const T = s => O.t(s);
   const ARA = 18, SLOT_N = 9, YOL = 4.3;
   const RENK = [[0xff8a8a, 0xffe0c0], [0x8ac4ff, 0xfff4d0], [0xffd86e, 0xffffff], [0x9be39b, 0xfff0e0], [0xd7a8ff, 0xfff6e0]];
@@ -34,7 +34,7 @@ export default function gazeteKur(O) {
       kutu(l, R.turuncu, 0.45, 0.85, -0.95, 0.4, 0.5, 0.55); kutu(l, R.beyaz, 0.45, 1.13, -0.95, 0.4, 0.1, 0.5);      // gazete çantası
       for (let i = 0; i < 3; i++) silL(l, R.krem, 0.35 + i * 0.1, 1.2, -0.95, 0.07, 0.4, PI / 2, 0, 8);
       kutu(l, R.sari, 0, 0.5, 0.45, 0.5, 0.06, 0.7);
-      const pedal = new THREE.Group(); pedal.position.set(0, 0.35, -0.05); kutu(l, R.siyah, 0, 0.35, -0.05, 0.1, 0.1, 0.1); g.add(ag(l));
+      const pedal = new THREE.Group(); pedal.position.set(0, 0.35, -0.05); kutu(l, R.siyah, 0, 0.35, -0.05, 0.1, 0.1, 0.1); g.add(ag(l, true, O.mBoya));
       const pd = []; kutu(pd, R.gri, 0.3, 0, 0, 0.1, 0.5, 0.06); kutu(pd, R.gri, -0.3, 0, 0, 0.1, 0.5, 0.06, 0, 0, 0); kutu(pd, R.siyah, 0.3, 0.25, 0, 0.18, 0.05, 0.28); kutu(pd, R.siyah, -0.3, -0.25, 0, 0.18, 0.05, 0.28); pedal.add(ag(pd)); g.add(pedal);
       g.userData.pedal = pedal; return g;
     }
@@ -82,8 +82,9 @@ export default function gazeteKur(O) {
     function ortam(g) {
       geo.ev = []; for (const [r, c] of RENK) { const [a, b] = evGeo(r, c, R.kirmizi); geo.ev.push(a, b); }
       for (let k = 0; k < SLOT_N; k++) for (const t of [1, -1]) { const e = slotYap(g, t, k); slotDoldur(e, k * ARA + (t > 0 ? 0 : ARA / 2) - 18); }
-      geo.sokak = (() => { const l = []; for (const sx of [-1, 1]) { silL(l, R.siyah, sx * 5.6, 2.2, 0, 0.09, 4.4, 0, 0, 8); kutu(l, R.siyah, sx * 5.0, 4.35, 0, 1.1, 0.1, 0.2); kureL(l, 0xfff0b0, sx * 4.5, 4.25, 0, 0.22, 0.12, 0.22, 8); agacL(l, sx * 5.6, ARA / 2, 0.8); } return ag(l).geometry; })();
+      geo.sokak = (() => { const l = []; for (const sx of [-1, 1]) { silL(l, R.siyah, sx * 5.6, 2.2, 0, 0.09, 4.4, 0, 0, 8); kutu(l, R.siyah, sx * 5.0, 4.35, 0, 1.1, 0.1, 0.2); kureL(l, 0xfff0b0, sx * 4.5, 4.25, 0, 0.22, 0.12, 0.22, 8); agacL(l, sx * 5.6, ARA / 2, 0.85); caliL(l, sx * 8.2, ARA / 4, 0.9); } return ag(l).geometry; })();
       geo.sokakM = []; for (let k = 0; k < SLOT_N; k++) { const m = new THREE.Mesh(geo.sokak, O.mPlastik); m.castShadow = true; m.userData.k = k; g.add(m); geo.sokakM.push(m); m.position.z = k * ARA - 9; }
+      ufukDekor(g, 56, "park");
       geo.eng = engelGeo();
     }
     const siraEng = ["kon", "cop", "kopek", "araba"];

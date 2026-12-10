@@ -2,8 +2,10 @@
 // Hepsi index.html'deki ortak motoru (O) kullanır: aynı çizici, aynı oyuncak karakterler, aynı hareket algılama.
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle (ana ekran resmi).
 import yarisIkili from "./ikili.js";
+import cevreKur from "./cevre.js";
 export default function oyunlariKur(O) {
   const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mDokuma, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
+  const C = O.cevre || (O.cevre = cevreKur(O));
   const ag = (parcalar, golge = true, m = mPlastik) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; return a; };
   const us = (dt, k) => 1 - Math.exp(-dt * k);
   const olu = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
@@ -325,31 +327,8 @@ export default function oyunlariKur(O) {
       p(kure(10), 0x3b9e4f, r * 1.1, 0.26, r * 0.7, 0, 0, 0, 0.36, 0.26, 0.34),
       p(kure(10), 0x4db862, -r * 0.9, 0.22, -r * 0.6, 0, 0, 0, 0.32, 0.22, 0.3)
     ];
-    const cam = birlestir([
-      ...govde(1.4, 0.28),
-      p(koni(14), 0x2b8c46, 0, 1.82, 0, 0, 0, 0, 1.85, 1.9, 1.85),
-      p(koni(14), 0x369f52, 0, 2.68, 0, 0, 0.5, 0, 1.58, 1.85, 1.58),
-      p(koni(14), 0x43b560, 0, 3.55, 0, 0, 1.0, 0, 1.28, 1.72, 1.28),
-      p(koni(14), 0x54ca72, 0, 4.35, 0, 0, 1.5, 0, 0.94, 1.5, 0.94),
-      p(koni(14), 0x6ce088, 0, 5.05, 0, 0, 2.0, 0, 0.58, 1.2, 0.58)
-    ]);
-    const agac = birlestir([
-      ...govde(2.2, 0.34),
-      p(kapsul(0.12, 0.78), R.koyuAhsap, 0.44, 2.18, 0.12, 0, 0, -0.68),
-      p(kapsul(0.12, 0.78), R.koyuAhsap, -0.44, 2.12, -0.1, 0, 0, 0.68),
-      p(kapsul(0.1, 0.65), R.koyuAhsap, 0.05, 2.35, -0.35, -0.6, 0, 0),
-      // Zengin 8 kümeli derinlikli yaprak tacı (alt gölge + orta yeşil + güneşli tepe)
-      p(kure(16), 0x39a150, 0, 2.95, 0, 0, 0, 0, 1.62, 1.12, 1.55),
-      p(kure(16), 0x4ec264, 0, 3.55, 0.08, 0, 0, 0, 1.48, 1.25, 1.42),
-      p(kure(14), 0x62d476, 1.02, 2.9, 0.38, 0, 0, 0, 1.08, 0.95, 1.02),
-      p(kure(14), 0x3ead55, -1.02, 2.95, -0.25, 0, 0, 0, 1.12, 0.98, 1.06),
-      p(kure(14), 0x56ca6c, 0.52, 3.35, -0.88, 0, 0, 0, 1.0, 0.92, 0.96),
-      p(kure(14), 0x58ce6e, -0.55, 3.25, 0.82, 0, 0, 0, 0.96, 0.9, 0.94),
-      p(kure(14), 0x76e388, 0.25, 4.35, 0.15, 0, 0, 0, 0.98, 0.82, 0.94),
-      p(kure(12), 0x84eb95, -0.38, 4.22, -0.22, 0, 0, 0, 0.78, 0.68, 0.76),
-      // Parlak elmalar
-      ...[ [0.6, 3.5, 1.32], [-0.66, 2.9, 1.22], [1.26, 2.8, 1.12], [-0.28, 4.02, 1.08], [0.85, 3.85, -0.65] ].map(q => p(kure(8), R.kirmizi, q[0], q[1], q[2], 0, 0, 0, 0.17))
-    ]);
+    const cam = C.camAgacGeo(false);
+    const agac = C.yaprakAgacGeo();
     const lamba = birlestir([
       p(sil(12), 0x495368, 0, 0.18, 0, 0, 0, 0, 0.38, 0.36, 0.38),
       p(sil(12), 0x5c6780, 0, 0.44, 0, 0, 0, 0, 0.24, 0.22, 0.24),
