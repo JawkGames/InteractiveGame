@@ -335,6 +335,7 @@
 </script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import atmosferKur from "./atmosfer.js";
 import oyunlariKur from "./oyunlar.js";
 import saklambac from "./saklambac.js";
 import kepce from "./kepce.js";
@@ -373,7 +374,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.106";
+const SURUM = "5.107";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -745,16 +746,7 @@ function dokuYap(w, h, ciz, tx = 1, ty = 1) {
   return t;
 }
 
-// Gökyüzü: parlak mavi geçiş. Bulutlar, tepeler ve güneş aşağıda ayrıca çizilir (hepsi kodla, dosya yok).
-const arkaDoku = dokuYap(16, 512, (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#0b5be8"); g.addColorStop(0.24, "#248bff"); g.addColorStop(0.4, "#67bdff"); g.addColorStop(0.475, "#c6e9ff"); g.addColorStop(0.515, "#e6f5ff"); g.addColorStop(1, "#d9eeff");
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-});
-arkaDoku.wrapT = THREE.ClampToEdgeWrapping;
-const arka = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.MeshBasicMaterial({ map: arkaDoku, side: THREE.BackSide, fog: false, depthWrite: false }));
-arka.renderOrder = -1;
-sahne.add(arka);
+const atmosfer = atmosferKur(THREE, sahne, dokuYap);
 
 // Ortam yansıması (plastik parlaklığı buradan gelir): mavi gök + parlak güneş
 {
@@ -776,8 +768,8 @@ sahne.add(arka);
   pm.dispose(); kg.dispose();
 }
 
-sahne.add(new THREE.HemisphereLight(0xd6ecff, 0xc9a77c, 0.6));
-const gunes = new THREE.DirectionalLight(0xfff3d6, 2.75);
+sahne.add(new THREE.HemisphereLight(0xd6e9f8, 0x998270, 0.72));
+const gunes = new THREE.DirectionalLight(0xfff1dc, 2.28);
 gunes.position.set(14, 26, -2); gunes.target.position.set(0, 0, -14);
 gunes.castShadow = true;
 gunes.shadow.mapSize.set(1024, 1024);
@@ -796,7 +788,7 @@ const kumasBump = dokuYap(64, 64, (c, w, h) => {
   }
 });
 kumasBump.colorSpace = THREE.NoColorSpace;
-const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.02, envMapIntensity: 0.82 });
+const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.02, envMapIntensity: 0.57 });
 const mBoya = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.08, clearcoat: 0.92, clearcoatRoughness: 0.09, envMapIntensity: 1.25 });
 const mCam = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.65 });
 const mKumas = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.4 });
@@ -1141,57 +1133,6 @@ const G = {
 const SUS = [G.kule, G.kule2, G.halka, G.roket, kupKulesiGeo([1.6, 1.3], [R.mor, R.turkuaz]), topGeo(), ayicikGeo(), ordekGeo(), kitapYiginGeo(), boyaKalemleriGeo()];
 const BACAK_GEO = sandalyeBacakGeo();
 
-// Ufuk: uzak tepeler, karlı dağ silüetleri, katmanlı bulutlar ve güneş. Kamerayla birlikte kayar, sis bunları örtmez.
-const ufuk = new THREE.Group(); sahne.add(ufuk);
-let bulutlar, karUfuk; const karTepe = [];
-{
-  const uzakZemin = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: SIS_RENK, fog: false }));
-  uzakZemin.rotation.x = -PI / 2; uzakZemin.position.y = -0.06; ufuk.add(uzakZemin);
-  const tl = [], yesil = [0x92d692, 0x7ec988, 0xa2dea6, 0x88cf9e, 0xace2b6], dagR = [0x8dbce0, 0x99c6e6, 0x82b2d8];
-  // Arka sıra: uzak mavi dağ silüetleri ve kar tepeleri
-  for (let i = 0; i < 16; i++) {
-    const az = (-105 + i * 14 + tr() * 6) * PI / 180, d = 225 + tr() * 40, rx = 32 + tr() * 22, ry = 32 + tr() * 26;
-    const cx = Math.sin(az) * d, cz = -Math.cos(az) * d;
-    const dRot = tr() * 3;
-    tl.push(p(koni(7), dagR[i % 3], cx, ry * 0.42, cz, 0, dRot, 0, rx, ry, rx * 0.85));
-    if (ry > 42) tl.push(p(koni(7), 0xf2f8ff, cx, ry * 0.78, cz, 0, tr() * 3, 0, rx * 0.34, ry * 0.32, rx * 0.3));
-    else karTepe.push(p(koni(7), 0xf4f9ff, cx, ry * 0.75, cz, 0, dRot, 0, rx * 0.42, ry * 0.36, rx * 0.36));
-  }
-  // Orta sıra: yumuşak yeşil tepeler + sırtlardaki uzak orman silüetleri
-  for (let i = 0; i < 16; i++) {
-    const az = (-98 + i * 13 + tr() * 7) * PI / 180, d = 148 + tr() * 48, rx = 36 + tr() * 32, ry = 13 + tr() * 15;
-    const hx = Math.sin(az) * d, hz = -Math.cos(az) * d;
-    tl.push(p(kure(16), yesil[i % 5], hx, -ry * 0.28, hz, 0, 0, 0, rx, ry, rx * 0.72));
-    karTepe.push(p(kure(16), 0xf4f9ff, hx, ry * 0.5, hz, 0, 0, 0, rx * 0.58, ry * 0.3, rx * 0.72 * 0.58));
-    for (let k = -2; k <= 2; k++) {
-      const a2 = az + k * 0.055, d2 = d - 4 + (k % 2) * 3, th = 6.5 + tr() * 5.5;
-      tl.push(p(koni(8), k % 2 ? 0x62b86e : 0x54a862, Math.sin(a2) * d2, ry * 0.52 + th * 0.4, -Math.cos(a2) * d2, 0, 0, 0, th * 0.5, th, th * 0.5));
-    }
-  }
-  ufuk.add(new THREE.Mesh(birlestir(tl), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })));
-  karUfuk = new THREE.Mesh(birlestir(karTepe), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })); karUfuk.visible = false; ufuk.add(karUfuk);      // karlı oyunlarda dağ ve tepe başlarındaki kar
-  const bl = [];
-  for (let i = 0; i < 26; i++) {
-    const az = (i * 13.8 + tr() * 9) * PI / 180, d = 148 + tr() * 75, y = 26 + tr() * 36, b = 7.5 + tr() * 7, cx = Math.sin(az) * d, cz = -Math.cos(az) * d;
-    // Alt gölge tabanı + kabarık parlak beyaz bulut tepeleri
-    bl.push(p(kure(10), 0xdceafb, cx, y - b * 0.18, cz, 0, az, 0, b * 2.1, b * 0.45, b * 0.95));
-    for (let k = 0; k < 5; k++) {
-      const o = (k - 2) * b * 0.72, rr = b * (1.05 - Math.abs(k - 2) * 0.2);
-      bl.push(p(kure(12), k % 2 ? 0xffffff : 0xf6faff, cx + Math.cos(az) * o, y + (k === 2 ? rr * 0.32 : k % 2 ? rr * 0.2 : 0), cz + Math.sin(az) * o, 0, 0, 0, rr, rr * 0.78, rr * 0.92));
-    }
-  }
-  bulutlar = new THREE.Mesh(birlestir(bl), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: 0xe8f1fc, emissiveIntensity: 0.85 }));
-  ufuk.add(bulutlar);
-  const gd = dokuYap(128, 128, (c, w) => {
-    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.16, "rgba(255,252,222,1)"); g.addColorStop(0.28, "rgba(255,235,148,0.62)");
-    g.addColorStop(0.58, "rgba(255,222,126,0.18)"); g.addColorStop(1, "rgba(255,220,120,0)");
-    c.fillStyle = g; c.fillRect(0, 0, w, w);
-  });
-  const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: gd, fog: false, depthWrite: false, transparent: true, toneMapped: false }));
-  gs.position.set(118, 62, -212); gs.scale.setScalar(162); ufuk.add(gs);
-}
-
 // =====================================================================================================
 //  DÜNYA: ahşap zemin, oyuncak yolu, kenar süsleri (zemin dokusu kaydırılır; hareket eden geometri yok)
 // =====================================================================================================
@@ -1229,7 +1170,7 @@ const zeminDoku = dokuYap(512, 512, (c, w, h) => {
   }
 }, ZEMIN_EN / TAHTA_EN, ZEMIN_BOY / TAHTA_BOY);
 const zemin = new THREE.Mesh(new THREE.PlaneGeometry(ZEMIN_EN, ZEMIN_BOY),
-  new THREE.MeshStandardMaterial({ map: zeminDoku, roughness: 0.48, metalness: 0, envMapIntensity: 0.45 }));
+  new THREE.MeshStandardMaterial({ map: zeminDoku, bumpMap: zeminDoku, bumpScale: 0.035, roughness: 0.48, metalness: 0, envMapIntensity: 0.45 }));
 zemin.rotation.x = -PI / 2; zemin.position.z = -ZEMIN_BOY / 2 + 22; zemin.receiveShadow = true;
 sahne.add(zemin);
 
@@ -3062,7 +3003,7 @@ let dar = false, fpsSay = 0, fpsSure = 0;
 let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun üstüne çizilir
 // Sahneyi tek kamerayla ya da (2 kişilik yarışta oyuncular açılınca) ikiye bölünmüş iki kamerayla çizer
 const ciz2 = new THREE.Vector2();
-function kameraCiz(k) { arka.position.copy(k.position); ufuk.position.set(k.position.x, 0, k.position.z); cizer.render(sahne, k); }
+function kameraCiz(k) { atmosfer.izle(k); cizer.render(sahne, k); }
 function ekranCiz(dt, kk) {
   const ist = ikiTakipIstek; ikiTakipIstek = null;
   const ara = ist ? Math.abs(ist.o[0].z - ist.o[1].z) : 0, onceki = bolunmus;
@@ -3310,7 +3251,7 @@ function izYap(ebeveyn, adet = 360) {
     sifirla() { l.length = 0; sira = 0; ag.count = 0; }
   };
 }
-function zeminHarita(doku, puruz) { const m = zemin.material; m.map = doku || zeminDoku; m.roughness = doku ? (puruz || 0.9) : 0.5; m.envMapIntensity = doku ? 0.2 : 0.4; }
+function zeminHarita(doku, puruz) { const m = zemin.material; m.map = doku || zeminDoku; m.bumpMap = m.map; m.roughness = doku ? (puruz || 0.9) : 0.5; m.envMapIntensity = doku ? 0.2 : 0.4; }
 function kosuGoster(b) { yol.visible = kenarAg.visible = b; susGoster(b); }
 function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = true; }
 function karakterSifirla() {
@@ -3517,7 +3458,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => { karUfuk.visible = !!b; }, ikiTakip, hareketEnerji, direksiyon, egilmeGaz, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...isik(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "isik2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -3560,6 +3501,8 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   karakterSifirla(); aktif = o; yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
   hasYaz(); kamHizD = 4; $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
+  atmosfer.sec(o.id);
+  O.cevre.salonGoster(o.id);
   zemin.visible = true; zeminHarita(null);
   if (o.yerlesik) { kosuGoster(true); sifirla(); }
   else { kosuGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } o.ac(); }
@@ -3656,7 +3599,6 @@ function dongu(damga) {
   if (sarsinti > 0) { sarsinti -= dt; kamera.position.x += (Math.random() - 0.5) * sarsinti * 0.7; kamera.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
   kamera.lookAt(kamBak);
   if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, kk); kamera.updateProjectionMatrix(); }
-  bulutlar.rotation.y += dt * 0.004;      // bulutlar yavaşça kayar
   ekranCiz(dt, kk);
 
   // Kare hızı düşükse kaliteyi bir kademe indir
@@ -3672,7 +3614,7 @@ if (new URLSearchParams(location.search).has("ikonCek")) window.ikonCek = (id, k
   const o = OYUNLAR.find(x => x.id === id); if (!o) return null;
   karakterSec(k); modGec(o); o.onizle();
   kamera.position.copy(hPoz); kamera.lookAt(hBak); kamera.fov = hFov; kamera.aspect = 1; kamera.updateProjectionMatrix();
-  cizer.setSize(boy, boy, false); sahne.updateMatrixWorld(true); cizer.render(sahne, kamera);
+  cizer.setSize(boy, boy, false); sahne.updateMatrixWorld(true); kameraCiz(kamera);
   return tuval.toDataURL("image/png");
 };
 if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)
@@ -3697,8 +3639,8 @@ window.ikonCiz = (w, h, kamZ, kamY, bakY) => {
     durusYaz(k, d);
   }
   cizer.setPixelRatio(1); cizer.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = 30; kamera.updateProjectionMatrix();
-  kamera.position.set(0, kamY, kamZ); kamera.lookAt(0, bakY, 0); arka.position.copy(kamera.position); ufuk.position.set(0, 0, kamZ);
-  cizer.render(sahne, kamera);
+  kamera.position.set(0, kamY, kamZ); kamera.lookAt(0, bakY, 0);
+  kameraCiz(kamera);
   return tuval.toDataURL("image/png");
 };
 if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)

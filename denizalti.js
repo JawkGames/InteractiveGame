@@ -16,7 +16,7 @@ export default function denizaltiKur(O) {
     kureL(l, renk, 0, 0, 0, 1.1, 1.0, 2.6, 12); kutu(l, renk, 0, 0.95, -0.1, 0.8, 0.5, 1.0); silL(l, R.gri, 0, 1.6, -0.1, 0.05, 0.6, 0, 0, 5); kutu(l, R.gri, 0, 1.9, 0.1, 0.1, 0.1, 0.35);
     kutu(l, R.gri, 0, 0.4, -2.55, 0.12, 1.0, 0.5); kutu(l, R.gri, 0, 0.4, -2.55, 1.0, 0.1, 0.5); for (let i = 0; i < 3; i++) kureL(par, 0xbfe8ff, 0, 0.05, 0.7 - i * 0.7, 1.12, 0.3, 0.2, 8);
     kureL(par, 0xffd86e, 0, 1.0, 0.4, 0.3, 0.3, 0.05, 8);
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); const pr = ag([], false); return g;
+    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
   }
   function inciYap() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xff9ad0, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3 })); return m; }
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
@@ -25,14 +25,51 @@ export default function denizaltiKur(O) {
     let grup, subs = [], kamB = [kamYeni(), kamYeni()], incis = [], mayin = [], puan = [0, 0], sure, bitti, bitisT, bitirildi;
     const rastgele = () => { for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 14), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 3 + Math.random() * 24; if (y > yukH(x, z) + 2) return [x, y, z]; } return [0, 15, 10]; };
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0xe6d49a, roughness: 1 })); zem.rotation.x = -PI / 2; zem.receiveShadow = true; g.add(zem);
-      const su = new THREE.Mesh(new THREE.SphereGeometry(190, 20, 12), new THREE.MeshBasicMaterial({ color: 0x0f6aa8, side: THREE.BackSide, fog: false })); g.add(su);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("kum", 600, 600, 0xd7c4a4)); zem.rotation.x = -PI / 2; zem.receiveShadow = true; g.add(zem);
+      const yuzeyDoku = K.cevre.suDoku(12, 12);
+      const yuzey = new THREE.Mesh(new THREE.PlaneGeometry(340, 340),
+        new THREE.MeshBasicMaterial({ map: yuzeyDoku, color: 0xa2cfcc, transparent: true, opacity: 0.66, depthWrite: false }));
+      yuzey.rotation.x = PI / 2; yuzey.position.y = YMAX + 9; g.add(yuzey);
       const o = [];
-      for (const [x, z, r, h] of KAYA) { o.push(p(kure(12), 0x7d8a96, x, 0, z, 0, 0, 0, r, h * 1.02, r)); for (let i = 0; i < 6; i++) { const a = i * 1.1 + x; const cx = x + Math.cos(a) * r * 0.55, cz = z + Math.sin(a) * r * 0.55, hh = yukH(cx, cz); silL(o, [0xff6f91, 0xffb347, 0xb06fff][i % 3], cx, hh + 1.2, cz, 0.28, 2.4, 0, 0, 6); kureL(o, [0xff6f91, 0xffb347, 0xb06fff][i % 3], cx, hh + 2.5, cz, 0.6, 0.45, 0.6, 7); } }
-      for (let i = 0; i < 60; i++) { const a = i * 2.39, r = 6 + (i * 5.17 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (yukH(x, z) > 0.5) continue; kureL(o, i % 2 ? 0xb9a46a : 0xcdb97c, x, 0.2, z, 0.8, 0.3, 0.8, 6); silL(o, [0x4ccf8a, 0x34b57a][i % 2], x + 1, 0.9, z, 0.07, 1.8, 0, 0, 4); }
-      // batık gemi
-      kutu(o, R.ahsap, 20, 1.6, -6, 4, 2.4, 9, 0.5); kutu(o, R.koyuAhsap, 20, 3.3, -6, 0.2, 4.4, 0.2); kutu(o, R.beyaz, 20.6, 4.6, -6.4, 2, 1.8, 0.1);
-      g.add(ag(o));
+      const kayalik = new THREE.ConeGeometry(1, 1, 24, 6);
+      const konum = kayalik.attributes.position;
+      for (let i = 0; i < konum.count; i++) {
+        const x = konum.getX(i), z = konum.getZ(i), y = konum.getY(i);
+        const kirik = 0.96 + 0.07 * Math.sin(x * 17 + z * 11) * Math.sin(y * 12);
+        konum.setXYZ(i, x * kirik, y, z * kirik);
+      }
+      kayalik.computeVertexNormals();
+      for (const [x, z, r, h] of KAYA) {
+        o.push(p(kayalik, 0x727f7a, x, h / 2, z, 0, x, 0, r, h, r));
+        for (let j = 0; j < 9; j++) {
+          const a = j * 2.39996 + x;
+          const cx = x + Math.cos(a) * r * (0.52 + (j % 4) * 0.1), cz = z + Math.sin(a) * r * (0.52 + (j % 4) * 0.1);
+          const y = yukH(cx, cz), renk = [0xa26e69, 0xb18e66, 0x786c89][j % 3], boy = 0.8 + j % 4 * 0.35;
+          silL(o, renk, cx, y + boy * 0.5, cz, 0.18, boy, 0.1, 0.12, 7);
+          for (let k = 0; k < 4; k++) {
+            const a = k * PI / 2;
+            silL(o, renk, cx + Math.cos(a) * 0.24, y + boy * 0.81, cz + Math.sin(a) * 0.24, 0.1, boy * 0.62, Math.sin(a) * 0.58, -Math.cos(a) * 0.58, 6);
+          }
+        }
+      }
+      for (let i = 0; i < 60; i++) {
+        const a = i * 2.39996, r = 6 + (i * 5.17 % 1) * (SINIR + 20), x = Math.cos(a) * r, z = Math.sin(a) * r;
+        if (yukH(x, z) > 0.5) continue;
+        K.cevre.kayaL(o, x, z, 0.48 + i % 3 * 0.21, 0, false);
+        for (let j = -2; j <= 2; j++) {
+          const boy = 1.1 + (i + j + 2) % 4 * 0.46;
+          kureL(o, j % 2 ? 0x446f5c : 0x537d5d, x + 1 + j * 0.18, boy * 0.47, z, 0.13, boy * 0.61, 0.08, 8);
+        }
+      }
+      // Batığın kırık omurgası, kaburgaları ve güvertede kalan yük.
+      kutu(o, 0x544c40, 20, 0.6, -6, 2.8, 0.65, 9.6);
+      for (let i = 0; i < 11; i++) {
+        const z = -10.2 + i * 0.83, w = 0.95 + Math.sin(i / 10 * PI) * 1.32;
+        for (const yan of [-1, 1]) kutu(o, 0x665847, 20 + yan * w * 0.82, 1.44, z, 0.17, 2.8, 0.24, 0, 0, -yan * 0.27);
+        if (i % 3) kutu(o, 0x75624e, 20.09, 2.02, z, w * 2.1, 0.14, 0.71, 0, 0, -0.12);
+      }
+      kutu(o, 0x665844, 20, 3.25, -6, 0.25, 5.2, 0.3, 0, 0.18, -0.26);
+      g.add(ag(o, true, K.cevre.dogal));
       const k = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(k, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.6, Math.sin(a) * (SINIR + 3), 0.4, 1.2, 0, 0, 6); } g.add(ag(k));
     }
     function yaz() { const sn = Math.max(0, Math.ceil(sure)); if (iki) { O.solYaz(AD[0] + " 🦪 " + puan[0]); O.sagYaz(AD[1] + " 🦪 " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🦪 " + puan[0] + "   ⬇ " + Math.round(YMAX - subs[0].y) + " m"); }

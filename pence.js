@@ -31,7 +31,7 @@ export default function penceKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x261e38, roughness: 0.9 })); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const o = [], par = [];
       for (let i = 0; i < 12; i++) {
         const renk = [0xff6fa5, 0x57b7ff, 0xffd23f, 0x7bd96b][i % 4], hh = 6 + (i % 3) * 2;

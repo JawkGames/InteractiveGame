@@ -27,7 +27,7 @@ export default function taksiKur(O) {
   const yolHizada = (x, z) => YOLLAR.some(c => Math.abs(x - c) < 5.5) || YOLLAR.some(c => Math.abs(z - c) < 5.5);
 
   function dunya(g) {
-    const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x4a4d57, roughness: 0.95 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+    const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("asfalt", 600, 600, 0x777a80)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
     const o = [];
     // şeritler
     for (const c of YOLLAR) for (let t = -KENAR; t <= KENAR; t += 5) { kutu(o, 0xffe27a, c, 0.04, t, 0.22, 0.02, 2.2); kutu(o, 0xffe27a, t, 0.04, c, 2.2, 0.02, 0.22); }
@@ -37,9 +37,8 @@ export default function taksiKur(O) {
       const n = k % 3 === 0 ? 1 : 2;
       for (let q = 0; q < n; q++) {
         const w = n === 1 ? 17 : 9, d = n === 1 ? 17 : 17, ox = n === 1 ? 0 : (q ? 4.8 : -4.8), h = 8 + ((k * 7 + q * 5) % 9) * 2.2, renk = RENK[(k + q * 3) % RENK.length];
-        kutu(o, renk, bx + ox, h / 2 + 0.2, bz, w, h, d); kutu(o, 0xeeeeee, bx + ox, h + 0.3, bz, w + 0.4, 0.3, d + 0.4);
-        for (let f = 0; f < Math.floor(h / 3.2); f++) for (const sz of [-1, 1]) for (let c = 0; c < (n === 1 ? 4 : 2); c++) kutu(o, 0xbfe8ff, bx + ox + (c - (n === 1 ? 1.5 : 0.5)) * (w / (n === 1 ? 4 : 2)), 2.4 + f * 3.2, bz + sz * (d / 2 + 0.02), 1.5, 1.6, 0.06);
-        if (q === 0) kutu(o, R.koyuAhsap, bx + ox, 1.2, bz + d / 2 + 0.03, 2.2, 2.4, 0.08);
+        const cephe = new THREE.Color(renk).lerp(new THREE.Color(0xbbaea0), 0.58);
+        K.cevre.binaL(o, bx + ox, bz, w, h, d, cephe, 0, 0.2);
       }
       if (k % 4 === 1) { agacL(o, bx - 9.5, bz + 9.5, 1.0); agacL(o, bx + 9.5, bz - 9.5, 1.0); }
     });

@@ -23,9 +23,18 @@ export default function tirmanisKur(O) {
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#8d7b6a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = Math.random() > 0.5 ? "rgba(60,45,35,.28)" : "rgba(190,170,150,.22)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 14, 0, 6.28); c.fill(); } });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(iki ? 5 : 3, 22);
-      const duvar = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 30 : 18, 90), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); duvar.position.set(0, 35, -0.2); g.add(duvar);
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); yer.rotation.x = -PI / 2; yer.position.z = 15; g.add(yer);
-      const gok = new THREE.Mesh(new THREE.SphereGeometry(180, 14, 10), new THREE.MeshBasicMaterial({ color: 0x9ed8ff, side: THREE.BackSide, fog: false })); g.add(gok);
+      const duvarGeo = new THREE.PlaneGeometry(iki ? 30 : 18, 90, iki ? 38 : 24, 90);
+      const pos = duvarGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i);
+        const damar = 0.22 + 0.18 * Math.sin(y * 1.2 + Math.sin(x * 1.6)) + 0.11 * Math.cos(x * 2.3 + y * 0.69);
+        pos.setZ(i, -Math.max(0.02, damar));
+      }
+      duvarGeo.computeVertexNormals();
+      const duvar = new THREE.Mesh(duvarGeo,
+        new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.13, roughness: 1, envMapIntensity: 0.23 }));
+      duvar.position.set(0, 35, -0.2); duvar.receiveShadow = true; g.add(duvar);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), K.cevre.yuzey("cim", 200, 60, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.z = 15; g.add(yer);
       // Dağ eteklerine ortak çam ağaçları, kayalar ve yüksekliğe göre gökyüzü bulutları
       const dk = [];
       for (let i = 0; i < 14; i++) { const sx = i % 2 ? 1 : -1; camL(dk, sx * (12 + (i % 5) * 4.5), 2 + (i % 4) * 3.5, 1.3 + (i % 3) * 0.35); }

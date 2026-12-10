@@ -11,7 +11,6 @@ export default function saklambac(O) {
   const kapilar = [];       // yaklaşınca açılan menteşeli ev / konteyner kapıları { kapi, x, z, y, acikAci, acikYari }
   const merdivenler = [];   // tırmanılabilir merdivenler { x, z, h, inX, inZ }
   const kameralar = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
-  const bulutlar = [];
   const kuslar = [];        // gökyüzünde daire çizen kuşlar { pivot, kus, kanatS, kanatR, hiz, faz }
   const kelebekler = [];    // meydan ve çiçekler çevresinde uçuşan renkli kelebekler
   const calilar = [];       // çalı konumları (içine girince yaprak hışırtısı çalar)
@@ -358,25 +357,16 @@ export default function saklambac(O) {
       const a = i * 2.39996, r = 38 + (i % 5) * 4.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (Math.abs(z - 22) < 13 || (x < -28 && z < -16) || (x > 20 && z < -10)) continue;
       const camMi = i % 3 === 0;
-      if (camMi) {
-        siper(x, z, 0.75, 0.75, 2.4, 0x6e4a2e);
-        B.plastik.push(
-          p(koni(18), 0x2f7d42, x, 3.1, z, 0, a, 0, 2.3, 2.6, 2.3),
-          p(koni(18), 0x3b9650, x, 4.7, z, 0, a + 0.5, 0, 1.85, 2.3, 1.85),
-          p(koni(18), 0x4db062, x, 6.1, z, 0, a + 1.0, 0, 1.25, 1.9, 1.25)
-        );
-      } else {
-        siper(x, z, 0.85, 0.85, 3.0, 0x6e4a2e);
-        for (let j = 0; j < 6; j++) B.plastik.push(p(kure(20), [0x458f42, 0x5aa84d, 0x73bf5a][j % 3], x + Math.sin(j * 1.9) * 1.2, 3.6 + (j % 3) * 0.55, z + Math.cos(j * 1.9) * 1.2, 0, a, 0, 1.65, 1.4, 1.65));
-      }
+      ekleEngel(x, z, camMi ? 0.75 : 0.85, camMi ? 0.75 : 0.85, camMi ? 2.4 : 3);
+      O.cevre.agacL(B.doga, x, z, camMi ? 1.63 : 1.55, camMi ? "cam" : "yaprak");
     }
     // Eğilip içine/arkasına saklanabileceğin 28 adet büyük çalı öbeği (çarpışmasız — içine girip eğilebilirsin!)
     for (let i = 0; i < 28; i++) {
       const a = i * 2.15 + 0.4, r = 11 + (i % 6) * 8.2, bx = Math.sin(a) * r, bz = Math.cos(a) * r;
       if (Math.abs(bz - 22) < 12 || Math.abs(bx) < 4.5) continue;
       calilar.push([bx, bz]);
-      for (let k = 0; k < 4; k++) B.plastik.push(p(kure(18), k % 2 ? 0x4ca346 : 0x3b8a39, bx + Math.sin(k * 1.6) * 0.65, 0.62 + (k % 2) * 0.25, bz + Math.cos(k * 1.6) * 0.65, 0, 0, 0, 0.92, 0.78, 0.92));
-      B.boya.push(p(kure(12), [R.pembe, R.sari, R.beyaz][i % 3], bx, 1.22, bz, 0, 0, 0, 0.14));
+      O.cevre.caliL(B.doga, bx - 0.54, bz, 2.05);
+      O.cevre.caliL(B.doga, bx + 0.57, bz - 0.24, 1.84);
     }
 
     // Güney piknik alanı: piknik masaları + kamp çadırları
@@ -410,18 +400,7 @@ export default function saklambac(O) {
     ]), mPlastik);
     degirmen.position.set(dx + 2.5, 9.6, dz + 0.5); degirmen.rotation.y = PI / 2; grup.add(degirmen);
 
-    // Katmanlı yeşil ufuk tepeleri + gökyüzünde süzülen kabarık bulutlar
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * PI * 2;
-      B.kaba.push(p(kure(14), [0x6bbd62, 0x5aa854, 0x7eca70][i % 3], Math.sin(a) * 125, -5, Math.cos(a) * 125, 0, 0, 0, 34, 20 + (i % 3) * 5, 24));
-    }
-    for (let i = 0; i < 10; i++) {
-      const bp = [];
-      for (let k = 0; k < 4; k++) bp.push(p(kure(18), 0xffffff, k * 2.6 - 3.9, Math.sin(k * 2) * 0.7, 0, 0, 0, 0, 2.6 + (k % 2) * 0.9, 1.6 + (k % 2) * 0.5, 2.0));
-      const bm = new THREE.Mesh(birlestir(bp), mPlastik);
-      bm.position.set(-90 + i * 20, 28 + (i % 3) * 5, -60 + (i % 4) * 38);
-      grup.add(bm); bulutlar.push({ m: bm, hiz: 0.75 + (i % 3) * 0.28 });
-    }
+
   }
 
   const kutuGc = {};      // ince süs parçaları için hafif (yuvarlatmasız) kutu geometrisi önbelleği
@@ -661,19 +640,7 @@ export default function saklambac(O) {
     for (let i = 0; i < 44; i++) {
       const a = i * 2.39996, r = 38 + (i % 5) * 4.2, x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (Math.abs(z - 22) < 13 || (x < -28 && z < -16) || (x > 20 && z < -10)) continue;
-      const camMi = i % 3 === 0, th = camMi ? 2.4 : 3.0, tw = camMi ? 0.75 : 0.85;
-      for (let k = 0; k < 5; k++) { const ka = k * 1.256 + a; B.plastik.push(p(kure(8), 0x5c3c22, x + Math.sin(ka) * 0.82, 0.07, z + Math.cos(ka) * 0.82, 0, ka, 0, 0.13, 0.09, 0.5)); }
-      for (let k = 0; k < 8; k++) {
-        const f = k % 4, ln = 0.5 + rnd() * 0.9, y = 0.5 + rnd() * (th - 1.2), off = (rnd() - 0.5) * 0.35, dd = tw / 2 + 0.012;
-        if (f < 2) kutuH(B.plastik, 0x4a2f1a, x + (f ? -dd : dd), y, z + off, 0.03, ln, 0.14, 0.008); else kutuH(B.plastik, 0x4a2f1a, x + off, y, z + (f === 3 ? -dd : dd), 0.14, ln, 0.03, 0.008);
-      }
       for (let k = 0; k < 9; k++) B.kaba.push(p(kure(6), [0xd9a441, 0xc7782f, 0x8aa83a, 0xb85c28][k % 4], x + Math.cos(k * 2.2) * (1 + rnd() * 1.6), 0.03, z + Math.sin(k * 2.2) * (1 + rnd() * 1.6), 0, rnd() * 3, 0, 0.14, 0.02, 0.1));
-      if (camMi) B.plastik.push(p(koni(18), 0x276b38, x, 2.45, z, 0, a + 0.2, 0, 2.7, 2.2, 2.7));
-      else {
-        for (let k = 0; k < 3; k++) B.plastik.push(p(kure(10), 0x8bd16a, x + Math.sin(i * 1.3 + k * 2.1) * 0.9, 4.55 + k * 0.1, z + Math.cos(i * 1.3 + k * 2.1) * 0.9, 0, 0, 0, 1.2, 0.95, 1.2));
-        B.plastik.push(p(sil(6), 0x6e4a2e, x + 0.5, 2.7, z, 0, 0, -0.8, 0.08, 1.1, 0.08), p(sil(6), 0x6e4a2e, x - 0.5, 2.9, z, 0, 0, 0.8, 0.08, 1.1, 0.08));
-        if (i % 4 === 0) for (let k = 0; k < 7; k++) B.boya.push(p(kure(6), R.kirmizi, x + Math.sin(k * 2.4) * 1.5, 3.7 + (k % 3) * 0.35, z + Math.cos(k * 2.4) * 1.5, 0, 0, 0, 0.1));
-      }
       if (i % 5 === 0) B.plastik.push(p(sil(8), 0xf3ead8, x + 1.3, 0.14, z + 0.9, 0, 0, 0, 0.05, 0.28, 0.05), p(kure(10), R.kirmizi, x + 1.3, 0.3, z + 0.9, 0, 0, 0, 0.15, 0.09, 0.15), p(kure(5), R.beyaz, x + 1.3, 0.38, z + 0.95, 0, 0, 0, 0.03));
     }
     // güneş ve kuşlar
@@ -861,7 +828,6 @@ export default function saklambac(O) {
   function sahne(dt = 0) {
     const zm = O.zaman();
     if (degirmen) degirmen.rotation.z -= dt * 0.75;
-    for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 95) b.m.position.x = -95; }
     if (suYuzey) suYuzey.position.y = -4.18 + Math.sin(zm * 2.2) * 0.04;
     if (sandal) { sandal.position.y = -4.14 + Math.sin(zm * 1.9) * 0.05; sandal.rotation.z = Math.sin(zm * 1.4) * 0.05; }
     for (const k of kuslar) { k.pivot.rotation.y += dt * k.hiz; const f = Math.sin(zm * 9 + k.faz) * 0.65; k.kanatS.rotation.z = -f; k.kanatR.rotation.z = f; }
@@ -921,7 +887,7 @@ export default function saklambac(O) {
     kur() {
       grup = new THREE.Group(); grup.visible = false; O.sahne.add(grup);
       grup.position.y = 5;
-      const B = { plastik: [], boya: [], cam: [], parlak: [], celik: [], kaba: [] };
+      const B = { doga: [], plastik: [], boya: [], cam: [], parlak: [], celik: [], kaba: [] };
       parkKur(B);
 
       // 4 adet İçi Açılan + Çatı Teraslı Renkli Köy Evi (meydan çevresinde)
@@ -966,6 +932,7 @@ export default function saklambac(O) {
         const m = new THREE.Mesh(birlestir(liste), mat);
         m.castShadow = golge; m.receiveShadow = true; grup.add(m);
       };
+      ekleGrup(B.doga, O.cevre.dogal);
       ekleGrup(B.plastik, mPlastik, true);
       ekleGrup(B.boya, mBoya, true);
       ekleGrup(B.cam, mCam, false);

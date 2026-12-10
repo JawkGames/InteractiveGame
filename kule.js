@@ -16,10 +16,13 @@ export default function kuleKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     const renkAl = n => new THREE.Color().setHSL((n * 0.045) % 1, 0.65, 0.58);
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: 0x8fd16a, roughness: 1 })); yer.rotation.x = -PI / 2; g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const o = [];
-      for (let i = 0; i < 18; i++) { const x = -60 + i * 7.2, h = 8 + (i * 37 % 19); kutu(o, [0xb8c6d9, 0xd9c6b8, 0xc3d9b8, 0xd9b8d0][i % 4], x, h / 2, -26 - (i % 3) * 6, 5, h, 5); kutu(o, [R.kirmizi, R.mavi, R.sari, R.turuncu][i % 4], x, h + 0.2, -26 - (i % 3) * 6, 5.3, 0.4, 5.3); if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2); }
-      for (let i = 0; i < 10; i++) { const a = -50 + i * 11; bulutL(o, a, 24 + (i % 3) * 4, -40, 2.0); }
+      for (let i = 0; i < 18; i++) {
+        const x = -60 + i * 7.2, h = 8 + (i * 37 % 19);
+        K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0xb8c6c9, 0xbdaea2, 0xaeb8aa, 0xb7a8ab][i % 4]);
+        if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2);
+      }
       g.add(ag(o));
     }
     function kuleYap(i) {

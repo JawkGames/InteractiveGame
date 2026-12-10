@@ -8,7 +8,7 @@
 import efektYap from "./efekt.js";
 export default function tankKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mParlak, mMetal, mCelik, rast, sinirla, yaklas } = O;
-  const { Pz, kaya, us, sar, ag, grupYap, kalp } = Y;
+  const { Pz, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const FX = efektYap(O);
   const ARENA = 30, OL = 2.6;      // arena yarıçapı, tank ölçeği
@@ -561,7 +561,7 @@ export default function tankKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function tank() {
-    let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], bulutlar = [], radar = null, degirmen = null, uzakBalon = null;
+    let grup, tk, dusmanlar = [], mermiler = [], flamalar = [], radar = null, degirmen = null, uzakBalon = null;
     let can, skor, ezilen, sure, sayac, ilk, bitti, yukleT, hasarT, egzozT = 0;
     const S = { x: 0, z: 0, yon: 0, hiz: 0, donus: 0, adim: 0, iler: 0, geri: 0 };      // tank: konum, yön (rad, +z ileri), hız
     const G = { dir: 0, adim: 0, onc: null, tekOnc: null, tekV: 0, tekHazir: true, gor: false };      // kamera girdisi
@@ -756,12 +756,11 @@ export default function tankKur(O, Y) {
           FX.duman(S.x - fx * 1.7 - rx * 1.2, 0.2, S.z - fz * 1.7 - rz * 1.2, 0.22 + Math.abs(S.hiz) * 0.055, 0.65, 0, 0.52, 0xa6977b);
         }
       }
-      // Çevre animasyonları: kale flamaları, radar, yel değirmeni, uzak sıcak hava balonu ve bulutlar
+      // Çevre animasyonları: kale flamaları, radar, yel değirmeni, uzak sıcak hava balonu
       for (let i = 0; i < flamalar.length; i++) flamalar[i].rotation.y = Math.sin(zm * 3.2 + i * 1.1) * 0.32;
       if (radar) radar.rotation.y += dt * 0.85;
       if (degirmen) degirmen.rotation.z -= dt * 0.9;
       if (uzakBalon) { uzakBalon.position.y = 19 + Math.sin(zm * 0.55) * 1.6; uzakBalon.rotation.y += dt * 0.18; }
-      for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 88) b.m.position.x = -88; }
       // oyuncak kapaktan çıkmış: kollar direksiyonu tutar gibi dönüşe göre, baş ileri bakar
       const Dd = O.D; O.durusSifir(Dd);
       Dd.lKolX = 1.1 - G.dir * 0.5; Dd.rKolX = 1.1 + G.dir * 0.5; Dd.lDirX = Dd.rDirX = 0.6; Dd.lKolZ = -0.15; Dd.rKolZ = 0.15; Dd.basY = -G.dir * 0.3; Dd.govdeY = -G.dir * 0.15;
@@ -797,27 +796,6 @@ export default function tankKur(O, Y) {
       zemin.receiveShadow = true;
       grup.add(zemin);
 
-      // Vadinin tabanı ve iki sırt aynı kapalı ağda birleşir.
-      const noktalar = [], renkler = [], yuzler = [];
-      const tonlar = [0xb3b9a6, 0x8fa79d, 0xacbec2, 0xb7cbd3];
-      const dilim = 120;
-      for (let i = 0; i < dilim; i++) {
-        const a = i * 2 * PI / dilim;
-        const tepe = 6 * Math.sin(5 * a) + 3 * Math.cos(13 * a) + 1.4 * Math.sin(23 * a);
-        const yukseklik = [-0.5, 7 + 0.45 * tepe, 4, 19 + tepe + 6 * Math.cos(3 * a)];
-        for (const [j, r] of [65, 86, 108, 145].entries()) {
-          noktalar.push(r * Math.sin(a), yukseklik[j], r * Math.cos(a));
-          new THREE.Color(tonlar[j]).multiplyScalar(0.96 + 0.04 * Math.cos(7 * a)).toArray(renkler, renkler.length);
-          if (j === 3) continue;
-          const n = 4 * i + j, m = 4 * ((i + 1) % dilim) + j;
-          yuzler.push(n, n + 1, m, m, n + 1, m + 1);
-        }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(noktalar, 3));
-      geo.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3));
-      geo.setIndex(yuzler);
-      grup.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
     }
 
     function sahneKur() {
@@ -959,16 +937,11 @@ export default function tankKur(O, Y) {
       ]), mCelik);
       radar.position.set(rX, 3.25, rZ); radar.castShadow = true; grup.add(radar);
 
-      // 6) Dış dünya: ışıklı pencereli oyuncak şehir + dönen yel değirmeni + ağaç/kaya kuşağı + tepeler + bulutlar + uzak sıcak hava balonu
+      // 6) Dış dünya: ışıklı pencereli oyuncak şehir + dönen yel değirmeni + ağaç/kaya kuşağı + uzak sıcak hava balonu
       for (let i = 0; i < 24; i++) {
         const a = i / 24 * PI * 2 + (i % 2) * 0.08, r = ARENA + 14 + (i % 3) * 8, w = 3.2 + (i % 3) * 1.2, h = 3.4 + (i % 4) * 1.6, d = 3.0 + (i % 2) * 1.0;
         const hx = Math.sin(a) * r, hz = Math.cos(a) * r;
-        kaba.push(
-          p(yKutu(w, h, d, 0.16), [0xd1c8b4, 0xbab6a5, 0xb5bbba, 0xc4b5a0][i % 4], hx, h / 2, hz, 0, a, 0),
-          p(koni(4), RENK[i % 6], hx, h + 1.2, hz, 0, a + PI / 4, 0, w * 0.82, 2.4, d * 0.82),
-          p(yKutu(0.55, 1.1, 0.55, 0.06), 0x8a5233, hx + Math.cos(a) * 0.8, h + 1.5, hz - Math.sin(a) * 0.8, 0, a, 0),
-          p(yKutu(0.85, 0.85, 0.14, 0.06), 0x7ce3ff, hx - Math.sin(a) * (d / 2 + 0.02), h * 0.55, hz - Math.cos(a) * (d / 2 + 0.02), 0, a, 0)
-        );
+        O.cevre.evL(kaba, hx, hz, w, h, d, [0xd1c8b4, 0xbab6a5, 0xb5bbba, 0xc4b5a0][i % 4], RENK[i % 6], a + PI);
       }
       // Dönen yel değirmeni (uzak tepede)
       const dx = Math.sin(2.55) * (ARENA + 18), dz = Math.cos(2.55) * (ARENA + 18);
@@ -989,47 +962,14 @@ export default function tankKur(O, Y) {
       ]), mPlastik);
       uzakBalon.position.set(-26, 19, 44); grup.add(uzakBalon);
 
-      // Dalların uçlarına yayılan, ışığa doğru açılan katmanlı yaprak kümeleri.
       const koru = [];
       for (let i = 0; i < 32; i++) {
         const a = i * 2.39996, r = ARENA + 12 + (i % 5) * 3.8;
-        const x = Math.sin(a) * r, z = Math.cos(a) * r, h = 3.8 + (i % 4) * 0.85;
-        koru.push(p(sil(10), 0x615549, x, h * 0.42, z, 0, a, 0.04, 0.21, h * 0.84, 0.2));
-        for (let k = 0; k < 9; k++) {
-          const yon = a + k * 2.4, uzak = (1 - k / 11) * h * 0.29;
-          const cx = x + Math.cos(yon) * uzak, cz = z + Math.sin(yon) * uzak;
-          koru.push(p(kure(12), [0x465840, 0x566949, 0x687854][Math.floor(k / 3)],
-            cx, h * (0.63 + k * 0.055), cz, 0.14, yon, 0.18, h * 0.24, h * 0.16, h * 0.19));
-        }
+        const x = Math.sin(a) * r, z = Math.cos(a) * r;
+        O.cevre.yaprakAgacParca(koru, x, z, 1 + (i % 4) * 0.22);
+        if (i % 4 === 0) O.cevre.kayaL(koru, x + 2.3, z, 1.2);
       }
-      grup.add(ag(koru));
-      const kayaGeo = kaya ? kaya(1.5) : null;
-      for (let i = 0; i < 32; i++) {
-        const a = i / 32 * PI * 2, r = ARENA + 11 + (i % 3) * 3;
-        if (kayaGeo && i % 4 === 0) {
-          const km = new THREE.Mesh(kayaGeo, mPlastik);
-          km.position.set(Math.sin(a + 0.03) * (r - 1.5), 0, Math.cos(a + 0.03) * (r - 1.5));
-          km.scale.setScalar(0.8 + (i % 3) * 0.35); grup.add(km);
-        }
-      }
-      const bulutDoku = O.dokuYap(256, 112, (c) => {
-        c.scale(1, 0.62);
-        for (let i = 0; i < 45; i++) {
-          const x = 42 + Math.random() * 172, y = 78 + Math.sin(x / 28) * 12 + Math.random() * 22;
-          const r = 19 + Math.random() * 23;
-          const sis = c.createRadialGradient(x, y, 0, x, y, r);
-          sis.addColorStop(0, "rgba(248,245,235,.36)");
-          sis.addColorStop(1, "rgba(223,231,235,0)");
-          c.fillStyle = sis; c.fillRect(x - r, y - r, r * 2, r * 2);
-        }
-      });
-      const bulutMat = new THREE.SpriteMaterial({ map: bulutDoku, transparent: true, depthWrite: false });
-      for (let i = 0; i < 8; i++) {
-        const bm = new THREE.Sprite(bulutMat);
-        bm.scale.set(23 + (i % 3) * 5, 8 + i % 2, 1);
-        bm.position.set(-70 + i * 20, 24 + (i % 3) * 4, -45 + (i % 4) * 28);
-        grup.add(bm); bulutlar.push({ m: bm, hiz: 0.65 + (i % 3) * 0.25 });
-      }
+      grup.add(ag(koru, true, O.cevre.dogal));
       // Flamalar ve yol kenarı bitki örtüsü.
       for (let i = 0; i < 6; i++) {
         const a0 = i / 6 * PI * 2 + 0.26 + 0.085, a1 = (i + 1) / 6 * PI * 2 + 0.26 - 0.085;

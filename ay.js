@@ -36,10 +36,8 @@ export default function ayKur(O) {
       });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(12, 12);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); m.rotation.x = -PI / 2; m.receiveShadow = true; g.add(m);
-      const sk = O.dokuYap(512, 256, (c, w, h) => { c.fillStyle = "#05061a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = "rgba(255,255,255," + (0.4 + Math.random() * 0.6) + ")"; c.fillRect(Math.random() * w, Math.random() * h * 0.8, 1.4, 1.4); } });
-      const gok = new THREE.Mesh(new THREE.SphereGeometry(240, 24, 14), new THREE.MeshBasicMaterial({ map: sk, side: THREE.BackSide, fog: false })); g.add(gok);
-      const dn = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 16), new THREE.MeshBasicMaterial({ color: 0x4a8fe0, fog: false })); dn.position.set(-120, 90, -170); g.add(dn);
-      const k = []; for (let i = 0; i < 6; i++) kureL(k, i % 2 ? 0xffffff : 0x4aa84a, -120 + Math.cos(i * 1.3) * 12, 90 + Math.sin(i * 2.1) * 12, -150 + (i % 3), 9 - i % 3, 5, 3, 6); g.add(ag(k, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+      const dn = K.cevre.gezegen("dunya", 22);
+      dn.position.set(-120, 90, -170); dn.rotation.y = 1.4; g.add(dn);
       const o = [];
       for (const [x, z, r] of KRATER) {
         silL(o, 0x2c2e36, x, 0.03, z, r * 0.92, 0.06, 0, 0, 20); silL(o, 0x50525c, x, 0.02, z, r * 1.2, 0.04, 0, 0, 20);

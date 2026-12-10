@@ -14,8 +14,16 @@ export default function ipKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, t0;
     function dunya(g) {
-      const gok = new THREE.Mesh(new THREE.SphereGeometry(300, 16, 12), new THREE.MeshBasicMaterial({ color: 0x8fd3ff, side: THREE.BackSide, fog: false })); g.add(gok);
-      const o = []; for (let i = 0; i < 26; i++) { const sx = i % 2 ? 1 : -1, h = 24 + (i * 17 % 20), bx = sx * (9 + (i % 4) * 4), bz = -4 + i * 3.4; kutu(o, [0xb8c6d9, 0xd9c6b8, 0xc3d9b8][i % 3], bx, -h / 2 - 1.5, bz, 5, h, 4); kutu(o, [R.kirmizi, R.mavi, R.turuncu][i % 3], bx, -1.35, bz, 5.3, 0.35, 4.3); }
+      const o = [];
+      for (let i = 0; i < 26; i++) {
+        const sx = i % 2 ? 1 : -1, h = 24 + (i * 17 % 20), bx = sx * (9 + (i % 4) * 4), bz = -4 + i * 3.4;
+        kutu(o, [0xaeb9be, 0xb8a794, 0x9da99e][i % 3], bx, -h / 2 - 1.5, bz, 5, h, 4);
+        kutu(o, 0x717b7c, bx, -1.35, bz, 5.3, 0.35, 4.3);
+        for (let y = -3.5; y > -h; y -= 2.7) for (const dz of [-1.2, 0, 1.2]) {
+          kutu(o, 0x607e88, bx - sx * 2.52, y, bz + dz, 0.08, 1.63, 0.79);
+          kutu(o, 0x989c93, bx - sx * 2.56, y - 0.87, bz + dz, 0.2, 0.09, 0.95);
+        }
+      }
       for (let i = 0; i < 16; i++) bulutL(o, (i % 2 ? 1 : -1) * (8 + (i * 7 % 10)), -9 - (i % 3) * 2, i * 6, 1.35);
       kutu(o, 0xcfc3b0, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); kutu(o, 0xcfc3b0, 0, -2.5, LEN + 3, iki ? 16 : 10, 5, 6); kutu(o, R.kirmizi, 0, 0.9, LEN + 3.2, iki ? 16.4 : 10.4, 0.6, 5.6);
       kutu(o, R.sari, iki ? -4.5 : -2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, iki ? 4.5 : 2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, 0, 4.3, LEN + 1.2, iki ? 9.3 : 4.3, 0.5, 0.3);

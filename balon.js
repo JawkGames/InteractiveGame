@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function balonKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 62, AD = ["Ponçik", "Zıpır"], YMAX = 46;
   // [x, z, taban yarıçapı, yükseklik, tür]
@@ -29,17 +29,27 @@ export default function balonKur(O) {
     let grup, balonlar = [], kamB = [kamYeni(), kamYeni()], halkalar = [], kuslar = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, kombo = [0, 0], komboT = [0, 0];
     const rastgele = () => { for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = 10 + Math.random() * (SINIR - 16), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 6 + Math.random() * 28; if (y > yukH(x, z) + 4) return [x, y, z]; } return [0, 20, 10]; };
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x66b857, roughness: 1 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
       for (const [x, z, r, h, tur] of TEPE) {
-        if (tur === 0) { o.push(p(kure(14), 0x62ae52, x, 0, z, 0, 0, 0, r, h * 1.02, r)); for (let i = 0; i < 5; i++) { const a = i * 1.3 + x; agacL(o, x + Math.cos(a) * r * 0.5, z + Math.sin(a) * r * 0.5, 1.2); } }
-        else { o.push(p(koni(10), 0x8a8f99, x, h / 2, z, 0, 0, 0, r * 0.92, h, r * 0.92)); o.push(p(koni(10), 0xffffff, x, h * 0.82, z, 0, 0, 0, r * 0.3, h * 0.38, r * 0.3)); }
+        const tepe = new THREE.PlaneGeometry(r * 2, r * 2, 36, 36);
+        tepe.rotateX(-PI / 2);
+        const pos = tepe.attributes.position, renkler = [], renk = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) {
+          const dx = pos.getX(i), dz = pos.getZ(i), k = Math.max(0, 1 - Math.hypot(dx, dz) / r);
+          const dalga = 0.92 + 0.08 * Math.cos(dx * 0.75 + Math.sin(dz * 0.33)) * Math.cos(dz * 0.46);
+          const yuk = h * k * dalga;
+          pos.setY(i, yuk - 0.06);
+          renk.set(tur === 0 ? 0x86946d : yuk > h * 0.56 ? 0xd0d4d4 : 0x8d918d);
+          renk.multiplyScalar(0.89 + 0.11 * dalga).toArray(renkler, renkler.length);
+        }
+        tepe.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); tepe.computeVertexNormals();
+        const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
       silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
       for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], [R.kirmizi, R.mavi, R.turuncu][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
       g.add(ag(o));
-      const b = []; for (let i = 0; i < 12; i++) { const x = Math.cos(i * 1.7) * 70, z = Math.sin(i * 2.3) * 70, y = 26 + (i % 4) * 7; bulutL(b, x, y, z, 2.4 + (i % 2) * 0.7); } g.add(ag(b, false));
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

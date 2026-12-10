@@ -119,12 +119,7 @@ export default function oyunlar2Kur(O) {
     p(sil(16), 0x241e2e, 0, 2.74, 0, 0, 0, 0, 0.36, 0.065, 0.36), p(sil(16), 0x241e2e, 0, 3.0, 0, 0, 0, 0, 0.24, 0.48, 0.24),
     p(sil(16), R.kirmizi, 0, 2.83, 0, 0, 0, 0, 0.25, 0.1, 0.25)
   ]);
-  const kaya = (r = 1) => birlestir([
-    p(new THREE.DodecahedronGeometry(1, 1), 0x8e98aa, 0, 0.46 * r, 0, 0.3, 0.5, 0, 1.05 * r, 0.72 * r, 0.92 * r),
-    p(new THREE.DodecahedronGeometry(1, 1), 0xadb6c7, 0.55 * r, 0.32 * r, 0.3 * r, 0.6, 0.2, 0, 0.54 * r, 0.44 * r, 0.52 * r),
-    p(new THREE.DodecahedronGeometry(1, 1), 0x7a8496, -0.52 * r, 0.26 * r, -0.24 * r, 0.2, 0.9, 0, 0.46 * r, 0.36 * r, 0.44 * r),
-    p(kure(8), 0x55b864, -0.15 * r, 0.78 * r, 0.18 * r, 0, 0, 0, 0.34 * r, 0.12 * r, 0.28 * r)
-  ]);
+  const kaya = C.kayaGeo;
   const agac = () => C.yaprakAgacGeo();
   const topGeo = (r = 0.3) => {
     const l = [p(kure(20), 0xfbfdff, 0, 0, 0, 0, 0, 0, r)];

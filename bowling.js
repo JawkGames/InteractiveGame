@@ -27,7 +27,7 @@ export default function bowlingKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], pinler = [], top, ok, faz, fazT, aktif, kare, atis, puan, mesaj, mesajT, bitti, bitisT, bitirildi, topS, yer, kalanOnce;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2e2340, roughness: 0.9 })); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const doku = O.dokuYap(256, 1024, (c, w, h) => { c.fillStyle = "#e0b277"; c.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? "rgba(150,100,50,.18)" : "rgba(255,230,180,.18)"; c.fillRect(i * w / 18, 0, w / 18, h); } c.fillStyle = "#7a4b20"; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(w / 2 + (i - 3) * 22, h * 0.62); c.lineTo(w / 2 + (i - 3) * 22 - 5, h * 0.62 + 24); c.lineTo(w / 2 + (i - 3) * 22 + 5, h * 0.62 + 24); c.fill(); } c.fillRect(0, h * 0.8, w, 5); });
       const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.22, metalness: 0.12 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); g.add(pist);
       const o = [], par = [];

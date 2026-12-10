@@ -29,15 +29,13 @@ export default function sorfKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
     function dunya(g) {
-      doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#1fa6d8"; c.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { c.strokeStyle = i % 3 ? "rgba(255,255,255,.3)" : "rgba(10,90,150,.25)"; c.lineWidth = 3; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 40, y - 12, x + 80, y); c.stroke(); } });
-      doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 6);
-      const taban = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ color: 0x1b9fd0, roughness: 0.4 })); taban.rotation.x = -PI / 2; taban.position.y = -0.2; g.add(taban);
-      const gok = new THREE.Mesh(new THREE.SphereGeometry(230, 16, 10), new THREE.MeshBasicMaterial({ color: 0xaee4ff, side: THREE.BackSide, fog: false })); g.add(gok);
+      doku = K.cevre.suDoku(4, 6);
+      const taban = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: K.cevre.suDoku(22, 22), roughness: 0.56, envMapIntensity: 0.5 })); taban.rotation.x = -PI / 2; taban.position.y = -0.2; g.add(taban);
     }
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 14 : -14) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
       s.g = tahtaYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
-      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.35, metalness: 0.1 })); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
+      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.12, roughness: 0.4, envMapIntensity: 0.52 })); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
       s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
       s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
       return s;

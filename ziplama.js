@@ -20,8 +20,7 @@ export default function ziplamaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
-      const gok = new THREE.Mesh(new THREE.SphereGeometry(260, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7cc8ff, side: THREE.BackSide, fog: false })); g.add(gok);
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), new THREE.MeshStandardMaterial({ color: 0x6bbf59, roughness: 1 })); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(120, 40), K.cevre.yuzey("cim", 120, 40, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
       const o = [];
       for (let i = 0; i < 14; i++) bulutL(o, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 1.8 + (i % 2) * 0.5);
       for (let i = 0; i < 12; i++) { const tx = -36 + i * 6.5; agacL(o, tx, -12 - (i % 3) * 4, 1.2); if (i % 2 === 0) caliL(o, tx + 2, -8, 1.0); }

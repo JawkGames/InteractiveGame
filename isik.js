@@ -44,8 +44,8 @@ export default function isikKur(O) {
       if (yeni === "uyari") basHedef = PI;
     }
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: 0x7fcf6a, roughness: 1 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
-      const pist = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 13 : 8, FIN + 40), new THREE.MeshStandardMaterial({ color: 0xd7a56c, roughness: 0.95 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.02, (FIN + 40) / 2 - 20); g.add(pist);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+      const pist = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 13 : 8, FIN + 40), K.cevre.yuzey("kum", iki ? 13 : 8, FIN + 40, 0xd7c4a4)); pist.rotation.x = -PI / 2; pist.position.set(0, 0.02, (FIN + 40) / 2 - 20); g.add(pist);
       const o = [];
       for (let i = 0; i < 12; i++) { kutu(o, i % 2 ? R.beyaz : R.kirmizi, (iki ? -6.8 : -4.4), 0.4, i * 6 - 6, 0.22, 0.85, 0.22); kutu(o, i % 2 ? R.beyaz : R.kirmizi, (iki ? 6.8 : 4.4), 0.4, i * 6 - 6, 0.22, 0.85, 0.22); }
       for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; agacL(o, side * (10 + (i % 4) * 3), 4 + i * 4.2, 1.1 + (i % 3) * 0.2); if (i % 2 === 0) caliL(o, side * (8.4 + (i % 3) * 1.4), 2 + i * 4.2, 0.9); }

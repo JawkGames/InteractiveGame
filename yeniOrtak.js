@@ -4,15 +4,10 @@
 //   Klavye (kamera yokken): 1 kişilik oyunda ok tuşları + A/D, W/S; 2 kişilik oyunda sol oyuncu A/D W/S, sağ oyuncu ok tuşları.
 import cevreKur from "./cevre.js";
 export default function ortakKur(O) {
-  const { THREE, R, PI, p, sil, kure, koni, birlestir, mPlastik, sinirla, sahne } = O;
+  const { THREE, R, PI, birlestir, mPlastik, sinirla, sahne } = O;
   const C = O.cevre || (O.cevre = cevreKur(O));
   const us = (dt, k) => 1 - Math.exp(-dt * k);
-  const BOX = new THREE.BoxGeometry(1, 1, 1);
-  // parça listesine ucuz (bevelsiz) kutu / silindir / küre ekler
-  const kutu = (l, renk, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) => l.push(p(BOX, renk, x, y, z, rx, ry, rz, w, h, d));
-  const silL = (l, renk, x, y, z, r, h, rx = 0, rz = 0, seg = 14) => l.push(p(sil(seg), renk, x, y, z, rx, 0, rz, r, h, r));
-  const kureL = (l, renk, x, y, z, sx, sy, sz, seg = 12) => l.push(p(kure(seg), renk, x, y, z, 0, 0, 0, sx, sy, sz));
-  const koniL = (l, renk, x, y, z, r, h, seg = 10) => l.push(p(koni(seg), renk, x, y, z, 0, 0, 0, r, h, r));
+  const { BOX, kutu, silL, kureL, koniL } = C;
   const ag = (l, golge = true, m = mPlastik) => { const a = new THREE.Mesh(birlestir(l), m); a.castShadow = golge; a.receiveShadow = true; return a; };
   const grupYap = () => { const g = new THREE.Group(); g.visible = false; sahne.add(g); return g; };
   const sar = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };

@@ -22,9 +22,8 @@ export default function uzayKur(O) {
     let grup, gemiler = [], kamB = [kamYeni(), kamYeni()], goktas = [], mermi = [], puan = [0, 0], can, sure, bitti, bitisT, bitirildi, bekleT;
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x151a3a, roughness: 1, transparent: true, opacity: 0.55 })); yer.rotation.x = -PI / 2; yer.position.y = -0.4; g.add(yer);
-      const sk = O.dokuYap(512, 256, (c, w, h) => { c.fillStyle = "#04051a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 340; i++) { c.fillStyle = "rgba(255,255,255," + (0.35 + Math.random() * 0.65) + ")"; c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } });
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(230, 24, 14), new THREE.MeshBasicMaterial({ map: sk, side: THREE.BackSide, fog: false })));
-      const gz = new THREE.Mesh(new THREE.SphereGeometry(30, 20, 14), new THREE.MeshBasicMaterial({ color: 0xff9a4a, fog: false })); gz.position.set(-110, 60, -150); g.add(gz);
+      const gz = K.cevre.gezegen("halkali", 30);
+      gz.position.set(-110, 60, -150); g.add(gz);
       const hl = new THREE.Mesh(new THREE.TorusGeometry(46, 2.2, 3, 40), new THREE.MeshBasicMaterial({ color: 0xffd29a, fog: false })); hl.rotation.set(1.2, 0.2, 0); hl.position.copy(gz.position); g.add(hl);
       const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.28; kureL(o, i % 2 ? 0x6ad8ff : 0xff6fa5, Math.cos(a) * (SINIR + 3), 0.2, Math.sin(a) * (SINIR + 3), 0.35, 0.35, 0.35, 5); } g.add(ag(o, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
       ufukDekor(g, SINIR + 12, "uzay");
@@ -59,7 +58,7 @@ export default function uzayKur(O) {
         mPink = new THREE.MeshBasicMaterial({ color: 0xff6fa5, fog: false }); mBlue = new THREE.MeshBasicMaterial({ color: 0x6ad8ff, fog: false });
         grup = grupYap(); dunya(grup); gemiler = []; const n = iki ? 2 : 1;
         for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(i ? R.mavi : R.kirmizi); grup.add(s.g); gemiler.push(s); }
-        goktas = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(kure(5), new THREE.MeshStandardMaterial({ color: [0x8d8a86, 0x77736e, 0x9a8f84][i % 3], roughness: 1, flatShading: true })); m.castShadow = true; m.visible = false; grup.add(m); goktas.push({ m, canli: false, x: 0, z: 0, vx: 0, vz: 0, r: 1, boy: 2, dn: 0 }); }
+        goktas = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x8d8a86, 0x77736e, 0x9a8f84][i % 3], roughness: 1, flatShading: true })); m.castShadow = true; m.visible = false; grup.add(m); goktas.push({ m, canli: false, x: 0, z: 0, vx: 0, vz: 0, r: 1, boy: 2, dn: 0 }); }
         mermi = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(mermiG, mPink); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
       },
       ac() {

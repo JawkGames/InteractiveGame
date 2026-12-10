@@ -33,12 +33,8 @@ export default function tekneKur(O) {
   const BKR = baligiYap; // kısaltma
 
   function dunya(g) {
-    const doku = O.dokuYap(512, 512, (c, w, h) => {
-      c.fillStyle = "#2a9bd8"; c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 160; i++) { c.strokeStyle = i % 3 ? "rgba(255,255,255,.18)" : "rgba(10,70,130,.18)"; c.lineWidth = 2; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 14, y - 6, x + 30, y); c.stroke(); }
-    });
-    doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(14, 14);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.35, metalness: 0.1 })); m.rotation.x = -PI / 2; m.receiveShadow = true; g.add(m); sulama = doku;
+    const doku = K.cevre.suDoku(14, 14);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.12, roughness: 0.4, envMapIntensity: 0.52 })); m.rotation.x = -PI / 2; m.receiveShadow = true; g.add(m); sulama = doku;
     const o = [];
     for (const [x, z, r] of KAYA) {
       for (let i = 0; i < 4; i++) { const a = i * 1.9, rr = r * (0.35 + 0.15 * (i % 2)); kureL(o, i % 2 ? 0x8a8f99 : 0x6e7380, x + Math.cos(a) * rr, 0.4 + (i % 3) * 0.3, z + Math.sin(a) * rr, r * 0.62, r * (0.55 + 0.12 * i), r * 0.62, 7); }

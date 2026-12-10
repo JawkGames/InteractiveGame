@@ -36,7 +36,7 @@ export default function hokeyKur(O) {
     }
     function dunya(g) {
       const dk = buzDoku(), buz = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), new THREE.MeshStandardMaterial({ map: dk, roughness: 0.14, metalness: 0.12 })); buz.rotation.x = -PI / 2; buz.position.y = 0.01; buz.receiveShadow = true; g.add(buz);
-      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: 0x2f3c4f, roughness: 0.95 })); zemin.rotation.x = -PI / 2; g.add(zemin);
+      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("salon", 300, 300, 0x7b838e)); zemin.rotation.x = -PI / 2; zemin.position.y = -0.08; g.add(zemin);
       const o = [], cam = [], par = [];
       kutu(o, R.beyaz, -GX - 0.3, 0.6, 0, 0.6, 1.2, GZ * 2 + 1.2); kutu(o, R.beyaz, GX + 0.3, 0.6, 0, 0.6, 1.2, GZ * 2 + 1.2);
       kutu(cam, 0xdff4ff, -GX - 0.3, 1.85, 0, 0.1, 1.1, GZ * 2 + 0.6); kutu(cam, 0xdff4ff, GX + 0.3, 1.85, 0, 0.1, 1.1, GZ * 2 + 0.6);

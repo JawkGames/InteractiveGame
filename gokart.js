@@ -25,7 +25,7 @@ export default function gokartKur(O) {
   function oyun(iki) {
     let grup, karts = [], kamB = [kamYeni(), kamYeni()], geri, bitis, bitisT, bitirildi, sira = [], t0, kritik = [];
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0x59b04c, roughness: 1 })); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), K.cevre.yuzey("cim", 500, 500, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       // yol şeridi + kerpiç
       const poz = [], ren = [], idx = []; let vi = 0;
       const sade = (w1, w2, y, renkF) => {
