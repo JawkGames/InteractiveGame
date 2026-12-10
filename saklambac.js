@@ -752,7 +752,7 @@ export default function saklambac(O) {
   function hareket(s, i, dt) {
     const t = O.tus;
     const ileri = !!(t.ArrowUp || t.w), geri = !!(t.ArrowDown || t.s);
-    const gaz = ileri || geri ? Number(ileri) - Number(geri) : O.kameraKontrol() ? sinirla((s.adim - 0.25) / 2, 0, 1) : 0;
+    const gaz = ileri || geri ? Number(ileri) - Number(geri) : O.kameraKontrol() ? sinirla((s.adim - 0.04) / 1.6, 0, 1) : 0;      // normal yürüyüş yavaş, hızlı koşu hızlı
     const yonTus = Number(!!(t.ArrowRight || t.d)) - Number(!!(t.ArrowLeft || t.a));
     const don = yonTus || (O.kameraKontrol() ? s.egim : 0);
     // Eğilme: klavyede Shift/Control basılı ya da C toggle; kamerada çömelme (poz() içinde s.egik güncellenir)

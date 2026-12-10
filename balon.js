@@ -80,7 +80,7 @@ export default function balonKur(O) {
       id: iki ? "balon2" : "balon", esi: iki ? "balon" : undefined, ad: iki ? "Balon Yarışı" : "Sıcak Hava Balonu", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip alçalın. Altın halkaları paylaşıyorsunuz: çok halka geçen kazanır" : "Dik dur: balon ilerler, yumruklarınla dön. Ellerini kaldır: yüksel, indir: alçal. Altın halkalardan geç, dağlara ve kuşlara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🎈💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🎈💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Balon sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: balon yükselir", a: PZ.yukari, b: PZ.duz, efekt: "🔥⬆️", sonuc: "Ellerini indirince alçalır" },
         { tr: "Altın halkaların içinden geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: iki ? "Çok halka geçen kazanır" : "Dağlara ve kuşlara çarpma" }

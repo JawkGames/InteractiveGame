@@ -29,11 +29,6 @@ export default function oyunlar2Kur(O) {
     if (bize) { Dd.rKolZ = -L.a; Dd.rDirZ = -sar(L.ab - L.a); Dd.lKolZ = -Rr.a; Dd.lDirZ = -sar(Rr.ab - Rr.a); }
     else { Dd.lKolZ = L.a; Dd.lDirZ = sar(L.ab - L.a); Dd.rKolZ = Rr.a; Dd.rDirZ = sar(Rr.ab - Rr.a); }
   }
-  // Elin dünyadaki yeri (oyuncağın gerçek kol boyuyla, ekran düzleminde)
-  function elYeri(c, yon, kol, olcek, uzat = 1) {
-    const OX = 0.33 * olcek, OY = 0.1 + 1.31 * olcek, K1 = 0.3 * olcek * uzat, K2 = 0.27 * olcek * uzat;
-    return { x: c + yon * OX + K1 * Math.sin(kol.a) + K2 * Math.sin(kol.ab), y: OY - K1 * Math.cos(kol.a) - K2 * Math.cos(kol.ab) };
-  }
   // Bileğin hızını izler (omuz genişliği / saniye). vy > 0: aşağı iniyor
   const izci = () => ({ var: false, px: 0, py: 0, vx: 0, vy: 0 });
   function izle(h, x, y, gen, oran, dt) {
@@ -250,7 +245,7 @@ export default function oyunlar2Kur(O) {
       ogretici: [
         { tr: "Kollarını kanat gibi aşağı çırp", a: Pz("yukari", { lu: -2.4, ru: 2.4, ll: -2.4, rl: 2.4 }), b: Pz("yanaAsagi"), efekt: "🐦⬆️", sonuc: "Kuş yükselir" },
         { tr: "Kollarını yana açık tut", a: Pz("yana"), b: Pz("yana", { y: 0.03 }), efekt: "🐦〰️", sonuc: "Kuş süzülerek yavaşça alçalır" },
-        { tr: "Kollar açıkken sağa ya da sola yatın", a: Pz("yana", { egim: -0.3 }), b: Pz("yana", { egim: 0.3 }), efekt: "🐦↔️", sonuc: "Kuş o yöne döner" },
+        { tr: "Kollar açıkken gövdeni sağa ya da sola yatır", a: Pz("yana", { egim: -0.3 }), b: Pz("yana", { egim: 0.3 }), efekt: "🐦↔️", sonuc: "Kuş o yöne döner" },
         { tr: "Elmas topla, halkalardan geç, fırtına bulutlarından kaç", a: Pz("yana"), b: Pz("yanaAsagi"), efekt: "💎⭕⛈️", sonuc: "" }
       ],
       kur() {
@@ -1228,7 +1223,7 @@ export default function oyunlar2Kur(O) {
     return {
       id: "kayak", ad: "Kayak", elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
       ogretici: [
-        { tr: "Sağa ya da sola yatın", a: Pz("yanaAsagi", { egim: -0.3 }), b: Pz("yanaAsagi", { egim: 0.3 }), efekt: "⛷️↔️", sonuc: "Kayakçı o yöne kayar" },
+        { tr: "Gövdeni sağa ya da sola yatır", a: Pz("yanaAsagi", { egim: -0.3 }), b: Pz("yanaAsagi", { egim: 0.3 }), efekt: "⛷️↔️", sonuc: "Kayakçı o yöne kayar" },
         { tr: "Dizlerini bük, çömel", a: Pz("onde"), b: Pz("onde", { cok: 0.8 }), efekt: "⛷️💨", sonuc: "Hızlanırsın" },
         { tr: "Zıpla", a: Pz("duz"), b: Pz("duz", { y: 0.35 }), efekt: "⛷️⤴️", sonuc: "Kayaların üstünden uçarsın" },
         { tr: "Bayrakların arasından geç, ağaçlara çarpma", a: Pz("onde"), b: Pz("onde", { egim: 0.2 }), efekt: "🚩🌲", sonuc: "" }
@@ -1373,10 +1368,10 @@ export default function oyunlar2Kur(O) {
       else { const z = yuzucu[0].z; O.hPoz.set(6.5, 5.5, -z + 6.5); O.hBak.set(0, 0, -z - 6); }
     }
     return {
-      id: iki ? "yuzme2" : "yuzme", esi: iki ? "yuzme" : undefined, ikiKisi: iki, ad: "Yüzme Yarışı", elSerbest: true, elGerek: true, ipucu: iki ? "İkiniz de kollarınızı sırayla çevirerek kulaç atın!" : "Kollarını sırayla başının üstünden çevirerek kulaç at!",
+      id: iki ? "yuzme2" : "yuzme", esi: iki ? "yuzme" : undefined, ikiKisi: iki, ad: "Yüzme Yarışı", elSerbest: true, elGerek: true, ipucu: iki ? "İkiniz de kulaç atıp bacaklarınızı çırpın: çok uzvunu oynatan hızlı yüzer!" : "Kollarınla sırayla kulaç at, bacaklarını da çırp: ne kadar çok uzvunu oynatırsan o kadar hızlı yüzersin!",
       ogretici: [
         { tr: "Sol kolunu başının üstünden öne çevir", a: Pz("duz"), b: Pz("duz", { lu: -2.9, ll: -2.9 }), efekt: "🏊", sonuc: "Bir kulaç" },
-        { tr: "Sonra sağ kolunu çevir; sırayla devam", a: Pz("duz", { lu: -2.9, ll: -2.9 }), b: Pz("duz", { ru: 2.9, rl: 2.9 }), efekt: "🏊💨", sonuc: "Ne kadar hızlı, o kadar hızlı yüzersin" },
+        { tr: "Sonra sağ kolunu çevir; sırayla devam", a: Pz("duz", { lu: -2.9, ll: -2.9 }), b: Pz("duz", { ru: 2.9, rl: 2.9 }), efekt: "🏊💨", sonuc: "Bacaklarını da çırparsan daha hızlı yüzersin" },
         { tr: "Rakiplerinden önce 50 metreye ulaş!", a: Pz("yukari"), b: Pz("duz"), efekt: "🏁", sonuc: "" }
       ],
       kur() {
@@ -1509,7 +1504,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function durKalk(iki = false) {
     const AD = ["Ponçik", "Zıpır"];
-    let grup, bitisG, lamba, bekci, dekorG, yolM, bitis, isik, isikT, can, skor, seviye, sure, kutlamaT, kirmiziBas = 0, bekciYon = PI, kazanan, ks, n;
+    let grup, bitisG, lamba, bekci, dekorG, yolM, bitis, isik, isikT, can, skor, seviye, sure, kutlamaT, kirmiziBas = 0, adimBas = [-1, -1], bekciYon = PI, kazanan, ks, n;
     let sarki = null, sarkiPerde = 1, sariSure = 0.75, basladi = false;
     let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }], adimE = [0, 0], adD = [{}, {}];
     const Db = O.yeniDurus(), D2 = O.yeniDurus(), DEK = {};
@@ -1524,7 +1519,7 @@ export default function oyunlar2Kur(O) {
       } else if (yeni === "sari") {
         isikT = sariSure;
       } else {
-        isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now();
+        isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now(); adimBas = [-1, -1];
         sarkiDur(); if (!sessiz) O.cal("durKalkDur", 0.85);
       }
       lamba.material.color.set(yeni === "yesil" ? 0x46d16a : yeni === "sari" ? 0xffd23f : 0xff4756); lamba.material.emissive.set(lamba.material.color);
@@ -1656,12 +1651,14 @@ export default function oyunlar2Kur(O) {
         }
         isikT -= dt;
         if (isikT <= 0) isikDegis(isik === "yesil" ? "sari" : isik === "sari" ? "kirmizi" : "yesil");
-        const sinir = (Z().kolay ? 2.2 : Z().zor ? 1.1 : 1.5) * O.has();
+        // kırmızıda yakalanma: ani tüm vücut hareketi (enerji) ya da ilerletecek kadar adım (adimE). Kukla denemesinde normal yürüyüş enerjiye
+        // takılmıyordu (yavaşça yürüyen kırmızıda yakalanmadan ilerliyordu); artık kırmızıda yeniden adım atan da yakalanır.
+        const sinir = (Z().kolay ? 2.2 : Z().zor ? 1.1 : 1.5) * O.has(), adimSinir = (Z().kolay ? 0.6 : Z().zor ? 0.3 : 0.4) * O.has();
         for (let i = 0; i < n; i++) {
           if (yakalandiT[i] > 0) { yakalandiT[i] -= dt; z[i] = Math.max(0, z[i] - dt * 12); continue; }
           const kosHiz = sinirla((adimE[i] - 0.35) / 2.65, 0, 1) * 2 * (4 + seviye * 0.4);      // koşunca 2 kat hız      // kıpırdamayan oyuncu yerinde kalır
           if (isik !== "kirmizi") z[i] += kosHiz * dt;
-          else if (enerji[i] > sinir && performance.now() - kirmiziBas > 350) {
+          else if (adimBas[i] < 0 && (adimBas[i] = adimE[i]), (enerji[i] > sinir || adimE[i] > adimBas[i] * Math.exp(-2.2 * (performance.now() - kirmiziBas) / 1000) + adimSinir) && performance.now() - kirmiziBas > 350) {      // adım ölçüsü durunca yavaş söner (adimHiz): sönmesi beklenenin üstünde kalan (yürümeye devam eden) yakalanır
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); if (iki) O.oyuncuYaz(i, "😮 " + T("Yakalandın!")); else O.durumYaz("😮 " + T("Yakalandın!"));
             if (!iki) {
               can--; O.sagYaz(kalp(can));

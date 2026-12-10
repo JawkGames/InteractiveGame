@@ -987,7 +987,7 @@ export default function tankKur(O, Y) {
       ipucu: "Tank kendi gider, direksiyonu çevirerek yön ver. Tekme at: top atar! Askerleri ve robotları ez, dev robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("onde", { lu: 1.2, ru: -1.2 }), b: Pz("onde", { lu: 0.8, ru: -1.6 }), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
-        { tr: "Dik dur: araç gider", a: Pz("onde"), b: Pz("onde"), efekt: "🚜➡️", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: Pz("onde"), b: Pz("onde"), efekt: "🚜➡️", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
         { tr: "Tekme at", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "Tank topu atar" },
         { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],

@@ -117,7 +117,7 @@ export default function tekneKur(O) {
     id: "tekne", ad: "Balık Avı", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
     ipucu: "Dik dur: tekne gider, yumruklarınla dön. Ellerini yukarı kaldır: ağ iner. Balık sürülerinin içinden geç, sonra ellerini indirip ağı çek. Kayalara çarpma",
     ogretici: [
-      { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚤💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+      { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚤💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
       { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Tekne sağa sola döner" },
       { tr: "Ellerini yukarı kaldır: ağ suya iner", a: PZ.yukari, b: PZ.duz, efekt: "🥅🌊", sonuc: "Balık sürüsünün içinden geç" },
       { tr: "Ellerini indir: ağ çekilir", a: PZ.duz, b: PZ.yukari, efekt: "🐟🐟🐟", sonuc: "Ağdaki her balık puan olur" }

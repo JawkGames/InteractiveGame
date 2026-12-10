@@ -107,7 +107,7 @@ export default function hokeyKur(O) {
         ks.forEach((s, i) => {
           s.atilT = Math.max(0, s.atilT - dt); s.atilSoguk -= dt; const ox = s.x, oz = s.z;
           if (s.elH > 0.78 && s.el > 0.55 && s.atilSoguk <= 0) { s.atilT = 0.4; s.atilSoguk = 1.8; O.cal("buzKay", 0.55); }
-          surus(s, dt, { vmax: s.atilT > 0 ? 14 : 7.2, don: 2.3, yurume: true }, iki);
+          surus(s, dt, { vmax: s.atilT > 0 ? 14 : 7.2, don: 2.3, yurume: true, yurumeK: 0.5 }, iki); // kollar direksiyonda: iki bacak tam hız verir
           s.x = sinirla(s.x, -GX + SR + 0.2, GX - SR - 0.2); s.z = sinirla(s.z, -GZ + SR + 0.5, GZ - SR - 0.5); s.vx = (s.x - ox) / dt; s.vz = (s.z - oz) / dt;
         });
         if (bot) {

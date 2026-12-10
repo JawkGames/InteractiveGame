@@ -1,5 +1,5 @@
 // Interactive Game — DALGA SÖRFÜ (1 kişi) ve SÖRF YARIŞI (2 kişi)
-// Sonsuz dalgalarda sörf tahtasıyla kay. Yerinde yürü: hızlan. Yumruklar sağa sola yönlendirir. Ellerini hızla kaldır: zıpla.
+// Sonsuz dalgalarda sörf tahtasıyla kay. Tahta kendi gider; gövdeni sağa sola yatırarak yön ver. Ellerini hızla kaldır: zıpla.
 // Kayaların, köpekbalığı yüzgeçlerinin ve şamandıraların üstünden atla, istiridyeleri topla. 2 kişi: ayrı şeritlerde aynı pist, süre bitince çok puan alan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function sorfKur(O) {
@@ -97,9 +97,9 @@ export default function sorfKur(O) {
     }
     return {
       id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Sörf", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Yerinde yürüyüp hızlanın, yumruklarla sağa sola kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Yerinde yürü: hızlan, yumruklarınla sağa sola kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
+      ipucu: iki ? "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Tahta kendi gider: gövdeni sağa sola yatırarak kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
       ogretici: [
-        { tr: "Sağa ya da sola yatın", a: PZ.onde, b: PZ.onde, efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
+        { tr: "Gövdeni sağa ya da sola yatır", a: Object.assign({}, PZ.onde, { egim: -0.3 }), b: Object.assign({}, PZ.onde, { egim: 0.3 }), efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
         { tr: "Ellerini hızla kaldır: zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌊", sonuc: "Engellerin üstünden atla" },
         { tr: "İstiridyeleri topla", a: PZ.onde, b: PZ.onde, efekt: "🐚✨", sonuc: "Kayalara ve yüzgeçlere çarpma" }
       ],

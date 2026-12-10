@@ -84,7 +84,7 @@ export default function gokartKur(O) {
       id: iki ? "gokart2" : "gokart", esi: iki ? "gokart" : undefined, ad: iki ? "Gokart Düellosu" : "Gokart", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp turbo yapın. Pist dışında yavaşlarsınız. 2 turu ilk bitiren kazanır" : "Dik dur: gokart gider, yumruklarınla dön. Ellerini kaldır: turbo. Pist dışında yavaşlarsın. 3 robot rakibe karşı 2 tur at",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🏎️💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🏎️💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Virajları pistin içinde al" },
         { tr: "Ellerini kaldır: turbo!", a: PZ.yukari, b: PZ.onde, efekt: "🔥⚡", sonuc: "Turbo şeridi boşalınca beklemen gerekir" },
         { tr: iki ? "2 turu ilk bitiren kazanır" : "3 robot rakibi geç", a: PZ.onde, b: PZ.onde, efekt: "🏁🏆", sonuc: iki ? "" : "Pist dışına çıkarsan yavaşlarsın" }
