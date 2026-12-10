@@ -1,5 +1,5 @@
 // Interactive Game — KEPÇE YÜKLEYİCİ (1 kişi) ve KEPÇE & KAMYON (2 kişi)
-// Şantiyede sarı oyuncak kepçe: yerinde yürüyerek gider, yumruklar direksiyondur, ELLERİN kepçedir (eller aşağı: kepçe yerde, eller yukarı: kepçe kalkar).
+// Şantiyede sarı oyuncak kepçe: dik durunca gider, yumruklar direksiyondur, ELLERİN kepçedir (eller aşağı: kepçe yerde, eller yukarı: kepçe kalkar).
 // Kum yığınının yanında kollarını kaldırıp kovayı doldur. Kollarını indirince kova boşalır.
 // 2 kişi: soldaki oyuncu kepçeyi, sağdaki kamyonu sürer. Kamyon dolunca boşaltma alanına gider, kollarını kaldırarak kasayı yatırır. Süre dolana kadar birlikte en çok yükü taşıyın!
 import ortakKur from "./yeniOrtak.js";
@@ -137,13 +137,13 @@ export default function kepceKur(O) {
     }
     return {
       id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Kepçe Operatörü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: yerinde yürüyün, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Yerinde yürü: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
+      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: dik durun, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Dik dur: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
       ogretici: iki ? [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
         { tr: "Kepçe: kumun yanında kollarını kaldır, kamyon kasasının yanında indir", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
         { tr: "Kamyon: yeşil alanda kollarını kaldır, kasa yatar", a: PZ.onde, b: PZ.yukari, efekt: "🚛⬆️🟢", sonuc: "Birlikte en çok yükü taşıyın" }
       ] : [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
         { tr: "Kumun yanında kollarını kaldır: kepçe dolar", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️", sonuc: "" },
         { tr: "Kollarını indir: kasanın yanında kamyona, diğer yerlerde yere boşaltır", a: PZ.yukari, b: PZ.onde, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }

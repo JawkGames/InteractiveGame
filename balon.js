@@ -1,5 +1,5 @@
 // Interactive Game — SICAK HAVA BALONU (1 kişi) ve BALON YARIŞI (2 kişi)
-// Vadinin üstünde balonla uç, havadaki altın halkalardan geç. Yerinde yürü: balon ilerler. Yumruklar yönü çevirir.
+// Vadinin üstünde balonla uç, havadaki altın halkalardan geç. Dik dur: balon ilerler. Yumruklar yönü çevirir.
 // Ellerini yukarı kaldır: ocak yanar, balon yükselir. Ellerini indir: alçalır. Dağlara ve kuşlara çarpma!
 // 2 kişi: halkaları paylaşırsınız, süre bitince çok halka geçen kazanır.
 import ortakKur from "./yeniOrtak.js";
@@ -78,9 +78,9 @@ export default function balonKur(O) {
     function kusKur(k) { const yon = Math.random() < 0.5 ? 1 : -1, y = 8 + Math.random() * 26; if (Math.random() < 0.5) { k.x = -SINIR - 8; k.z = (Math.random() - 0.5) * 100; k.dx = 1; k.dz = (Math.random() - 0.5) * 0.4; } else { k.z = -SINIR - 8; k.x = (Math.random() - 0.5) * 100; k.dz = 1; k.dx = (Math.random() - 0.5) * 0.4; } k.y = y; const l = Math.hypot(k.dx, k.dz); k.dx /= l; k.dz /= l; k.hiz = 7 + Math.random() * 3; k.ph = Math.random() * 6; k.m.position.set(k.x, k.y, k.z); }
     return {
       id: iki ? "balon2" : "balon", esi: iki ? "balon" : undefined, ad: iki ? "Balon Yarışı" : "Sıcak Hava Balonu", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip alçalın. Altın halkaları paylaşıyorsunuz: çok halka geçen kazanır" : "Yerinde yürü: balon ilerler, yumruklarınla dön. Ellerini kaldır: yüksel, indir: alçal. Altın halkalardan geç, dağlara ve kuşlara çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip alçalın. Altın halkaları paylaşıyorsunuz: çok halka geçen kazanır" : "Dik dur: balon ilerler, yumruklarınla dön. Ellerini kaldır: yüksel, indir: alçal. Altın halkalardan geç, dağlara ve kuşlara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🎈💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🎈💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Balon sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: balon yükselir", a: PZ.yukari, b: PZ.duz, efekt: "🔥⬆️", sonuc: "Ellerini indirince alçalır" },
         { tr: "Altın halkaların içinden geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: iki ? "Çok halka geçen kazanır" : "Dağlara ve kuşlara çarpma" }

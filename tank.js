@@ -713,7 +713,7 @@ export default function tankKur(O, Y) {
     // Direksiyon: iki bileğin eğimi (araba oyunu gibi). Yürüme: diz ve ayak bileklerinin (kalçaya göre) hareket hızı.
     // Ateş: burnun omuzlara göre her yöne hızlı hareketi (kafa çevirme / eğme).
     function girdiOku(H, dt) {
-      G.dir = O.direksiyon(H) ?? 0; G.ag = O.egilmeGaz(H);      // ortak araç girişi
+      G.dir = O.direksiyon(H) ?? 0; G.ag = O.ayakGaz(G.agD || (G.agD = {}), H, dt);      // ortak araç girişi
       // yürüme enerjisi: diz / ayak noktalarının kalçaya göre hızı (gövde kayması çıkarılır)
       const w = Math.max(H.tgovde || 0.25, 0.05), nok = [H.dizSol, H.dizSag, H.ayakSol, H.ayakSag], v = nok.map(h => h.g > 0.4 ? (h.y - H.kalcaY) / w : null);
       if (G.onc && dt > 0) {
@@ -987,7 +987,7 @@ export default function tankKur(O, Y) {
       ipucu: "Tank kendi gider, direksiyonu çevirerek yön ver. Tekme at: top atar! Askerleri ve robotları ez, dev robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("onde", { lu: 1.2, ru: -1.2 }), b: Pz("onde", { lu: 0.8, ru: -1.6 }), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
-        { tr: "Dik dur: araç gider", a: Pz("onde"), b: Pz("onde"), efekt: "🚜➡️", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: Pz("onde"), b: Pz("onde"), efekt: "🚜➡️", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Tekme at", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "Tank topu atar" },
         { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
@@ -1006,7 +1006,7 @@ export default function tankKur(O, Y) {
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt; yukleT -= dt; hasarT -= dt;
-        let dir = G.dir, gaz = 0.55 * (G.ag ?? 1);      // dik dur: tank orta hızla gider • öne eğil: yavaşlar • çok eğil: geri gider
+        let dir = G.dir, gaz = 0.55 * (G.ag ?? 1);      // iki ayak yerde: tank orta hızla gider • bir ayağı kaldır: yavaşlar • çok kaldır: durur
         if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowDown ? 0.2 : 0.55; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
         if (bitti) { dir = 0; gaz = 0; }
         const x0 = S.x, z0 = S.z, yon0 = S.yon;

@@ -1,5 +1,5 @@
 // Interactive Game — ÇİM BİÇME (1 kişi) ve ÇİM SAVAŞI (2 kişi)
-// Bahçedeki uzun çimleri oyuncak çim biçme traktörüyle biç. Yerinde yürü: traktör gider. Yumruklar direksiyondur.
+// Bahçedeki uzun çimleri oyuncak çim biçme traktörüyle biç. Dik dur: traktör gider. Yumruklar direksiyondur.
 // 1 kişi: süre dolmadan bahçenin mümkün olduğunca çoğunu biç. 2 kişi: kendi renginle biçtiğin yer senin olur, rakibin biçtiği yeri yeniden biçip geri alabilirsin; süre bitince çok yer biçen kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function cimKur(O) {
@@ -135,9 +135,9 @@ export default function cimKur(O) {
     }
     return {
       id: iki ? "cim2" : "cim", esi: iki ? "cim" : undefined, ad: "Çim Biçme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün. Biçtiğin yer senin rengin olur; rakibin yerini yeniden biçip geri al. Süre bitince çok yer biçen kazanır" : "Yerinde yürü: traktör gider, yumruklarınla dön. Süre dolmadan bahçenin çoğunu biç, ağaçlara ve çiçeklere çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün. Biçtiğin yer senin rengin olur; rakibin yerini yeniden biçip geri al. Süre bitince çok yer biçen kazanır" : "Dik dur: traktör gider, yumruklarınla dön. Süre dolmadan bahçenin çoğunu biç, ağaçlara ve çiçeklere çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Traktör sağa sola döner" },
         { tr: iki ? "Biçtiğin yer senin rengin olur" : "Uzun çimlerin üstünden geç, hepsini biç", a: PZ.onde, b: PZ.onde, efekt: iki ? "🟩🟦" : "🌾➡️🌱", sonuc: iki ? "Rakibin yerini yeniden biçerek geri al" : "Süre dolmadan çok yer biç" }
       ],

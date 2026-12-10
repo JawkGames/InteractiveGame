@@ -1,5 +1,5 @@
 // Interactive Game — PARK USTASI (1 kişi) ve PARK KAPIŞMASI (2 kişi)
-// Yerinde yürü: oyuncak araba gider, durunca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur.
+// Dik dur: oyuncak araba gider, bir ayağını kaldırınca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur.
 // Konilere çarpma! 1 kişi: süre bitmeden olabildiğince çok park et. 2 kişi: aynı park yeri için yarışın, önce park eden puanı alır.
 import ortakKur from "./yeniOrtak.js";
 export default function parkKur(O) {
@@ -58,11 +58,11 @@ export default function parkKur(O) {
     }
     return {
       id: iki ? "park2" : "park", esi: iki ? "park" : undefined, ad: iki ? "Park Kapışması" : "Park Etme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün. Yeşil park yerine düzgün hizalayıp durun; ilk park eden 10 puan alır. Konilere çarpmayın" : "Yerinde yürü: araba gider, durunca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur. Konilere çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün. Yeşil park yerine düzgün hizalayıp durun; ilk park eden 10 puan alır. Konilere çarpmayın" : "Dik dur: araba gider, bir ayağını kaldırınca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur. Konilere çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚗💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚗💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yeşil alana yönel" },
-        { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Yürümeyi bırakınca yavaşlar" },
+        { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Süre bitmeden çok park et" }
       ],
       kur() {

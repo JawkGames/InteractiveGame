@@ -1,5 +1,5 @@
 // Interactive Game — yeni araç oyunları (kepçe, gazete, itfaiye, sumo, çim biçme) için ortak yardımcılar.
-//   Araç: dik dur = gider, öne eğil = yavaşlar/durur, çok eğil = geri (O.egilmeGaz). Yürüme oyunları (a.yurume): ayak kaldır-indir (O.adimHiz).
+//   Araç: iki ayak yerde = gider, bir ayağı biraz kaldır = yavaşlar, çok kaldır = durur (O.ayakGaz). Yürüme oyunları (a.yurume): dört uzvun hızı (O.adimHiz).
 //   Kendi giden oyunlar (a.kendi = gaz): sağa sola yatmak yön verir (O.yatis).  Direksiyon: iki yumruğun eğimi.  Kepçe / hortum / pedal: ellerin yüksekliği.
 //   Klavye (kamera yokken): 1 kişilik oyunda ok tuşları + A/D, W/S; 2 kişilik oyunda sol oyuncu A/D W/S, sağ oyuncu ok tuşları.
 import cevreKur from "./cevre.js";
@@ -22,7 +22,7 @@ export default function ortakKur(O) {
   // oyuncu durumu + giriş
   const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, adD: {}, ad: 0, ag: 1, yatH: 0, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
   function girdiOku(s, H, dt) {
-    s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.egilmeGaz(H); s.yatH = O.yatis(H); s.kamT = 0.6;
+    s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.ayakGaz(s.agD || (s.agD = {}), H, dt); s.yatH = O.yatis(H); s.kamT = 0.6;
     const dr = O.direksiyon(H);
     if (dr !== null) {
       s.dirH = dr;

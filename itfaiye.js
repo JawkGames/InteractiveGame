@@ -1,5 +1,5 @@
 // Interactive Game — İTFAİYE (1 kişi)
-// Oyuncak şehirde evler tutuşuyor! Yerinde yürü: itfaiye aracı gider. Yumruklar direksiyondur. Kollarını yukarı kaldır: hortum su fışkırtır (aracın baktığı yöne).
+// Oyuncak şehirde evler tutuşuyor! Dik dur: itfaiye aracı gider. Yumruklar direksiyondur. Kollarını yukarı kaldır: hortum su fışkırtır (aracın baktığı yöne).
 // Aracı alevlere doğrult, söndür. Su bitince mavi su deposunun yanına git, doldur. Yanıp kül olan her ev bir can götürür.
 import ortakKur from "./yeniOrtak.js";
 export default function itfaiyeKur(O) {
@@ -125,7 +125,7 @@ export default function itfaiyeKur(O) {
     function yaz() { hud("🔥 " + evler.filter(e => e.int > 0.02 && !e.yanik).length + "   💧 " + Math.round(su * 100) + "%   " + "❤️".repeat(Math.max(0, kalp)) + "   ⭐ " + skor); }
     return {
       id: "itfaiye", ad: "Yangın Söndür", elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: "Yerinde yürü: itfaiye aracı gider, yumruklarınla dön. Kollarını kaldır: su fışkırır. Evleri alevden kurtar, suyu mavi depoda doldur",
+      ipucu: "Dik dur: itfaiye aracı gider, yumruklarınla dön. Kollarını kaldır: su fışkırır. Evleri alevden kurtar, suyu mavi depoda doldur",
       ogretici: [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚒↪️", sonuc: "" },
         { tr: "Aracı alevlere doğrult", a: PZ.onde, b: PZ.onde, efekt: "🚒➡️🔥", sonuc: "" },

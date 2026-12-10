@@ -1,5 +1,5 @@
 // Interactive Game — DENİZALTI (1 kişi) ve DENİZALTI YARIŞI (2 kişi)
-// Oyuncak denizaltıyla denizin dibinde parlayan incileri topla. Yerinde yürü: denizaltı ilerler. Yumruklar yönü çevirir.
+// Oyuncak denizaltıyla denizin dibinde parlayan incileri topla. Dik dur: denizaltı ilerler. Yumruklar yönü çevirir.
 // Ellerini kaldır: yüksel, indir: dal. Dikenli mayınlara ve kayalara çarpma! 2 kişi: incileri paylaşırsınız, çok inci toplayan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function denizaltiKur(O) {
@@ -103,9 +103,9 @@ export default function denizaltiKur(O) {
     function inciKoy(c) { const [x, y, z] = rastgele(); c.x = x; c.y = y; c.z = z; c.canli = true; c.bekle = 0; c.m.position.set(x, y, z); }
     return {
       id: iki ? "denizalti2" : "denizalti", esi: iki ? "denizalti" : undefined, ad: iki ? "Denizaltı Yarışı" : "Denizaltı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip dalın. Incileri paylaşıyorsunuz: çok inci toplayan kazanır" : "Yerinde yürü: denizaltı gider, yumruklarınla dön. Ellerini kaldır: yüksel, indir: dal. Incileri topla, mayınlara ve kayalara çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip dalın. İncileri paylaşıyorsunuz: çok inci toplayan kazanır" : "Dik dur: denizaltı gider, yumruklarınla dön. Ellerini kaldır: yüksel, indir: dal. İncileri topla, mayınlara ve kayalara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Denizaltı sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: yüksel, indir: dal", a: PZ.yukari, b: PZ.duz, efekt: "⬆️⬇️", sonuc: "Kayaların altından ve üstünden geç" },
         { tr: "Parlayan incileri topla", a: PZ.onde, b: PZ.onde, efekt: "🦪✨", sonuc: iki ? "Çok inci toplayan kazanır" : "Dikenli mayınlara çarpma" }

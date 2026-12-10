@@ -187,7 +187,7 @@ export default function gazeteKur(O) {
       id: "gazete", ad: "Gazete Dağıtımı", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: pedal çevirirsin. Yumruklarınla dön. Sol ya da sağ elini hızla kaldır: o tarafa gazete atar. Sarı halkalı evlere at, camları kırma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Yerinde yürü: bisiklet gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yolda sağa sola gidersin" },
         { tr: "Sol ya da sağ elini hızla yukarı kaldır", a: { lu: 0.15, ll: 0.1, ru: 0.15, rl: 0.1 }, b: { lu: 0.15, ll: 0.1, ru: 2.95, rl: 2.95 }, efekt: "📰➡️🏠", sonuc: "O tarafa gazete fırlar" },
         { tr: "Sarı halkalı evlere at, camları kırma", a: PZ.onde, b: PZ.onde, efekt: "🟡🏠✅", sonuc: "Üst üste isabet puanı katlar" }
@@ -214,7 +214,7 @@ export default function gazeteKur(O) {
         const zr = O.Z(); ek.zorluk = Math.min(1, mesafe * zr.rampa / 900); ek.mesajT -= dt; atT[0] -= dt; atT[1] -= dt; s.atis -= dt; if (s.dok > 0) s.dok -= dt;
         // hız: yürüme enerjisi; yol boyunca ileri, yanlara direksiyonla
         let gaz, dir;
-        if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = s.ag; dir = s.dirH; } else { gaz = 0; dir = 0; } }
+        if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.ad / 2.4); dir = s.dirH; } else { gaz = 0; dir = 0; } }
         else { gaz = 0.7; dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
         const vmax = (11 + ek.zorluk * 6) * zr.hiz, vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
         s.x = sinirla(s.x - s.dir * 7.5 * dt, -3.6, 3.6); s.z += s.v * dt; mesafe += s.v * dt;
@@ -249,7 +249,7 @@ export default function gazeteKur(O) {
       tus(k) { if (k === "a" || k === "q") kagitAt(1); else if (k === "d" || k === "e") kagitAt(-1); },
       dokun() {},
       poz(P, dt) {
-        const d = dt || 0.033; girdiOku(s, P, d);      // ortak araç girişi: ayak gazı + direksiyon
+        const d = dt || 0.033; girdiOku(s, P, d);      // ortak giriş: yerinde yürüme (pedal) + direksiyon
         const w = Math.max(P.tgovde || 0.25, 0.05);
         [[P.sol, 0, 1], [P.sag, 1, -1]].forEach(([el, i, taraf]) => {
           if (el.g > 0.4) { const y = (P.oy - el.y) / w; if (oncY[i] !== null) { const v = (y - oncY[i]) / Math.max(d, 0.02); if (v > 3.0 / O.has() && y > -0.2) kagitAt(taraf); } oncY[i] = y; } else oncY[i] = null;

@@ -1,5 +1,5 @@
 // Interactive Game — UZAY GEMİSİ (1 kişi) ve UZAY DÜELLOSU (2 kişi)
-// Oyuncak uzay gemisiyle göktaşlarını vur. Yerinde yürü: gemi gider. Yumruklar yönü çevirir. Ellerini yukarıda tut: lazer ateşlenir.
+// Oyuncak uzay gemisiyle göktaşlarını vur. Dik dur: gemi gider. Yumruklar yönü çevirir. Ellerini yukarıda tut: lazer ateşlenir.
 // Büyük göktaşları ikiye bölünür. Göktaşına çarparsan can kaybedersin. 2 kişi: ikiniz de aynı göktaşlarını vurursunuz, süre bitince çok puan alan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function uzayKur(O) {
@@ -78,9 +78,9 @@ export default function uzayKur(O) {
     }
     return {
       id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Yerinde yürü: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Dik dur: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Gemi sağa sola döner" },
         { tr: "Ellerini yukarıda tut: lazer ateşle", a: PZ.yukari, b: PZ.yukari, efekt: "🔫💥", sonuc: "Büyük göktaşları ikiye bölünür" },
         { tr: "Göktaşlarını vur", a: PZ.onde, b: PZ.onde, efekt: "☄️✨", sonuc: iki ? "Çok göktaşı vuran kazanır" : "Göktaşına çarpma" }

@@ -1,5 +1,5 @@
 // Interactive Game — BALIKÇI TEKNESİ (1 kişi)
-// Oyuncak balıkçı teknesiyle denizde balık sürülerini kovala. Yerinde yürü: tekne gider. Yumruklar direksiyondur.
+// Oyuncak balıkçı teknesiyle denizde balık sürülerini kovala. Dik dur: tekne gider. Yumruklar direksiyondur.
 // Ellerini başının üstüne kaldır: ağ suya iner, ağın içinden geçen balıklar ağa girer. Ellerini indir: ağ çekilir, balıklar puan olur. Kayalara çarpma!
 import ortakKur from "./yeniOrtak.js";
 export default function tekneKur(O) {
@@ -115,9 +115,9 @@ export default function tekneKur(O) {
 
   return [{
     id: "tekne", ad: "Balık Avı", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
-    ipucu: "Yerinde yürü: tekne gider, yumruklarınla dön. Ellerini yukarı kaldır: ağ iner. Balık sürülerinin içinden geç, sonra ellerini indirip ağı çek. Kayalara çarpma",
+    ipucu: "Dik dur: tekne gider, yumruklarınla dön. Ellerini yukarı kaldır: ağ iner. Balık sürülerinin içinden geç, sonra ellerini indirip ağı çek. Kayalara çarpma",
     ogretici: [
-      { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚤💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+      { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚤💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
       { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Tekne sağa sola döner" },
       { tr: "Ellerini yukarı kaldır: ağ suya iner", a: PZ.yukari, b: PZ.duz, efekt: "🥅🌊", sonuc: "Balık sürüsünün içinden geç" },
       { tr: "Ellerini indir: ağ çekilir", a: PZ.duz, b: PZ.yukari, efekt: "🐟🐟🐟", sonuc: "Ağdaki her balık puan olur" }

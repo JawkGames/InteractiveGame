@@ -1,5 +1,5 @@
 // Interactive Game — OYUNCAK TREN (1 kişi) ve TREN DÜELLOSU (2 kişi)
-// Oyuncak trenle çimenlikte bekleyen yolcuları topla, vagonların uzasın. Yerinde yürü: tren gider. Yumruklar yönü çevirir.
+// Oyuncak trenle çimenlikte bekleyen yolcuları topla, vagonların uzasın. Dik dur: tren gider. Yumruklar yönü çevirir.
 // Ellerini kaldır: düdük çal, yolcular sana koşar. Kendi vagonuna çarparsan vagonların kopar! 2 kişi: rakibin vagonuna çarparsan onun vagonlarını koparırsın.
 import ortakKur from "./yeniOrtak.js";
 export default function trenKur(O) {
@@ -82,9 +82,9 @@ export default function trenKur(O) {
     }
     return {
       id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Yolcu Treni", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi kaldırıp düdük çalın. Yolcu toplayıp vagonlarınızı uzatın; rakibin vagonuna çarparsanız onun vagonlarını koparırsınız" : "Yerinde yürü: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
+      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp düdük çalın. Yolcu toplayıp vagonlarınızı uzatın; rakibin vagonuna çarparsanız onun vagonlarını koparırsınız" : "Dik dur: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚂💨", sonuc: "Öne eğil: yavaşlar, çok eğil: geri gider" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚂💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Tren sağa sola döner" },
         { tr: "Ellerini kaldır: düdük çal", a: PZ.yukari, b: PZ.duz, efekt: "📯🧍", sonuc: "Yakındaki yolcular sana koşar" },
         { tr: "Yolcu topla, vagonların uzasın", a: PZ.onde, b: PZ.onde, efekt: "🧍➡️🚃", sonuc: iki ? "Rakibin vagonuna çarpıp onu kopar" : "Kendi vagonuna çarpma" }

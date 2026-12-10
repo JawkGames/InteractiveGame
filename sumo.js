@@ -1,5 +1,5 @@
 // Interactive Game — SUMO DOZER (1 kişi: robot dozerlere karşı • 2 kişi: düello)
-// Yuvarlak sahnede oyuncak dozerler birbirini sahneden itmeye çalışır. Yerinde yürü: dozer gider. Yumruklar direksiyondur.
+// Yuvarlak sahnede oyuncak dozerler birbirini sahneden itmeye çalışır. Dik dur: dozer gider. Yumruklar direksiyondur.
 // Kollarını yukarı kaldır: hamle atarsın (kısa süre çok hızlı ve çok güçlü, sonra biraz beklersin). Küreğini rakibe çevir, yandan ya da arkadan itene dikkat!
 // 1 kişi: robotları sahneden düşür, tur tur ilerle (3 canın var). 2 kişi: 3 turluk düello, önce 2 tur kazanan galip.
 import ortakKur from "./yeniOrtak.js";
@@ -168,7 +168,7 @@ export default function sumoKur(O) {
     function bitir_(baslik, satir) { if (bitirildi) return; bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(iki ? 1 : skor, { baslik, satir }); }
     return {
       id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Sumo Dozer", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "İkiniz de yerinde yürüyün, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Yerinde yürü, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
+      ipucu: iki ? "İkiniz de dik durun, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Dik dur, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
       ogretici: [
         { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
         { tr: "Kürekle rakibi it, yandan ya da arkadan yeme", a: PZ.onde, b: PZ.onde, efekt: "🚜💥🚜", sonuc: "" },
