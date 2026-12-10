@@ -649,7 +649,7 @@ export default function oyunlar2Kur(O) {
           vur(sinirla((Math.abs(v) - hizEsik * 0.5) / (hizEsik * 2.2), 0.2, 1));
         }
       },
-      onizle() { this.ac(); durum_ = "ucus"; bx = 9; byy = 3.2; tekmeT = 0.12; sahne_(0.001); O.hPoz.set(5, 2.8, 12); O.hBak.set(7, 1.6, 0); }
+      onizle() { this.ac(); durum_ = "hazir"; bx = 0.95; byy = TOP_R; tekmeT = 0.36; ezT = 0.12; sahne_(0.001); O.hPoz.set(2.2, 1.6, 6.2); O.hBak.set(1.6, 0.85, 0); }      // vuruş anı: top ayakta, çocuk kadrajda
     };
   }
 

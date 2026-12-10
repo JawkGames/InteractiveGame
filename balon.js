@@ -13,10 +13,12 @@ export default function balonKur(O) {
   const TEPE = [[-20, -10, 16, 11, 0], [24, -20, 18, 28, 1], [30, 22, 14, 9, 0], [-34, 26, 20, 33, 1], [4, 30, 12, 8, 0], [-8, -38, 15, 18, 1], [44, -4, 12, 7, 0], [-46, -14, 14, 12, 0], [14, 4, 8, 6, 0], [-24, 50, 14, 10, 0]];
   const yukH = (x, z) => { let h = 0; for (const [tx, tz, r, th] of TEPE) { const d = Math.hypot(x - tx, z - tz); if (d < r) h = Math.max(h, th * (1 - d / r)); } return h; };
 
+  const ZARF = [[0.5, 2.5], [0.95, 2.95], [1.5, 3.55], [1.98, 4.25], [2.28, 5.0], [2.38, 5.75], [2.26, 6.45], [1.92, 7.05], [1.34, 7.5], [0.64, 7.75], [0.001, 7.82]].map(([r, y]) => new THREE.Vector2(r, y));
   function balonYap(renk, renk2) {
     const g = new THREE.Group(), l = [], par = [];
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; kureL(l, i % 2 ? renk2 : renk, Math.cos(a) * 0.55, 4.4, Math.sin(a) * 0.55, 1.05, 2.5, 1.05, 8); }
-    kureL(l, renk, 0, 4.9, 0, 1.4, 2.0, 1.4, 10); koniL(l, renk2, 0, 2.0, 0, 0.45, 0.6, 8);
+    // Kapadokya balonu: geniş yuvarlak tepe, ağza doğru daralan armut gövde; 12 dilim iki renk şeritli
+    for (let i = 0; i < 12; i++) l.push(p(new THREE.LatheGeometry(ZARF, 4, i / 12 * PI * 2, PI / 6), i % 2 ? renk2 : renk));
+    l.push(p(sil(12), 0x3a2a2a, 0, 2.52, 0, 0, 0, 0, 0.5, 0.02, 0.5)); koniL(l, renk2, 0, 2.0, 0, 0.45, 0.6, 8);
     kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
