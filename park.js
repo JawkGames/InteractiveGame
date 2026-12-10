@@ -58,7 +58,7 @@ export default function parkKur(O) {
       id: iki ? "park2" : "park", esi: iki ? "park" : undefined, ad: iki ? "Park Kapışması" : "Park Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün. Yeşil park yerine düzgün hizalayıp durun; ilk park eden 10 puan alır. Konilere çarpmayın" : "Yerinde yürü: araba gider, durunca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur. Konilere çarpma",
       ogretici: [
-        { tr: "Yerinde yürü: araba gider", a: PZ.onde, b: PZ.onde, efekt: "🚗💨", sonuc: "" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚗💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yeşil alana yönel" },
         { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Yürümeyi bırakınca yavaşlar" },
         { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Süre bitmeden çok park et" }

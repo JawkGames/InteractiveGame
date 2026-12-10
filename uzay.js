@@ -49,7 +49,7 @@ export default function uzayKur(O) {
       id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Uzay Gemisi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Yerinde yürü: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
       ogretici: [
-        { tr: "Yerinde yürü: uzay gemisi gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Gemi sağa sola döner" },
         { tr: "Ellerini yukarıda tut: lazer ateşle", a: PZ.yukari, b: PZ.yukari, efekt: "🔫💥", sonuc: "Büyük göktaşları ikiye bölünür" },
         { tr: "Göktaşlarını vur", a: PZ.onde, b: PZ.onde, efekt: "☄️✨", sonuc: iki ? "Çok göktaşı vuran kazanır" : "Göktaşına çarpma" }

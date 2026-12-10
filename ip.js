@@ -67,7 +67,7 @@ export default function ipKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); t0 += dt; const dtc = Math.min(dt, 0.04);
         ks.forEach((s, i) => {
-          surus(s, dt, { vmax: 3.6, don: 0 }, iki); s.a = 0; s.x = s.cx;
+          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); s.a = 0; s.x = s.cx;
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0.05 * (i ? -1 : 1); s.om = 0; s.dus = null; s.v = 0; s.kor = 1.2; } return; }
           if (s.bitirdi) { s.v = 0; return; }
           s.kor = Math.max(0, s.kor - dt); s.z = Math.min(LEN, s.z + Math.max(0, s.v) * dt);

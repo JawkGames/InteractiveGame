@@ -127,7 +127,7 @@ export default function sumoKur(O) {
       id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Sumo Dozer", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "İkiniz de yerinde yürüyün, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Yerinde yürü, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
       ogretici: [
-        { tr: "Yerinde yürü: dozer gider, yumruklarınla dön", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
         { tr: "Kürekle rakibi it, yandan ya da arkadan yeme", a: PZ.onde, b: PZ.onde, efekt: "🚜💥🚜", sonuc: "" },
         { tr: "Kollarını kaldır: hamle atarsın", a: PZ.onde, b: PZ.yukari, efekt: "🙌⚡", sonuc: "Kısa süre çok güçlü, sonra beklersin" },
         { tr: "Rakibi sahneden düşür", a: PZ.onde, b: PZ.onde, efekt: "🚜➡️🚜🕳️", sonuc: iki ? "Önce 2 tur kazanan galip" : "Tur tur ilerle, 3 canın var" }
@@ -155,7 +155,7 @@ export default function sumoKur(O) {
             if (!s.canli || s.dusuyor) return;
             if (s.bot) bot(s, dt, i);
             else {
-              s.dashC -= dt; if (s.dash > 0) { s.dash -= dt; s.en.e = Math.max(s.en.e, 3.2); }
+              s.dashC -= dt; if (s.dash > 0) { s.dash -= dt; s.gazZorla = 1; }
               surus(s, dt, { vmax: s.dash > 0 ? 14 : 8.4, don: 1.6 }, iki);
               if (s.dash <= 0 && s.dashC <= 0 && s.el > 0.78) { s.dash = 0.55; s.dashC = 3.0; O.cal("rampa", 0.5, 1.3); }
             }

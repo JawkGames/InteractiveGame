@@ -1,5 +1,5 @@
 // Interactive Game — yeni araç oyunları (kepçe, gazete, itfaiye, sumo, çim biçme) için ortak yardımcılar.
-//   Gitmek: yerinde yürümek (hareket enerjisi → hız).  Direksiyon: iki yumruğun eğimi.  Kepçe / hortum / pedal: ellerin yüksekliği.
+//   Gitmek: dik dur (iki ayak yerde) = gider, bir ayağını kaldır = yavaşlar/durur (O.ayakGaz). Yürüme oyunları (a.yurume) yerinde yürür.  Direksiyon: iki yumruğun eğimi.  Kepçe / hortum / pedal: ellerin yüksekliği.
 //   Klavye (kamera yokken): 1 kişilik oyunda ok tuşları + A/D, W/S; 2 kişilik oyunda sol oyuncu A/D W/S, sağ oyuncu ok tuşları.
 export default function ortakKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, mPlastik, sinirla, sahne } = O;
@@ -38,26 +38,26 @@ export default function ortakKur(O) {
     m.rotation.x = -PI / 2; m.receiveShadow = true; return m;
   }
   // oyuncu durumu + giriş
-  const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
+  const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, ay: {}, ag: 1, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
   function girdiOku(s, H, dt) {
-    O.hareketEnerji(s.en, H, dt); s.kamT = 0.6;
-    if (H.sol.g > 0.4 && H.sag.g > 0.4) {
-      const direk = Math.atan2(H.sag.y - H.sol.y, (H.sag.x - H.sol.x) * H.oran);
-      const olu = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
-      const d_ = sinirla(olu(direk / 0.6 * O.has(), 0.1), -1, 1); s.dirH = Math.sign(d_) * Math.pow(Math.abs(d_), 1.25);
+    O.hareketEnerji(s.en, H, dt); s.ag = O.ayakGaz(s.ay, H, dt); s.kamT = 0.6;
+    const dr = O.direksiyon(H);
+    if (dr !== null) {
+      s.dirH = dr;
       const w = Math.max(H.tgovde || 0.25, 0.05); s.elH = sinirla(((H.oy - (H.sol.y + H.sag.y) / 2) / w + 0.4) / 0.9, 0, 1);      // eller göğüste: 0.1 • omuzda: 0.45 • başın üstünde: 1
     }
   }
-  // bir karelik sürüş: hız (yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, vgeri }
+  // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume }
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
-    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.en.e / 2.4); dir = s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.en.e *= Math.exp(-dt * 3); } }
+    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.yurume ? Math.min(1, s.en.e / 2.4) : s.ag; dir = s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.en.e *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
       const bas = i => K ? !!t[K[i]] : !!(t[ok[i]] || t[hf[i]]);
       dir = (bas(1) ? 1 : 0) - (bas(0) ? 1 : 0); gaz = 0.65;
       if (bas(2)) s.elH = 1; if (bas(3)) s.elH = 0; s.el += (s.elH - s.el) * us(dt, 7);
     }
+    if (s.gazZorla) { gaz = Math.max(gaz, s.gazZorla); s.gazZorla = 0; }      // hamle / turbo gibi kısa zorunlu gaz
     s.dir = dir; s.gaz = gaz;
     s.v += (gaz * a.vmax - s.v) * us(dt, 3.2);
     s.don += (dir * a.don - s.don) * us(dt, 6);

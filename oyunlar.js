@@ -523,7 +523,7 @@ export default function oyunlariKur(O) {
         const elVar = P.sol.g > 0.4 && P.sag.g > 0.4, has = O.has();
         const direk = elVar ? Math.atan2(P.sag.y - P.sol.y, (P.sag.x - P.sol.x) * P.oran) : 0;   // iki yumruğun çizgisi = direksiyon açısı
         const egri = (v, olum, us_) => { const d = sinirla(olu(v * has, olum), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), us_); };   // ortada ince, uçta tam
-        if (araba) { if (elVar) hedefDir = egri(direk / 0.6, 0.08, 1.25); return; }
+        if (araba) { if (elVar) hedefDir = O.direksiyon(P); return; }      // ortak direksiyon
         // Motor: omuz eğimi (yatış) ağırlıklı; küçük oynamalar sayılmaz (geniş ölü bölge, yumuşak eğri)
         const egim = Math.atan2(P.sag.sy - P.sol.sy, (P.sag.sx - P.sol.sx) * P.oran), kayma = (P.ox - P.tx) / P.tgen;
         hedefDir = egri(direk / 1.5 + egim / 0.55 + kayma * 0.25, 0.15, 1.5);
@@ -1232,7 +1232,7 @@ export default function oyunlariKur(O) {
       },
       girdi(H) {
         const elVar = H.sol.g > 0.4 && H.sag.g > 0.4, direk = elVar ? Math.atan2(H.sag.y - H.sol.y, (H.sag.x - H.sol.x) * H.oran) : 0;
-        if (araba) return elVar ? egri(direk / 0.6, 0.08, 1.25) : 0;
+        if (araba) return elVar ? O.direksiyon(H) : 0;      // ortak direksiyon
         const egim = Math.atan2(H.sag.sy - H.sol.sy, (H.sag.sx - H.sol.sx) * H.oran), kayma = (H.ox - H.tx) / H.tgen;
         return egri(direk / 1.5 + egim / 0.55 + kayma * 0.25, 0.15, 1.5);
       }

@@ -76,7 +76,7 @@ export default function ucurtmaKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt);
         ks.forEach((s, i) => {
-          surus(s, dt, { vmax: 4.2, don: 0 }, iki); s.a = 0; s.vur = Math.max(0, s.vur - dt);
+          surus(s, dt, { vmax: 4.2, don: 0, yurume: true }, iki); s.a = 0; s.vur = Math.max(0, s.vur - dt);
           const hz = (s.vur > 0 ? 0.3 : 1) * (O.Z().zor ? 1.1 : 1);
           s.z += Math.max(0.8, s.v) * hz * dt * 1.15;
           s.x = sinirla(s.x - s.dir * 6 * dt, -XMAX, XMAX); s.egim = (s.egim || 0) + (-s.dir * 0.5 - (s.egim || 0)) * Math.min(1, dt * 6);

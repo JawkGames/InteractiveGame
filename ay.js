@@ -73,7 +73,7 @@ export default function ayKur(O) {
       id: iki ? "ay2" : "ay", esi: iki ? "ay" : undefined, ad: iki ? "Ay Yarışı" : "Ay Aracı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Yerinde yürüyün, yumruklarla dönün, ellerinizi hızla kaldırıp zıplayın. Parlayan kristalleri paylaşıyorsunuz: çok toplayan kazanır" : "Yerinde yürü: araç gider, yumruklarınla dön. Ellerini hızla kaldır: zıpla. Kristalleri topla, kraterlere ve meteor gölgelerine dikkat",
       ogretici: [
-        { tr: "Yerinde yürü: Ay aracı gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "" },
+        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "Bir ayağını kaldır: yavaşlar, çok kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Araç sağa sola döner" },
         { tr: "Ellerini hızla kaldır: araç zıplar", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌑", sonuc: "Kraterlerin üstünden atla" },
         { tr: "Parlayan kristalleri topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok kristal toplayan kazanır" : "Meteor gölgelerinden kaç" }

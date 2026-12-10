@@ -106,7 +106,7 @@ export default function itfaiyeKur(O) {
       id: "itfaiye", ad: "İtfaiye", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: itfaiye aracı gider, yumruklarınla dön. Kollarını kaldır: su fışkırır. Evleri alevden kurtar, suyu mavi depoda doldur",
       ogretici: [
-        { tr: "Yerinde yürü, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚒↪️", sonuc: "" },
+        { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚒↪️", sonuc: "" },
         { tr: "Aracı alevlere doğrult", a: PZ.onde, b: PZ.onde, efekt: "🚒➡️🔥", sonuc: "" },
         { tr: "Kollarını kaldır: hortum su fışkırtır", a: PZ.onde, b: PZ.yukari, efekt: "🙌💦🔥", sonuc: "Su azalır, depoda dolar" },
         { tr: "Yanan evler can götürür: hızlı ol", a: PZ.onde, b: PZ.onde, efekt: "🏠🔥❤️", sonuc: "" }

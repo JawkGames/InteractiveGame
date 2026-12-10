@@ -98,7 +98,7 @@ export default function isikKur(O) {
         if (fazT <= 0) fazAyar(faz === "yesil" ? "uyari" : faz === "uyari" ? "kirmizi" : "yesil");
         ks.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt);
-          const ox = s.x, oz = s.z; surus(s, dt, { vmax: 6.6, don: 0 }, iki); if (!O.kameraKontrol() && s.elH > 0.5) s.v = 0;
+          const ox = s.x, oz = s.z; surus(s, dt, { vmax: 6.6, don: 0, yurume: true }, iki); if (!O.kameraKontrol() && s.elH > 0.5) s.v = 0;
           s.a = 0; s.x = sinirla(ox - s.dir * 4 * dt * (s.sersem > 0 ? 0 : 1), s.cx - YARI + 0.8, s.cx + YARI - 0.8); s.z = oz + (s.sersem > 0 || s.bitirdi ? 0 : Math.max(0, s.v)) * dt; s.mesafe = Math.max(0, s.z);
           if (faz === "kirmizi") s.kirmiziT += dt; else s.kirmiziT = 0;
           if (faz === "kirmizi" && s.kirmiziT > 0.5 && s.sersem <= 0 && !s.bitirdi && s.v > 1.1) {
