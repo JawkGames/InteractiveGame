@@ -378,7 +378,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.125";
+const SURUM = "5.126";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -904,8 +904,8 @@ const mGoz = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.0
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
 const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
-const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x18b4ff, roughness: 0.1, metalness: 0.18, flatShading: true,
-  clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x0a78f0, emissiveIntensity: 1.05, envMapIntensity: 1.4 });
+const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x3cc6ff, roughness: 0.04, metalness: 0.1, flatShading: true, iridescence: 0.6, iridescenceIOR: 1.6,
+  clearcoat: 1, clearcoatRoughness: 0.02, emissive: 0x0a78f0, emissiveIntensity: 0.75, envMapIntensity: 2.0, specularIntensity: 1, sheen: 0.4, sheenColor: 0xbff4ff, side: THREE.DoubleSide });
 
 // =====================================================================================================
 //  ŞEKİL YARDIMCILARI: parçaları tek geometride birleştirir (her oyuncak = 1 çizim çağrısı)
@@ -2158,12 +2158,41 @@ function engelEkle(tip, geoAd, x, z, yari) {
 function engelBirak(n) { n.aktif = false; n.ag.visible = false; havuz[n.geoAd].push(n.ag); }
 for (const ad in G) engelBirak({ ag: engelAl(ad), geoAd: ad });      // ilk kullanımda takılmasın diye önceden hazırla
 
+// ORTAK ELMAS — pırlanta kesim (16 yüzlü taç + tabla + kuşak + yıldız / alt faset), bütün oyunlar aynı elması kullanır.
+// Merkez kuşaktadır; yarıçap 0.36, tabla üstü +0.16, sivri uç -0.44 (s ile ölçeklenir).
+function elmasGeoYap(s = 1) {
+  const N = 16, v = [], hal = (r, y, k) => { const a = []; for (let i = 0; i < N; i++) { const t = (i + k) / N * PI * 2; a.push([Math.cos(t) * r * s, y * s, Math.sin(t) * r * s]); } return a; };
+  const tabla = hal(0.2, 0.16, 0.5), tac = hal(0.3, 0.1, 0), kusUst = hal(0.36, 0.025, 0.5), kusAlt = hal(0.36, -0.025, 0.5), alt = hal(0.2, -0.24, 0), uc = [0, -0.44 * s, 0], ust = [0, 0.16 * s, 0];
+  const u = (a, b, c) => v.push(...a, ...b, ...c);
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N;
+    u(ust, tabla[j], tabla[i]);                                      // tabla
+    u(tabla[i], tabla[j], tac[j]);                                   // yıldız fasetleri
+    u(tac[i], tabla[i], kusUst[i]); u(tabla[i], tac[j], kusUst[i]);      // taç (kite) fasetleri
+    u(tac[j], kusUst[j], kusUst[i]);
+    u(kusUst[i], kusUst[j], kusAlt[j]); u(kusUst[i], kusAlt[j], kusAlt[i]);      // kuşak
+    u(kusAlt[i], kusAlt[j], alt[j]); u(kusAlt[i], alt[j], alt[i]);      // alt kuşak fasetleri
+    u(alt[i], alt[j], uc);                                           // pavyon
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
+}
+// parıltı: yumuşak hale + dört kollu yıldız (toplanan elmasların etrafında)
+const elmasIsikDoku = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(190,240,255,.9)"); gr.addColorStop(0.25, "rgba(90,200,255,.35)"); gr.addColorStop(1, "rgba(40,150,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = "rgba(255,255,255,.95)"; for (const [w, h] of [[3, 60], [60, 3]]) { x.beginPath(); x.ellipse(64, 64, w, h, 0, 0, PI * 2); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const mElmasIsik = new THREE.SpriteMaterial({ map: elmasIsikDoku, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+// elmasYap(boy): tek başına elmas (dönen taş + parıltı); kendi kendine döner ve yanıp söner. Ay gezgini, sörf vb. kullanır.
+const elmasGeo1 = elmasGeoYap(1);
+function elmasYap(boy = 1) {
+  const g = new THREE.Group(), m = new THREE.Mesh(elmasGeo1, mElmas); m.scale.setScalar(boy); m.castShadow = true; g.add(m);
+  const isik = new THREE.Sprite(mElmasIsik); isik.scale.setScalar(boy * 1.5); isik.position.y = boy * 0.02; g.add(isik);
+  const faz = Math.random() * 6.28;
+  m.onBeforeRender = () => { m.rotation.y = zaman * 1.8 + faz; m.rotation.z = Math.sin(zaman * 1.3 + faz) * 0.12; const p_ = 0.5 + 0.5 * Math.sin(zaman * 4.2 + faz); isik.scale.setScalar(boy * (1.25 + p_ * 0.55)); isik.material.rotation = zaman * 0.6; };
+  return g;
+}
 const ELMAS_N = 120;
-const elmasAg = new THREE.InstancedMesh(birlestir([
-  p(new THREE.CylinderGeometry(0.18, 0.34, 0.13, 8), 0, 0, 0.085, 0),
-  p(new THREE.CylinderGeometry(0.355, 0.34, 0.045, 8), 0, 0, 0.0, 0),
-  p(new THREE.ConeGeometry(0.34, 0.44, 8), 0, 0, -0.24, 0, 0, 0, PI)
-]), mElmas, ELMAS_N);
+const elmasAg = new THREE.InstancedMesh(elmasGeoYap(1), mElmas, ELMAS_N);
 elmasAg.frustumCulled = false; elmasAg.castShadow = true; elmasAg.count = 0;
 elmasAg.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sahne.add(elmasAg);
 let elmaslar = [];
@@ -3775,7 +3804,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
-  elmasEkle, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
+  elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra

@@ -42,10 +42,7 @@ export default function ayKur(O) {
     K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x26dffa);
     g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
   }
-  function kristalYap() {
-    const l = []; l.push(p(koni(5), 0x7ff3ff, 0, 0.75, 0, 0, 0, 0, 0.32, 1.0, 0.32)); l.push(p(koni(5), 0x4fd0f0, 0, 0.75, 0, PI, 0, 0, 0.32, 0.7, 0.32)); l.push(p(koni(5), 0xbafaff, 0.28, 0.5, 0.1, 0, 0, -0.4, 0.18, 0.6, 0.18));
-    return new THREE.Mesh(birlestir(l), O.mParlak);
-  }
+  function kristalYap() { const g = new THREE.Group(), e = O.elmasYap(2.0); e.position.y = 1.0; g.add(e); return g; }      // ortak elmas
   function oyun(iki) {
     let grup, araclar = [], kamB = [kamYeni(), kamYeni()], kris = [], met = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, metT, nokta = [];
     const rastgele = () => { for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 12), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8)) return [x, z]; } return [5, 5]; };
@@ -92,7 +89,7 @@ export default function ayKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       araclar.forEach((s, i) => { s.g.position.set(s.x, s.y + (s.y < 0.01 ? Math.abs(s.v) > 0.5 ? Math.sin(zm * 22 + i) * 0.02 : 0 : 0), s.z); s.g.rotation.set(s.y > 0.02 ? -s.vy * 0.04 : 0, s.a, s.sal * 0.5); if (s.y < 0.08) K.cevre.tekerDondur(s.g, s.v * dt); });
-      kris.forEach((k, i) => { k.m.rotation.y = zm * 1.6 + i; k.m.position.y = 0.2 + Math.sin(zm * 2.4 + i) * 0.12; k.m.visible = k.canli; });
+      kris.forEach((k, i) => { k.m.position.y = 0.2 + Math.sin(zm * 2.4 + i) * 0.12; k.m.visible = k.canli; });
       met.forEach(m => { m.m.visible = m.t > 0; if (m.t > 0) { const k = 1 - m.t / 1.4; m.m.scale.setScalar(0.5 + k * 2.5); m.m.material.opacity = 0.2 + k * 0.4; m.roket.position.y = Math.max(0.6, m.t * 22); m.roket.visible = true; } else m.roket.visible = false; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => surucuDurus(k, araclar[i], i ? araclar[i].D : O.D, araclar[i].sersem > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], araclar[0], 9, 6.8, 6, 0.8); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
@@ -110,7 +107,7 @@ export default function ayKur(O) {
         { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Araç sağa sola döner" },
         { tr: "Ellerini hızla kaldır: araç zıplar", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌑", sonuc: "Kraterlerin üstünden atla" },
-        { tr: "Parlayan kristalleri topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok kristal toplayan kazanır" : "Meteor gölgelerinden kaç" }
+        { tr: "Elmasları topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok kristal toplayan kazanır" : "Meteor gölgelerinden kaç" }
       ],
       kur() {
         grup = grupYap(); dunya(grup); araclar = []; const n = iki ? 2 : 1;

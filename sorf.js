@@ -24,8 +24,9 @@ export default function sorfKur(O) {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
     kureL(a, 0x7d8590, 0, 0.55, 0, 0.9, 0.7, 0.9, 7); kureL(a, 0xdff4ff, 0, 0.02, 0, 1.6, 0.06, 1.6, 10);
     l_fin(b); silL(c, R.kirmizi, 0, 0.5, 0, 0.4, 0.9, 0, 0, 8); silL(c, R.beyaz, 0, 0.55, 0, 0.42, 0.25, 0, 0, 8); kureL(c, R.sari, 0, 1.05, 0, 0.1, 0.1, 0.1, 5);
-    kureL(d, 0xffd1e6, 0, 0.65, 0, 0.4, 0.3, 0.3, 8); kutu(d, 0xff8fbf, 0, 0.65, 0, 0.5, 0.05, 0.3);
-    const ms = [a, b, c, d].map((q, i) => { const m = ag(q, false, i === 3 ? O.mParlak : O.mPlastik); m.visible = false; g.add(m); return m; });
+    
+    const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; });
+    const el = O.elmasYap(1.7); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);      // toplanan: ortak elmas
     g.userData.ms = ms; return g;
   }
   function l_fin(l) { koniL(l, 0x6b7380, 0, 0.7, 0, 0.5, 1.4, 4); kutu(l, 0x6b7380, 0, 0.1, 0, 0.5, 0.2, 1.4); l.push(p(sil(10), 0xdff4ff, 0, 0.02, 0, 0, 0, 0, 1.1, 0.04, 1.1)); }
@@ -85,8 +86,8 @@ export default function sorfKur(O) {
       }
     }
     function yaz() {
-      const sn = Math.max(0, Math.ceil(sure)), pu = k => Math.round(k.mesafe) + k.inci * 15;
-      if (iki) { O.solYaz(AD[0] + " 🏄 " + pu(ks[0])); O.sagYaz(AD[1] + " 🏄 " + pu(ks[1])); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🏄 " + Math.round(ks[0].mesafe) + " m   🐚 " + ks[0].inci);
+      const sn = Math.max(0, Math.ceil(sure)), pu = k => Math.round(k.mesafe) + k.inci * 15;      // inci = toplanan elmas sayısı
+      if (iki) { O.solYaz(AD[0] + " 🏄 " + pu(ks[0])); O.sagYaz(AD[1] + " 🏄 " + pu(ks[1])); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🏄 " + Math.round(ks[0].mesafe) + " m   💎 " + ks[0].inci);
     }
     function sahne_(dt) {
       const zm = O.zaman();
@@ -114,7 +115,7 @@ export default function sorfKur(O) {
       ogretici: [
         { tr: "Gövdeni sağa ya da sola yatır", a: Object.assign({}, PZ.onde, { egim: -0.3 }), b: Object.assign({}, PZ.onde, { egim: 0.3 }), efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
         { tr: "Ellerini hızla kaldır: zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌊", sonuc: "Engellerin üstünden atla" },
-        { tr: "İstiridyeleri topla", a: PZ.onde, b: PZ.onde, efekt: "🐚✨", sonuc: "Kayalara ve yüzgeçlere çarpma" }
+        { tr: "Elmasları topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: "Kayalara ve yüzgeçlere çarpma" }
       ],
       kur() {
         grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(yeniSerit(i));
@@ -145,7 +146,7 @@ export default function sorfKur(O) {
           yerles(s);
           s.slots.forEach(q => {
             if (q.tip < 0 || q.alinan) return; const dx = s.x - q.x, dz = s.z - q.z;
-            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("inciAl", 0.55, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 0.8, q.z, 6, 0xffd1e6, 3, 0.1); } }
+            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("elmas", 0.55, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 1.2, q.z, 8, 0x8fe3ff, 3, 0.1); } }
             else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("dalgaCarp", 0.65); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
           });
           if (Math.random() < dt * 20) O.parAt(s.x, 0.1, s.z - 1.2, 1, 0xffffff, 1, 0.1);
