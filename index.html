@@ -23,6 +23,7 @@
   .rozet { padding: 6px 14px; border-radius: 999px; background: rgba(60,36,90,.55); color: #fff;
     font-weight: 900; font-size: 22px; letter-spacing: .3px; line-height: 1.2; }
   #skor { position: fixed; left: 12px; top: 10px; pointer-events: none; }
+  #ortaCan { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); pointer-events: none; z-index: 29; display: none; }
   #sag { position: fixed; right: 12px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 30; }
   #elmas { pointer-events: none; }
   #tamEkran, #ev, #ayar, #ogBtn, #sesBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
@@ -282,7 +283,7 @@
 </script>
 <canvas id="oyun"></canvas>
 <video id="video" playsinline muted></video>
-<div class="rozet" id="skor">0</div><div id="artiPuan"></div>
+<div class="rozet" id="skor">0</div><div class="rozet" id="ortaCan"></div><div id="artiPuan"></div>
 <div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
 <div id="durum"></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
@@ -3648,6 +3649,7 @@ function elmasPuanGoster(n = 1) {
   e.classList.remove("acik"); void e.offsetWidth; e.classList.add("acik");
   clearTimeout(artiZaman); artiZaman = setTimeout(() => { artiToplam = 0; e.classList.remove("acik"); }, 900);
 }
+function ortaYaz(y) { const e = $("ortaCan"); if (!e) return; e.textContent = y || ""; e.style.display = y ? "block" : "none"; }      // iki kişilikte ortak can: ekranın ortasında
 function sagYaz(y) { if (y !== sonSag) { sonSag = y; elElmas.textContent = y; } }
 function flas() { const f = $("flas"); f.style.transition = "none"; f.style.opacity = "0.45"; requestAnimationFrame(() => { f.style.transition = "opacity .45s"; f.style.opacity = "0"; }); }
 function susGoster(b, liste, ekX = 0) {      // liste verilirse kenar süsleri o oyunun kendi takımına döner (ör. yarışta ağaçlar)
@@ -3795,7 +3797,7 @@ const KOSU = { id: "kosu", ad: "Dinozordan Kaç", yerlesik: true, ipucu: "Yerind
     K.kok.position.set(0, 0.06, 0); hPoz.set(0.7, 3.3, 5.6); hBak.set(0.3, 1.25, -6); hFov = 58;
   } };
 const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
-  rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
+  rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },

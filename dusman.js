@@ -208,7 +208,7 @@ export default function dusmanKur(O, Y) {
       }
     }
     function skorYaz() {
-      if (iki) { O.solYaz(AD[0] + " " + oy[0].skor); O.sagYaz(AD[1] + " " + oy[1].skor + "  " + kalp(can)); }
+      if (iki) { O.solYaz(AD[0] + " " + oy[0].skor); O.sagYaz(AD[1] + " " + oy[1].skor); O.ortaYaz(kalp(can)); }
       else { O.solYaz(String(oy[0].skor)); O.sagYaz(kalp(can)); }
     }
     // Uzuv ile düşman çarpışması (dokunmak yeter); tankta ayakla: hızlı tekme = vuruş, kaldırıp basma = ezme
@@ -344,6 +344,7 @@ export default function dusmanKur(O, Y) {
         skorYaz(); O.fov(iki ? 64 : 60); sahne_(0.001);
       },
       kapat() {
+        O.ortaYaz("");
         grup.visible = false; O.zeminHarita(null); dusmanlar.forEach(sesSus);
         for (const o of oy) V.sifirla(o.k);
       },
