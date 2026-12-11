@@ -271,7 +271,7 @@ export default function cevreKur(O) {
     ekle(0xa49b89, 0, 0.055, dz + 0.53, kapEn + 0.5, 0.11, 0.24);
   }
 
-  function binaL(l, x, z, w, h, d, renk, ry = 0, zemin = 0) {
+  function binaL(l, x, z, w, h, d, renk, ry = 0, zemin = 0, cepheDetayi = false) {
     const cs = Math.cos(ry), sn = Math.sin(ry);
     const ekle = (r, lx, ly, lz, w, h, d) =>
       kutu(l, r, x + lx * cs + lz * sn, ly + zemin, z - lx * sn + lz * cs, w, h, d, ry);
@@ -292,7 +292,40 @@ export default function cevreKur(O) {
         }
       }
     }
-    ekle(0x5d615b, 0, 1.05, d / 2 + 0.04, Math.min(w * 0.28, 1.5), 2.1, 0.12);
+    ekle(0x24365c, 0, 1.05, d / 2 + 0.04, Math.min(w * 0.28, 1.5), 2.1, 0.12);
+    if (!cepheDetayi) return;
+
+    const sove = new THREE.Color(renk).multiplyScalar(0.73).getHex();
+    for (const yan of [-1, 1]) {
+      ekle(sove, 0, 0.49, yan * (d / 2 + 0.047), w + 0.04, 0.98, 0.14);
+      ekle(sove, yan * (w / 2 + 0.046), 0.49, 0, 0.14, 0.98, d);
+      for (let kat = 0; kat < 3; kat++) {
+        const y = 2.3 + kat * 2.7;
+        if (y > h - 0.8) break;
+        for (let i = 0; i < sutun; i++) {
+          const px = ((i + 0.5) / sutun - 0.5) * w;
+          ekle(0xf2c980, px, y + 0.66, yan * (d / 2 + 0.09), 1.29, 0.125, 0.21);
+          ekle(0x234e77, px, y, yan * (d / 2 + 0.064), 0.88, 1.1, 0.087);
+          ekle(0xa4d0eb, px - 0.21, y + 0.14, yan * (d / 2 + 0.114), 0.13, 0.68, 0.025);
+          ekle(sove, px, y, yan * (d / 2 + 0.124), 0.057, 1.13, 0.046);
+        }
+        for (let i = 0; i < derin; i++) {
+          const pz = ((i + 0.5) / derin - 0.5) * d;
+          ekle(0x234e77, yan * (w / 2 + 0.063), y, pz, 0.089, 1.11, 0.89);
+          ekle(0xf2c980, yan * (w / 2 + 0.106), y - 0.64, pz, 0.21, 0.13, 1.25);
+          ekle(0x92cce5, yan * (w / 2 + 0.116), y + 0.16, pz - 0.21, 0.032, 0.65, 0.115);
+        }
+      }
+      for (const kose of [-1, 1]) {
+        for (let i = 0; i < 5; i++) ekle(sove, kose * (w / 2 - 0.28), 0.52 + i * 0.36, yan * (d / 2 + 0.075), i % 2 ? 0.56 : 0.75, 0.27, 0.17);
+      }
+    }
+    ekle(0x2b5a91, 0, 1.41, d / 2 + 0.125, 1.18, 0.75, 0.075);
+    ekle(0xffbe28, 0.37, 0.78, d / 2 + 0.185, 0.13, 0.066, 0.08);
+    ekle(0x814a39, 0, 2.56, d / 2 + 0.32, 2.23, 0.14, 0.61);
+    for (let i = 0; i < 7; i++) ekle(i % 2 ? 0xf5bb4b : 0xdd4339, (i - 3) * 0.31, 2.63, d / 2 + 0.33, 0.296, 0.09, 0.62);
+    ekle(0xb85539, 0, h + 0.28, -d / 2 + 0.19, w + 0.08, 0.25, 0.22);
+    ekle(0xb85539, 0, h + 0.28, d / 2 - 0.19, w + 0.08, 0.25, 0.22);
   }
 
   function lambaL(l, x, z, h = 4.2) {
@@ -406,21 +439,9 @@ export default function cevreKur(O) {
       p(sil(12), 0, -0.34, 0.33, 1.72, PI / 2, 0, 0, 0.065, 0.22, 0.065),
       p(sil(12), 0, 0.34, 0.33, 1.72, PI / 2, 0, 0, 0.065, 0.22, 0.065)
     ];
-    for (const s of [-1, 1]) {
-      celik.push(p(simit(0.165, 0.025, PI * 2, 16), 0, s * 0.58, 0.58, -1.67));      // far krom halkası
-      for (const z of [-1.05, 1.05]) {
-        celik.push(p(sil(16), 0, s * 0.99, 0.35, z, 0, 0, PI / 2, 0.21, 0.065, 0.21));
-        for (let k = 0; k < 5; k++) {
-          const a = k / 5 * PI * 2;
-          celik.push(p(yKutu(0.055, 0.18, 0.04, 0.01), 0, s * 1.02, 0.35 + Math.cos(a) * 0.09, z + Math.sin(a) * 0.09, a, 0, 0));
-        }
-      }
-    }
+    for (const s of [-1, 1]) celik.push(p(simit(0.165, 0.025, PI * 2, 16), 0, s * 0.58, 0.58, -1.67));
     ekle(celik, mCelik);
-
-    // 3) Altın kaput arması ve jant göbekleri
-    ekle([p(sil(12), 0, 0, 0.79, -1.48, 0.2, 0, 0, 0.085, 0.025, 0.085),
-      ...[-1, 1].flatMap(s => [-1.05, 1.05].map(z => p(kure(8), 0, s * 1.04, 0.35, z, 0, 0, 0, 0.065, 0.065, 0.065)))], mMetal, false);
+    ekle([p(sil(12), 0, 0, 0.79, -1.48, 0.2, 0, 0, 0.085, 0.025, 0.085)], mMetal, false);
 
     // 4) Parlak cam ön rüzgarlık
     ekle([p(yKutu(1.42, 0.42, 0.045, 0.015), 0x8be0ff, 0, 0.95, -0.55, -0.42, 0, 0)], mCam, false);
@@ -450,12 +471,7 @@ export default function cevreKur(O) {
       p(yKutu(0.42, 0.05, 0.02, 0.006), R.mavi, 0, 0.52, 1.71),
       p(yKutu(1.1, 0.12, 0.16, 0.03), 0x1e1a28, 0, 0.29, 1.62)                  // arka difüzör
     ];
-    for (const s of [-1, 1]) for (const z of [-1.05, 1.05]) {
-      mat.push(
-        p(sil(20), 0x221d2b, s * 0.86, 0.35, z, 0, 0, PI / 2, 0.35, 0.33, 0.35),
-        p(simit(0.34, 0.03, PI * 2, 20), 0x322b3d, s * 0.94, 0.35, z, 0, PI / 2, 0)
-      );
-    }
+    for (const s of [-1, 1]) for (const z of [-1.05, 1.05]) tekerTak(g, s * 0.86, 0.35, z, 0.35, 0.33, 0xd7e6fc);
     // Aynı platform üzerinde model farkları. Gövde ve tekerlek açıklığı sabit.
     if (tur === "taksi" || tur === "ralli") {
       ekle([
@@ -542,6 +558,33 @@ export default function cevreKur(O) {
       const a = i * 1.256;
       l.push(p(kure(6), 0x3b404d, x + s * (en * 0.52), y + Math.sin(a) * r * 0.38, z + Math.cos(a) * r * 0.38, 0, 0, 0, r * 0.08));
     }
+  }
+
+  const donenTekerGeometrileri = new Map();
+  function tekerTak(arac, x, y, z, r, en, renk = 0xd6dff4, desen = "yol") {
+    const yan = x < 0 ? -1 : 1, anahtar = [yan, r, en, renk, desen].join("/");
+    if (!donenTekerGeometrileri.has(anahtar)) {
+      const l = [];
+      teker(l, yan, 0, 0, r, en);
+      const jant = yan * (1 + en * 0.53);
+      silL(l, renk, jant, 0, 0, r * 0.425, en * 0.095, 0, PI / 2, 20);
+      for (let i = 0; i < 6; i++) {
+        const a = i * PI / 3;
+        kureL(l, 0x344559, jant + yan * en * 0.048, Math.cos(a) * r * 0.317, Math.sin(a) * r * 0.317, en * 0.075, r * 0.05, r * 0.05, 8);
+      }
+      if (desen === "arazi") for (let i = 0; i < 18; i++) {
+        const a = i * PI / 9;
+        kutu(l, 0x45445a, yan + (i % 2 ? 1 : -1) * en * 0.19, Math.cos(a) * r, Math.sin(a) * r, en * 0.76, r * 0.13, r * 0.19, 0.16, a);
+      }
+      donenTekerGeometrileri.set(anahtar, birlestir(l).translate(-yan, 0, 0));
+    }
+    const m = new THREE.Mesh(donenTekerGeometrileri.get(anahtar), mPlastik);
+    m.position.set(x, y, z); m.castShadow = true; arac.add(m);
+    (arac.userData.tekerler ||= []).push({ m, r });
+    return m;
+  }
+  function tekerDondur(arac, mesafe) {
+    for (const { m, r } of arac.userData.tekerler || []) m.rotation.x = (m.rotation.x + mesafe / r) % (2 * PI);
   }
 
   const koniG = [
@@ -709,45 +752,118 @@ export default function cevreKur(O) {
     if (!oda) {
       oda = new THREE.Group();
       O.sahne.add(oda);
-      const doku = O.dokuYap(512, 512, (c,w,h) => {
-        c.fillStyle = "#92bdd8"; c.fillRect(0, 0, w, h);
-        for (let j = -1; j < 7; j++) for (let i = -1; i < 7; i++) {
-          c.fillStyle = (i + j) % 3 ? "#e3ede4" : "#f5ce6f";
-          c.beginPath(); c.arc(i * w / 6 + (j % 2 ? w / 12 : 0), j * h / 6, 10, 0, 2 * PI); c.fill();
+      const doku = O.dokuYap(512, 512, (c, w, h) => {
+        c.fillStyle = "#4972cf"; c.fillRect(0, 0, w, h);
+        for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+          c.fillStyle = (i + j) % 3 === 0 ? "#fabc43" : "#77a2ff";
+          c.beginPath(); c.arc((i + 0.5) * w / 8, (j + 0.5) * h / 8, 7, 0, 2 * PI); c.fill();
         }
       }, 4, 2);
-      const arka = new THREE.Mesh(new THREE.PlaneGeometry(92, 32), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.84 }));
-      arka.position.set(0, 16, -25); arka.receiveShadow = true; oda.add(arka);
+      const duvarM = new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9, fog: false });
+      const arka = new THREE.Mesh(new THREE.PlaneGeometry(68, 29), duvarM);
+      arka.position.set(0, 14.5, -24); arka.receiveShadow = true; oda.add(arka);
       for (const yan of [-1, 1]) {
-        const duvar = new THREE.Mesh(arka.geometry, arka.material);
-        duvar.position.set(yan * 33, 16, 20); duvar.rotation.y = -yan * PI / 2; oda.add(duvar);
+        const duvar = new THREE.Mesh(arka.geometry, duvarM);
+        duvar.position.set(yan * 31.5, 14.5, 7); duvar.rotation.y = -yan * PI / 2; oda.add(duvar);
       }
-      const l = [], kumas = [];
-      kutu(l, 0xf2dcb0, 0, 0.72, -24.7, 66.2, 1.43, 0.48);
-      kutu(l, 0xe8bb72, 0, 1.51, -24.68, 66.2, 0.22, 0.58);
+      const l = [], kumas = [], par = [];
+      const yuvarlak = (liste, renk, x, y, z, w, h, d, r = 0.18, ry = 0, rx = 0, rz = 0) =>
+        liste.push(p(yKutu(w, h, d, r), renk, x, y, z, rx, ry, rz));
+      const ahsap = 0xd58e48, koyuAhsap = 0x974b29, turkuaz = 0x04a99f, lacivert = 0x243e9c;
+      kutu(l, 0xffc66d, 0, 0.66, -23.77, 63, 1.32, 0.36);
+      for (const yan of [-1, 1]) kutu(l, 0xfbc365, yan * 31.28, 0.66, 3, 0.36, 1.32, 54);
+
+      // Pencere, perdeler ve gece gökyüzü posteri.
+      yuvarlak(l, 0xf7bc69, 0, 11.3, -23.58, 7.8, 8.65, 0.46);
+      kutu(l, 0x1462bd, 0, 11.3, -23.31, 7.16, 7.98, 0.12);
+      kureL(par, 0xffd779, -1.53, 13.8, -23.16, 0.67, 0.67, 0.08, 22);
+      for (let i = 0; i < 6; i++) kureL(par, 0xebf2ff, -2.8 + i * 1.02, 10.3 + (i * 1.37) % 4.4, -23.17, 0.056, 0.056, 0.025, 8);
+      kutu(l, 0xf9c97c, 0, 11.3, -23.05, 7.19, 0.19, 0.24);
+      kutu(l, 0xf9c97c, 0, 11.3, -23.05, 0.22, 8.03, 0.24);
+      silL(l, 0x353982, 0, 16, -22.98, 0.14, 10.5, 0, PI / 2, 14);
       for (const yan of [-1, 1]) {
-        kutu(l, 0xf4dfb5, yan * 32.8, 0.7, 0, 0.43, 1.4, 51);
-        const x = yan * 13;
-        for (const dx of [-6.1, 6.1]) kutu(l, 0xb17c47, x + dx, 7, -20, 0.6, 14, 2.3);
-        for (let j = 0; j < 3; j++) {
-          const y = 3.45 + j * 4.65;
-          kutu(l, 0xd6a570, x, y, -20, 12.7, 0.45, 2.8);
-          for (let i = 0; i < 8; i++) {
-            const px = x - 5.2 + i * 1.35, h = 1.65 + (i + j) % 4 * 0.49;
-            kutu(l, [0xb54048, 0x386d9c, 0x66965b, 0xe0a742][(i + j) % 4], px, y + h / 2 + 0.23, -19.87, 0.76 + i % 2 * 0.31, h, 1.47, 0, 0, (i % 3 - 1) * 0.065);
-            kutu(l, 0xe7ded0, px, y + 0.68, -19.09, 0.5, 0.14, 0.03);
-          }
+        for (let i = 0; i < 7; i++) {
+          const x = yan * (3.7 + i * 0.22);
+          yuvarlak(kumas, i % 2 ? 0xed625b : 0xdc394a, x, 11.9, -22.74 + Math.cos(i * 1.75) * 0.13, 0.41, 7.48, 0.34);
         }
-        for (let i = 0; i < 5; i++) kasaL(l, yan * (7 + i * 3), -16.5 - (i % 2) * 1.8, 1.16 + i % 3 * 0.44, i * 0.37);
-        kutu(kumas, yan > 0 ? 0x4f85b8 : 0xc05d43, yan * 23, 1.6, -15, 4.4, 3.2, 4.2, yan * 0.34);
-        kutu(kumas, yan > 0 ? 0x6fa6d2 : 0xe68655, yan * 23, 3.21, -15, 4.62, 0.24, 4.41, yan * 0.34);
+        kutu(l, 0xffc32d, yan * 4.45, 10.3, -22.49, 1.82, 0.22, 0.16);
       }
-      kutu(l, 0xf0d6a3, 0, 13.4, -24.65, 8.5, 9.8, 0.44);
-      kutu(l, 0x6cabe0, 0, 13.4, -24.35, 7.7, 9.1, 0.13);
-      kutu(l, 0xf0d6a3, 0, 13.4, -24.2, 0.23, 9.13, 0.18);
-      kutu(l, 0xf0d6a3, 0, 13.4, -24.2, 7.76, 0.23, 0.18);
-      const ag = new THREE.Mesh(birlestir(l), dogal);
-      ag.receiveShadow = true; oda.add(ag, new THREE.Mesh(birlestir(kumas), dogal));
+
+      // Sağda yüksek başlıklı yatak ve kapitone yorgan.
+      const yatakX = 11.1, yatakZ = -16.6, e = 6.4, b = 10.4;
+      for (const yan of [-1, 1]) {
+        for (const uc of [-1, 1]) yuvarlak(l, koyuAhsap, yatakX + yan * 2.79, 0.71, yatakZ + uc * 4.7, 0.56, 1.42, 0.62);
+        yuvarlak(l, ahsap, yatakX + yan * 3.13, 1.35, yatakZ, 0.39, 1.26, b);
+      }
+      yuvarlak(l, koyuAhsap, yatakX, 1.26, yatakZ, e - 0.25, 0.55, b - 0.12);
+      yuvarlak(l, ahsap, yatakX, 2.8, yatakZ - 5.1, e + 0.25, 4.8, 0.58, 0.27);
+      yuvarlak(l, 0xf6b95c, yatakX, 4.0, yatakZ - 4.78, e - 0.58, 1.92, 0.22);
+      yuvarlak(l, ahsap, yatakX, 1.11, yatakZ + 5.05, e + 0.13, 1.58, 0.44, 0.22);
+      yuvarlak(kumas, 0xffdfa0, yatakX, 2.16, yatakZ, e - 0.39, 0.71, b - 0.58, 0.27);
+      yuvarlak(kumas, turkuaz, yatakX, 2.49, yatakZ + 1.1, e - 0.31, 0.33, b - 2.9);
+      yuvarlak(kumas, lacivert, yatakX, 2.59, yatakZ - 2.52, e - 0.22, 0.26, 0.74);
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
+        const x = yatakX + (i - 2.5) * 0.94, z = yatakZ - 1.89 + j * 1.46;
+        yuvarlak(kumas, [0x05a998, 0x0b95ba, 0x30c7aa, 0x127fc0][(i + j * 3) % 4], x, 2.676, z, 0.92, 0.135, 1.43, 0.056);
+        if ((i + j) % 3 === 0) yuvarlak(kumas, 0xffc542, x, 2.748, z, 0.23, 0.025, 0.23, 0.01, PI / 4);
+      }
+      yuvarlak(kumas, 0x0a91a2, yatakX, 2.33, yatakZ + 4.81, 6.11, 0.52, 0.25, 0.11);
+      for (const yan of [-1, 1]) {
+        yuvarlak(kumas, 0x07a7a2, yatakX + yan * 3, 2.1, yatakZ + 1.1, 0.23, 0.98, 7.4, 0.09);
+        yuvarlak(kumas, yan < 0 ? 0xffdb82 : 0xffbf52, yatakX + yan * 1.45, 2.79, yatakZ - 3.54, 2.6, 0.52, 1.59, 0.25, yan * 0.08);
+      }
+      yuvarlak(l, 0xffab39, 16.45, 1.17, -20.0, 2.6, 2.33, 2.5);
+      for (let i = 0; i < 2; i++) {
+        kutu(l, 0xe07730, 16.45, 0.81 + i * 0.83, -18.72, 2.25, 0.7, 0.09);
+        kureL(l, 0x873625, 16.45, 0.81 + i * 0.83, -18.6, 0.17, 0.13, 0.11);
+      }
+      silL(l, 0x153b99, 16.45, 2.63, -20, 0.65, 0.14);
+      silL(l, 0x2562c4, 16.45, 3.35, -20, 0.115, 1.32);
+      l.push(p(new THREE.CylinderGeometry(0.44, 0.91, 0.95, 28), 0xff9c2f, 16.45, 4.16, -20));
+      kureL(par, 0xffdc7d, 16.45, 3.86, -20, 0.38, 0.22, 0.38);
+
+      // Solda çalışma masası, çekmeceler, sandalye, defter ve kalemlik.
+      const masaX = -11.05, masaZ = -17.8;
+      yuvarlak(l, ahsap, masaX, 4.18, masaZ, 7.9, 0.38, 4.7);
+      yuvarlak(l, 0xe9aa60, masaX, 4.37, masaZ, 8.05, 0.16, 4.83);
+      for (const x of [masaX - 3.53, masaX + 3.53]) for (const z of [masaZ - 1.91, masaZ + 1.91]) {
+        yuvarlak(l, 0x293d99, x, 2.05, z, 0.34, 4.1, 0.36, 0.11);
+      }
+      yuvarlak(l, 0x1967cd, masaX - 2.3, 2.08, masaZ, 2.65, 4.05, 3.95);
+      for (let i = 0; i < 4; i++) {
+        const y = 0.72 + i * 0.88;
+        yuvarlak(l, i % 2 ? 0x1762c8 : 0x2581e2, masaX - 2.3, y, masaZ + 2.04, 2.48, 0.74, 0.14, 0.055);
+        yuvarlak(l, 0xffcb44, masaX - 2.3, y, masaZ + 2.19, 0.75, 0.115, 0.14, 0.05);
+      }
+      for (const yan of [-1, 1]) {
+        yuvarlak(l, 0xad6536, -9.9 + yan * 1.16, 1.14, -13.1, 0.2, 2.28, 0.21, 0.065);
+        yuvarlak(l, 0xad6536, -9.9 + yan * 1.16, 2.59, -11.39, 0.24, 5.16, 0.23, 0.078);
+      }
+      yuvarlak(l, turkuaz, -9.9, 2.26, -12.33, 2.72, 0.28, 2.22);
+      yuvarlak(l, 0xe9a047, -9.9, 4.32, -11.38, 2.63, 1.54, 0.33, 0.2);
+      yuvarlak(kumas, 0xf05a50, -9.9, 2.44, -12.38, 2.48, 0.23, 1.98);
+      yuvarlak(l, 0x204ba7, -9.03, 4.5, -17.28, 2.51, 0.1, 1.65, 0.05, -0.2);
+      yuvarlak(l, 0xffead5, -9.02, 4.57, -17.27, 2.42, 0.095, 1.55, 0.05, -0.2);
+      for (let i = 0; i < 6; i++) kutu(l, 0x6ba1d1, -9.04 + i * 0.048, 4.622, -17.78 + i * 0.183, 1.82, 0.009, 0.018, -0.2);
+      silL(l, 0xf15853, -13.45, 4.79, -16.97, 0.35, 0.7);
+      for (let i = 0; i < 5; i++) kutu(l, [0xf3b72d, 0x2763e3, 0x15a270, 0xe43a54, 0x823be1][i], -13.66 + i * 0.12, 5.14 + i % 2 * 0.1, -16.98, 0.074, 0.78, 0.076, 0, 0, (i - 2) * 0.12);
+      silL(l, 0x2264c9, -8.18, 4.54, -19.39, 0.56, 0.19);
+      silL(l, 0x2264c9, -8.4, 5.48, -19.35, 0.103, 2.0, 0, 0.33);
+      silL(l, 0x2264c9, -8.105, 6.27, -19.35, 0.091, 1.08, 0, -0.84);
+      l.push(p(new THREE.CylinderGeometry(0.20, 0.59, 0.65, 20), 0x1c79dc, -7.78, 6.27, -19.35, 0, 0, -0.24));
+      kureL(par, 0xffe696, -7.83, 5.99, -19.35, 0.24, 0.12, 0.24);
+      yuvarlak(l, ahsap, -11, 8.6, -23.3, 6.51, 3.17, 0.3);
+      kutu(l, 0xa66235, -11, 8.6, -23.1, 6.1, 2.79, 0.08);
+      for (let i = 0; i < 4; i++) {
+        const x = -13.35 + i * 1.46, y = 8.6 + (i % 2) * 0.27;
+        kutu(l, [0xffc737, 0xff7957, 0x65baf6, 0x71d795][i], x, y, -23.02, 0.81, 1.13, 0.06, 0, 0, (i - 1.5) * 0.12);
+        kureL(l, 0xffdd63, x, y + 0.4, -22.94, 0.07, 0.07, 0.04);
+      }
+      for (let i = 0; i < 4; i++) kasaL(l, -17.0 - i * 1.42, -20.6 + i * 0.88, 0.9, i * 0.48);
+
+      const mobilya = new THREE.Mesh(birlestir(l), dogal);
+      mobilya.castShadow = mobilya.receiveShadow = true;
+      oda.add(mobilya, new THREE.Mesh(birlestir(kumas, true), O.mDokuma), new THREE.Mesh(birlestir(par), mParlak));
     }
     oda.visible = true;
   }
@@ -834,7 +950,7 @@ export default function cevreKur(O) {
           for (let sira = 0; sira < 4; sira++) {
             const x = taraf * (20 + sira * 1.7), y = 0.36 + sira * 0.55;
             kutu(l, 0x46515c, x, y / 2, z, 1.72, y, 6.46);
-            for (let j = 0; j < 6; j++) kutu(l, (i + j + sira) % 4 ? 0x527c91 : 0x9d6761, x + taraf * 0.25, y + 0.16, z + j - 2.5, 0.72, 0.32, 0.85);
+            for (let j = 0; j < 6; j++) kutu(l, [0x0754b7, 0x078493, 0xec3745, 0xffb727][(i + j + sira) % 4], x + taraf * 0.25, y + 0.16, z + j - 2.5, 0.72, 0.32, 0.85);
           }
         } else {
           const x = taraf * 24;
@@ -898,5 +1014,5 @@ export default function cevreKur(O) {
     if (parlak.length) grup.add(new THREE.Mesh(birlestir(parlak), mParlak));
   }
 
-  return { kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  return { tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
 }

@@ -98,11 +98,7 @@ export default function oyunlariKur(O) {
       p(sil(10), 0, 0, 1.38, -0.72, 0, 0, PI / 2, 0.036, 1.04, 0.036),
       p(yKutu(0.36, 0.3, 0.58, 0.06), 0, 0, 0.56, 0.02),                        // motor bloğu
       p(sil(12), 0, 0.27, 0.54, 0.58, PI / 2 - 0.16, 0, 0, 0.072, 1.02, 0.072), // sağ egzoz
-      p(sil(12), 0, -0.27, 0.54, 0.58, PI / 2 - 0.16, 0, 0, 0.072, 1.02, 0.072),// sol egzoz
-      ...[-1.06, 1.0].flatMap(z => [
-        p(sil(14), 0, 0, 0.56, z, 0, 0, PI / 2, 0.28, 0.12, 0.28),
-        p(simit(0.24, 0.022, PI * 2, 16), 0, 0.1, 0.56, z, 0, PI / 2, 0)
-      ])
+      p(sil(12), 0, -0.27, 0.54, 0.58, PI / 2 - 0.16, 0, 0, 0.072, 1.02, 0.072)
     ], mCelik);
 
     // Tinted spor rüzgar camı
@@ -116,13 +112,13 @@ export default function oyunlariKur(O) {
 
     // Lastikler, sele, elcikler ve aynalar
     ekle([
-      ...[-1.06, 1.0].map(z => p(simit(0.42, 0.15, PI * 2, 22), 0x221d2b, 0, 0.56, z, 0, PI / 2, 0)),
       p(yKutu(0.36, 0.14, 0.86, 0.06), 0x241e2e, 0, 1.07, 0.44),
       p(kapsul(0.055, 0.18), 0x1e1a28, -0.5, 1.38, -0.72, 0, 0, PI / 2),
       p(kapsul(0.055, 0.18), 0x1e1a28, 0.5, 1.38, -0.72, 0, 0, PI / 2),
       p(kure(8), koyu, -0.44, 1.5, -0.78, 0, 0, 0, 0.085, 0.055, 0.045),
       p(kure(8), koyu, 0.44, 1.5, -0.78, 0, 0, 0, 0.085, 0.055, 0.045)
     ], mPlastik);
+    for (const z of [-1.06, 1.0]) C.tekerTak(g, 0, 0.56, z, 0.56, 0.28, 0xc3d6fd);
     return g;
   }
 
@@ -318,7 +314,7 @@ export default function oyunlariKur(O) {
       bekle() { dokunulmaz = 0; yerlestir(); },
       guncelle(dt) {
         const zr = Z(); sure += dt; const zor = Math.min(1, sure * zr.rampa / 480); hiz = (H0 + (H1 - H0) * zor) * zr.hiz;
-        const adim = hiz * dt; mesafe += adim;
+        const adim = hiz * dt; mesafe += adim; C.tekerDondur(aracKiz.visible ? aracKiz : aracErkek, -adim);
         O.sesDongu(araba ? "arabaMotor" : "motorMotor", 0.45, 0.85 + 0.45 * sinirla((hiz - H0) / (H1 - H0), 0, 1));
         if (!O.kameraKontrol()) { hedefDir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefDir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
         direksiyon += (hedefDir - direksiyon) * us(dt, araba ? 9 : 6);
@@ -1063,7 +1059,7 @@ export default function oyunlariKur(O) {
       kaydir(adim) { yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; yolOrtak.cim.offset.y = (yolOrtak.cim.offset.y + adim / 8) % 1; bordurAg.position.z = (bordurAg.position.z + adim) % 8; },
       aracYap(g, i) { g.add(araba ? arabaYap(i ? R.mavi : R.pembe) : motorYap(i ? R.mavi : R.pembe)); },
       karakterBagla(a, k) { O.karakterTak(k, a, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85); },
-      aracDurus(a, s, t) { a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, -s.yon * 0.2, araba ? -s.yon * 0.04 : -s.yon * 0.5); },
+      aracDurus(a, s, t, dt) { C.tekerDondur(a.children[0], -s.v * dt); a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, -s.yon * 0.2, araba ? -s.yon * 0.04 : -s.yon * 0.5); },
       durus(Dd, s, k) {
         if (araba) { Dd.lUst = Dd.rUst = 1.45; Dd.lAlt = Dd.rAlt = -1.3; Dd.lKolX = 1.15 - s.yon * 0.4; Dd.rKolX = 1.15 + s.yon * 0.4; Dd.lDirX = Dd.rDirX = 0.35; Dd.lKolZ = 0.12; Dd.rKolZ = -0.12; Dd.basY = -s.yon * 0.25; }
         else { Dd.govdeX = -0.5; Dd.basX = 0.4; Dd.lUst = Dd.rUst = 1.0; Dd.lAlt = Dd.rAlt = -1.55; Dd.lKolX = Dd.rKolX = 1.2; Dd.lDirX = Dd.rDirX = 0.2; Dd.lKolZ = -0.2; Dd.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38; }

@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function itfaiyeKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const YARI = 36, SU_X = 27, SU_Z = -27;
   const PAL = [[0xff9a8a, 0xb5483a], [0x8ac4ff, 0x4a6fb0], [0xffd86e, 0xc2603a], [0x9be39b, 0x4f7f5a], [0xd7a8ff, 0x7a55b0], [0xfff0d2, 0x8a4a3a]];
@@ -19,17 +19,30 @@ export default function itfaiyeKur(O) {
   }
   function itfaiyeYap() {
     const g = new THREE.Group(), l = [], cam = [], par = [];
-    kutu(l, R.kirmizi, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, R.kirmizi, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, R.beyaz, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
-    kutu(l, R.beyaz, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, R.beyaz, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, R.sari, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
+    kutu(l, 0xe51930, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, 0xe51930, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, R.beyaz, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
+    kutu(l, 0xffc526, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xffc526, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, R.sari, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.07, 0.85, -0.5, 0.06, 0.55, 3.8); for (let i = 0; i < 3; i++) kutu(l, R.gri, sx * 1.1, 0.85, -1.9 + i * 1.4, 0.04, 0.5, 0.9); kutu(l, R.siyah, sx * 0.9, 1.65, 2.3, 0.07, 0.8, 0.07); }
-    for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) teker(l, sx * 1.1, 0.62, z, 0.62, 0.42);
+    for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) K.cevre.tekerTak(g, sx * 1.1, 0.62, z, 0.62, 0.42, 0xfac038);
     for (const sx of [-1, 1]) kureL(l, 0xfff6c0, sx * 0.7, 1.05, 2.9, 0.17, 0.17, 0.07, 8);
     kutu(l, R.gri, 0.6, 2.2, -0.5, 0.1, 0.1, 3.6); kutu(l, R.gri, -0.6, 2.2, -0.5, 0.1, 0.1, 3.6); for (let i = 0; i < 6; i++) kutu(l, R.gri, 0, 2.2, -2.1 + i * 0.64, 1.2, 0.07, 0.07);      // üstte merdiven
-    silL(l, R.beyaz, 0, 1.95, 0.4, 0.34, 0.5, 0, 0, 12); silL(l, R.kirmizi, 0, 2.28, 0.4, 0.28, 0.2, 0, 0, 12); silL(l, R.gri, 0, 2.5, 0.75, 0.13, 0.9, PI / 2 - 0.25, 0, 10);      // su topu
+    silL(l, R.beyaz, 0, 1.95, 0.4, 0.34, 0.5, 0, 0, 12); silL(l, 0xe51930, 0, 2.28, 0.4, 0.28, 0.2, 0, 0, 12); silL(l, R.gri, 0, 2.5, 0.75, 0.13, 0.9, PI / 2 - 0.25, 0, 10);      // su topu
     kutu(l, R.siyah, 0, 0.45, 0.8, 0.3, 0.4, 0.2);
     kutu(cam, 0xbfe8ff, 0, 1.45, 2.88, 1.6, 0.5, 0.05);
     kutu(par, 0x4fa8ff, -0.4, 1.78, 2.1, 0.5, 0.18, 0.3); kutu(par, 0xff3040, 0.4, 1.78, 2.1, 0.5, 0.18, 0.3);
     silL(l, R.siyah, 0.5, 1.4, -2.55, 0.34, 0.18, PI / 2, 0, 14); silL(l, R.sari, 0.5, 1.4, -2.56, 0.22, 0.2, PI / 2, 0, 14);      // hortum makarası
+    for (const yan of [-1, 1]) {
+      kutu(l, 0xcd1230, yan * 1.14, 1.04, -0.67, 0.072, 0.91, 3.33);
+      kutu(cam, 0x297bb2, yan * 1.056, 1.45, 2.29, 0.048, 0.46, 0.68);
+      kutu(l, 0xffc837, yan * 1.185, 0.62, 1.93, 0.22, 0.11, 0.93);
+      kutu(l, 0xffc837, yan * 0.67, 0.92, -2.7, 0.13, 0.82, 0.045, 0, 0, yan * -0.55);
+      kutu(par, 0xff2b42, yan * 0.87, 1.16, -2.7, 0.17, 0.24, 0.06);
+      for (let i = 0; i < 3; i++) {
+        const z = -1.82 + i * 1.14;
+        kutu(l, 0x42586c, yan * 1.18, 1.035, z, 0.07, 0.66, 0.88);
+        for (let j = 0; j < 6; j++) kutu(l, 0xa9bfcb, yan * 1.22, 0.77 + j * 0.098, z, 0.04, 0.047, 0.81);
+      }
+    }
+    for (let i = 0; i < 17; i++) silL(l, 0x222737, 0.5, 1.4, -2.66 - i * 0.006, 0.326 - i * 0.007, 0.014, PI / 2, 0, 24);
     g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }
@@ -103,7 +116,7 @@ export default function itfaiyeKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      trk.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 20) * 0.012 : 0, s.z); trk.rotation.y = s.a;
+      trk.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 20) * 0.012 : 0, s.z); trk.rotation.y = s.a; K.cevre.tekerDondur(trk, s.v * dt);
       surucuDurus(O.karakter(), s, O.D);
       for (const e of evler) {
         const vis = e.int > 0.02 && !e.yanik;

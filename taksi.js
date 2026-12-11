@@ -10,7 +10,7 @@ export default function taksiKur(O) {
   const PITCH = 32, BLOK = 22, YOLLAR = [-80, -48, -16, 16, 48, 80], KENAR = 86;
   const binalar = [];
   const BLOKLAR = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) BLOKLAR.push([i * PITCH, j * PITCH]);
-  const RENK = [0xe86a5a, 0x6aa8e8, 0xf2c14e, 0x8fd18f, 0xc79be8, 0xf2a35e, 0x7fd6d0, 0xe8d6b0];
+  const RENK = [0xc74c32, 0x357bbe, 0xde9a2d, 0x438f57, 0x8655a9, 0xcf782f, 0x328e89, 0xd49b58];
 
   function arabaYap(renk, taksi) { const g = K.cevre.arabaYap(renk, taksi ? "taksi" : "ralli"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }
   function okYap() { const l = []; kutu(l, 0xffd23f, 0, 0, 0, 0.35, 0.18, 1.0); l.push(p(koni(3), 0xffd23f, 0, 0, 0.9, PI / 2, 0, 0, 0.55, 0.7, 0.55)); const m = ag(l, false); return m; }
@@ -27,12 +27,16 @@ export default function taksiKur(O) {
     // blok + bina
     BLOKLAR.forEach(([bx, bz], k) => {
       kutu(o, 0xc9c6bd, bx, 0.1, bz, BLOK + 1.5, 0.2, BLOK + 1.5);
+      for (const yan of [-1, 1]) for (let j = 0; j < 9; j++) {
+        const q = -10.4 + j * 2.6, renk = (j + k) % 3 ? 0xb5a698 : 0xab998b;
+        kutu(o, renk, bx + q, 0.205, bz + yan * 10.2, 2.56, 0.026, 2.85);
+        if (j > 0 && j < 8) kutu(o, renk, bx + yan * 10.2, 0.205, bz + q, 2.85, 0.026, 2.56);
+      }
       const n = k % 3 === 0 ? 1 : 2;
       for (let q = 0; q < n; q++) {
         const w = n === 1 ? 17 : 9, d = 17, ox = n === 1 ? 0 : (q ? 4.8 : -4.8), h = 8 + ((k * 7 + q * 5) % 9) * 2.2, renk = RENK[(k + q * 3) % RENK.length];
         binalar.push({ x: bx + ox, z: bz, w, d });
-        const cephe = new THREE.Color(renk).lerp(new THREE.Color(0xbbaea0), 0.58);
-        K.cevre.binaL(o, bx + ox, bz, w, h, d, cephe, 0, 0.2);
+        K.cevre.binaL(o, bx + ox, bz, w, h, d, renk, 0, 0.2, true);
       }
       if (k % 4 === 1) { agacL(o, bx - 9.5, bz + 9.5, 1.0); agacL(o, bx + 9.5, bz - 9.5, 1.0); }
     });
@@ -64,7 +68,7 @@ export default function taksiKur(O) {
   }
   function sahne_(dt) {
     const zm = O.zaman();
-    taksi.position.set(s.x, s.kaldirim || 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05);
+    taksi.position.set(s.x, s.kaldirim || 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05); K.cevre.tekerDondur(taksi.children[0], -s.v * dt);
     trafik.forEach(t => { t.g.position.set(t.x, 0, t.z); t.g.rotation.y = t.ry; });
     const h = durum === "tasi" ? hedef : yolcu; if (h) { ok.visible = true; ok.position.set(s.x, 3.2 + Math.sin(zm * 4) * 0.1, s.z); ok.rotation.y = Math.atan2(h.x - s.x, h.z - s.z); } else ok.visible = false;
     if (insan.visible) insan.position.y = 0.2 + Math.abs(Math.sin(zm * 3)) * 0.2;
@@ -125,7 +129,7 @@ export default function taksiKur(O) {
       if (s.elH > 0.78 && s.el > 0.55 && kornaT <= 0) { kornaT = 1.3; O.cal("taksiKorna", 0.75); const fx = Math.sin(s.a), fz = Math.cos(s.a); trafik.forEach(t => { const dx = t.x - s.x, dz = t.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx; if (ileri > 0 && ileri < 20 && Math.abs(yan) < 6) t.dur = 1.8; }); mesaj("📯"); }
       // trafik
       trafik.forEach(t => {
-        if (t.dur > 0) t.dur -= dt; else { if (t.eks) { t.x += t.yon * t.hiz * dt; if (Math.abs(t.x) > KENAR + 6) t.x = -Math.sign(t.x) * (KENAR + 6); } else { t.z += t.yon * t.hiz * dt; if (Math.abs(t.z) > KENAR + 6) t.z = -Math.sign(t.z) * (KENAR + 6); } }
+        if (t.dur > 0) t.dur -= dt; else { K.cevre.tekerDondur(t.g.children[0], -t.hiz * dt); if (t.eks) { t.x += t.yon * t.hiz * dt; if (Math.abs(t.x) > KENAR + 6) t.x = -Math.sign(t.x) * (KENAR + 6); } else { t.z += t.yon * t.hiz * dt; if (Math.abs(t.z) > KENAR + 6) t.z = -Math.sign(t.z) * (KENAR + 6); } }
         const dx = s.x - t.x, dz = s.z - t.z, d = Math.hypot(dx, dz); if (d < 2.5) { const it = (2.5 - d); s.x += dx / (d || 1) * it * 0.6; s.z += dz / (d || 1) * it * 0.6; if (s.v > 3) { O.cal("kaza", 0.5); sersem = 0.7; sure -= 1.5; mesaj("💥 -1.5 " + T("sn")); } s.v *= 0.4; t.dur = 0.8; }
       });
       // yolcu / hedef

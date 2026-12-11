@@ -11,30 +11,58 @@ export default function sumoKur(O) {
   const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
   const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
 
+  const PALET_UC = 1.50, PALET_R = 0.437;
+  const PALET_BOY = PALET_UC * 4 + 2 * PI * PALET_R, PALET_N = 32;
+  const paletPulu = new THREE.BoxGeometry(0.78, 0.105, 0.22);
+  const paletM = new THREE.MeshStandardMaterial({ color: 0x34364d, metalness: 0.20, roughness: 0.67 });
+  const paletMatris = new THREE.Matrix4();
+
+  function paletDondur(arac, mesafe) {
+    const ver = arac.userData;
+    ver.paletYol = (ver.paletYol + mesafe) % PALET_BOY;
+    K.cevre.tekerDondur(arac, mesafe);
+    for (const palet of ver.palet) {
+      for (let i = 0; i < PALET_N; i++) {
+        let s = (i * PALET_BOY / PALET_N + ver.paletYol + PALET_BOY) % PALET_BOY;
+        let y, z, a;
+        if (s < 2 * PALET_UC) {
+          y = PALET_R; z = s - PALET_UC; a = 0;
+        } else if ((s -= 2 * PALET_UC) < PI * PALET_R) {
+          a = s / PALET_R; y = Math.cos(a) * PALET_R; z = PALET_UC + Math.sin(a) * PALET_R;
+        } else if ((s -= PI * PALET_R) < 2 * PALET_UC) {
+          y = -PALET_R; z = PALET_UC - s; a = PI;
+        } else {
+          a = PI + (s - 2 * PALET_UC) / PALET_R;
+          y = Math.cos(a) * PALET_R; z = -PALET_UC + Math.sin(a) * PALET_R;
+        }
+        palet.setMatrixAt(i, paletMatris.makeRotationX(a).setPosition(0, 0.49 + y, z));
+      }
+      palet.instanceMatrix.needsUpdate = true;
+    }
+  }
+
   function dozerYap(renk, bot) {
     const g = new THREE.Group(), l = [], cam = [], par = [];
-    for (const sx of [-1, 1]) {      // paletler
-      kutu(l, R.siyah, sx * 1.15, 0.45, 0, 0.7, 0.9, 3.0); silL(l, R.gri, sx * 1.15, 0.45, 1.5, 0.45, 0.72, 0, PI / 2, 14); silL(l, R.gri, sx * 1.15, 0.45, -1.5, 0.45, 0.72, 0, PI / 2, 14);
-      for (let i = 0; i < 12; i++) {
-        const z = -1.4 + i * 0.255;
-        kutu(l, 0x303947, sx * 1.15, 0.91, z, 0.75, 0.09, 0.13);
-        kutu(l, 0x667582, sx * 1.5, 0.75, z, 0.045, 0.18, 0.12);
-      }
-      for (const z of [-1.45, -0.72, 0, 0.72, 1.45]) {
-        silL(l, 0x353e48, sx * 1.512, 0.45, z, 0.29, 0.08, 0, PI / 2, 18);
-        silL(l, renk, sx * 1.557, 0.45, z, 0.18, 0.09, 0, PI / 2, 14);
-        silL(l, 0x9cabb7, sx * 1.615, 0.45, z, 0.075, 0.055, 0, PI / 2, 8);
-      }
+    g.userData.palet = []; g.userData.paletYol = 0;
+    for (const sx of [-1, 1]) {
+      kutu(l, 0x212c41, sx * 1.15, 0.49, 0, 0.665, 0.71, 3.01);
+      for (const z of [-1.5, -0.75, 0, 0.75, 1.5]) K.cevre.tekerTak(g, sx * 1.35, 0.49, z, 0.365, 0.23, renk);
+      const palet = new THREE.InstancedMesh(paletPulu, paletM, PALET_N);
+      palet.position.x = sx * 1.15; palet.castShadow = true;
+      palet.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      g.add(palet); g.userData.palet.push(palet);
     }
+    paletDondur(g, 0);
     kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); kutu(l, renk, 0, 1.55, 0.7, 1.7, 0.6, 1.1); kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
     kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.siyah, sx * 0.72, 2.0, -0.9 + (sz > 0 ? 0 : -0.1) - 0.1 + sz * 0.5 + 0.5, 0.07, 1.0, 0.07);      // kabin direkleri
-    kutu(l, bot ? R.siyah : R.beyaz, 0, 2.55, -0.85, 1.7, 0.08, 1.4); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);
+    l.push(p(O.yKutu(1.76, 0.19, 1.51, 0.08), renk, 0, 2.55, -0.85)); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);
     for (const sx of [-1, 1]) { kutu(l, renk, sx * 0.86, 1.0, 1.55, 0.14, 0.14, 1.5); kutu(l, R.gri, sx * 0.86, 1.0, 1.7, 0.08, 0.08, 1.2); }
     // kürek: ön tarafta geniş, hafif eğik
-    kutu(l, R.gri, 0, 0.95, 2.45, 3.3, 1.3, 0.22, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
+    l.push(p(O.yKutu(3.30, 1.35, 0.32, 0.12), renk, 0, 0.96, 2.45, -0.12));
+    kutu(l, 0x354058, 0, 0.79, 2.62, 3.08, 0.56, 0.058, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.62, 0.95, 2.1, 0.18, 1.1, 0.8); kutu(l, R.siyah, sx * 1.55, 0.85, 2.35, 0.1, 0.12, 0.4); }
-    kutu(l, bot ? R.kirmizi : R.turuncu, 0, 1.25, 2.58, 0.9, 0.4, 0.05);
+    for (let i = 0; i < 7; i++) kutu(l, i % 2 ? 0xffba09 : 0x20344d, (i - 3) * 0.435, 0.92, 2.675, 0.25, 0.40, 0.045, 0, -0.12, -0.47);
     for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
     for (let i = 0; i < 8; i++) {
       kutu(l, 0x26313b, -0.55 + i * 0.157, 1.55, 1.306, 0.046, 0.27, 0.033);
@@ -80,7 +108,7 @@ export default function sumoKur(O) {
     });
     const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; K.cevre.kaplama.uygula(ust_.material, "tahta"); g.add(ust_);
     // Arena dışındaki basamaklı oturma sıraları ve çevre ışıkları.
-    const harf = [0xb2685c, 0x688b9a, 0xc2a872, 0x778a70, 0x8d778e, 0xaa795f];
+    const harf = [0xdc3835, 0x1874c7, 0xf8a81a, 0x1aab5d, 0x884acf, 0xe87422];
     for (let i = 0; i < 28; i++) {
       const a = i * PI * 2 / 28, cs = Math.cos(a), sn = Math.sin(a);
       for (let kat = 0; kat < 3; kat++) {
@@ -129,6 +157,7 @@ export default function sumoKur(O) {
       araclar.forEach((s, i) => {
         if (!s.g.visible) return; s.g.position.set(s.x, s.y + (s.dusuyor ? 0 : Math.sin(zm * 22 + i) * 0.01 * Math.min(1, Math.abs(s.v))), s.z);
         s.g.rotation.y = s.a + (s.dash > 0 ? Math.sin(zm * 50) * 0.02 : 0); s.g.rotation.x = s.dusuyor ? sinirla(-s.vy * 0.07, -1.2, 0) : 0;
+        if (!s.dusuyor) paletDondur(s.g, s.v * dt);
         if (s.dash > 0 && Math.random() < 0.7) O.parAt(s.x - Math.sin(s.a) * 2, s.y + 0.5, s.z - Math.cos(s.a) * 2, 2, 0xfff2b0, 3, 0.12);
       });
       const ks = iki ? O.oyuncular() : [O.karakter()];

@@ -50,7 +50,7 @@ export default function parkKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      ks.forEach((s, i) => { s.g.position.set(s.x, 0, s.z); s.g.rotation.y = s.a; });
+      ks.forEach((s, i) => { s.g.position.set(s.x, 0, s.z); s.g.rotation.y = s.a; K.cevre.tekerDondur(s.g.children[0], -s.v * dt); });
       bayrak.children[1].position.y = Math.sin(zm * 3) * 0.2;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].carp > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 8, 7.5, 6, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }

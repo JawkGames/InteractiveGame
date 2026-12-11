@@ -33,9 +33,9 @@ export default function ipKur(O) {
           yosun.position.y = y + 4.15; g.add(yosun);
         }
       }
-      for (const z of [-2.5, LEN + 3]) {
+      for (const z of [-4.8, LEN + 3]) {
         for (let i = 0; i < 9; i++) {
-          const y = -2.3 - i * 3.5;
+          const y = (z < 0 ? -10.5 : -2.3) - i * 3.5;
           kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], 0, y, z, i * 0.13, i * 0.12, 0.08, 9 + i * 0.53, 4.55, 4.5 + i * 0.55));
         }
       }

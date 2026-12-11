@@ -12,10 +12,10 @@ export default function hokeyKur(O) {
   function vurucuYap(renk) { const l = []; silL(l, 0x242830, 0, 0.07, 0, SR * 1.03, 0.14, 0, 0, 20); silL(l, renk, 0, 0.22, 0, SR, 0.28, 0, 0, 20); silL(l, R.beyaz, 0, 0.38, 0, SR * 0.78, 0.06, 0, 0, 18); silL(l, 0x2a2f38, 0, 0.56, 0, 0.2, 0.42, 0, 0, 10); kureL(l, renk, 0, 0.78, 0, 0.24, 0.18, 0.24, 10); return ag(l, true, O.mBoya); }
   function robotYap() {
     const g = new THREE.Group(), l = [], par = [];
-    silL(l, 0x242830, 0, 0.08, 0, SR * 1.03, 0.16, 0, 0, 20); silL(l, 0x8d9aa8, 0, 0.24, 0, SR, 0.3, 0, 0, 20); silL(l, 0x4e5c6b, 0, 0.72, 0, 0.58, 0.82, 0, 0, 14);
-    kutu(l, 0xd4dde6, 0, 1.42, 0, 0.94, 0.72, 0.84); kutu(l, 0x262d38, 0, 1.45, 0.42, 0.72, 0.26, 0.06);
+    silL(l, 0x242830, 0, 0.08, 0, SR * 1.03, 0.16, 0, 0, 20); silL(l, 0x2056ad, 0, 0.24, 0, SR, 0.3, 0, 0, 20); silL(l, 0x284088, 0, 0.72, 0, 0.58, 0.82, 0, 0, 14);
+    kutu(l, 0x1d83db, 0, 1.42, 0, 0.94, 0.72, 0.84); kutu(l, 0x262d38, 0, 1.45, 0.42, 0.72, 0.26, 0.06);
     kureL(par, 0xff3b3b, -0.2, 1.45, 0.45, 0.11, 0.11, 0.06, 8); kureL(par, 0xff3b3b, 0.2, 1.45, 0.45, 0.11, 0.11, 0.06, 8);
-    kutu(l, 0x5d6b7a, -0.68, 0.82, 0, 0.26, 0.42, 0.42); kutu(l, 0x5d6b7a, 0.68, 0.82, 0, 0.26, 0.42, 0.42);
+    kutu(l, 0x23bde1, -0.68, 0.82, 0, 0.26, 0.42, 0.42); kutu(l, 0x5d6b7a, 0.68, 0.82, 0, 0.26, 0.42, 0.42);
     silL(l, R.siyah, 0, 1.98, 0, 0.055, 0.44, 0, 0, 6); kureL(par, 0xffd23f, 0, 2.24, 0, 0.13, 0.13, 0.13, 8);
     g.add(ag(l, true, O.mBoya)); g.add(ag(par, false, O.mParlak)); return g;
   }
@@ -29,20 +29,28 @@ export default function hokeyKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], disk, pv, sure, bitti, bitisT, bitirildi, gol, dur, mesaj, mesajT, bot;
     function buzDoku() {
       return O.dokuYap(512, 1024, (c, w, h) => {
-        c.fillStyle = "#e8f6ff"; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.strokeStyle = "rgba(160,200,230,.25)"; c.lineWidth = 1; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 50 + Math.random() * 90, y + (Math.random() - 0.5) * 12); c.stroke(); }
-        c.strokeStyle = "#d63a3a"; c.lineWidth = 8; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = "#3a6fd6"; c.beginPath(); c.arc(w / 2, h / 2, 70, 0, 6.28); c.stroke();
+        const renk = c.createLinearGradient(0, 0, w, 0);
+        renk.addColorStop(0, "#76bce5"); renk.addColorStop(0.5, "#c1eeff"); renk.addColorStop(1, "#76bce5");
+        c.fillStyle = renk; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.strokeStyle = "rgba(160,200,230,.25)"; c.lineWidth = 1; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 50 + Math.random() * 90, y + (Math.random() - 0.5) * 12); c.stroke(); }
+        c.strokeStyle = "#ed1f35"; c.lineWidth = 8; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); c.strokeStyle = "#1c55d7"; c.beginPath(); c.arc(w / 2, h / 2, 70, 0, 6.28); c.stroke();
         c.strokeStyle = "#d63a3a"; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, 0, 130, 0, PI); c.stroke(); c.beginPath(); c.arc(w / 2, h, 130, PI, 6.28); c.stroke();
       });
     }
     function dunya(g) {
       const dk = buzDoku(), buz = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), new THREE.MeshStandardMaterial({ map: dk, roughness: 0.14, metalness: 0.12 })); buz.rotation.x = -PI / 2; buz.position.y = 0.01; buz.receiveShadow = true; g.add(buz);
-      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("salon", 300, 300, 0x7b838e)); zemin.rotation.x = -PI / 2; zemin.position.y = -0.08; g.add(zemin);
+      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("salon", 300, 300, 0x344773)); zemin.rotation.x = -PI / 2; zemin.position.y = -0.08; g.add(zemin);
       const o = [], cam = [], par = [];
+      for (const yan of [-1, 1]) for (let i = 0; i < 9; i++) {
+        const z = -GZ + 1.9 + i * 3.8;
+        const renk = [0x1468cd, 0xe62a47, 0x0b9eae][(i + Number(yan > 0)) % 3];
+        kutu(o, renk, yan * (GX + 0.061), 0.57, z, 0.16, 0.72, 3.53);
+        kutu(o, 0xffbd23, yan * (GX + 0.032), 0.21, z, 0.10, 0.18, 3.71);
+      }
       kutu(o, R.beyaz, -GX - 0.3, 0.6, 0, 0.6, 1.2, GZ * 2 + 1.2); kutu(o, R.beyaz, GX + 0.3, 0.6, 0, 0.6, 1.2, GZ * 2 + 1.2);
       kutu(cam, 0xdff4ff, -GX - 0.3, 1.85, 0, 0.1, 1.1, GZ * 2 + 0.6); kutu(cam, 0xdff4ff, GX + 0.3, 1.85, 0, 0.1, 1.1, GZ * 2 + 0.6);
       for (const sz of [-1, 1]) { kutu(o, R.beyaz, -(GX + KALE) / 2, 0.6, sz * (GZ + 0.3), GX - KALE, 1.2, 0.6); kutu(o, R.beyaz, (GX + KALE) / 2, 0.6, sz * (GZ + 0.3), GX - KALE, 1.2, 0.6); }
       kutu(o, R.kirmizi, -GX - 0.3, 1.25, 0, 0.72, 0.12, GZ * 2 + 1.2); kutu(o, R.kirmizi, GX + 0.3, 1.25, 0, 0.72, 0.12, GZ * 2 + 1.2);
-      kutu(o, 0x4b5b70, -GX - 3.6, 0.5, 0, 3.6, 1.0, GZ * 2 + 4); kutu(o, 0x4b5b70, GX + 3.6, 0.5, 0, 3.6, 1.0, GZ * 2 + 4);
+      kutu(o, 0x2546a5, -GX - 3.6, 0.5, 0, 3.6, 1.0, GZ * 2 + 4); kutu(o, 0x4b5b70, GX + 3.6, 0.5, 0, 3.6, 1.0, GZ * 2 + 4);
       for (let i = 0; i < 26; i++) { const side = i % 2 ? 1 : -1, zz = -GZ + (i >> 1) * 2.7; kutu(o, [R.kirmizi, R.mavi, R.sari, 0x7bd96b][i % 4], side * (GX + 3.2), 1.5, zz, 1.15, 1.7, 1.25); kureL(o, 0xf2c9a0, side * (GX + 3.2), 2.65, zz, 0.44, 0.44, 0.44, 10); }
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { silL(o, 0x465261, sx * (GX + 2.4), 5.0, sz * (GZ + 1.4), 0.18, 10, 0, 0, 8); kutu(par, 0xfff5d6, sx * (GX + 2.0), 10.1, sz * (GZ + 1.2), 1.6, 0.55, 0.55); }
       g.add(ag(o, true, O.mBoya)); g.add(ag(cam, false, O.mCam)); g.add(ag(par, false, O.mParlak)); g.add(kaleYap(-GZ, -1)); g.add(kaleYap(GZ, 1));

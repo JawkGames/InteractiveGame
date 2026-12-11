@@ -7,37 +7,37 @@ export default function hafizaKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], RENK = [0x3a8dff, 0xffd23f, 0xff4d4d], PX = [-1.05, 1.05, 0], PY = [1.5, 1.5, 4.2], PB = [[1.9, 2.4], [1.9, 2.4], [3.4, 1.6]], MAXTUR = 14;
+  const AD = ["Ponçik", "Zıpır"], RENK = [0x0067f3, 0xffba08, 0xef1f38], PX = [-1.05, 1.05, 0], PY = [1.5, 1.5, 4.2], PB = [[1.9, 2.4], [1.9, 2.4], [3.4, 1.6]], MAXTUR = 14;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], dizi, faz, fazT, gi, tur, bitti, bitisT, bitirildi, mesaj, mesajT, rng;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; g.add(zem);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x354477)); zem.rotation.x = -PI / 2; g.add(zem);
       const o = [], par = [];
       for (let i = 0; i < 20; i++) kureL(par, [0xff6fa5, 0x57b7ff, 0xffd23f][i % 3], -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
       for (let i = -3; i <= 3; i++) { kutu(o, 0x322659, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, i % 2 ? 0x57b7ff : 0xff6fa5, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
       for (const yan of [-1, 1]) for (let i = 0; i < 7; i++) {
         const x = yan * (10.2 + i * 2.1);
-        kutu(o, 0x525e68, x, 1.1, -9.7, 1.86, 2.2, 0.83);
+        kutu(o, [0x273f8f, 0x6634a7, 0x1f6592][i % 3], x, 1.1, -9.7, 1.86, 2.2, 0.83);
         kutu(o, 0x273842, x, 1.37, -9.24, 1.55, 0.92, 0.08);
-        kutu(par, [0xebc58a, 0x82c7da, 0xcf8cab][i % 3], x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
-        for (let j = 0; j < 4; j++) kutu(o, 0x748089, x + 0.1, 0.66 + j * 0.09, -9.25, 0.89, 0.036, 0.085);
+        kutu(par, [0xffb915, 0x10bed9, 0xf656a0][i % 3], x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
+        for (let j = 0; j < 4; j++) kutu(o, 0x4772a4, x + 0.1, 0.66 + j * 0.09, -9.25, 0.89, 0.036, 0.085);
       }
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }
     function panelKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 6.5 : -6.5) : 0; s.pads = [];
       const l = [], par = [];
-      kutu(l, i ? R.mavi : 0x4a3a8a, s.cx, 2.75, -0.5, 4.4, 6.1, 0.45);
+      kutu(l, i ? 0x0c54d0 : 0x682ec1, s.cx, 2.75, -0.5, 4.4, 6.1, 0.45);
       kutu(l, 0x261d4a, s.cx, 0.12, 0.6, 5.2, 0.24, 3.2);
       kutu(par, i ? 0x6ce5ff : 0xffd23f, s.cx, 5.85, -0.25, 4.5, 0.16, 0.12);
       kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx - 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
       kutu(par, i ? 0x6ce5ff : 0xff6fa5, s.cx + 2.22, 2.75, -0.25, 0.12, 6.1, 0.12);
       grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak));
-      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(PB[k][0], PB[k][1], 0.5), new THREE.MeshStandardMaterial({ color: RENK[k], emissive: RENK[k], emissiveIntensity: 0.05, roughness: 0.4 })); m.position.set(s.cx + PX[k], PY[k], 0); grup.add(m); s.pads.push({ m, ys: 0 }); }
+      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(O.yKutu(PB[k][0], PB[k][1], 0.5, 0.17), new THREE.MeshStandardMaterial({ color: RENK[k], emissive: RENK[k], emissiveIntensity: 0.05, roughness: 0.4 })); m.position.set(s.cx + PX[k], PY[k], 0); grup.add(m); s.pads.push({ m, ys: 0 }); }
       s.g = new THREE.Group(); s.g.position.set(s.cx - (iki ? 0 : 3.6), 0, 1.4); if (iki) s.g.position.set(s.cx, 0, 2.6); grup.add(s.g);
-      s.noktalar = []; for (let k = 0; k < MAXTUR + 2; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshBasicMaterial({ color: 0x555555 })); d.position.set(s.cx - 2.0 + k * 0.28, 5.9, 0); grup.add(d); s.noktalar.push(d); }
+      s.noktalar = []; for (let k = 0; k < MAXTUR + 2; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), new THREE.MeshBasicMaterial({ color: 0x273e78 })); d.position.set(s.cx - 2.0 + k * 0.28, 5.9, 0); grup.add(d); s.noktalar.push(d); }
       return s;
     }
     function parla(s, k, sn) { s.pads[k].ys = sn; }
@@ -52,7 +52,7 @@ export default function hafizaKur(O) {
       else hud(T("Tur") + " " + tur + "   " + (faz === "goster" ? "👀 " + T("İzle") : faz === "gir" ? "✋ " + T("Sıra sende") : "") + "   🧠 " + ks[0].puan + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function sahne_(dt) {
-      ks.forEach((s, i) => { s.pads.forEach(pd => { pd.ys = Math.max(0, pd.ys - dt); const it = pd.ys > 0 ? 1.0 : 0.05; pd.m.material.emissiveIntensity += (it - pd.m.material.emissiveIntensity) * Math.min(1, dt * 18); pd.m.scale.z = pd.ys > 0 ? 1.5 : 1; }); s.noktalar.forEach((d, k) => { d.visible = k < dizi.length; d.material.color.setHex(s.oldu ? 0x772222 : k < (faz === "gir" ? s.i : (faz === "ara" ? dizi.length : 0)) ? 0x44ff77 : 0x555555); }); });
+      ks.forEach((s, i) => { s.pads.forEach(pd => { pd.ys = Math.max(0, pd.ys - dt); const it = pd.ys > 0 ? 1.0 : 0.05; pd.m.material.emissiveIntensity += (it - pd.m.material.emissiveIntensity) * Math.min(1, dt * 18); pd.m.scale.z = pd.ys > 0 ? 1.5 : 1; }); s.noktalar.forEach((d, k) => { d.visible = k < dizi.length; d.material.color.setHex(s.oldu ? 0x772222 : k < (faz === "gir" ? s.i : (faz === "ara" ? dizi.length : 0)) ? 0x32ef6c : 0x273e78); }); });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, faz === "gir" && !ks[i].oldu ? 0 : 1));
       ks.forEach((s, i) => { kamB[i].poz.set(s.cx + (iki ? 0 : 0.6), 3.4, 11); kamB[i].bak.set(s.cx + (iki ? 0 : 0.6), 2.6, 0); });
       if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.set(0, 4, 20); O.hBak.set(0, 2.6, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 3.4, geri: 11, ileri: 0, hep: true, kameralar: kamB }); }

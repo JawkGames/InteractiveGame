@@ -6,19 +6,31 @@ import ortakKur from "./yeniOrtak.js";
 export default function ayKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 56, AD = ["Ponçik", "Zıpır"];
   const KRATER = [[-10, -14, 3.2], [14, -8, 2.8], [-22, 8, 3.4], [8, 16, 3.0], [26, 20, 2.8], [-12, 30, 3.2], [30, -26, 3.4], [-34, -22, 3.0], [0, -34, 3.2], [-4, 2, 2.6], [20, 38, 3.0], [-40, 20, 2.8]];
 
   function aracYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
-    kutu(l, R.beyaz, 0, 0.9, 0, 1.5, 0.45, 2.7); kutu(l, renk, 0, 1.18, -0.2, 1.4, 0.16, 1.8); kutu(l, R.gri, 0, 0.7, 0, 1.2, 0.2, 3.0);
+    l.push(p(O.yKutu(1.58, 0.52, 2.76, 0.14), renk, 0, 0.9, 0)); kutu(l, renk, 0, 1.18, -0.2, 1.4, 0.16, 1.8); kutu(l, R.gri, 0, 0.7, 0, 1.2, 0.2, 3.0);
     kutu(l, 0x2a4a8a, -1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, 0.35); kutu(l, 0x2a4a8a, 1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, -0.35); silL(l, R.gri, -0.8, 1.2, -0.5, 0.04, 0.7, 0, PI / 2 - 0.35, 5); silL(l, R.gri, 0.8, 1.2, -0.5, 0.04, 0.7, 0, -PI / 2 + 0.35, 5);
     silL(l, R.gri, 0.5, 1.6, -1.0, 0.04, 0.9, 0, 0, 5); kureL(l, R.beyaz, 0.5, 2.1, -1.0, 0.35, 0.12, 0.35, 8);
     silL(l, R.gri, -0.5, 1.5, 0.9, 0.03, 1.0, 0, 0, 5); kutu(l, renk, -0.35, 1.9, 0.9, 0.5, 0.3, 0.04);
-    for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { teker(l, sx * 0.95, 0.4, z, 0.4, 0.34); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
+    for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { K.cevre.tekerTak(g, sx * 0.95, 0.4, z, 0.4, 0.34, 0xffac15, "arazi"); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
     kureL(par, 0xfff6c0, -0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8); kureL(par, 0xfff6c0, 0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8);
+    for (const yan of [-1, 1]) {
+      const egim = yan * -0.35;
+      for (let panel = 0; panel < 4; panel++) for (let j = 0; j < 3; j++) {
+        const x = (panel - 1.5) * 0.267;
+        kutu(l, (panel + j) % 2 ? 0x1033a7 : 0x1261d9, yan * 1.45 + x * Math.cos(egim), 1.486 + x * Math.sin(egim), -0.82 + j * 0.326, 0.247, 0.018, 0.305, 0, 0, egim);
+      }
+      kutu(l, 0xf1b83a, yan * 0.76, 0.95, 0.89, 0.11, 0.25, 0.81);
+      kutu(l, 0x283351, yan * 0.76, 0.78, 0.13, 0.13, 0.16, 0.59);
+      kutu(l, 0xe4eafa, yan * 0.58, 1.07, -1.363, 0.18, 0.15, 0.043);
+    }
+    kutu(l, 0x26374d, 0, 0.94, 1.39, 0.54, 0.25, 0.067);
+    silL(l, 0xd9dfe1, 0.47, 2.05, -1.0, 0.31, 0.11, 0.28, 0.32, 22);
     g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
   }
   function kristalYap() {
@@ -70,7 +82,7 @@ export default function ayKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      araclar.forEach((s, i) => { s.g.position.set(s.x, s.y + (s.y < 0.01 ? Math.abs(s.v) > 0.5 ? Math.sin(zm * 22 + i) * 0.02 : 0 : 0), s.z); s.g.rotation.set(s.y > 0.02 ? -s.vy * 0.04 : 0, s.a, s.sal * 0.5); });
+      araclar.forEach((s, i) => { s.g.position.set(s.x, s.y + (s.y < 0.01 ? Math.abs(s.v) > 0.5 ? Math.sin(zm * 22 + i) * 0.02 : 0 : 0), s.z); s.g.rotation.set(s.y > 0.02 ? -s.vy * 0.04 : 0, s.a, s.sal * 0.5); if (s.y < 0.08) K.cevre.tekerDondur(s.g, s.v * dt); });
       kris.forEach((k, i) => { k.m.rotation.y = zm * 1.6 + i; k.m.position.y = 0.2 + Math.sin(zm * 2.4 + i) * 0.12; k.m.visible = k.canli; });
       met.forEach(m => { m.m.visible = m.t > 0; if (m.t > 0) { const k = 1 - m.t / 1.4; m.m.scale.setScalar(0.5 + k * 2.5); m.m.material.opacity = 0.2 + k * 0.4; m.roket.position.y = Math.max(0.6, m.t * 22); m.roket.visible = true; } else m.roket.visible = false; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => surucuDurus(k, araclar[i], i ? araclar[i].D : O.D, araclar[i].sersem > 0 ? 1 : 0));

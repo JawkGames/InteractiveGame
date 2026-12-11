@@ -15,7 +15,7 @@ export default function yarisIkili(O, c) {
   function yerlestir(dt) {
     const k = O.oyuncular(), t = O.zaman();
     pl.forEach((s, i) => {
-      const a = araclar[i]; a.position.set(s.x, 0, s.z); c.aracDurus(a, s, t);
+      const a = araclar[i]; a.position.set(s.x, 0, s.z); c.aracDurus(a, s, t, dt);
       a.visible = s.dok <= 0 || Math.floor(t * 12) % 2 === 0;
       const Dd = i ? s.D : O.D; O.durusSifir(Dd); c.durus(Dd, s, k[i], t); if (i) O.durusUygula(k[1], Dd);
     });

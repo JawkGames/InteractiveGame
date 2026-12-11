@@ -10,7 +10,7 @@ export default function penceKur(O) {
   const AD = ["Ponçik", "Zıpır"], BX = 4.0, BZ = 3.0, YUK = 5.2, YDIP = 1.0, CX = 3.3, CZ = 1.9, ADET = 13;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-  function oyuncakYap(tip) {
+  function oyuncakGeo(tip) {
     const l = [];
     if (tip === 0) {
       kureL(l, 0xb87b4a, 0, 0.36, 0, 0.34, 0.37, 0.31, 12); kureL(l, 0xe9c9a0, 0, 0.34, 0.24, 0.18, 0.22, 0.12, 8);
@@ -25,23 +25,24 @@ export default function penceKur(O) {
     } else {
       kureL(l, 0x57b7ff, 0, 0.31, 0, 0.31, 0.31, 0.31, 14); kureL(l, R.beyaz, 0, 0.31, 0, 0.32, 0.07, 0.32, 14); kureL(l, R.sari, 0, 0.31, 0, 0.07, 0.32, 0.32, 12);
     }
-    return ag(l, true, O.mBoya);
+    return O.birlestir(l);
   }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
+    const oyuncaklar = [0, 1, 2].map(oyuncakGeo);
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x394c78)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const o = [], par = [];
       for (let i = 0; i < 12; i++) {
-        const renk = [0xff6fa5, 0x57b7ff, 0xffd23f, 0x7bd96b][i % 4], hh = 6 + (i % 3) * 2;
+        const renk = [0xf84c9b, 0x198eec, 0xffbf12, 0x16ba5d][i % 4], hh = 6 + (i % 3) * 2;
         const x = -22 + i * 4;
-        kutu(o, 0x424858, x, hh / 2, -14, 3.05, hh, 1.15);
-        kutu(o, 0x6d747c, x, 0.16, -13.9, 3.18, 0.32, 1.31);
+        kutu(o, [0x413288, 0x213f85, 0x643882][i % 3], x, hh / 2, -14, 3.05, hh, 1.15);
+        kutu(o, 0x405ba2, x, 0.16, -13.9, 3.18, 0.32, 1.31);
         for (let j = 1; j * 1.43 < hh - 0.5; j++) {
           const y = j * 1.43;
-          kutu(o, 0x879092, x, y - 0.43, -13.42, 2.74, 0.12, 0.17);
-          for (let k = -2; k <= 2; k++) kutu(o, [0x937969, 0xb7987f, 0x7c8e89, 0xa69e8b][(j + k + i + 2) % 4], x + k * 0.5, y,
+          kutu(o, 0x4578c0, x, y - 0.43, -13.42, 2.74, 0.12, 0.17);
+          for (let k = -2; k <= 2; k++) kutu(o, [0xef593a, 0xf8b827, 0x069d9f, 0x9052d4][(j + k + i + 2) % 4], x + k * 0.5, y,
             -13.48, 0.42, 0.68, 0.14);
         }
         kutu(par, renk, x, hh + 0.15, -13.4, 2.6, 0.17, 0.11);
@@ -52,20 +53,42 @@ export default function penceKur(O) {
     function makineKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7.2 : -7.2) : 0;
       const l = [], par = [], cam = [];
-      kutu(l, i ? R.mavi : R.kirmizi, s.cx, 0.35, 0, BX * 2 + 1.6, 0.72, BZ * 2 + 1.6); kutu(l, 0xfff1d0, s.cx, 0.72, 0, BX * 2, 0.06, BZ * 2);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { kutu(l, 0xc8d2dc, s.cx + sx * (BX + 0.7), YUK / 2 + 0.7, sz * (BZ + 0.7), 0.28, YUK + 1.4, 0.28); kutu(par, 0xffd23f, s.cx + sx * (BX + 0.7), YUK + 1.5, sz * (BZ + 0.7), 0.34, 0.34, 0.34); }
-      kutu(l, i ? R.mavi : R.kirmizi, s.cx, YUK + 1.5, 0, BX * 2 + 1.6, 0.4, BZ * 2 + 1.6);
+      kutu(l, i ? 0x076bdc : 0xe52265, s.cx, 0.35, 0, BX * 2 + 1.6, 0.72, BZ * 2 + 1.6); kutu(l, i ? 0x1558ad : 0xa92379, s.cx, 0.72, 0, BX * 2, 0.06, BZ * 2);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { kutu(l, i ? 0x13add2 : 0xe64b92, s.cx + sx * (BX + 0.7), YUK / 2 + 0.7, sz * (BZ + 0.7), 0.28, YUK + 1.4, 0.28); kutu(par, 0xffd23f, s.cx + sx * (BX + 0.7), YUK + 1.5, sz * (BZ + 0.7), 0.34, 0.34, 0.34); }
+      kutu(l, i ? 0x076bdc : 0xe52265, s.cx, YUK + 1.5, 0, BX * 2 + 1.6, 0.4, BZ * 2 + 1.6);
       kutu(par, i ? 0x6ce5ff : 0xffd23f, s.cx, YUK + 1.5, BZ + 0.84, BX * 2 + 0.8, 0.18, 0.08);
       kutu(cam, 0xdff6ff, s.cx, YUK / 2 + 0.7, -BZ - 0.7, BX * 2 + 1.1, YUK + 0.9, 0.06);
+      for (let col = 0; col < 12; col++) for (let row = 0; row < 9; row++) {
+        const a = i ? [0x1558ad, 0x2779cf] : [0xa92379, 0xd23c8d];
+        kutu(l, a[(row + col) % 2], s.cx + ((col + 0.5) / 12 - 0.5) * BX * 2, 0.752,
+          ((row + 0.5) / 9 - 0.5) * BZ * 2, BX / 6 - 0.009, 0.019, BZ * 2 / 9 - 0.009);
+      }
       kutu(l, R.siyah, s.cx + CX, 0.8, CZ, 1.9, 0.3, 1.9); kutu(l, 0xffd23f, s.cx + CX, 0.82, CZ, 1.5, 0.32, 1.5);
       grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak)); grup.add(ag(cam, false, O.mCam));
       s.cam = new THREE.Group(); grup.add(s.cam); const tl = []; kutu(tl, 0x9aa5b1, 0, YUK + 1.0, 0, 0.95, 0.36, 0.95); s.kar = ag(tl, true, O.mBoya); s.kar.position.set(0, 0, 0); s.cam.add(s.kar);
-      const kl = []; silL(kl, 0x262a32, 0, 0.0, 0, 0.14, 0.5, 0, 0, 10); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28; kutu(kl, 0xd0d8e0, Math.cos(a) * 0.38, -0.35, Math.sin(a) * 0.38, 0.09, 0.72, 0.09, a); kureL(kl, R.kirmizi, Math.cos(a) * 0.38, -0.7, Math.sin(a) * 0.38, 0.07, 0.07, 0.07, 6); }
-      s.kl = ag(kl, true, O.mBoya); s.cam.add(s.kl); s.tel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), new THREE.MeshBasicMaterial({ color: 0x111111 })); s.cam.add(s.tel);
-      s.ot = []; for (let k = 0; k < ADET; k++) { const tip = k % 3 === 0 ? 0 : k % 3 === 1 ? 1 : 2, m = oyuncakYap(tip); m.visible = false; grup.add(m); s.ot.push({ m, tip, x: 0, z: 0, a: false }); }
+      const kl = []; silL(kl, 0x193777, 0, 0, 0, 0.29, 0.40, 0, 0, 16);
+      s.kl = ag(kl, true, O.mBoya); s.cam.add(s.kl);
+      s.tel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), new THREE.MeshBasicMaterial({ color: 0x152649 }));
+      s.cam.add(s.tel);
+      const parmak = [];
+      kutu(parmak, 0xffb72b, 0.03, -0.19, 0, 0.14, 0.43, 0.14, 0, 0, -0.14);
+      kutu(parmak, 0x84a9e5, 0.012, -0.44, 0, 0.12, 0.33, 0.14, 0, 0, 0.28);
+      kureL(parmak, 0xef496e, -0.041, -0.59, 0, 0.074, 0.068, 0.072);
+      const geo = O.birlestir(parmak); s.parmaklar = [];
+      for (let j = 0; j < 3; j++) {
+        const a = j * PI * 2 / 3, g = new THREE.Group(), m = new THREE.Mesh(geo, O.mBoya);
+        g.position.set(Math.cos(a) * 0.23, -0.09, Math.sin(a) * 0.23); g.rotation.y = -a;
+        g.add(m); s.kl.add(g); m.castShadow = true; s.parmaklar.push(m);
+      }
+      s.ot = [];
+      for (let k = 0; k < ADET; k++) {
+        const tip = k % 3, m = new THREE.Mesh(oyuncaklar[tip], O.mBoya);
+        m.visible = false; m.castShadow = true; grup.add(m);
+        s.ot.push({ m, tip, x: 0, z: 0, a: false });
+      }
       return s;
     }
-    function yerles(s, t) { t.x = (s.rng() - 0.5) * 2 * (BX - 0.8); t.z = (s.rng() - 0.5) * 2 * (BZ - 0.8); if (Math.hypot(t.x - CX, t.z - CZ) < 1.5) t.x -= 2; t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = s.rng() * 6.28; }
+    function yerles(s, t) { t.x = (s.rng() - 0.5) * 2 * (BX - 0.8); t.z = (s.rng() - 0.5) * 2 * (BZ - 0.8); if (Math.hypot(t.x - CX, t.z - CZ) < 1.5) t.x -= 2; t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.geometry = oyuncaklar[t.tip]; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = s.rng() * 6.28; }
     function ptDeger(tip) { return tip === 0 ? 3 : tip === 1 ? 2 : 1; }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
@@ -73,8 +96,9 @@ export default function penceKur(O) {
     }
     function sahne_(dt) {
       ks.forEach((s, i) => {
-        s.cam.position.set(s.cx + s.px, 0, s.pz); s.kl.position.y = s.py + 0.2; s.tel.scale.y = Math.max(0.01, YUK + 1.0 - s.py - 0.1); s.tel.position.y = (YUK + 1.0 + s.py + 0.1) / 2; s.kl.rotation.y += dt * (s.faz === "gez" ? 0 : 3); const a = s.acik;
-        s.kl.children.forEach((c, k) => { if (k > 0) c.rotation.z = 0; });
+        s.cam.position.set(s.cx + s.px, 0, s.pz); s.kl.position.y = s.py + 0.2; s.tel.scale.y = Math.max(0.01, YUK + 1.0 - s.py - 0.1); s.tel.position.y = (YUK + 1.0 + s.py + 0.1) / 2; s.kl.rotation.y += dt * (s.faz === "gez" ? 0 : 3); const acik = s.faz === "gez" || s.faz === "in" || s.faz === "don" || (s.faz === "birak" && s.ft > 0.22);
+        s.acik += ((acik ? 1 : 0) - s.acik) * us(dt, 12);
+        for (const m of s.parmaklar) m.rotation.z = -0.30 + s.acik * 0.95;
         if (s.tutulan) { s.tutulan.m.position.set(s.cx + s.px, s.py - 0.35, s.pz); s.tutulan.m.rotation.y += dt * 2; }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, 0));

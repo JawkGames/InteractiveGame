@@ -8,19 +8,20 @@ export default function kuleKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
-  const kutuG = new THREE.BoxGeometry(1, 1, 1);
+  const kutuG = O.yKutu(1, 1, 1, 0.045);
 
   function vincYap() { const l = []; kutu(l, R.sari, 0, 0.12, 0, 1.2, 0.24, 1.0); kutu(l, R.gri, 0, 1.1, 0, 0.12, 2.0, 0.12); kutu(l, R.gri, 0, 0.55, 0, 1.0, 0.1, 0.9); return ag(l); }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
-    const renkAl = n => new THREE.Color().setHSL((n * 0.045) % 1, 0.65, 0.58);
+    const palet = [0xf74339, 0xffab09, 0x06b85e, 0x1677ef, 0x8e42ec, 0xeb3686, 0x02b4b1];
+    const renkAl = n => new THREE.Color(palet[n % palet.length]);
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const o = [];
       for (let i = 0; i < 18; i++) {
         const x = -60 + i * 7.2, h = 8 + (i * 37 % 19);
-        K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0xb8c6c9, 0xbdaea2, 0xaeb8aa, 0xb7a8ab][i % 4]);
+        K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0x3f8193, 0xcd8453, 0x559578, 0xa173a8][i % 4]);
         if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2);
       }
       // Şantiye zemini, palet istifleri ve yan cephedeki iskeleler.
@@ -28,7 +29,7 @@ export default function kuleKur(O) {
       saha.rotation.x = -PI / 2; saha.position.set(0, 0.03, -4.3); saha.receiveShadow = true; g.add(saha);
       for (const yan of [-1, 1]) {
         const x = yan * 17;
-        K.cevre.evL(o, x, -11, 5, 3.2, 4.2, 0xb0a496, 0x7b8882);
+        K.cevre.evL(o, x, -11, 5, 3.2, 4.2, 0xe4a346, 0xa94333);
         for (let i = 0; i < 4; i++) K.cevre.kasaL(o, x + i * yan * 1.37, -6.9 - i % 2 * 1.45, 1.04 + (i % 3) * 0.22, i * 0.22);
         for (const dx of [-2.1, 2.1]) for (const dz of [-1.45, 1.45]) kutu(o, 0x787e7f, x + dx, 4.2, -15 + dz, 0.17, 8.4, 0.17);
         for (let y = 2; y < 8; y += 2) {
@@ -40,8 +41,9 @@ export default function kuleKur(O) {
     }
     function kuleYap(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7 : -7) : 0; s.g = vincYap(); grup.add(s.g);
-      const zem = []; kutu(zem, R.gri, 0, 0.2, 0, W0 + 2, 0.4, BD + 1.5); s.zem = ag(zem); s.zem.position.set(s.cx, 0, 0); grup.add(s.zem);
-      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
+      const zem = []; kutu(zem, 0x264175, 0, 0.2, 0, W0 + 2, 0.4, BD + 1.5);
+      for (const yan of [-1, 1]) kutu(zem, 0xffa614, 0, 0.26, yan * (BD / 2 + 0.76), W0 + 2, 0.12, 0.064); s.zem = ag(zem); s.zem.position.set(s.cx, 0, 0); grup.add(s.zem);
+      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32 })); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
       s.dus = []; for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); m.visible = false; grup.add(m); s.dus.push({ m, vy: 0, vx: 0 }); }
       return s;
     }
