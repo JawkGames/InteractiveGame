@@ -87,18 +87,6 @@
   #modSec { display: flex; flex: none; margin-right: auto; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.85); box-shadow: 0 3px 0 rgba(74,42,107,.12); }
   #modSec button { border: 0; background: transparent; padding: 5px 8px; border-radius: 999px; font: 900 12px var(--yazi); color: #4a2a6b; cursor: pointer; }
   #modSec button.secili { background: #ff4f9a; color: #fff; }
-  #cift { position: fixed; inset: 0; z-index: 35; display: none; background: #000; }
-  #cift iframe { position: absolute; top: 0; width: 50%; height: 100%; border: 0; }
-  #cift .ayrac { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; z-index: 2; box-shadow: 0 0 10px rgba(0,0,0,.3); }
-  #cift .etiket { position: absolute; bottom: 8px; z-index: 2; padding: 4px 12px; border-radius: 999px; background: rgba(60,36,90,.75); color: #fff; font: 900 13px var(--yazi); pointer-events: none; }
-  #cift .e0 { left: 25%; transform: translateX(-50%); } #cift .e1 { left: 75%; transform: translateX(-50%); }
-  #ciftEv { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; width: 42px; height: 42px; border: 0; border-radius: 14px; background: rgba(255,255,255,.9); font-size: 20px; }
-  #ciftSonuc { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.45); }
-  #ciftSonuc .kutu { transform: scale(1.15); padding: 16px 24px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; font-weight: 800; }
-  #ciftSonuc h2 { margin: 0 0 6px; color: #ff4f9a; font-size: 26px; }
-  #ciftSonuc button { margin: 10px 6px 0; padding: 10px 22px; border: 0; border-radius: 16px; font-weight: 900; font-size: 16px; color: #fff; background: #ff4f9a; }
-  #ciftSonuc button.ikinci { background: #8f5bff; }
-  body.dis #sag, body.dis #hub, body.dis #uyari { display: none !important; }
   #hubUst h1 small { font-size: 11px; color: #4a2a6b; opacity: .45; font-weight: 600; }
   #hubUst .kart { flex: none; padding: 6px 8px; font-size: 14px; }
   #kartlar { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(120px, 38vh); gap: 10px;
@@ -240,7 +228,7 @@
   .oyunKart.secim { outline: 6px solid #ffd23f; outline-offset: 3px; box-shadow: 0 0 0 4px #1677e6, 0 7px 0 #0b5fc4, 0 0 26px 8px rgba(255,210,63,.8); animation: secimYan .9s ease-in-out infinite; z-index: 2; }
   @keyframes secimYan { 0%, 100% { outline-color: #ffd23f; box-shadow: 0 0 0 4px #1677e6, 0 7px 0 #0b5fc4, 0 0 26px 8px rgba(255,210,63,.85); } 50% { outline-color: #fff6c8; box-shadow: 0 0 0 4px #ff4f9a, 0 7px 0 #0b5fc4, 0 0 8px 2px rgba(255,210,63,.25); } }
   /* Tam ekran pencereler de reklam şeridinin üstünde biter (butonlar reklamın altında kalmasın) */
-  #ogretici, #ayarPanel, #cikisPanel, #bilgiPanel, #kilit, #cift { bottom: var(--alt); }
+  #ogretici, #ayarPanel, #cikisPanel, #bilgiPanel, #kilit { bottom: var(--alt); }
   @media (orientation: portrait) { #kartlar { grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto; flex: 1; } }
   /* Oyunun kendi simgeleri (emojilerin yerine, tek resim atlası) */
   .sm { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.3em; background: url(assets/simgeler.webp) 0 0 / 1000% 1000% no-repeat; font-style: normal; }
@@ -274,7 +262,6 @@
 // Yükleme ekranı: gerçek yükleme adımları ilerletir (yuklemeIlerle), beklerken de yavaşça ilerler; bitince doldurup kapanır
 (function () {
   const el = document.getElementById("yukleme");
-  if (new URLSearchParams(location.search).get("dis") === "1") { el.remove(); return; }      // 2 Player yarıları
   const bas = performance.now(), EN_AZ = 1100;      // çok hızlı yüklense de renklenme görünsün
   let hedef = 0.05, gor = 0, bitti = false, kapandi = false;
   window.yuklemeIlerle = p => { hedef = Math.max(hedef, p); };
@@ -321,8 +308,6 @@
   <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
   <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
   <button class="ana" id="ayKapat"></button></div></div>
-<div id="cift"><div class="ayrac"></div><div class="etiket e0"></div><div class="etiket e1"></div><button id="ciftEv" aria-label="Menü">🏠</button>
-  <div id="ciftSonuc"><div class="kutu"><h2 id="csBaslik"></h2><p id="csSkor"></p><p id="csIpucu"></p><button id="csTekrar"></button><button class="ikinci" id="csMenu"></button></div></div></div>
 <div id="hub"><div id="hubUst"><h1>Interactive Game <small id="surumYazi"></small></h1><div id="modSec"><button data-m="1">👤 1 Player</button><button data-m="2">👥 2 Player</button></div>
   <button class="kart" id="sesAc" aria-label="Ses">🔊</button><button class="kart" id="kameraAc">📷</button><button class="kart" id="ogMenu">❓</button><button class="kart" id="ayarAc">⚙️</button>
   <button class="kart" data-k="kiz">Ponçik</button><button class="kart" data-k="erkek">Zıpır</button></div><div id="hubBilgi"></div><div id="kartlar"></div><div id="jestIpucu"></div></div>
@@ -370,15 +355,13 @@ import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
 // 2 Player: sayfa ikiye bölünür, her yarıda bu sayfanın bir kopyası (iframe, ?dis=1) çalışır; kamera ve algılama ana sayfadadır
 const YAZI = '"Fredoka", system-ui, sans-serif';      // tuvale yazılan yazılar da oyunun yazı tipiyle
-const DIS = new URLSearchParams(location.search).get("dis") === "1", TARAF = parseInt(new URLSearchParams(location.search).get("taraf")) || 0;
-let disOran = 0.67, disDur = false;
 let oyuncuModu = 1; try { if (localStorage.getItem("ig_mod") === "2") oyuncuModu = 2; } catch (e) {}
 const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Player sekmesinde sadece 2 kişilik oyunlar
 
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.127";
+const SURUM = "5.128";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -698,7 +681,7 @@ try { menuSira = (parseInt(localStorage.getItem("ig_menuSira")) || 0) % MENU_LIS
 let muzikAcik = true; const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
 try { muzikAcik = localStorage.getItem("ig_muzik") !== "0"; } catch (e) {}
 let muzikSon = "";
-const menuMuzigi = () => durum === "menu" || durum === "bitti" || (durum === "cift" && $("ciftSonuc").style.display === "flex");
+const menuMuzigi = () => durum === "menu" || durum === "bitti";
 function muzikIstenen() {
   if (menuMuzigi()) return MENU_LISTE[menuSira];
   const o = aktif || {}, ad = OYUN_MUZIK[o.esi || String(o.id).replace(/2$/, "")];
@@ -706,7 +689,7 @@ function muzikIstenen() {
 }
 function menuSiradaki() { menuSira = (menuSira + 1) % MENU_LISTE.length; try { localStorage.setItem("ig_menuSira", String(menuSira)); } catch (e) {} }
 function muzikGuncelle() {
-  if (DIS || !sesCtx) return;
+  if (!sesCtx) return;
   const istenen = muzikAcik ? muzikIstenen() : null, z = sesCtx.currentTime, menude = menuMuzigi();
   for (const ad in MUZIK) {
     const m = muzikParca[ad] || (muzikParca[ad] = {});
@@ -750,7 +733,6 @@ function sesAcKapa() {
   muzikGuncelle(); sesDugmesiYaz(); if (typeof dilUygula === "function") dilUygula(); if (sesAcik) cal("tikla", 0.7);
 }
 function cal(ad, siddet = 1, perde = 1) {
-  if (DIS) { parent.postMessage({ tip: "ses", a: [ad, siddet, perde] }, "*"); return; }      // sesleri ana sayfa çalar
   const l = sesTampon[ad];
   if (!l || !l.length || !sesCtx) return;
   const simdi = performance.now(); if (simdi - (sesSonCal[ad] || 0) < 60) return; sesSonCal[ad] = simdi;      // aynı ses aynı anda iki kez çalmasın
@@ -774,7 +756,6 @@ function cal(ad, siddet = 1, perde = 1) {
 }
 // Durdurulabilir tek seferlik ses (ör. Dur-Kalk şarkısı kırmızı ışıkta veya çıkışta anında susar)
 function sesOynat(ad, siddet = 1, perde = 1) {
-  if (DIS) { parent.postMessage({ tip: "ses", a: [ad, siddet, perde] }, "*"); return null; }
   const l = sesTampon[ad]; if (!l || !l.length || !sesCtx) return null;
   try {
     const k = sesCtx.createBufferSource(); k.buffer = l[0]; k.playbackRate.value = perde;
@@ -787,7 +768,7 @@ function sesOynat(ad, siddet = 1, perde = 1) {
 // Döngü sesi (motor, rüzgâr): oyun her karede çağırır; çağrılmayı bırakınca (oyun bitti/durdu/çıkıldı) kendiliğinden kısılıp durur.
 const sesDonguler = {};
 function sesDongu(ad, siddet = 1, perde = 1) {
-  if (DIS || !sesCtx) return;
+  if (!sesCtx) return;
   const l = sesTampon[ad]; if (!l || !l.length) return;
   const z = sesCtx.currentTime; let d = sesDonguler[ad];
   if (!d) {
@@ -2404,7 +2385,7 @@ function isciSonuc(e) {
   isciHataSay = 0;
   if (m.el) { elVeri = m.el; elT = performance.now(); }
   gecikme += ((performance.now() - m.zaman) / 1000 - gecikme) * 0.1;
-  if (durum === "cift") ciftDagit(m.veri, m.zaman / 1000); else pozIsle(kisiAyir(m.veri), m.zaman / 1000);
+  pozIsle(kisiAyir(m.veri), m.zaman / 1000);
 }
 function kareIsle() {
   if (pozDurum !== "hazir" || engel || document.hidden || video.readyState < 2) return;
@@ -2430,7 +2411,7 @@ function kareIsle() {
       if (anaElAlg) try { const l = anaElAlg.detectForVideo(video, t).landmarks || []; elVeri = new Float32Array(42 * Math.min(2, l.length)); l.slice(0, 2).forEach((n, k) => n.forEach((q, i) => { elVeri[k * 42 + i * 2] = q.x; elVeri[k * 42 + i * 2 + 1] = q.y; })); elT = performance.now(); } catch (e) {}
     }
     gecikme += ((performance.now() - t) / 1000 - gecikme) * 0.1;
-    if (durum === "cift") ciftDagit(veri, t / 1000); else pozIsle(kisiAyir(veri), t / 1000);
+    pozIsle(kisiAyir(veri), t / 1000);
   }
 }
 // =====================================================================================================
@@ -2490,7 +2471,6 @@ function uyariKontrol(dt) {
 // Uygulama arka plana geçince kamera tamamen kapanır, geri gelince yeniden açılır (pil ve gizlilik)
 let kameraGeriAc = false;
 document.addEventListener("visibilitychange", () => {
-  if (DIS) return;
   if (sesCtx) { try { document.hidden ? sesCtx.suspend() : sesCtx.resume(); } catch (e) {} }      // uygulama arka planda: müzik ve sesler susar
   if (document.hidden && kameraVar) {
     try { video.srcObject && video.srcObject.getTracks().forEach(tr => tr.stop()); } catch (e) {}
@@ -2710,7 +2690,7 @@ function pozIsle(v, tSn) {
     return;
   }
   sonGorulme = simdi;
-  const oran = DIS ? disOran : video.videoWidth / Math.max(1, video.videoHeight);
+  const oran = video.videoWidth / Math.max(1, video.videoHeight);
   const omuzX = (v[3] + v[6]) / 2, omuzY = (v[4] + v[7]) / 2, gen = Math.abs(v[3] - v[6]);
   const kalcaGor = v[23] > 0.4 && v[26] > 0.4;
   const govdeBoy = kalcaGor ? Math.abs((v[22] + v[25]) / 2 - omuzY) : gen * oran * 1.35;
@@ -2857,7 +2837,6 @@ async function tamEkranAc() {
 }
 function tamEkranKapat() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
 function engelKontrol() {
-  if (DIS) return;
   if (!basladi || !dokunmatik) return;
   const tamYok = tamEkranDestek && !tamEkranMi(), dikey = innerWidth < innerHeight, yeni = tamYok || dikey;
   if (tamYok) { $("kilitIkon").textContent = "⛶"; $("kilitYazi").textContent = t("Oyun tam ekranda oynanır"); $("kilitDugme").style.display = ""; }
@@ -2910,8 +2889,8 @@ function kisiJestleri(ana, anaJ) {
     const g = Math.abs(ana[3] - ana[6]);
     for (const k of kisiListe) {
       if (k === ana || Math.abs(k[3] - k[6]) < g * 0.45) continue;
-      const kg = Math.abs(k[3] - k[6]), kk = k[23] > 0.4 && k[26] > 0.4, kgov = kk ? Math.abs((k[22] + k[25]) / 2 - (k[4] + k[7]) / 2) : kg * (DIS ? disOran : video.videoWidth / Math.max(1, video.videoHeight)) * 1.35;
-      l.push(jestBak(k, DIS ? disOran : video.videoWidth / Math.max(1, video.videoHeight), kg, kgov));
+      const kg = Math.abs(k[3] - k[6]), kk = k[23] > 0.4 && k[26] > 0.4, kgov = kk ? Math.abs((k[22] + k[25]) / 2 - (k[4] + k[7]) / 2) : kg * (video.videoWidth / Math.max(1, video.videoHeight)) * 1.35;
+      l.push(jestBak(k, video.videoWidth / Math.max(1, video.videoHeight), kg, kgov));
     }
   }
   return l;
@@ -2927,8 +2906,7 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   jest.carpiT = capraz ? (jest.carpiT || 0) + dt : 0;
   if (jest.carpiT > 0.5 && durum !== "menu" && !cikisAcik() && !ogAcik()) {
     jest.carpiT = 0; jest.serbest = true; jest.tacT = jest.tamT = 0;
-    if (DIS) parent.postMessage({ tip: "jest", tur: "carpi" }, "*");
-    else if (durum === "bitti") { if (bittiSure > 1.0) menuGoster(); }      // oyun sonu: çarpı = ana menü
+    if (durum === "bitti") { if (bittiSure > 1.0) menuGoster(); }      // oyun sonu: çarpı = ana menü
     else cikisGoster();      // oyun içinde: çıkış sorusu
     return;
   }
@@ -2947,7 +2925,6 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   if (jestOlay(tur)) { jest.serbest = false; jest.tacTutT = 0; jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.sagUT = jest.solUT = 0; }
 }
 function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene kadar yeni olay yok)
-  if (DIS) { if (tur === "tac" || tur === "tam") { parent.postMessage({ tip: "jest", tur, taraf: TARAF }, "*"); return true; } return false; }
   if (yasAcik()) return false;      // yaş sorusu sadece dokunarak cevaplanır
   if (bilgiAcik()) { if (tur === "tac" && bilgiSonuc) { bilgiSonuc(bilgiTac); return true; } return false; }
   if (cikisAcik()) {
@@ -3257,7 +3234,7 @@ function menuGoster() {
   panel.style.display = "none"; hub.style.display = "flex";
   elSkor.style.display = elElmas.style.display = "none"; $("ev").style.display = $("ayar").style.display = $("ayarCubuk").style.display = "none";
   for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
-  hubBilgiYaz(); $("bilgiPanel").style.display = "none"; ciftKapat();
+  hubBilgiYaz(); $("bilgiPanel").style.display = "none";
   dilUygula();
   hub.querySelectorAll(".kart[data-k]").forEach(k => k.classList.toggle("secili", k.dataset.k === secili));
   secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
@@ -3686,89 +3663,8 @@ function sorunBildir() {
   window.location.href = "mailto:arturcemre@gmail.com?subject=" + encodeURIComponent("Interactive Game v" + SURUM + " - sorun") + "&body=" + encodeURIComponent(govde);
 }
 const rekorAnahtar = o => (o.yerlesik ? "kamKosuMax" : "ig_max_" + o.id) + (zorlukAd === "normal" ? "" : "_" + zorlukAd);
-// =====================================================================================================
-//  2 PLAYER — iki yarım ekran. Ana sayfa kamerayı açar, kişileri soldan sağa ayırır, her yarıya kendi kişisini
-//  (kendi yarı-kadrajına ölçeklenmiş olarak) yollar. Her yarı kendi ölçümünü ve oyununu yürütür.
-// =====================================================================================================
-const XI = [0, 3, 6, 9, 12, 15, 18, 21, 24, 36, 39, 42, 45];
-let ciftSkor = [null, null], ciftOyun = null;
-const ciftCerceve = () => [...document.querySelectorAll("#cift iframe")];
-function ciftYolla(m) { for (const f of ciftCerceve()) try { f.contentWindow.postMessage(m, "*"); } catch (e) {} }
-function ciftDagit(veri, tSn) {
-  const ks = [];
-  if (veri) for (let i = 0; i + 52 <= veri.length; i += 52) { const k = veri.slice(i, i + 52); if (k[5] > 0.5 && k[8] > 0.5) ks.push(k); }
-  const ekX = k => 1 - (k[3] + k[6]) / 2;      // aynalı ekranda yatay konum
-  ks.sort((a, b) => ekX(a) - ekX(b));
-  let yer = [null, null];
-  if (ks.length >= 2) yer = [ks[0], ks[ks.length - 1]];
-  else if (ks.length === 1) yer[ekX(ks[0]) < 0.5 ? 0 : 1] = ks[0];
-  const oran = video.videoWidth / Math.max(1, video.videoHeight) / 2, fr = ciftCerceve();
-  yer.forEach((k, i) => {
-    if (k) { const ofs = i === 0 ? 0.5 : 0; for (const j of XI) k[j] = (k[j] - ofs) * 2; }      // soldaki kişi ham görüntünün sağ yarısındadır
-    if (fr[i]) try { fr[i].contentWindow.postMessage({ tip: "poz", veri: k, t: tSn, oran }, "*"); } catch (e) {}
-  });
-}
-async function ciftBaslat(o) {
-  sonSecilen = o; ciftOyun = o; ciftSkor = [null, null];
-  if (dokunmatik) tamEkranAc();
-  sesleriYukle(); hub.style.display = "none"; durum = "hazirlik";
-  panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Hazırlanıyor") + "</h1><p>" + t("Kamera açılıyor…") + "</p>"; panel.style.display = "block";
-  try { await kamerayiAc(); await pozKur(); }
-  catch (h) { panel.classList.remove("bitis"); panel.innerHTML = "<h1>" + t("Kamera kullanılamıyor") + "</h1><p>" + t("2 Player kamerayla oynanır.") + "</p><button class='ana' id='devam'>" + t("Oyunlar") + "</button>"; $("devam").addEventListener("click", menuGoster); return; }
-  panel.style.display = "none"; durum = "cift"; muzikGuncelle();
-  const c = $("cift"), kar = [secili, secili === "kiz" ? "erkek" : "kiz"];
-  c.querySelectorAll("iframe").forEach(f => f.remove());
-  kar.forEach((k, i) => { const f = document.createElement("iframe"); f.src = "index.html?dis=1&taraf=" + i + "&oyun=" + o.id + "&k=" + k; f.style.left = i ? "50%" : "0"; f.setAttribute("allow", "autoplay"); c.prepend(f); });
-  c.querySelector(".e0").textContent = "1P • " + (kar[0] === "kiz" ? "Ponçik" : "Zıpır"); c.querySelector(".e1").textContent = "2P • " + (kar[1] === "kiz" ? "Ponçik" : "Zıpır");
-  $("ciftSonuc").style.display = "none"; c.style.display = "block";
-  durumYaz("");
-}
-function ciftKapat() { const c = $("cift"); c.querySelectorAll("iframe").forEach(f => f.remove()); c.style.display = "none"; ciftOyun = null; }
-function ciftTekrar() { ciftSkor = [null, null]; $("ciftSonuc").style.display = "none"; ciftCerceve().forEach(f => { f.src = f.src; }); cal("tikla", 0.7); }
-function ciftSonucGoster() {
-  const [a, b] = ciftSkor, k = a === b ? 0 : a > b ? 1 : 2;
-  $("csBaslik").textContent = k === 0 ? "🤝 " + t("Berabere!") : "🏆 " + (k === 1 ? "1P" : "2P") + " " + t("kazandı!");
-  $("csSkor").innerHTML = "1P: <b>" + a + "</b> &nbsp; • &nbsp; 2P: <b>" + b + "</b>";
-  $("csIpucu").textContent = t("🙌 İki kol yukarı: tekrar  •  ❌ Kollarını çaprazla: ana menü");
-  $("csTekrar").textContent = t("Tekrar"); $("csMenu").textContent = t("Oyunlar");
-  $("ciftSonuc").style.display = "flex"; cal("kazan", 0.9);
-}
-window.addEventListener("message", e => {
-  const m = e.data || {};
-  if (DIS) {
-    if (m.tip === "poz") { disOran = m.oran || disOran; pozIsle(m.veri ? kisiAyir(m.veri) : null, m.t); }
-    else if (m.tip === "dur") disDur = !!m.b;
-    return;
-  }
-  if (durum !== "cift") return;
-  if (m.tip === "ses") cal(...m.a);
-  else if (m.tip === "bitti") { ciftSkor[m.taraf ? 1 : 0] = m.skor; if (ciftSkor[0] !== null && ciftSkor[1] !== null) ciftSonucGoster(); }
-  else if (m.tip === "jest") {
-    if (cikisAcik()) { if (m.tur === "tac") cikisKapat(true); else if (m.tur === "tam") cikisKapat(false); }
-    else if ($("ciftSonuc").style.display === "flex") {      // sonuç: biri çarpı yaparsa menü, tekrar için iki oyuncu da kollarını kaldırmalı
-      if (m.tur === "carpi") menuGoster();
-      else if (m.tur === "tam") ciftTekrar();      // birinin kollarını kaldırması yeter
-    }
-    else if (m.tur === "carpi") { cikisGoster(); ciftYolla({ tip: "dur", b: true }); }
-  }
-});
-function disBaslat() {      // yarım ekran kopyası: menü yok, doğrudan ölçüm ve oyun
-  document.body.classList.add("dis");
-  const q = new URLSearchParams(location.search), k = q.get("k") === "erkek" ? "erkek" : "kiz";
-  secili = k; K = KARAKTER[k]; KARAKTER.kiz.kok.visible = k === "kiz"; KARAKTER.erkek.kok.visible = k === "erkek";
-  const id = q.get("oyun");
-  const o = OYUNLAR.find(x => x.id === ({ isik: "durkalk", isik2: "durkalk2" }[id] || id)) || KOSU;
-  modGec(o); sonSecilen = o; hub.style.display = "none"; elSkor.style.display = elElmas.style.display = "";
-  kameraVar = true; pozDurum = "hazir"; basladi = true; engel = false; durum = "olcum";
-  olcumeGec();
-}
 function bitisGoster(skor, ek) {
   $("tehlike").style.opacity = "0";
-  if (DIS) {      // 2 Player yarısı: rekor kaydetmez, sonucu ana sayfaya bildirir
-    durum = "bitti"; bittiSure = 0; durumYaz("");
-    panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1><p>" + t("Skor") + "</p><p class='buyuk'>" + skor + "</p><p>" + t("Diğer oyuncu bekleniyor…") + "</p>";
-    panel.classList.add("bitis"); panel.style.display = "block"; parent.postMessage({ tip: "bitti", taraf: TARAF, skor }, "*"); return;
-  }
   durum = "bitti"; bittiSure = 0; durumYaz("");
   if (aktif.ikiKisi) {      // 2 kişilik: kazanan ekranı, rekor / yıldız yok
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1>" + (ek && ek.satir ? "<p class='buyuk' style='font-size:30px'>" + ek.satir + "</p>" : "") +
@@ -3816,7 +3712,7 @@ for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x
 for (const o of OYUNLAR) o.amac = AMAC[o.id] || o.ipucu;
 
 let kamHizD = 4;
-function durdu() { return disDur || ogAcik() || $("ayarCubuk").style.display === "flex" || cikisAcik(); }
+function durdu() { return ogAcik() || $("ayarCubuk").style.display === "flex" || cikisAcik(); }
 const cikisAcik = () => $("cikisPanel").style.display === "flex";
 function duraklatYaz() { $("duraklatYazi").style.display = durum !== "menu" && ($("ayarCubuk").style.display === "flex") ? "flex" : "none"; }
 $("devamBtn").addEventListener("click", () => { $("ayarCubuk").style.display = "none"; duraklatYaz(); });      // oynat: duraklatma biter
@@ -3828,9 +3724,9 @@ let cikisUygulama = false;      // true: soru "uygulamadan çık" (menüde geri 
 function cikisKapat(evet) {
   $("cikisPanel").style.display = "none";
   if (cikisUygulama) { cikisUygulama = false; if (evet && UygulamaEk) UygulamaEk.exitApp(); return; }
-  ciftYolla({ tip: "dur", b: false }); if (evet) menuGoster(); else cal("tikla", 0.6);
+  if (evet) menuGoster(); else cal("tikla", 0.6);
 }
-const UygulamaEk = !DIS && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.capacitorApp ? window.capacitorApp.App : null;
+const UygulamaEk = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.capacitorApp ? window.capacitorApp.App : null;
 function geriTusu() {
   const acik = id => { const e = $(id); return e && e.style.display && e.style.display !== "none"; };
   if (acik("cikisPanel")) { cikisKapat(false); return; }
@@ -3838,7 +3734,7 @@ function geriTusu() {
   if (acik("ayarPanel")) { $("ayKapat").click(); return; }
   if (acik("bilgiPanel")) { $("bilgiPanel").style.display = "none"; return; }
   if (acik("kilitPanel")) { kilitKapat(); return; }
-  if (durum !== "menu" || acik("cift")) { menuGoster(); return; }
+  if (durum !== "menu") { menuGoster(); return; }
   cikisUygulama = true;
   $("ckBaslik").textContent = t("Uygulamadan çıkılsın mı?"); $("ckEvet").textContent = ""; $("ckHayir").textContent = "";
   $("ckEvetB").textContent = t("Evet"); $("ckHayirB").textContent = t("Hayır"); $("cikisPanel").style.display = "flex";
@@ -3887,7 +3783,6 @@ function hubKur() {
     b.addEventListener("click", async () => { dil = k; try { localStorage.setItem("igDil", dil); } catch (e) {} await dilYukle(dil); dilUygula(); });
   }
   $("ayar").addEventListener("click", () => { const c = $("ayarCubuk"); c.style.display = c.style.display !== "flex" ? "flex" : "none"; duraklatYaz(); });
-  $("ciftEv").addEventListener("click", menuGoster); $("csTekrar").addEventListener("click", ciftTekrar); $("csMenu").addEventListener("click", menuGoster);
   $("ckEvetB").addEventListener("click", () => cikisKapat(true)); $("ckHayirB").addEventListener("click", () => cikisKapat(false));
   $("ayarKaydir").addEventListener("input", e => { hasDeger = parseFloat(e.target.value) || 1; hasYaz(); try { localStorage.setItem("ig_has_" + aktif.id, String(hasDeger)); } catch (h) {} });
   $("surumYazi").textContent = "v" + SURUM;
@@ -3912,11 +3807,11 @@ function dongu(damga) {
   const dt = Math.min((damga - sonZamanDamga) / 1000 || 0.016, 0.05);
   sonZamanDamga = damga;
   if (rafPompa && video.currentTime !== sonVideoZaman) { sonVideoZaman = video.currentTime; kareIsle(); }
-  if (sesCtx && !DIS) {
+  if (sesCtx) {
     const m = muzikIstenen();
     if (m !== muzikSon) { if (MENU_LISTE.includes(muzikSon) && !menuMuzigi()) menuSiradaki(); muzikSon = m; muzikGuncelle(); }      // oyuna girişte ana sayfa listesi bir ilerler
   }
-  if (engel || document.hidden || durum === "menu" || durum === "cift") return;      // ana ekranda / 2 Player'da ana sahne çizilmez (pil)
+  if (engel || document.hidden || durum === "menu") return;      // ana ekranda ana sahne çizilmez (pil)
   zaman += dt;
 
   let adim = 0;
@@ -4010,7 +3905,7 @@ window.ikonCiz = (w, h, kamZ, kamY, bakY) => {
 window.oyunTest = id => { modGec(OYUNLAR.find(o => o.id === id)); hub.style.display = "none"; elSkor.style.display = elElmas.style.display = ""; oyunuBaslat(false); };
 karakterSec(secili); secimZip = 0;
 hubKur();
-if (!DIS) { ikonlariYaz(); window.yuklemeIlerle && yuklemeIlerle(0.8); }
+{ ikonlariYaz(); window.yuklemeIlerle && yuklemeIlerle(0.8); }
 // =====================================================================================================
 //  KİLİT, REKLAM, SATIN ALMA
 //  Koşu hep açık. Diğerleri: ödüllü reklam = o oyun 12 saat açık; satın alma (tum_oyunlar) = hepsi kalıcı + reklamsız.
@@ -4184,16 +4079,15 @@ $("kpSatin").addEventListener("click", async () => {
 $("kpGeri").addEventListener("click", () => geriYukle(false));
 $("kpKapat").addEventListener("click", kilitKapat);
 setInterval(() => { if (durum === "menu") for (const o of OYUNLAR) kartKilitYaz(o); }, 60000);      // kalan süre güncellensin
-if (DIS) disBaslat();
-else { satisBaslat(); menuGoster(); yasSor().then(() => { reklamBaslat(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }); }
-if (!DIS) { sesleriYukle(); muzikGuncelle(); }      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
-if (!DIS) {      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
+{ satisBaslat(); menuGoster(); yasSor().then(() => { reklamBaslat(); if (!lsAl("ig_guvenlik")) guvenlikGoster(); }); }
+sesleriYukle(); muzikGuncelle();      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
+{      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
   const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
   Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 3000))]).then(() => window.yuklemeBitir && yuklemeBitir());
 }
 kamera.position.copy(kamPoz);
 requestAnimationFrame(dongu);
-if (!DIS) setTimeout(() => { pozKur().catch(() => {}); }, 600);   // algılama modeli arka planda önden yüklensin (2P yarıları algılama yapmaz)
+setTimeout(() => { pozKur().catch(() => {}); }, 600);   // algılama modeli arka planda önden yüklensin
 </script>
 </body>
 </html>
