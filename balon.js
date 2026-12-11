@@ -125,7 +125,7 @@ export default function balonKur(O) {
           s.y = sinirla(s.y, 0, YMAX); if (s.y >= YMAX && s.vy > 0) s.vy = 0;
           const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("kosuCarp", 0.6); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
           if (s.y < 1.6) { s.y = 1.6; s.vy = Math.max(0, s.vy); }
-          const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
+          if (K.sinirKay(s, SINIR, dt)) s.v *= 0.6;      // kenar boyunca kayar, yalnız dik bindirince yavaşlar
           komboT[i] -= dt; if (komboT[i] <= 0) kombo[i] = 0;
           if (s.el > 0.55 && Math.random() < dt * 22) O.parAt(s.x, s.y + 2.4, s.z, 1, 0xffa23a, 1.5, 0.12);
         });

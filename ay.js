@@ -143,7 +143,7 @@ export default function ayKur(O) {
           // krater
           if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kayaCarp", 0.65); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
           if (!KRATER.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r)) s.krater = null;
-          const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
+          if (K.sinirKay(s, SINIR, dt)) s.v *= 0.6;      // kenar boyunca kayar, yalnız dik bindirince yavaşlar
           if (Math.abs(s.v) > 1 && s.y < 0.05 && Math.random() < dt * 14) O.parAt(s.x - Math.sin(s.a) * 1.6, 0.1, s.z - Math.cos(s.a) * 1.6, 1, 0xc4c6ce, 1, 0.1);
         });
         if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.6 && Math.abs(a.y - b.y) < 1) { const it = (2.6 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }

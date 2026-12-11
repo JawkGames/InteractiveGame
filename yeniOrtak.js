@@ -60,5 +60,33 @@ export default function ortakKur(O) {
     O.durusUygula(k, D);
   }
   const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: 1.2, ru: -1.2, ll: -1.9, rl: 1.9 } };
-  return { THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
+  // engelKay(s, x, z, r, dt, ar): dairesel engel (ortak, bütün araç oyunları). Yalnız tam önden (kafa kafaya) bindirme çarpmadır → true döner,
+  // oyun hızı keser / ceza verir. Yandan ya da burnun bir kenarıyla değmek çarpma değildir: araç engelin yanından itilir,
+  // biraz o yöne döner ve hızını koruyarak akıp gider (oyun takılmaz, zorlaşmaz).
+  const KAFA_ESIK = 0.82;
+  function engelKay(s, x, z, r, dt, ar = 1) {
+    const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) || 0.001, mn = r + ar;
+    if (d >= mn) return false;
+    const nx = dx / d, nz = dz / d, fx = Math.sin(s.a), fz = Math.cos(s.a), yon = s.v < 0 ? -1 : 1;
+    const kafa = -(fx * nx + fz * nz) * yon;      // 1 = tam üstüne gidiyor
+    s.x = x + nx * mn; s.z = z + nz * mn;
+    if (kafa > KAFA_ESIK) return true;
+    let tx = -nz, tz = nx; if ((tx * fx + tz * fz) * yon < 0) { tx = -tx; tz = -tz; }      // engelin hangi yanından geçecekse o yöne
+    const it = Math.max(0, kafa) * Math.abs(s.v) * dt;
+    s.x += tx * it * 0.9; s.z += tz * it * 0.9;
+    s.a += Math.sign(Math.cos(s.a) * tx - Math.sin(s.a) * tz) * yon * Math.max(0, kafa) * 1.8 * dt;      // burnu yavaşça engelden çevir
+    return false;
+  }
+  // duvarKay(s, nx, nz, dt): duvara / alan sınırına değme (n = duvardan dışarı bakan birim yön). Duvara dik bindirmek çarpmadır (true);
+  // duvar boyunca sürtünerek gitmek değildir: hız korunur, burun duvara paralel döner. Konumu oyun kendisi düzeltir.
+  function duvarKay(s, nx, nz, dt) {
+    const fx = Math.sin(s.a), fz = Math.cos(s.a), yon = s.v < 0 ? -1 : 1, kafa = (fx * nx + fz * nz) * yon;
+    if (kafa > KAFA_ESIK) return true;
+    let tx = -nz, tz = nx; if ((tx * fx + tz * fz) * yon < 0) { tx = -tx; tz = -tz; }
+    s.a += Math.sign(Math.cos(s.a) * tx - Math.sin(s.a) * tz) * yon * Math.max(0, kafa) * 1.8 * dt;
+    return false;
+  }
+  // sinirKay(s, R, dt): daire biçimli oyun alanının kenarı
+  function sinirKay(s, R_, dt) { const d = Math.hypot(s.x, s.z); if (d <= R_) return false; s.x *= R_ / d; s.z *= R_ / d; return duvarKay(s, s.x / R_, s.z / R_, dt); }
+  return { engelKay, duvarKay, sinirKay, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
 }

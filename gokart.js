@@ -133,7 +133,7 @@ export default function gokartKur(O) {
           k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 6);
           const eskiTur = k.tur; enYakin(k);
           if (!k.bot && k.tur > eskiTur && k.tur > 0 && k.tur < TUR) O.cal("bayrak", 0.65);
-          if (k.mes > DUVAR) { const c = YOL[k.idx], f = DUVAR / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f; if (k.v > 3 && !k.bot) O.cal("duvarCarp", 0.45); k.v *= 0.6; }
+          if (k.mes > DUVAR) { const c = YOL[k.idx], f = DUVAR / k.mes, nx = (k.x - c[0]) / k.mes, nz = (k.z - c[1]) / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f; if (K.duvarKay(k, nx, nz, dt)) { if (k.v > 3 && !k.bot) O.cal("duvarCarp", 0.45); k.v *= 0.6; } }      // duvarı sıyırınca akıp gider
           if (k.turbo > 0 && Math.random() < dt * 30) O.parAt(k.x - Math.sin(k.a) * 1.4, 0.35, k.z - Math.cos(k.a) * 1.4, 2, 0xff8a3d, 2.5, 0.12);
           if (!k.bitti && k.tur >= TUR) { k.bitti = true; k.bitisSn = t0; O.cal("kazan", 0.6); }
         });

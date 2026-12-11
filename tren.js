@@ -191,7 +191,7 @@ export default function trenKur(O) {
         trenler.forEach((t, i) => {
           t.sersem = Math.max(0, t.sersem - dt); t.duduk = Math.max(0, t.duduk - dt); t.dudukSoguk -= dt;
           surus(t, dt, { vmax: (iki ? 7.6 : 8.2) * (t.sersem > 0 ? 0.4 : 1), don: 1.9 }, iki);
-          const d = Math.hypot(t.x, t.z); if (d > SINIR) { t.x *= SINIR / d; t.z *= SINIR / d; t.v *= 0.6; }
+          if (K.sinirKay(t, SINIR, dt)) t.v *= 0.6;      // kenar boyunca kayar, yalnız dik bindirince yavaşlar
           izKaydet(t);
           if (t.elH > 0.78 && t.el > 0.55 && t.dudukSoguk <= 0) { t.duduk = 1.0; t.dudukSoguk = 2.2; O.cal("trenDuduk", 0.75); }
         });

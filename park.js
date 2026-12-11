@@ -88,8 +88,7 @@ export default function parkKur(O) {
           s.carp = Math.max(0, s.carp - dt); s.carpSoguk -= dt; surus(s, dt, { vmax: 5.6, don: 2.1 }, iki);
           s.x = sinirla(s.x, -SINIR, SINIR); s.z = sinirla(s.z, -SINIR, SINIR);
           konilar.forEach(k => {
-            const dx = s.x - k.x, dz = s.z - k.z, d = Math.hypot(dx, dz);
-            if (d < 1.25) { const it = (1.25 - d) / (d || 1); s.x += dx * it; s.z += dz * it; s.v *= 0.5; if (s.carpSoguk <= 0) { s.carpSoguk = 0.6; s.carp = 0.4; s.puan = Math.max(0, s.puan - 1); O.cal("duvarCarp", 0.4, 1.2); O.parAt(k.x, 0.6, k.z, 5, 0xff7a1a, 3, 0.1); mesaj = "🔶 -1"; mesajT = 0.7; } }
+            if (K.engelKay(s, k.x, k.z, 0.3, dt, 0.95)) { s.v *= 0.5; if (s.carpSoguk <= 0) { s.carpSoguk = 0.6; s.carp = 0.4; s.puan = Math.max(0, s.puan - 1); O.cal("duvarCarp", 0.4, 1.2); O.parAt(k.x, 0.6, k.z, 5, 0xff7a1a, 3, 0.1); mesaj = "🔶 -1"; mesajT = 0.7; } }
           });
           const dx = s.x - yer.x, dz = s.z - yer.z, c = Math.cos(yer.th), sn = Math.sin(yer.th), yx = dx * c - dz * sn, yz = dx * sn + dz * c;
           let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < 0.38, ic = Math.abs(yx) < SW * 0.55 && Math.abs(yz) < SL * 0.5;

@@ -177,9 +177,9 @@ export default function itfaiyeKur(O) {
         if (bitti) { bitisT += dt; sahne_(dt); damlaGuncelle(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); O.bitir(skor, { baslik: T("Şehir yandı!"), satir: "🔥 " + soondu + " " + T("yangın söndürüldü") }); } return 0; }
         const zr = O.Z(); sure += dt; ek.zorluk = Math.min(1, sure * zr.rampa / 240);
         surus(s, dt, { vmax: 10.5, don: 1.5 });
-        for (const e of evler) { const dx = s.x - e.x, dz = s.z - e.z, d = Math.hypot(dx, dz), mn = 6.4; if (d < mn) { s.x = e.x + dx / d * mn; s.z = e.z + dz / d * mn; s.v *= 0.8; } }
+        for (const e of evler) if (K.engelKay(s, e.x, e.z, 5.4, dt, 1.0)) s.v *= 0.8;
         { const dx = s.x, dz = s.z + 28, mnx = 9.5, mnz = 6.2; if (Math.abs(dx) < mnx && Math.abs(dz) < mnz) { if (mnz - Math.abs(dz) < mnx - Math.abs(dx)) s.z = -28 + Math.sign(dz || 1) * mnz; else s.x = Math.sign(dx || 1) * mnx; s.v *= 0.8; } }
-        { const dx = s.x - SU_X, dz = s.z - SU_Z, d = Math.hypot(dx, dz); if (d < 3.6) { s.x = SU_X + dx / d * 3.6; s.z = SU_Z + dz / d * 3.6; } }
+        K.engelKay(s, SU_X, SU_Z, 2.6, dt, 1.0);
         const m = YARI - 2.4; s.x = sinirla(s.x, -m, m); s.z = sinirla(s.z, -m, m);
         O.sesDongu("arabaMotor", 0.28, 0.55 + Math.abs(s.v) * 0.05);
         // su: kollar yukarı ve su varken fışkırtır; depo yakınında dolar

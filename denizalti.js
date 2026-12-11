@@ -148,7 +148,7 @@ export default function denizaltiKur(O) {
           const hv = (s.el - 0.4) * 9; s.vy += (hv - s.vy) * us(dt, 3); s.y = sinirla(s.y + s.vy * dt, 0, YMAX);
           s.sal += (s.dir - s.sal) * us(dt, 4);
           const zem = yukH(s.x, s.z) + 1.3; if (s.y < zem) { s.y = zem; if (s.vy < -1.5 && s.sersem <= 0) { O.cal("suAltiCarp", 0.6); s.sersem = 0.7; } s.vy = Math.max(0, s.vy); s.v *= 0.9; }
-          const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
+          if (K.sinirKay(s, SINIR, dt)) s.v *= 0.6;      // kenar boyunca kayar, yalnız dik bindirince yavaşlar
           if (Math.random() < dt * 6) O.parAt(s.x - Math.sin(s.a) * 2.6, s.y + 0.3, s.z - Math.cos(s.a) * 2.6, 1, 0xdff4ff, 1, 0.1);
         });
         if (iki) { const a = subs[0], b = subs[1], dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, d = Math.hypot(dx, dz) || 1; if (d < 3.2 && Math.abs(dy) < 2.2) { const it = (3.2 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }

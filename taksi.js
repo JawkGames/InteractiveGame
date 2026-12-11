@@ -130,7 +130,7 @@ export default function taksiKur(O) {
       // trafik
       trafik.forEach(t => {
         if (t.dur > 0) t.dur -= dt; else { K.cevre.tekerDondur(t.g.children[0], -t.hiz * dt); if (t.eks) { t.x += t.yon * t.hiz * dt; if (Math.abs(t.x) > KENAR + 6) t.x = -Math.sign(t.x) * (KENAR + 6); } else { t.z += t.yon * t.hiz * dt; if (Math.abs(t.z) > KENAR + 6) t.z = -Math.sign(t.z) * (KENAR + 6); } }
-        const dx = s.x - t.x, dz = s.z - t.z, d = Math.hypot(dx, dz); if (d < 2.5) { const it = (2.5 - d); s.x += dx / (d || 1) * it * 0.6; s.z += dz / (d || 1) * it * 0.6; if (s.v > 3) { O.cal("kaza", 0.5); sersem = 0.7; sure -= 1.5; mesaj("💥 -1.5 " + T("sn")); } s.v *= 0.4; t.dur = 0.8; }
+        if (K.engelKay(s, t.x, t.z, 1.5, dt, 1.0)) { if (s.v > 3) { O.cal("kaza", 0.5); sersem = 0.7; sure -= 1.5; mesaj("💥 -1.5 " + T("sn")); } s.v *= 0.4; t.dur = 0.8; }
       });
       // yolcu / hedef
       if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 3.8) { O.cal("yolcuBin", 0.75); mesaj("🧍 +"); hedefKur(); } }

@@ -146,8 +146,8 @@ export default function tekneKur(O) {
       if (hedef !== (s.agSon || 0)) { s.agSon = hedef; O.cal("agAt", 0.5, hedef ? 0.95 : 1.15); }
       agT += (hedef - agT) * us(dt, 4);
       surus(s, dt, { vmax: 7.4 * (1 - 0.28 * agT), don: 1.55 });
-      for (const [x, z, r] of KAYA) { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz), mn = r + 1.3; if (d < mn) { s.x = x + dx / d * mn; s.z = z + dz / d * mn; if (s.v > 2) O.cal("sandalCarp", 0.6); s.v *= 0.4; } }
-      { const dx = s.x - 40, dz = s.z - 40, d = Math.hypot(dx, dz); if (d < 7.5) { s.x = 40 + dx / d * 7.5; s.z = 40 + dz / d * 7.5; s.v *= 0.5; } }
+      for (const [x, z, r] of KAYA) { if (K.engelKay(s, x, z, r, dt, 1.3)) { if (s.v > 2) O.cal("sandalCarp", 0.6); s.v *= 0.4; } }
+      if (K.engelKay(s, 40, 40, 6.2, dt, 1.3)) s.v *= 0.5;
       { const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; } }
       const fx = Math.sin(s.a), fz = Math.cos(s.a), nx = s.x - fx * 4.6, nz = s.z - fz * 4.6;
       suru.forEach((r, i) => {

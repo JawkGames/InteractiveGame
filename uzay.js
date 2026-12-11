@@ -115,7 +115,7 @@ export default function uzayKur(O) {
         gemiler.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt); s.atT -= dt;
           surus(s, dt, { vmax: 9.0 * (s.sersem > 0 ? 0.5 : 1), don: 2.0 }, iki);
-          const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; }
+          if (K.sinirKay(s, SINIR, dt)) s.v *= 0.6;      // kenar boyunca kayar, yalnız dik bindirince yavaşlar
           if (s.elH > 0.6 && s.atT <= 0 && s.sersem <= 0) { s.atT = 0.22; ates(s, i); }
         });
         if (iki) { const a = gemiler[0], b = gemiler[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
