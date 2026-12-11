@@ -12,9 +12,9 @@ const TEMALAR = {
 
 const OYUN_TEMALARI = {
   sehir: "araba motor gokart park taksi gazete itfaiye tren",
-  dag: "kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
+  dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
   col: "kovboy tank kepce",
-  deniz: "sorf kano yuzme tekne",
+  deniz: "sorf yuzme tekne",
   sualti: "denizalti",
   uzay: "ay uzay",
   salon: "boks dans davul hokey bowling pence hafiza duvar ip kirma"

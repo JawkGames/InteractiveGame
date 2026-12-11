@@ -1887,15 +1887,6 @@ export default function oyunlar2Kur(O) {
           p(yKutu(0.85, 0.38, O.ZEMIN_BOY, 0.18), 0xd4b282, -GEN - 0.72, 0.1, O.zeminZ), p(yKutu(0.85, 0.38, O.ZEMIN_BOY, 0.18), 0xd4b282, GEN + 0.72, 0.1, O.zeminZ),
           p(yKutu(0.45, 0.24, O.ZEMIN_BOY, 0.12), 0x8f9ab0, -GEN - 0.35, 0.05, O.zeminZ), p(yKutu(0.45, 0.24, O.ZEMIN_BOY, 0.12), 0x8f9ab0, GEN + 0.35, 0.05, O.zeminZ)
         ], false));
-        const ufuk = [];
-        for (const taraf of [-1, 1]) for (let i = 0; i < 6; i++) {
-          const x = taraf * (GEN + 8 + i * 11), z = -67 - i % 3 * 17;
-          C.kayaL(ufuk, x, z, 4 + i % 3 * 2.3);
-          C.camAgacParca(ufuk, x - 2, z + 8, 2.1);
-          C.camAgacParca(ufuk, x + 3, z + 11, 2.7);
-          if (i < 3) C.evL(ufuk, x, z + 17, 3.9, 3.2, 3.6, 0xeccc91, 0xa44131);
-        }
-        grup.add(ag(ufuk, false));
         GEO.kaya = kaya(1.1);
         GEO.girdap = birlestir([0, 1, 2, 3].map(i => p(simit(0.42 + i * 0.36, 0.075, PI * 1.65, 22), i % 2 ? 0xffffff : 0x8ce2ff, 0, 0.06 + i * 0.01, 0, PI / 2, 0, i * 1.2)));
         GEO.kutuk = birlestir([
