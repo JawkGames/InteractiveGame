@@ -42,7 +42,9 @@ export default function balonKur(O) {
           const dalga = 0.92 + 0.08 * Math.cos(dx * 0.75 + Math.sin(dz * 0.33)) * Math.cos(dz * 0.46);
           const yuk = h * k * dalga;
           pos.setY(i, yuk - 0.06);
-          renk.set(tur === 0 ? 0x86946d : yuk > h * 0.56 ? 0xd0d4d4 : 0x8d918d);
+          const damar = Math.sin(dx * 0.38 + dz * 0.51 + yuk * 0.83);
+          renk.set(tur === 0 ? (damar > 0.1 ? 0x58864a : 0x47764b)
+            : yuk > h * (0.62 + damar * 0.10) ? 0xc2d9ec : damar > 0.24 ? 0x8d8890 : 0x677c83);
           renk.multiplyScalar(0.89 + 0.11 * dalga).toArray(renkler, renkler.length);
         }
         tepe.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); tepe.computeVertexNormals();
@@ -54,10 +56,18 @@ export default function balonKur(O) {
       // Havadan okunabilecek tarlalar, bahçeler ve köy patikaları.
       for (let i = 0; i < 11; i++) {
         const x = -40 + i % 4 * 25, z = -4 + Math.floor(i / 4) * 18, ry = (i % 4 - 1.5) * 0.14;
-        for (let j = -4; j <= 4; j++) kutu(o, [0xa8a459, 0x849249, 0x8f704e][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
+        for (let j = -4; j <= 4; j++) kutu(o, [0xa89539, 0x55863a, 0xa46b3a][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
           z - Math.sin(ry) * j * 1.45, 1.22, 0.069, 10.8, ry);
         K.cevre.evL(o, x + 8, z - 6.2, 3.9, 2.8, 3.3, 0xc3ab8b, 0xa45e41, -ry);
         for (let j = 0; j < 4; j++) agacL(o, x - 7, z - 4.2 + j * 2.2, 0.83);
+      }
+      for (const [cx, cz, r, h] of TEPE) {
+        for (let i = 0; i < 6; i++) {
+          const a = i * PI / 3 + cx * 0.2, x = cx + Math.sin(a) * r * 0.87, z = cz + Math.cos(a) * r * 0.87;
+          const dal = [];
+          K.cevre.camAgacParca(dal, x, z, 0.72 + (i % 3) * 0.2);
+          const m = ag(dal, false, K.cevre.dogal); m.position.y = h * 0.105; g.add(m);
+        }
       }
       g.add(ag(o));
     }
@@ -145,6 +155,7 @@ export default function balonKur(O) {
         kuslar[0].x = 6; kuslar[0].y = 20; kuslar[0].z = -14; kuslar[0].dx = -1; kuslar[0].dz = 0.2;
         if (iki) { const b = balonlar[1]; b.x = 8; b.z = -26; b.y = 12; b.a = -0.2; }
         puan = [4, iki ? 3 : 0]; sahne_(0.05); yaz();
+        if (iki) { O.hPoz.set(-2, 24, -51); O.hBak.set(2.2, 14.0, -20); }
       }
     };
   }

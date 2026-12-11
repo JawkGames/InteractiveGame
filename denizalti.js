@@ -34,7 +34,7 @@ export default function denizaltiKur(O) {
     silL(kas, 0x596977, 0, 0, -2.44, 0.45, 0.46, PI / 2, 0, 18);
     kas.push(p(O.simit(0.45, 0.058, PI * 2, 24), 0xb1a578, 0, 0, -2.68));
     for (let i = 0; i < 4; i++) kutu(kas, 0xc4b283, 0, 0, -2.67, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
-    g.add(ag(l, true, O.mBoya), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak)); return g;
+    g.add(K.cevre.kaportaAg(l), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak)); return g;
   }
   function inciYap() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xff9ad0, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3 })); return m; }
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
@@ -58,11 +58,11 @@ export default function denizaltiKur(O) {
       }
       kayalik.computeVertexNormals();
       for (const [x, z, r, h] of KAYA) {
-        o.push(p(kayalik, 0x727f7a, x, h / 2, z, 0, x, 0, r, h, r));
+        o.push(p(kayalik, 0x3a6675, x, h / 2, z, 0, x, 0, r, h, r));
         for (let j = 0; j < 9; j++) {
           const a = j * 2.39996 + x;
           const cx = x + Math.cos(a) * r * (0.52 + (j % 4) * 0.1), cz = z + Math.sin(a) * r * (0.52 + (j % 4) * 0.1);
-          const y = yukH(cx, cz), renk = [0xa26e69, 0xb18e66, 0x786c89][j % 3], boy = 0.8 + j % 4 * 0.35;
+          const y = yukH(cx, cz), renk = [0xde594a, 0xe6a43a, 0xa45aca][j % 3], boy = 0.8 + j % 4 * 0.35;
           silL(o, renk, cx, y + boy * 0.5, cz, 0.18, boy, 0.1, 0.12, 7);
           for (let k = 0; k < 4; k++) {
             const a = k * PI / 2;
@@ -76,7 +76,7 @@ export default function denizaltiKur(O) {
         K.cevre.kayaL(o, x, z, 0.48 + i % 3 * 0.21, 0, false);
         for (let j = -2; j <= 2; j++) {
           const boy = 1.1 + (i + j + 2) % 4 * 0.46;
-          kureL(o, j % 2 ? 0x446f5c : 0x537d5d, x + 1 + j * 0.18, boy * 0.47, z, 0.13, boy * 0.61, 0.08, 8);
+          kureL(o, j % 2 ? 0x157764 : 0x4f9957, x + 1 + j * 0.18, boy * 0.47, z, 0.13, boy * 0.61, 0.08, 8);
         }
       }
       // Batığın kırık omurgası, kaburgaları ve güvertede kalan yük.
@@ -87,6 +87,17 @@ export default function denizaltiKur(O) {
         if (i % 3) kutu(o, 0x75624e, 20.09, 2.02, z, w * 2.1, 0.14, 0.71, 0, 0, -0.12);
       }
       kutu(o, 0x665844, 20, 3.25, -6, 0.25, 5.2, 0.3, 0, 0.18, -0.26);
+      for (let i = 0; i < 34; i++) {
+        const a = i * 2.39996, r = 9 + (i % 6) * 5.9, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const y = yukH(x, z);
+        for (let j = 0; j < 3; j++) {
+          const h = 0.7 + 0.4 * j;
+          const renk = [0xf7644b, 0xea8146, 0xa051c2][(i + j) % 3];
+          K.cevre.boruL(o, renk, x + j * 0.18, y - 0.12, z, x - 0.2 + j * 0.31, y + h, z + 0.22, 0.112);
+          kureL(o, renk, x - 0.2 + j * 0.31, y + h, z + 0.22, 0.23, 0.11, 0.17, 10);
+          K.cevre.boruL(o, renk, x + j * 0.17, y + h * 0.39, z + 0.07, x + j * 0.45, y + h * 0.74, z + 0.37, 0.073);
+        }
+      }
       g.add(ag(o, true, K.cevre.dogal));
       const k = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(k, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.6, Math.sin(a) * (SINIR + 3), 0.4, 1.2, 0, 0, 6); } g.add(ag(k));
     }
@@ -165,6 +176,7 @@ export default function denizaltiKur(O) {
         mayin[0].x = 2; mayin[0].y = 12; mayin[0].z = -16;
         if (iki) { const b = subs[1]; b.x = 6; b.z = -28; b.y = 9; b.a = -0.2; }
         puan = [3, iki ? 2 : 0]; sahne_(0.05); yaz();
+        if (iki) { O.hPoz.set(-3.5, 15.0, -45); O.hBak.set(0.4, 10.5, -24); }
       }
     };
   }

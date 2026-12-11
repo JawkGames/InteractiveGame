@@ -24,7 +24,7 @@ export default function ucurtmaKur(O) {
         kutu(patika, i % 3 ? 0xad9878 : 0xb5a183, x, 0.022, z + ADIM / 2, 2.4, 0.039, ADIM + 0.35, (Math.sin((i + 1) * 0.29) - Math.sin(i * 0.29)) * 4.5 / ADIM);
         if (i % 3 === 0) {
           const tx = i % 2 ? -21 : 24;
-          K.cevre.evL(o, tx, z, 4.3 + i % 2, 2.65, 3.8, i % 2 ? 0xc1af94 : 0xc8bda7, 0x8e6550, tx > 0 ? -PI / 2 : PI / 2);
+          K.cevre.evL(o, tx, z, 4.3 + i % 2, 2.65, 3.8, i % 2 ? 0xebad4e : 0x64a59b, 0x99432f, tx > 0 ? -PI / 2 : PI / 2);
           K.cevre.kasaL(o, tx * 0.86, z + 1.7, 0.67);
         }
         if (i % 2 === 0) for (const yan of [-1, 1]) {

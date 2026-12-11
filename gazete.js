@@ -9,7 +9,7 @@ export default function gazeteKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, PZ } = K;
   const T = s => O.t(s);
   const ARA = 18, SLOT_N = 9, YOL = 4.3;
-  const RENK = [[0xff8a8a, 0xffe0c0], [0x8ac4ff, 0xfff4d0], [0xffd86e, 0xffffff], [0x9be39b, 0xfff0e0], [0xd7a8ff, 0xfff6e0]];
+  const RENK = [[0xf2a243, 0xa92b36], [0x59a8e1, 0x2c4481], [0xebbc51, 0xb24c2b], [0x5eb279, 0x156c68], [0xb88fe2, 0x673e9a]];
 
   function evGeo(renk, cati, kapi) {      // +x tarafı için: yola bakan yüz -x
     const l = [], cam = [];
@@ -22,37 +22,108 @@ export default function gazeteKur(O) {
     let grup, s, zemin, evler = [], engeller = [], tomarlar = [], kagitlar = [], bisiklet, hav = {}, bitti, bitisT, bitirildi, kam, sonAtis, kalp, kagit, teslim, kombo, skor, mesafe, sure, sonraki, ek, atT = [0, 0], oncY = [null, null], kafa;
     const geo = {};
     function bisikletYap() {
-      const g = new THREE.Group(), l = [], tekerler = [];
-      for (const z of [-0.75, 0.75]) {
-        const dt = [
-          p(simit(0.375, 0.046, PI * 2, 36), 0x1d2631, 0, 0, 0, 0, PI / 2, 0),
-          p(simit(0.319, 0.023, PI * 2, 32), 0xcddce2, 0, 0, 0, 0, PI / 2, 0),
-          p(simit(0.289, 0.009, PI * 2, 32), 0x416177, 0, 0, 0, 0, PI / 2, 0),
-          p(sil(14), 0x9cb0b5, 0, 0, 0, 0, 0, PI / 2, 0.064, 0.16, 0.064)
-        ];
-        for (let i = 0; i < 16; i++) {
-          const a = i * PI / 8;
-          kutu(dt, 0xbbc7cb, i % 2 ? 0.022 : -0.022, Math.cos(a) * 0.175, Math.sin(a) * 0.175, 0.009, 0.29, 0.01, 0, a);
+      const g = new THREE.Group(), boya = [], celik = [], kaucuk = [], aksesuar = [], isik = [];
+      const C = K.cevre, kirmizi = 0xd81d39, sari = 0xffb827, koyu = 0x202b40;
+      const tekerler = [], on = new THREE.Group(), gidon = new THREE.Group();
+      on.position.set(0, 0.98, 0.80); gidon.position.copy(on.position);
+      const boru = (l, r, a, b, cap) => C.boruL(l, r, ...a, ...b, cap);
+      const yumusak = (l, r, x, y, z, w, h, d, k) => l.push(p(O.yKutu(w, h, d, k), r, x, y, z));
+
+      const alt = [0, 0.52, -0.08], sele = [0, 1.11, -0.49], baslik = [0, 1.16, 0.65];
+      boru(boya, kirmizi, alt, baslik, 0.087);
+      boru(boya, kirmizi, sele, baslik, 0.061);
+      boru(boya, kirmizi, alt, sele, 0.066);
+      boru(celik, 0x9eb9d0, sele, [0, 1.23, -0.55], 0.037);
+      yumusak(kaucuk, 0x292c42, 0, 1.244, -0.565, 0.37, 0.11, 0.48, 0.05);
+      boru(boya, sari, [0, 0.61, 0.02], [0, 0.75, 0.181], 0.090);
+      boru(boya, kirmizi, [0, 0.94, 0.76], [0, 1.29, 0.637], 0.084);
+
+      for (const yon of [-1, 1]) {
+        const arka = [yon * 0.102, 0.485, -0.98];
+        boru(boya, kirmizi, [yon * 0.054, 0.53, -0.13], arka, 0.034);
+        boru(boya, kirmizi, [yon * 0.047, 1.087, -0.46], arka, 0.035);
+        boru(celik, 0x9aaec0, arka, [yon * 0.15, 0.99, -1.02], 0.022);
+        boru(celik, 0x9aaec0, [yon * 0.17, 1.03, -0.52], [yon * 0.17, 1.03, -1.27], 0.022);
+      }
+      const onBoya = [], onCelik = [], gidonCeligi = [], gidonLastigi = [];
+      for (const yon of [-1, 1]) {
+        boru(onBoya, kirmizi, [yon * 0.11, 0.03, -0.04], [yon * 0.108, -0.477, 0.18], 0.046);
+        boru(onCelik, 0xa2bbd2, [yon * 0.116, -0.16, 0.046], [yon * 0.116, -0.46, 0.18], 0.027);
+        boru(gidonCeligi, 0xc6d5e6, [0, 0.4, -0.09], [yon * 0.30, 0.47, -0.19], 0.026);
+        boru(gidonLastigi, koyu, [yon * 0.26, 0.465, -0.182], [yon * 0.444, 0.49, -0.235], 0.049);
+        boru(gidonCeligi, 0xb2cad4, [yon * 0.27, 0.472, -0.146], [yon * 0.40, 0.47, -0.095], 0.012);
+      }
+      boru(gidonCeligi, 0xc6d5e6, [0, 0.13, -0.052], [0, 0.4, -0.09], 0.034);
+      silL(gidonCeligi, sari, -0.21, 0.504, -0.16, 0.052, 0.047);
+      yumusak(onBoya, koyu, 0, 0.035, 0.348, 0.24, 0.19, 0.22, 0.07);
+      const far = [];
+      kureL(far, 0xffe4a1, 0, 0.035, 0.464, 0.086, 0.072, 0.039, 14);
+
+      for (const ileri of [false, true]) {
+        const l = [], jant = [], yag = [], cap = 0.485, r = 0.414;
+        const z = ileri ? 0.98 : -0.98;
+        l.push(p(simit(0.436, 0.049, PI * 2, 48), 0x161d2b, 0, 0, 0, 0, PI / 2));
+        l.push(p(simit(r, 0.025, PI * 2, 44), 0xd8dfea, 0, 0, 0, 0, PI / 2));
+        silL(jant, 0x95b4cc, 0, 0, 0, 0.084, 0.245, 0, PI / 2, 18);
+        for (const yan of [-1, 1]) jant.push(p(simit(0.148, 0.014, PI * 2, 26), 0xb8cada, yan * 0.078, 0, 0, 0, PI / 2));
+        for (let i = 0; i < 24; i++) {
+          const a = i * PI / 12, yan = i % 2 ? -1 : 1, u = a + yan * 0.32;
+          boru(jant, 0xacc3d4, [yan * 0.076, Math.sin(u) * 0.074, Math.cos(u) * 0.074],
+            [0, Math.sin(a) * r, Math.cos(a) * r], 0.0048);
+          kutu(l, 0x303c54, yan * 0.017, Math.cos(a) * (cap - 0.009), Math.sin(a) * (cap - 0.009), 0.048, 0.012, 0.067, 0, a);
         }
-        const teker = ag(dt, true, O.mBoya);
-        teker.position.set(0, 0.421, z); g.add(teker); tekerler.push(teker);
-        l.push(p(simit(0.441, 0.022, PI * 0.93, 24), 0xc7283b, 0, 0.42, z, 0, PI / 2, 0));
+        for (const yan of [-1, 1]) {
+          kutu(yag, 0xff9d16, yan * 0.025, 0.27, -0.06, 0.015, 0.098, 0.038, 0, 0.18);
+          kutu(yag, 0xff9d16, yan * 0.025, -0.27, 0.06, 0.015, 0.098, 0.038, 0, 0.18);
+        }
+        const teker = new THREE.Group();
+        teker.add(ag(l, true, O.mPlastik), ag(jant, true, O.mBoya), ag(yag, false, O.mParlak));
+        if (ileri) { teker.position.set(0, 0.485 - on.position.y, z - on.position.z); on.add(teker); }
+        else { teker.position.set(0, cap, z); g.add(teker); }
+        tekerler.push(teker);
+        const f = ileri ? onBoya : boya;
+        const fy = ileri ? cap - on.position.y : cap, fz = ileri ? z - on.position.z : z;
+        f.push(p(simit(0.513, 0.024, PI * 0.86, 40), kirmizi, 0, fy, fz, 0, PI / 2, 0.22, 1, 1, 1.4));
       }
-      for (const sx of [-1, 1]) {
-        kutu(l, 0x28343b, sx * 0.38, 1.2, 0.72, 0.18, 0.11, 0.12);
-        kutu(l, R.kirmizi, sx * 0.075, 0.65, 0.73, 0.045, 0.53, 0.052, 0, -0.19);
+
+      // Arka bagajın iki yanında tokalı heybe, üstte bağlanmış gazete demeti.
+      yumusak(aksesuar, 0x653322, 0, 1.038, -0.97, 0.53, 0.07, 0.68, 0.028);
+      for (const yan of [-1, 1]) {
+        const x = yan * 0.264;
+        yumusak(aksesuar, 0xc28534, x, 0.8, -0.97, 0.26, 0.39, 0.49, 0.082);
+        yumusak(aksesuar, 0xfab13a, x, 0.942, -0.96, 0.276, 0.13, 0.5, 0.048);
+        kutu(aksesuar, 0x6c3b27, x, 0.83, -1.227, 0.1, 0.29, 0.042);
+        kutu(celik, 0xdfc288, x, 0.837, -1.254, 0.11, 0.073, 0.028);
       }
-      kutu(l, 0xb3babe, 0.11, 0.48, -0.38, 0.038, 0.065, 0.79, 0, -0.09);
-      kureL(l, 0xfff1b7, 0, 1.06, 0.806, 0.096, 0.076, 0.042);
-      kureL(l, 0xff453f, 0, 0.91, -1.02, 0.092, 0.052, 0.027);
-      kutu(l, R.kirmizi, 0, 0.8, 0, 0.1, 0.1, 1.15, 0, 0.25); kutu(l, R.kirmizi, 0, 0.9, 0.2, 0.1, 0.8, 0.1, 0, 0.35); kutu(l, R.kirmizi, 0, 0.75, -0.45, 0.1, 0.65, 0.1, 0, -0.3);
-      kutu(l, R.siyah, 0, 1.08, -0.45, 0.28, 0.1, 0.5); kutu(l, R.gri, 0, 0.35, -0.05, 0.1, 0.1, 0.5); kutu(l, R.siyah, 0, 1.2, 0.72, 0.9, 0.08, 0.1); kutu(l, R.gri, 0, 0.8, 0.72, 0.08, 0.8, 0.08);
-      kutu(l, R.turuncu, 0.45, 0.85, -0.95, 0.4, 0.5, 0.55); kutu(l, R.beyaz, 0.45, 1.13, -0.95, 0.4, 0.1, 0.5);      // gazete çantası
-      for (let i = 0; i < 3; i++) silL(l, R.krem, 0.35 + i * 0.1, 1.2, -0.95, 0.07, 0.4, PI / 2, 0, 8);
-      kutu(l, R.sari, 0, 0.5, 0.45, 0.5, 0.06, 0.7);
-      const pedal = new THREE.Group(); pedal.position.set(0, 0.35, -0.05); kutu(l, R.siyah, 0, 0.35, -0.05, 0.1, 0.1, 0.1); g.add(ag(l, true, O.mBoya));
-      const pd = []; kutu(pd, R.gri, 0.3, 0, 0, 0.1, 0.5, 0.06); kutu(pd, R.gri, -0.3, 0, 0, 0.1, 0.5, 0.06, 0, 0, 0); kutu(pd, R.siyah, 0.3, 0.25, 0, 0.18, 0.05, 0.28); kutu(pd, R.siyah, -0.3, -0.25, 0, 0.18, 0.05, 0.28); pedal.add(ag(pd)); g.add(pedal);
-      g.userData.pedal = pedal; g.userData.tekerler = tekerler; return g;
+      for (let i = 0; i < 5; i++) {
+        yumusak(aksesuar, i % 2 ? 0xffedcd : 0xe0cfad, 0, 1.086 + i * 0.03, -1.003, 0.42, 0.032, 0.43, 0.008);
+      }
+      for (const x of [-0.13, 0.13]) kutu(aksesuar, 0x1a4a80, x, 1.235, -1.003, 0.05, 0.033, 0.46);
+      yumusak(isik, 0xf12a43, 0, 0.958, -1.263, 0.20, 0.099, 0.065, 0.038);
+      for (const y of [0.461, 0.582]) boru(kaucuk, 0x262737, [0.127, y, -0.085], [0.127, y - 0.04, -0.98], 0.013);
+      boru(celik, 0x5b7085, [0.136, 0.49, -0.98], [0.136, 0.568, -0.228], 0.025);
+
+      const pd = [], pedal = new THREE.Group(), tabanlar = [];
+      pedal.position.set(...alt);
+      silL(pd, 0x899bb2, 0.132, 0, 0, 0.143, 0.032, 0, PI / 2, 26);
+      for (let i = 0; i < 20; i++) {
+        const a = i * PI / 10;
+        kutu(pd, 0xaebecb, 0.139, Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0.025, 0.032, 0.026, 0, a);
+      }
+      for (const yan of [-1, 1]) {
+        boru(pd, 0xb3c1cf, [yan * 0.145, 0, 0], [yan * 0.173, yan * 0.174, 0], 0.033);
+        const l = [];
+        yumusak(l, koyu, 0, 0, 0, 0.165, 0.05, 0.20, 0.015);
+        for (const z of [-0.10, 0.10]) kutu(l, 0xffa521, 0, 0.005, z, 0.12, 0.029, 0.016);
+        const m = ag(l, false, O.mBoya); m.position.set(yan * 0.22, yan * 0.174, 0);
+        pedal.add(m); tabanlar.push(m);
+      }
+      pedal.add(ag(pd, true, O.mBoya));
+      g.add(C.kaportaAg(boya), ag(celik, true, O.mBoya), ag(kaucuk, true), ag(aksesuar, true), ag(isik, false, O.mParlak), on, gidon, pedal);
+      on.add(ag(onBoya, true, O.mBoya), ag(onCelik, true, O.mBoya), ag(far, false, O.mParlak));
+      gidon.add(ag(gidonCeligi, true, O.mBoya), ag(gidonLastigi, true));
+      Object.assign(g.userData, { pedal, tabanlar, tekerler, on, gidon });
+      return g;
     }
     function engelGeo() {
       const f = {};
@@ -187,8 +258,11 @@ export default function gazeteKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       bisiklet.position.set(s.x, 0, s.z); bisiklet.rotation.y = -s.dir * 0.28 * Math.min(1, s.v / 6); bisiklet.rotation.z = s.dir * 0.12;
-      s.faz += s.v * dt * 1.4; bisiklet.userData.pedal.rotation.x = s.faz;
-      for (const teker of bisiklet.userData.tekerler) teker.rotation.x += s.v * dt / 0.42;
+      const { pedal, tabanlar, tekerler, on, gidon } = bisiklet.userData;
+      s.faz = (s.faz + s.v * dt * 1.65) % (PI * 2); pedal.rotation.x = s.faz;
+      for (const taban of tabanlar) taban.rotation.x = -s.faz;
+      on.rotation.y = gidon.rotation.y = -s.dir * 0.22;
+      for (const teker of tekerler) teker.rotation.x = (teker.rotation.x + s.v * dt / 0.485) % (PI * 2);
       if (s.dok > 0 && Math.floor(zm * 14) % 2) bisiklet.visible = false; else bisiklet.visible = true;
       const k = O.karakter(), D = O.D; O.durusSifir(D); const sw = Math.sin(s.faz);
       D.lUst = 1.0 + sw * 0.5; D.rUst = 1.0 - sw * 0.5; D.lAlt = -1.35 + Math.max(0, -sw) * 0.5; D.rAlt = -1.35 + Math.max(0, sw) * 0.5;
@@ -197,7 +271,7 @@ export default function gazeteKur(O) {
       O.durusUygula(k, D);
       zemin.position.z = Math.floor(s.z / ARA) * ARA + 150; zemin.position.x = 0;
       for (const e of evler) { const dz = e.z - s.z; if (e.abone && !e.teslim) { e.halka.scale.setScalar(1 + Math.sin(zm * 6 + e.z) * 0.08); e.halka.visible = dz < 80; } }
-      O.hPoz.set(s.x * 0.7, 3.6, s.z - 7.6); O.hBak.set(s.x * 0.45, 1.2, s.z + 10);
+      O.hPoz.set(s.x - 1.85, 3.35, s.z - 6.35); O.hBak.set(s.x * 0.63, 1.20, s.z + 6.4);
     }
     function yaz() { const h = "❤️".repeat(Math.max(0, kalp)); if (ek.mesajT > 0) return; K.hud("📰 " + kagit + "   ✅ " + teslim + "   " + h + "   🚲 " + Math.floor(mesafe) + " m"); }
     return {
@@ -219,7 +293,7 @@ export default function gazeteKur(O) {
         for (const e of engeller) { grup.remove(e.m); } engeller = []; for (const t of tomarlar) grup.remove(t.m); tomarlar = []; for (const q of kagitlar) { q.aktif = false; q.m.visible = false; }
         evler.forEach((e, i) => { const k = Math.floor(i / 2); slotDoldur(e, k * ARA + (e.taraf > 0 ? 0 : ARA / 2) - 18); });
         geo.sokakM.forEach((m, k) => { m.position.z = k * ARA - 9; });
-        O.karakterTak(O.karakter(), bisiklet, 0, 0.82, -0.45, 0.5, PI);
+        O.karakterTak(O.karakter(), bisiklet, 0, 0.94, -0.51, 0.54, PI);
         ek = { zorluk: 0, mesajT: 0 }; sonraki = 40; kagit = 22; teslim = 0; kombo = 0; skor = 0; mesafe = 0; kalp = 3; bitti = false; bitirildi = false; bitisT = 0; oncY = [null, null]; atT = [0, 0];
         for (let z = 30; z < 140; z += 24) { engelEkle(z + Math.random() * 8, z === 30 ? "kopek" : undefined); if (Math.random() < 0.5) tomarEkle(z + 12); }
         O.fov(64); sahne_(0.016);
@@ -293,6 +367,7 @@ export default function gazeteKur(O) {
         const ev = evler.find(e => e.taraf > 0 && e.z > 12 && e.abone && !e.teslim); if (ev) { kagitAt(1); const q = kagitlar[0]; q.x = 6; q.y = 1.4; q.z = ev.z - 1; q.m.position.set(q.x, q.y, q.z); q.vx = 6; }
         engeller.forEach((e, i) => { if (i < 2) { e.z = s.z + 12 + i * 8; e.m.position.z = e.z; if (e.t === "kopek") e.m.rotation.y = PI / 2; } });
         for (let i = 0; i < 4; i++) sahne_(0.05);
+        O.hPoz.set(s.x - 3.6, 2.5, s.z - 4.2); O.hBak.set(s.x + 0.65, 1.16, s.z + 2.4);
       }
     };
   }

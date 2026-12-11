@@ -31,7 +31,14 @@ export default function cimKur(O) {
       kutu(l, 0xf6901c, yan * 1.01, 0.44, 1.68, 0.23, 0.11, 1.16);
       kutu(par, 0xff4530, yan * 0.66, 0.86, -1.28, 0.22, 0.12, 0.06);
     }
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak));
+    for (const yan of [-1, 1]) {
+      kutu(l, 0x255847, yan * 0.553, 0.93, 0.72, 0.046, 0.22, 0.53);
+      for (let j = 0; j < 6; j++) kutu(l, 0x85bd48, yan * 0.583, 0.947, 0.52 + j * 0.080, 0.028, 0.135, 0.025);
+      silL(l, 0x5f7686, yan * 0.947, 0.49, 1.73, 0.082, 0.073, 0, 0, 14);
+      K.cevre.boruL(l, 0xf2b63b, yan * 0.22, 0.54, 1.25, yan * 0.97, 0.46, 1.57, 0.033);
+    }
+    K.cevre.arkaDonanim(l, 0, 0.67, -1.234, 1.29, 0xfab924);
+    g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak));
     const b = []; kutu(b, R.siyah, 0, 0, 0, 1.9, 0.04, 0.16); kutu(b, R.siyah, 0, 0, 0, 0.16, 0.04, 1.9); const bl = ag(b, false); bl.position.set(0, 0.27, 1.7); g.add(bl); g.userData.bl = bl;
     return g;
   }

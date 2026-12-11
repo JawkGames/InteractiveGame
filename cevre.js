@@ -24,16 +24,26 @@ export default function cevreKur(O) {
     mid.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
     l.push(p(dalGeo, renk, mid.x, mid.y, mid.z, donus.x, donus.y, donus.z, r, boy, r));
   }
+  const boruGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
+  function boruL(l, renk, ax, ay, az, bx, by, bz, r) {
+    yon.set(bx - ax, by - ay, bz - az);
+    const boy = yon.length();
+    if (boy <= 1e-5) return;
+    donus.setFromQuaternion(q.setFromUnitVectors(dikey, yon.normalize()));
+    l.push(p(boruGeo, renk, (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2,
+      donus.x, donus.y, donus.z, r, boy, r));
+  }
   const yuzeyler = new Map();
   function yuzey(tur, en, boy = en, renk = 0xffffff) {
     const anahtar = [tur, en, boy, renk].join("/");
     if (yuzeyler.has(anahtar)) return yuzeyler.get(anahtar);
-    const taban = { cim: "#819171", tas: "#999490", asfalt: "#888785", kum: "#b3aa96", salon: "#8f9195" }[tur];
+    const taban = { cim: "#659735", tas: "#8b867a", asfalt: "#777b85", kum: "#b5a172", salon: "#828b9e" }[tur];
     const doku = O.dokuYap(256, 256, (c, w, h) => {
       let tohum = 8471;
       const r = () => (tohum = (Math.imul(tohum, 1664525) + 1013904223) >>> 0) / 4294967296;
       c.fillStyle = taban; c.fillRect(0, 0, w, h);
-      const renkler = tur === "cim" ? [0xc0bd88, 0x505539, 0x91a577] : [0xf8f4e7, 0x544d45, 0xa9a59d];
+      const renkler = tur === "cim" ? [0xa3bb55, 0x3f6529, 0x7fa53a]
+        : tur === "kum" ? [0xe9c27a, 0x8e673d, 0xd6a55e] : [0xe3dfd1, 0x54515e, 0xa29d91];
       for (let i = 0; i < 18000; i++) {
         const x = Math.floor(r() * w), y = Math.floor(r() * h);
         c.globalAlpha = i < 200 ? 0.06 : 0.16 + r() * 0.3;
@@ -46,6 +56,13 @@ export default function cevreKur(O) {
         if (x + a > w && y + b > h) c.fillRect(x - w, y - h, a, b);
       }
       c.globalAlpha = 1;
+      if (tur === "cim") {
+        for (let i = 0; i < 1450; i++) {
+          const x = r() * w, y = r() * h;
+          c.strokeStyle = i % 2 ? "#bdc95755" : "#364d2973"; c.lineWidth = 0.63;
+          c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 0.5, y - 1.3, x + r() * 3 - 1.5, y - 4); c.stroke();
+        }
+      }
     }, en / 12, boy / 12);
     const m = new THREE.MeshStandardMaterial({ color: renk, map: doku, bumpMap: doku, bumpScale: tur === "cim" ? 0.12 : 0.065, roughness: 0.91, envMapIntensity: 0.25 });
     kaplama.uygula(m, tur);
@@ -387,6 +404,43 @@ export default function cevreKur(O) {
     }
   }
 
+  let kaporta;
+  function kaportaAg(l, golge = true) {
+    if (!kaporta) {
+      const doku = O.dokuYap(128, 128, (c, w, h) => {
+        c.fillStyle = "#f3f3f3"; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 2200; i++) {
+          const a = i * 2.39996;
+          c.fillStyle = i % 4 ? "#d9dadc" : "#fff";
+          c.globalAlpha = 0.18 + i % 5 * 0.09;
+          c.fillRect(Math.sin(a) * w * 0.50 + w / 2, Math.cos(a * 2.13) * h * 0.5 + h / 2, 1 + i % 3, 1);
+        }
+      });
+      kaporta = mBoya.clone();
+      kaporta.map = doku; kaporta.roughnessMap = doku;
+      kaporta.roughness = 0.27; kaporta.clearcoat = 0.72; kaporta.envMapIntensity = 0.84;
+    }
+    const m = new THREE.Mesh(birlestir(l, true), kaporta);
+    m.castShadow = golge; m.receiveShadow = true;
+    return m;
+  }
+
+  function arkaDonanim(l, x, y, z, en, isaret = 0xffb62a, yon = -1) {
+    const ekle = (renk, dx, dy, dz, w, h, d, r) =>
+      l.push(p(yKutu(w, h, d, r), renk, x + dx, y + dy, z + yon * dz));
+    ekle(0x27354a, 0, 0, 0.018, en, en * 0.19, en * 0.075, en * 0.035);
+    ekle(0x566984, 0, en * 0.095, 0.06, en * 0.89, en * 0.035, en * 0.067, en * 0.012);
+    for (const yan of [-1, 1]) {
+      ekle(0x18263a, yan * en * 0.36, 0, en * 0.069, en * 0.185, en * 0.113, en * 0.061, en * 0.036);
+      for (let i = 0; i < 3; i++) ekle(i === 2 ? isaret : 0xed2a47, yan * en * (0.30 + i * 0.061),
+        0, en * 0.108, en * 0.041, en * 0.063, en * 0.017, en * 0.01);
+      for (let i = 0; i < 3; i++) kureL(l, 0x9daec1, x + yan * en * (0.11 + i * 0.05), y - en * 0.061,
+        z + yon * en * 0.054, en * 0.009, en * 0.010, en * 0.008, 8);
+    }
+    ekle(0xfbe4ad, 0, en * 0.006, en * 0.07, en * 0.164, en * 0.065, en * 0.02, en * 0.008);
+    for (const dx of [-0.042, 0, 0.042]) ekle(0x243958, en * dx, en * 0.006, en * 0.083, en * 0.019, en * 0.032, en * 0.009, 0.004);
+  }
+
   function arabaYap(renk, tur = "spor") {
     const g = new THREE.Group();
     const koyu = new THREE.Color(renk).multiplyScalar(0.74).getHex();
@@ -421,7 +475,12 @@ export default function cevreKur(O) {
         p(yKutu(0.12, 0.05, 0.06, 0.015), koyu, s * 0.84, 0.84, -0.44, 0, 0, s * 0.35)
       );
     }
-    ekle(boya, mBoya);
+    arkaDonanim(boya, 0, 0.525, 1.70, 1.67, 0xffa02c, 1);
+    for (const yan of [-1, 1]) {
+      for (let i = 0; i < 5; i++) kutu(boya, koyu, yan * 0.572, 0.851, 0.93 + i * 0.126, 0.21, 0.021, 0.052);
+      for (let i = 0; i < 5; i++) kureL(boya, 0xa8bdd3, yan * 0.928, 0.593, -0.35 + i * 0.171, 0.018, 0.018, 0.019, 8);
+    }
+    g.add(kaportaAg(boya));
 
     // 2) Krom parçalar: ön/arka tampon, panjur ızgarası, cam çerçevesi, takla barı, ikiz egzozlar ve 5 kollu alaşım jantlar
     const celik = [
@@ -922,13 +981,15 @@ export default function cevreKur(O) {
       for (let yon = 0; yon < 4; yon++) {
         const a = yon * PI / 2, cs = Math.cos(a), sn = Math.sin(a);
         const parca = (renk, x, y, z, w, h, d) => kutu(l, renk, x * cs + z * sn, y, -x * sn + z * cs, w, h, d, a);
-        parca(0x43515b, 0, 8, -29, 58, 16, 0.7);
-        parca(0x8b9698, 0, 4.1, -28.53, 58, 0.21, 0.2);
+        parca(0x29476e, 0, 8, -29, 58, 16, 0.7);
+        parca(0x1a436b, 0, 2.65, -28.53, 58, 2.25, 0.13);
+        parca(0x177dad, 0, 4.1, -28.50, 58, 0.21, 0.2);
+        parca(0x215a95, 0, 6.0, -28.51, 58, 0.13, 0.2);
         parca(0x202b34, 0, 0.65, -28.38, 58, 1.3, 0.42);
         for (let x = -24; x <= 24; x += 6) {
-          parca(0x66747b, x, 6.4, -28.45, 0.36, 12.8, 0.58);
-          parca(0x30414a, x + 2.85, 8.8, -28.52, 4.2, 2.6, 0.12);
-          for (let j = 0; j < 6; j++) parca(0x435560, x + 2.85, 7.8 + j * 0.4, -28.39, 4.0, 0.075, 0.12);
+          parca(0x486791, x, 6.4, -28.45, 0.36, 12.8, 0.58);
+          parca(0x213d69, x + 2.85, 8.8, -28.52, 4.2, 2.6, 0.12);
+          for (let j = 0; j < 6; j++) parca(0x365782, x + 2.85, 7.8 + j * 0.4, -28.39, 4.0, 0.075, 0.12);
         }
       }
       for (const z of [-24, -12, 0, 12, 24]) {
@@ -975,12 +1036,19 @@ export default function cevreKur(O) {
         const a = i / 18 * PI * 2 + 0.1, r = yari + 8 + (i % 3) * 5, x = Math.sin(a) * r, z = Math.cos(a) * r;
         if (tema === "sehir" && i % 2 === 0) {
           const bh = 6 + (i % 4) * 3.5, bw = 4 + (i % 2) * 1.5;
-          binaL(l, x, z, bw, bh, bw, [0xc6cac7, 0xcac1af, 0xbfb1aa, 0xb7c4c0][i % 4], a);
+          binaL(l, x, z, bw, bh, bw, [0x6296a7, 0xd4a653, 0xb67155, 0x629d80][i % 4], a);
         } else if (i % 3 === 0) {
-          evL(l, x, z, 3.6, 2.8, 3.2, [0xfff0d2, 0xe8f4ff, 0xffe4c4][i % 3], RENK[i % 7], a);
+          evL(l, x, z, 3.6, 2.8, 3.2, [0xf5ba60, 0x74b7d8, 0xeeb967][i % 3], RENK[i % 7], a);
         } else {
           agacL(l, x, z, 1.15 + (i % 3) * 0.25);
+          if (i % 2) camAgacParca(l, x * 1.11, z * 1.11, 1.85 + i % 3 * 0.16);
         }
+      }
+      for (let i = 0; i < 12; i++) {
+        const a = i * PI / 6 + 0.13, rr = yari + 8 + i % 3 * 3.8, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+        caliL(l, x, z, 0.82);
+        kayaL(l, x + 2.8, z + 2.4, 0.62 + i % 3 * 0.24);
+        if (i % 3 === 0) { bankL(l, x - 2.5, z + 1.7, -a); lambaL(l, x - 4.1, z - 1.2, 3.6); }
       }
     } else if (tema === "deniz") {
       // Uzak tropik adalar + palmiyeler + deniz feneri + bulutlar
@@ -1014,5 +1082,5 @@ export default function cevreKur(O) {
     if (parlak.length) grup.add(new THREE.Mesh(birlestir(parlak), mParlak));
   }
 
-  return { tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  return { kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
 }

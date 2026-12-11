@@ -27,7 +27,14 @@ export default function trenKur(O) {
     kutu(l, 0x182b43, 0, 0.29, -1.54, 0.28, 0.16, 0.43);
     silL(l, 0xeab342, 0, 1.02, 1.163, 0.32, 0.08, PI / 2, 0, 24);
     kureL(par, 0xfff1a3, 0, 1.02, 1.226, 0.22, 0.22, 0.1, 14);
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
+    for (const yan of [-1, 1]) {
+      K.cevre.boruL(l, 0xffbe30, yan * 0.491, 0.992, 0.97, yan * 0.491, 0.992, -0.55, 0.029);
+      K.cevre.boruL(l, 0xc7882c, yan * 0.491, 0.992, -0.47, yan * 0.494, 1.47, -0.65, 0.027);
+      for (const u of [0.84, 0.44, 0.03, -0.37]) kureL(l, 0xe0ae46, yan * 0.49, 0.999, u, 0.037, 0.036, 0.034, 9);
+    }
+    silL(l, 0xeaba37, 0, 1.48, 0.21, 0.21, 0.24, 0, 0, 20);
+    K.cevre.arkaDonanim(l, 0, 0.61, -1.36, 1.05, 0xffb922);
+    g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
   }
   function vagonYap(renk) {
     const g = new THREE.Group(), l = [], camL = [];
@@ -46,7 +53,8 @@ export default function trenKur(O) {
       kutu(l, 0x22344c, sx * 0.43, 0.44, 0, 0.22, 0.075, 1.62);
       kutu(l, 0x22344c, 0, 0.31, sx * 1.163, 0.26, 0.14, 0.42);
     }
-    g.add(ag(l, true, O.mBoya), ag(camL, false, O.mCam)); return g;
+    K.cevre.arkaDonanim(l, 0, 0.78, -0.99, 1.28, 0xffb922);
+    g.add(K.cevre.kaportaAg(l), ag(camL, false, O.mCam)); return g;
   }
 
   function izBaslat(t) {
@@ -219,6 +227,7 @@ export default function trenKur(O) {
         yolcular.slice(0, 8).forEach((y, i) => yolcuKoy(y, t.x - 8 + (i % 4) * 3.5, t.z - 9 + Math.floor(i / 4) * 5));
         if (iki) { const b = trenler[1]; b.nv = 4; b.x = -6; b.z = -4; b.a = 0; izBaslat(b); }
         sahne_(0.05); yaz();
+        if (iki) { O.hPoz.set(6, 13.4, 17); O.hBak.set(0, 0.2, -2); }
       }
     };
   }

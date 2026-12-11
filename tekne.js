@@ -48,7 +48,7 @@ export default function tekneKur(O) {
     silL(metal, 0x4a5c66, 0, 2.24, -0.19, 0.06, 0.94);
     kutu(l, 0xeae7d7, 0, 2.7, -0.18, 1.07, 0.14, 0.21);
     kureL(par, 0xfff3bb, 0, 2.26, 0.06, 0.17, 0.16, 0.14, 12);
-    g.add(ag(l, true, O.mBoya), ag(metal), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
+    g.add(K.cevre.kaportaAg(l), ag(metal), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }
   function baligiYap(renk) {

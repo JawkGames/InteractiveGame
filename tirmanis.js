@@ -21,18 +21,22 @@ export default function tirmanisKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT;
     function dunya(g) {
-      const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#8d7b6a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = Math.random() > 0.5 ? "rgba(60,45,35,.28)" : "rgba(190,170,150,.22)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 14, 0, 6.28); c.fill(); } });
+      const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#956956"; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = Math.random() > 0.5 ? "rgba(60,45,35,.28)" : "rgba(190,170,150,.22)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 14, 0, 6.28); c.fill(); } });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(iki ? 5 : 3, 22);
       const duvarGeo = new THREE.PlaneGeometry(iki ? 30 : 18, 90, iki ? 38 : 24, 90);
-      const pos = duvarGeo.attributes.position;
+      const pos = duvarGeo.attributes.position, renkler = [], ton = new THREE.Color();
+      const katman = [0xffc690, 0xe7a472, 0xab785d, 0xc19877, 0xe3ab81];
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i);
         const damar = 0.22 + 0.18 * Math.sin(y * 1.2 + Math.sin(x * 1.6)) + 0.11 * Math.cos(x * 2.3 + y * 0.69);
-        pos.setZ(i, -Math.max(0.02, damar));
+        const s = Math.sin(y * 1.16 + x * 0.28 + Math.cos(x * 0.67) * 0.66);
+        pos.setZ(i, -Math.max(0.02, damar + s * 0.14));
+        const kat = Math.floor((y + 45 + x * 0.31 + Math.sin(x * 0.7)) / 3.5);
+        ton.set(katman[(kat % 5 + 5) % 5]).multiplyScalar(0.91 + s * 0.105).toArray(renkler, renkler.length);
       }
-      duvarGeo.computeVertexNormals();
+      duvarGeo.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); duvarGeo.computeVertexNormals();
       const duvar = new THREE.Mesh(duvarGeo,
-        new THREE.MeshStandardMaterial({ map: doku, bumpMap: doku, bumpScale: 0.13, roughness: 1, envMapIntensity: 0.23 }));
+        new THREE.MeshStandardMaterial({ map: doku, vertexColors: true, bumpMap: doku, bumpScale: 0.13, roughness: 1, envMapIntensity: 0.23 }));
       duvar.position.set(0, 35, -0.2); duvar.receiveShadow = true; K.cevre.kaplama.uygula(duvar.material, "kaya", "xy"); g.add(duvar);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), K.cevre.yuzey("cim", 200, 60, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.z = 15; g.add(yer);
       // Dağ eteklerine ortak çam ağaçları, kayalar ve yüksekliğe göre gökyüzü bulutları
@@ -44,7 +48,7 @@ export default function tirmanisKur(O) {
         const kenar = iki ? 15.3 : 9.3;
         for (let i = 0; i < 18; i++) {
           const x = yan * (kenar + 2.2 + 0.41 * (i % 4)), y = 1.2 + i * 3.7, z = -1.35 - (i % 4) * 0.45;
-          dk.push(p(K.cevre.tasGeo, [0x8c8379, 0x9a8d7c, 0x746d65][i % 3], x, y, z, 0.15 * i, -yan * 0.2, i % 3 * 0.22, 3.1 + i % 4 * 0.46, 3.1 + i % 3 * 0.64, 2.2));
+          dk.push(p(K.cevre.tasGeo, [0xa57553, 0xb4875e, 0x7d655b][i % 3], x, y, z, 0.15 * i, -yan * 0.2, i % 3 * 0.22, 3.1 + i % 4 * 0.46, 3.1 + i % 3 * 0.64, 2.2));
         }
         K.cevre.evL(dk, yan * (kenar + 5), 7.6, 4.7, 2.5, 3.3, 0xc1a588, 0x8c6352);
       }

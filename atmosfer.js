@@ -1,11 +1,11 @@
 // Ortak gökyüzü, görüş mesafesi ve uzak manzara. Oyun nesneleri dünya koordinatlarında kalır.
 const TEMALAR = {
-  kir: { sis: 0xc3d2ce, uzak: [64, 145], gok: ["#356997", "#a5cbe0", "#c3d2ce"], sirt: [0x638479, 0x969fa5] },
-  sehir: { sis: 0xbfcbd1, uzak: [62, 155], gok: ["#466f91", "#acc7d5", "#bfcbd1"], sirt: [0x7e9688, 0x9daeb7] },
-  dag: { sis: 0xcbdce2, uzak: [67, 182], gok: ["#305f91", "#abccde", "#cbdce2"], sirt: [0x78909a, 0xb9cbd2] },
-  col: { sis: 0xd9c4a5, uzak: [60, 150], gok: ["#4d789e", "#c5cbd0", "#d9c4a5"], sirt: [0xa68065, 0xbcac95] },
-  deniz: { sis: 0xb3ced1, uzak: [68, 162], gok: ["#356c9b", "#a3ccdf", "#b3ced1"], sirt: [0x7f9c96, 0x9fb9ba] },
-  sualti: { sis: 0x245e71, uzak: [18, 98], gok: ["#8ac7cd", "#437c8e", "#245e71"] },
+  kir: { sis: 0x9ec8c8, uzak: [78, 176], gok: ["#1558a6", "#62b4df", "#a4ccd5"], sirt: [0x327b64, 0x658c9d] },
+  sehir: { sis: 0xa7c8d2, uzak: [78, 175], gok: ["#17578f", "#67b5e5", "#a7c8d2"], sirt: [0x3e7e6b, 0x668ba6] },
+  dag: { sis: 0xb2ccdf, uzak: [87, 206], gok: ["#135aaf", "#69b2e4", "#b2ccdf"], sirt: [0x406681, 0x6b9ebb] },
+  col: { sis: 0xd6ae83, uzak: [67, 175], gok: ["#356cb1", "#87bed7", "#e4bb86"], sirt: [0xa26147, 0xb38668] },
+  deniz: { sis: 0x8dc7d5, uzak: [78, 182], gok: ["#115da7", "#50b4df", "#8dc7d5"], sirt: [0x448c83, 0x72adbb] },
+  sualti: { sis: 0x126881, uzak: [25, 102], gok: ["#62bfcc", "#207eaa", "#0d4b6f"] },
   uzay: { sis: 0x12182c, uzak: [48, 210], gok: ["#080d1c", "#151e38", "#12182c"] },
   salon: { sis: 0x5c656a, uzak: [35, 105], gok: ["#343d45", "#69747d", "#5c656a"] }
 };
@@ -84,19 +84,22 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
   }
 
   function sirtYap(tema) {
-    const konum = [], renk = [], yuz = [], dilim = 144;
+    const konum = [], renk = [], yuz = [], dilim = 192;
     for (let i = 0; i < dilim; i++) {
       const a = i * Math.PI * 2 / dilim;
       const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
       const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz;
       const yuk = kar ? 42 : sahil ? 15 : 27;
-      const yaricap = [108, 145, 170, 222, 250, 278];
-      const yukseklik = [-1.5, yuk * (0.48 + sirti * 0.19), -2, yuk * (0.9 + sirti * 0.33), yuk * (1 + sirti * 0.45), -2];
-      const renkler = [tema.sis, kar ? 0x526e87 : tema.sirt[0], tema.sis, kar ? 0x7d97ab : tema.sirt[1], kar ? 0xe9f6ff : tema.sirt[1], tema.sis];
+      const yaricap = [108, 127, 149, 170, 202, 229, 249, 278];
+      const yarik = Math.sin(a * 19 + 1.2) * 0.95 + Math.cos(a * 33) * 0.26;
+      const yukseklik = [-2, yuk * (0.25 + sirti * 0.11 + yarik * 0.07), yuk * (0.51 + sirti * 0.19), -3,
+        yuk * (0.57 + sirti * 0.12 - yarik * 0.10), yuk * (0.89 + sirti * 0.33), yuk * (1 + sirti * 0.45), -3];
+      const renkler = [tema.sis, tema.sirt[0], tema.sirt[0], tema.sis,
+        tema.sirt[1], kar ? 0x7799b9 : tema.sirt[1], kar ? 0xd3edff : tema.sirt[1], tema.sis];
       for (let j = 0; j < yaricap.length; j++) {
         const r = yaricap[j] + (Math.sin(a * 7 + j) + 0.36 * Math.cos(a * 19 - j * 2)) * (j ? 7 : 0);
         konum.push(Math.sin(a) * r, yukseklik[j], Math.cos(a) * r);
-        k.set(renkler[j]).multiplyScalar(0.95 + 0.05 * Math.cos(a * 9 + j)).toArray(renk, renk.length);
+        k.set(renkler[j]).multiplyScalar(0.91 + 0.09 * Math.cos(a * 9 + j) + yarik * 0.055).toArray(renk, renk.length);
         if (j + 1 < yaricap.length) {
           const n = i * yaricap.length + j, m = (i + 1) % dilim * yaricap.length + j;
           yuz.push(n, n + 1, m, m, n + 1, m + 1);

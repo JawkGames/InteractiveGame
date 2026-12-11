@@ -26,7 +26,12 @@ export default function uzayKur(O) {
       al.position.set(s * 1.27, 0.19, -2.28); al.rotation.x = -PI / 2; tahrik.add(al);
     }
     g.userData.alev = tahrik;
-    g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
+    for (const yan of [-1, 1]) {
+      kutu(l, 0x283e6d, yan * 0.72, 0.277, -0.49, 0.29, 0.12, 0.82, yan * 0.2);
+      for (let j = 0; j < 6; j++) kutu(l, 0x576e9d, yan * 0.72, 0.346, -0.795 + j * 0.119, 0.19, 0.027, 0.044, yan * 0.2);
+      for (let j = 0; j < 4; j++) kureL(isik, 0x28cffa, yan * 0.664, 0.276, -1.05 + 0.116 * j, 0.036, 0.032, 0.041, 8);
+    }
+    g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
     return g;
   }
   const mermiG = new THREE.SphereGeometry(0.22, 6, 5);
@@ -139,6 +144,7 @@ export default function uzayKur(O) {
         mermi.slice(0, 3).forEach((m, i) => { m.t = 1; m.x = -3 + Math.sin(0.2) * (4 + i * 3); m.z = -12 + Math.cos(0.2) * (4 + i * 3); m.sahip = 0; });
         if (iki) { const b = gemiler[1]; b.x = 6; b.z = -14; b.a = -0.2; }
         puan = [40, iki ? 25 : 0]; sahne_(0.05); yaz();
+        if (iki) { O.hPoz.set(-0.9, 8.4, -32); O.hBak.set(1.4, 0.5, -8.8); }
       }
     };
   }

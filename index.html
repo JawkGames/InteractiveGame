@@ -378,7 +378,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.122";
+const SURUM = "5.123";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -821,8 +821,11 @@ cizer.toneMappingExposure = 0.96;
 // Kırmızı, mavi ve sarı gibi oyuncak renkleri güçlü ışık altında da okunur.
 THREE.ShaderChunk.tonemapping_fragment += `
   #ifdef TONE_MAPPING
-    float parlaklik = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-    gl_FragColor.rgb = clamp(mix(vec3(parlaklik), gl_FragColor.rgb, 1.32), 0.0, 1.0);
+    vec3 ton = gl_FragColor.rgb;
+    float parlaklik = dot(ton, vec3(0.2126, 0.7152, 0.0722));
+    float kroma = max(ton.r, max(ton.g, ton.b)) - min(ton.r, min(ton.g, ton.b));
+    float doygunluk = 1.30 + 0.28 * smoothstep(0.015, 0.09, kroma) * (1.0 - smoothstep(0.29, 0.63, kroma));
+    gl_FragColor.rgb = clamp(mix(vec3(parlaklik), ton, doygunluk), 0.0, 1.0);
   #endif
 `;
 cizer.shadowMap.enabled = true;
@@ -868,8 +871,8 @@ const atmosfer = atmosferKur(THREE, sahne, dokuYap);
   pm.dispose(); kg.dispose();
 }
 
-sahne.add(new THREE.HemisphereLight(0xd6e9f8, 0x998270, 0.72));
-const gunes = new THREE.DirectionalLight(0xfff1dc, 2.28);
+sahne.add(new THREE.HemisphereLight(0xcfe7ff, 0xa58a76, 0.65));
+const gunes = new THREE.DirectionalLight(0xffefdf, 2.04);
 gunes.position.set(14, 26, -2); gunes.target.position.set(0, 0, -14);
 gunes.castShadow = true;
 gunes.shadow.mapSize.set(1024, 1024);

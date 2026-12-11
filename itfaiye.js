@@ -43,7 +43,20 @@ export default function itfaiyeKur(O) {
       }
     }
     for (let i = 0; i < 17; i++) silL(l, 0x222737, 0.5, 1.4, -2.66 - i * 0.006, 0.326 - i * 0.007, 0.014, PI / 2, 0, 24);
-    g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
+    for (const yan of [-1, 1]) {
+      for (let j = 0; j < 4; j++) {
+        const y = 0.63 + j * 0.29;
+        kutu(l, 0xbdd1dd, yan * 0.94, y, -2.76, 0.24, 0.048, 0.10);
+      }
+      K.cevre.boruL(l, 0x507591, yan * 0.94, 0.59, -2.76, yan * 0.94, 1.62, -2.76, 0.034);
+      K.cevre.boruL(l, 0xfdb727, yan * 0.65, 1.73, -0.45, yan * 0.65, 1.73, -2.35, 0.064);
+      for (let i = 0; i < 8; i++) kureL(l, 0xadc1cc, yan * 1.139, 0.649, -2.11 + i * 0.375, 0.020, 0.025, 0.025, 8);
+    }
+    for (let i = 0; i < 5; i++) {
+      silL(l, i % 2 ? 0xe8ad37 : 0xaabac5, -0.46 + 0.105 * i, 1.37, -2.714, 0.069, 0.075, PI / 2, 0, 12);
+    }
+    K.cevre.arkaDonanim(l, 0.0, 0.86, -2.68, 2.03, 0xffba21);
+    g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }
   function istasyonYap() {

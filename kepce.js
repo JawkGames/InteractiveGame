@@ -31,10 +31,17 @@ export default function kepceKur(O) {
       kutu(par, 0xff6036, yan * 0.59, 1.01, -1.8, 0.23, 0.15, 0.06);
     }
     kutu(b, 0xffb500, 0, 2.72, -0.08, 1.52, 0.12, 1.51);
-    g.add(ag(b, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
+    K.cevre.arkaDonanim(b, 0, 0.91, -1.79, 1.64, 0xffaa14);
+    g.add(K.cevre.kaportaAg(b), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     const kol = new THREE.Group(); kol.position.set(0, 1.05, 0.55); g.add(kol);
     const ka = []; for (const sx of [-1, 1]) { kutu(ka, R.sari, sx * 0.78, 0, 1.15, 0.2, 0.28, 2.4); silL(ka, R.gri, sx * 0.5, 0.2, 0.7, 0.07, 1.4, PI / 2, 0, 8); }
     silL(ka, R.siyah, 0, 0, 2.3, 0.09, 1.8, 0, PI / 2, 8);
+    for (const yan of [-1, 1]) {
+      K.cevre.boruL(ka, 0x273347, yan * 0.61, 0.083, 0.19, yan * 0.61, 0.075, 1.28, 0.104);
+      K.cevre.boruL(ka, 0xa7b3bd, yan * 0.61, 0.075, 1.19, yan * 0.71, -0.017, 2.07, 0.049);
+      K.cevre.boruL(ka, 0x3e433d, yan * 0.71, 0.143, 0.22, yan * 0.71, 0.151, 1.89, 0.026);
+      for (const z of [0.31, 2.17]) kureL(ka, 0xc48d2b, yan * 0.897, 0.015, z, 0.047, 0.081, 0.081, 12);
+    }
     kol.add(ag(ka));
     const kova = new THREE.Group(); kova.position.set(0, 0, 2.3); kol.add(kova);
     const kv = []; kutu(kv, R.turuncu, 0, -0.45, 0.4, 2.0, 0.12, 1.2); kutu(kv, R.turuncu, 0, -0.08, -0.2, 2.0, 0.85, 0.1); for (const sx of [-1, 1]) kutu(kv, R.turuncu, sx * 0.95, -0.12, 0.4, 0.1, 0.7, 1.2);
@@ -57,7 +64,8 @@ export default function kepceKur(O) {
     kutu(b, renk, 0, 2.52, 2.05, 1.9, 0.09, 1.3); kutu(b, R.kirmizi, 0, 2.62, 2.0, 1.2, 0.1, 0.25);
     for (const z of [2.2, -1.05, -2.05]) for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.65, z, 0.65, 0.45, 0xf7c55a, "arazi"); kutu(b, renk, sx * 0.95, 1.4, z, 0.5, 0.08, 1.2); }
     kutu(cam, 0xbfe8ff, 0, 1.9, 2.97, 1.5, 0.45, 0.05); kutu(cam, 0xbfe8ff, 0, 2.15, 1.55, 1.5, 0.05, 0.05);
-    g.add(ag(b, true, O.mBoya), ag(cam, false, O.mCam));
+    K.cevre.arkaDonanim(b, 0, 0.61, -2.83, 1.83, 0xffc135);
+    g.add(K.cevre.kaportaAg(b), ag(cam, false, O.mCam));
     const kasa = new THREE.Group(); kasa.position.set(0, 0.95, -2.7); g.add(kasa);
     const k = []; kutu(k, 0x8a8f98, 0, 0.05, 1.7, 2.1, 0.16, 3.5); for (const sx of [-1, 1]) { kutu(k, renk, sx * 1.0, 0.55, 1.7, 0.14, 1.0, 3.5); kutu(k, R.sari, sx * 1.0, 0.95, 1.7, 0.16, 0.12, 3.5); }
     kutu(k, renk, 0, 0.55, 3.4, 2.1, 1.0, 0.14); kutu(k, R.gri, 0, 0.5, -0.05, 2.1, 0.9, 0.12);
@@ -66,6 +74,8 @@ export default function kepceKur(O) {
       for (let i = 0; i < 5; i++) kutu(k, 0xae1733, yan * 1.085, 0.56, 0.31 + i * 0.69, 0.11, 0.79, 0.12, 0, -0.18);
       kutu(k, 0xffba0d, yan * 1.09, 0.2, 1.7, 0.055, 0.11, 3.41);
     }
+    kutu(k, 0x832e35, 0, 0.46, -0.137, 1.86, 0.57, 0.051);
+    for (let j = 0; j < 9; j++) kutu(k, j % 2 ? 0xfab62a : 0xdd5a1e, (j - 4) * 0.195, 0.46, -0.18, 0.118, 0.48, 0.033, 0, 0, -0.42);
     kasa.add(ag(k));
     const yuk = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: KUM, roughness: 1 })); yuk.scale.set(0.95, 0.7, 1.6); yuk.position.set(0, 0.1, 1.7); yuk.castShadow = true; kasa.add(yuk);
     return { g, kasa, yukM: yuk };
@@ -76,7 +86,7 @@ export default function kepceKur(O) {
     const SLOT = [{ x: -12, z: 6, a: 0 }, { x: 14, z: 6, a: PI }, { x: 0, z: -6, a: PI / 2 }];
     function dunya(g) {
       g.add(zeminYap(YARI * 4, (c, w, h) => {
-        c.fillStyle = "#a88a5a"; c.fillRect(0, 0, w, h);
+        c.fillStyle = "#a37645"; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "225,195,140" : "120,88,52"},${0.06 + Math.random() * 0.1})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 50, 8 + Math.random() * 30, Math.random() * 3, 0, 7); c.fill(); }
         for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "240,215,165" : "100,72,42"},${0.1 + Math.random() * 0.2})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2, 1.5 + Math.random() * 2); }
         c.strokeStyle = "rgba(80,56,32,.22)"; c.lineWidth = 9; for (let i = 0; i < 7; i++) { c.beginPath(); let x = Math.random() * w, y = 0; c.moveTo(x, y); for (let j = 0; j < 8; j++) { x += (Math.random() - 0.5) * 80; y += h / 8; c.lineTo(x, y); } c.stroke(); }
@@ -86,7 +96,7 @@ export default function kepceKur(O) {
       for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(yesil, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); }
       g.add(ag(yesil, false)); ufukDekor(g, YARI + 12, "park");
       for (const [x, z] of [[-26, 24], [26, 24], [-28, -4], [27, -24]]) konL(d, x, z);
-      for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) K.cevre.varilL(d, x, z, 0x567888);
+      for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) K.cevre.varilL(d, x, z, 0x287a9c);
       // konteyner ofisi + vinç
       kutu(d, R.mavi, 28, 1.1, -6, 3.2, 2.2, 7.5); kutu(d, R.beyaz, 26.35, 1.4, -6, 0.06, 0.7, 1.6); kutu(d, R.beyaz, 26.35, 1.4, -3.3, 0.06, 0.7, 1.2);
       kutu(d, R.sari, -29, 6, -24, 0.7, 12, 0.7); kutu(d, R.sari, -23, 12.2, -24, 14, 0.5, 0.5); kutu(d, R.gri, -29, 12.8, -24, 1.4, 1.2, 1.4); silL(d, R.siyah, -17.5, 10, -24, 0.05, 4.3, 0, 0, 6); kutu(d, R.turuncu, -17.5, 7.7, -24, 1.4, 0.6, 1.2);

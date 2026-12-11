@@ -152,6 +152,7 @@ export default function gokartKur(O) {
       onizle() {
         this.ac(); geri = 0; const gi = 20; karts.forEach((k, i) => { const j = gi - i * 5 + (i % 2 ? 2 : 0), c = YOL[j], t = TEG[j], nn = [-t[1], t[0]], yan = (i % 2 ? 1.8 : -1.8); k.x = c[0] + nn[0] * yan; k.z = c[1] + nn[1] * yan; k.a = Math.atan2(t[0], t[1]); k.idx = j; k.tur = 0; k.v = 7; k.turbo = i === 0 ? 1 : 0; k.sal = i === 0 ? 0.6 : 0; });
         karts[0].a += 0.12; sahne_(0.05); siraHesapla(); hud("🏁 1/" + TUR);
+        if (iki) { const p = karts[0]; kamAyarla(kamB[0], p, 11.5, 6.7, 3.5, 0.8); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       }
     };
   }

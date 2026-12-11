@@ -78,7 +78,7 @@ export default function oyunlariKur(O) {
   function motorYap(renk) {
     const g = new THREE.Group();
     const koyu = new THREE.Color(renk).multiplyScalar(0.72).getHex();
-    const ekle = (parcalar, m, golge = true) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; g.add(a); return a; };
+    const ekle = (parcalar, m, golge = true) => { const a = m === mBoya ? C.kaportaAg(parcalar, golge) : new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; g.add(a); return a; };
 
     ekle([
       // Aerodinamik ön grenaj + yan rüzgarlıklar + yakıt deposu + yarış şeridi + arka kuyruk

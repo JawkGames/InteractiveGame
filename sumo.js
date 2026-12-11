@@ -77,7 +77,13 @@ export default function sumoKur(O) {
     kutu(cam, 0xbfe8ff, 0, 2.05, 0.12, 1.36, 0.83, 0.05);
     for (const sx of [-1, 1]) kutu(cam, 0x95cde8, sx * 0.72, 2.07, -0.83, 0.04, 0.75, 0.81);
     if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
-    g.add(ag(l, true, O.mBoya), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;
+    for (const yan of [-1, 1]) {
+      K.cevre.boruL(l, 0x263244, yan * 0.87, 1.32, 0.66, yan * 1.06, 1.21, 1.49, 0.105);
+      K.cevre.boruL(l, 0xb5c5cd, yan * 1.06, 1.21, 1.42, yan * 1.29, 0.91, 2.23, 0.052);
+      for (let j = 0; j < 4; j++) kureL(l, 0x4f667b, yan * (0.35 + j * 0.29), 1.37, 2.66, 0.038, 0.038, 0.025, 9);
+    }
+    K.cevre.arkaDonanim(l, 0, 1.13, -1.415, 1.63, 0xffa621);
+    g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;
   }
   function sahneYap(g) {
     g.add(zeminYap(260, (c, w, h) => {      // oyuncak odası halısı: büyük kareler

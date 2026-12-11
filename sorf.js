@@ -18,7 +18,7 @@ export default function sorfKur(O) {
     for (let i = 0; i < 8; i++) kutu(l, i % 2 ? 0x253a50 : 0x32485e, 0, 0.235, -0.81 + i * 0.115, 0.60, 0.024, 0.089);
     for (const x of [-0.21, 0.21]) l.push(p(koni(4), 0x2d3945, x, -0.06, -0.91, PI, 0, 0, 0.09, 0.29, 0.25));
     l.push(p(O.simit(0.12, 0.02, PI, 12), 0xebda91, 0, 0.20, -1.29, PI / 2, 0, PI));
-    g.add(ag(l, true, O.mBoya)); return g;
+    g.add(K.cevre.kaportaAg(l)); return g;
   }
   function slotYap() {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
@@ -53,6 +53,19 @@ export default function sorfKur(O) {
         cevre.kayaL(sahil, x + yan * 4.6, z, 2.2 + i % 3, -0.38, false);
         cevre.palmiyeParca(sahil, x, z + 2.5, 1.32);
         if (i % 3 === 1) cevre.evL(sahil, x + yan * 2, z + 3, 3, 2.3, 2.75, 0xe2c598, 0xb7573c, yan * PI / 2);
+      }
+      for (const yan of [-1, 1]) for (let i = 0; i < 11; i++) {
+        const z = 11 + i * 79, x = yan * (52 + (i % 3) * 6);
+        for (let j = 0; j < 4; j++) {
+          const r = 3.8 + j * 0.85;
+          sahil.push(p(cevre.tasGeo, [0x578376, 0x637e78, 0x456c63, 0x688c79][j], x + yan * j * 2.6, 1.23 + j * 0.89, z + j * 4.9,
+            i * 0.36, j * 0.64, -yan * 0.17, r, 2.2 + j * 1.4, r * 1.29));
+        }
+        cevre.palmiyeParca(sahil, x - yan * 9, z + 5.5, 1.48);
+        if (i % 2 === 0) {
+          kutu(sahil, 0xbd5c34, x - yan * 11.2, 0.65, z, 5.7, 0.16, 1.96);
+          for (const dd of [-2.7, -0.87, 0.87, 2.7]) for (const dz of [-0.81, 0.81]) silL(sahil, 0x714127, x - yan * 11.2 + dd, 0.32, z + dz, 0.13, 1.1);
+        }
       }
       g.add(ag(sahil, false, cevre.dogal));
     }

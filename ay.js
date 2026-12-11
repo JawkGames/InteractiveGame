@@ -31,7 +31,16 @@ export default function ayKur(O) {
     }
     kutu(l, 0x26374d, 0, 0.94, 1.39, 0.54, 0.25, 0.067);
     silL(l, 0xd9dfe1, 0.47, 2.05, -1.0, 0.31, 0.11, 0.28, 0.32, 22);
-    g.add(ag(l, true, O.mBoya), ag(par, false, O.mParlak)); return g;
+    for (const yan of [-1, 1]) {
+      for (const z of [-1.03, 0, 1.03]) {
+        K.cevre.boruL(l, 0x243e69, yan * 0.6, 0.64, z - 0.31, yan * 0.86, 0.4, z, 0.042);
+        K.cevre.boruL(l, 0xe8ae3a, yan * 0.54, 0.73, z + 0.25, yan * 0.86, 0.4, z, 0.033);
+      }
+      kutu(l, 0x1d4177, yan * 0.83, 1.063, -0.84, 0.19, 0.34, 0.71);
+      for (let j = 0; j < 5; j++) kutu(l, 0xffbb31, yan * 0.954, 1.058, -1.065 + j * 0.109, 0.034, 0.23, 0.049);
+    }
+    K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x26dffa);
+    g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
   }
   function kristalYap() {
     const l = []; l.push(p(koni(5), 0x7ff3ff, 0, 0.75, 0, 0, 0, 0, 0.32, 1.0, 0.32)); l.push(p(koni(5), 0x4fd0f0, 0, 0.75, 0, PI, 0, 0, 0.32, 0.7, 0.32)); l.push(p(koni(5), 0xbafaff, 0.28, 0.5, 0.1, 0, 0, -0.4, 0.18, 0.6, 0.18));
@@ -163,6 +172,7 @@ export default function ayKur(O) {
         if (iki) { const b = araclar[1]; b.x = 6; b.z = -24; b.a = -0.3; }
         met[0].x = -2; met[0].z = -14; met[0].t = 0.8; met[0].m.position.set(-2, 0.06, -14); met[0].roket.position.x = -2; met[0].roket.position.z = -14;
         puan = [3, iki ? 2 : 0]; sahne_(0.05); yaz();
+        if (iki) { O.hPoz.set(-3.8, 7.2, -43); O.hBak.set(-0.5, 1.35, -24); }
       }
     };
   }
