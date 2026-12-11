@@ -19,4 +19,4 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 ## Çeviri kuralı (AAB öncesi)
 - **AAB'den önce kullanıcının onayladığı Türkçe anlatımlar diğer dillere çevrilmeden AAB alınmaz.** Kullanıcının bir Türkçe anlatımı onayladığını görünce "diğer dillere çevireyim mi?" diye sor.
-- Şu an yalnız Türkçe olan (çeviri bekleyen) yazılar: `AMAC` cümleleri, `MENU_AMAC`, anlatım kartı düğme/ipucu yazıları ("Başla", "🙆 Taç pozu: başla", "Kolunu yana aç: sayfa değiştir"), saklambaç anlatım adımları, park 3. adım sonucu. Değişen anlatım anahtarlarının diğer dil karşılıkları (dil/*.js) eski anlamı taşıyor; çeviride güncellenmeli.
+- Çeviri bekleyen yazı yok (v5.129: anlatım yazıları 14 dile çevrildi). Yeni Türkçe anlatım eklenince EN sözlüğünün sonuna ve tüm `dil/*.js` dizilerinin sonuna aynı sırayla eklenir.
