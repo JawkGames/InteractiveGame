@@ -156,7 +156,7 @@ export default function sumoKur(O) {
       if (!iki) { kamAyarla(kamB[0], araclar[0], 11.5, 9.6, 5, YUK + 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); return; }
       kamAyarla(kamB[0], araclar[0], 12, 10, 4, YUK + 0.6); kamAyarla(kamB[1], araclar[1], 12, 10, 4, YUK + 0.6);
       O.hPoz.set(0, 22, 20); O.hBak.set(0, YUK, 0);
-      O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 10, geri: 12, ileri: 4, hep: true, kameralar: kamB });
+      O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 10, geri: 12, ileri: 4, hep: true, bol: true, kameralar: kamB });
     }
     function sahne_(dt) {
       const zm = O.zaman();

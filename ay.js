@@ -93,7 +93,7 @@ export default function ayKur(O) {
       met.forEach(m => { m.m.visible = m.t > 0; if (m.t > 0) { const k = 1 - m.t / 1.4; m.m.scale.setScalar(0.5 + k * 2.5); m.m.material.opacity = 0.2 + k * 0.4; m.roket.position.y = Math.max(0.6, m.t * 22); m.roket.visible = true; } else m.roket.visible = false; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => surucuDurus(k, araclar[i], i ? araclar[i].D : O.D, araclar[i].sersem > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], araclar[0], 9, 6.8, 6, 0.8); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { kamAyarla(kamB[0], araclar[0], 9, 7.2, 5, 0.8); kamAyarla(kamB[1], araclar[1], 9, 7.2, 5, 0.8); O.hPoz.set(0, 36, 30); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8.5, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
+      else { kamAyarla(kamB[0], araclar[0], 9, 7.2, 5, 0.8); kamAyarla(kamB[1], araclar[1], 9, 7.2, 5, 0.8); O.hPoz.set(0, 36, 30); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8.5, geri: 9, ileri: 5, hep: true, bol: true, kameralar: kamB }); }
     }
     function kristalKoy(k) { const [x, z] = rastgele(); k.x = x; k.z = z; k.canli = true; k.m.position.x = x; k.m.position.z = z; k.bekle = 0; }
     function meteorKur(m) {

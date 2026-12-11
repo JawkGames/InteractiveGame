@@ -21,7 +21,7 @@ export default function yarisIkili(O, c) {
     });
     const zOn = Math.min(pl[0].z, pl[1].z), zArka = Math.max(pl[0].z, pl[1].z), ara = zArka - zOn, xm = (pl[0].x + pl[1].x) / 2;
     O.hPoz.set(xm * 0.5, c.kamY + ara * 0.4, zArka + c.kamZ + ara * 0.3); O.hBak.set(xm * 0.5, 0.8, zOn - 9);
-    O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: c.kamY * 0.8, geri: c.kamZ * 0.8, ileri: 9, hep: true });      // açılınca ekran ikiye bölünür
+    O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: c.kamY * 0.8, geri: c.kamZ * 0.8, ileri: 9, hep: true, bol: true });      // açılınca ekran ikiye bölünür
     if (bitisG) bitisG.position.z = -(c.bitis - dRef);
   }
   return {

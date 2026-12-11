@@ -7,7 +7,7 @@ export default function sorfKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, cevre, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], SLOT = 26, SERIT = 9;
+  const AD = ["Ponçik", "Zıpır"], SLOT = 26;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function tahtaYap(renk) {
@@ -44,6 +44,8 @@ export default function sorfKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
+    // alan (eskisinden %25 dar). 2 kişi: iki şerit yan yana, arada boşluk / ağaç yok. Soldaki kişi (Ponçik) ekranın solunda: kamera +z'ye baktığı için sol = +x
+    const SERIT = iki ? 8.6 : 6.75, SU_EK = 10;
     function dunya(g) {
       doku = K.cevre.suDoku(4, 6);
       const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), K.cevre.suMalzeme(K.cevre.suDoku(23, 31), { bumpScale: 0.035 })); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
@@ -71,9 +73,9 @@ export default function sorfKur(O) {
       g.add(ag(sahil, false, cevre.dogal));
     }
     function yeniSerit(i) {
-      const s = oyuncuYeni(i); s.cx = iki ? (i ? 14 : -14) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? -SERIT : SERIT) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
       s.g = tahtaYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
-      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? 26 : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
+      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? SERIT * 2 + SU_EK : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
       s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
       s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
       return s;
@@ -93,8 +95,8 @@ export default function sorfKur(O) {
       const zm = O.zaman();
       ks.forEach((s, i) => {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
-        s.su.position.set(s.cx, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;
-        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = q % 2 ? 1 : -1; m.position.set(s.cx + side * (iki ? 12.8 : 24 + (q % 3) * 3), 0, base); });
+        s.su.position.set(s.cx + Math.sign(s.cx) * SU_EK / 2, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;      // 2 kişide su ortadan dışa doğru, üst üste binmez
+        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = iki ? Math.sign(s.cx) : q % 2 ? 1 : -1; m.position.set(s.cx + side * (SERIT + 3.8 + (q % 3) * 2), 0, base); });      // ağaçlar yalnız dış kenarda
         if (dt > 0 && Math.abs(s.v) > 0.45 && s.y <= 0.22) {
           s.suT = (s.suT || 0) - dt;
           if (s.suT <= 0) {

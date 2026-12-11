@@ -66,7 +66,7 @@ export default function hokeyKur(O) {
       disk.position.y = 0; disk.rotation.y += dt * 8;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].atilT > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 10, 9.5, 8, 0.5); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 10, 9.5, 8, 0.5)); O.hPoz.set(0, 30, -22); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 9.5, geri: 10, ileri: 8, hep: true, kameralar: kamB }); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 10, 9.5, 8, 0.5)); O.hPoz.set(0, 30, -22); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 9.5, geri: 10, ileri: 8, hep: true, bol: true, kameralar: kamB }); }
     }
     function merkez(kim) { disk.position.set(0, 0, 0); pv.x = 0; pv.z = 0; ks.forEach((s, i) => { s.x = 0; s.z = i ? GZ - 5 : -GZ + 5; s.a = i ? PI : 0; s.v = 0; s.don = 0; s.vx = 0; s.vz = 0; }); if (bot) { bot.x = 0; bot.z = GZ - 5; bot.vx = bot.vz = 0; } }
     function vur(vurucu, vx, vz) {

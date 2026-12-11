@@ -71,7 +71,7 @@ export default function gokartKur(O) {
       karts.forEach((k, i) => { k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * 0.01 : 0, k.z); k.g.rotation.set(0, k.a, k.sal * 0.1); K.cevre.tekerDondur(k.g.children[0], -k.v * dt / k.g.children[0].scale.z); });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, karts[i], i ? karts[i].D : O.D, karts[i].turbo > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], karts[0], 7.8, 5.4, 6, 0.5); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { kamAyarla(kamB[0], karts[0], 8, 5.6, 6, 0.5); kamAyarla(kamB[1], karts[1], 8, 5.6, 6, 0.5); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, kameralar: kamB }); }
+      else { kamAyarla(kamB[0], karts[0], 8, 5.6, 6, 0.5); kamAyarla(kamB[1], karts[1], 8, 5.6, 6, 0.5); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
     }
     function siraHesapla() { const l = karts.map((k, i) => i).sort((a, b) => (karts[b].bitti ? 1e6 - karts[b].bitisSn : karts[b].prog) - (karts[a].bitti ? 1e6 - karts[a].bitisSn : karts[a].prog)); l.forEach((id, r) => { karts[id].sira = r + 1; }); }
     function yaz() {

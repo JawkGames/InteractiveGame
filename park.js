@@ -54,7 +54,7 @@ export default function parkKur(O) {
       bayrak.children[1].position.y = Math.sin(zm * 3) * 0.2;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].carp > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 8, 7.5, 6, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 8, 7.5, 6, 0.6)); O.hPoz.set(0, 32, -20); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 7.5, geri: 8, ileri: 6, hep: true, kameralar: kamB }); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 8, 7.5, 6, 0.6)); O.hPoz.set(0, 32, -20); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 7.5, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "park2" : "park", esi: iki ? "park" : undefined, ad: iki ? "Park Kapışması" : "Park Etme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,

@@ -1532,12 +1532,13 @@ export default function oyunlar2Kur(O) {
     let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }], adimE = [0, 0], adD = [{}, {}];
     const Db = O.yeniDurus(), D2 = O.yeniDurus(), DEK = {};
     function sarkiDur() { if (sarki) { sarki.dur(); sarki = null; } }
+    const DK_OLU = 0.12, DK_TAM = 1.1;      // az hareket de yürütür: yerinde hafif yürümek ≈ yarı hız, normal yürümek tam hız
     function isikDegis(yeni, sessiz = false) {
       const zr = Z(); isik = yeni;
       if (yeni === "yesil") {
-        const taban = zr.kolay ? 4.3 : zr.zor ? 2.6 : 3.4;
-        const toplam = sinirla((taban * (0.78 + Math.random() * 0.44)) / Math.max(1, 1 + (seviye - 1) * 0.08), 2.1, 5.0);
-        sariSure = toplam * 0.25; isikT = toplam - sariSure; sarkiPerde = sinirla(3.6 / toplam, 0.72, 1.7);
+        const taban = zr.kolay ? 7.6 : zr.zor ? 4.8 : 6.2;      // yeşil uzun: koşmaya vakit olsun
+        const toplam = sinirla((taban * (0.82 + Math.random() * 0.36)) / Math.max(1, 1 + (seviye - 1) * 0.05), 3.8, 9.0);
+        sariSure = Math.min(1.6, toplam * 0.2); isikT = toplam - sariSure; sarkiPerde = sinirla(6 / toplam, 0.9, 1.3);      // şarkı aşırı hızlanmaz
         sarkiDur(); if (!sessiz) sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde);
       } else if (yeni === "sari") {
         isikT = sariSure;
@@ -1566,7 +1567,7 @@ export default function oyunlar2Kur(O) {
       dekorYap();
     }
     function kosDurus(k, Dd, i, faz) {
-      const kos = sinirla((adimE[i] - 0.35) / 2.65, 0, 1), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
+      const kos = sinirla((adimE[i] - DK_OLU) / DK_TAM, 0, 1), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
       k.kok.position.set(x, sev ? Math.abs(Math.sin(kutlamaT * 9)) * 0.6 : 0, -z[i]);
       O.durusSifir(Dd);
       if (sev) { Dd.lKolZ = -2.7 + Math.sin(faz) * 0.3; Dd.rKolZ = 2.7 - Math.sin(faz) * 0.3; Dd.lUst = 0.4; Dd.rUst = 0.4; }
@@ -1679,7 +1680,7 @@ export default function oyunlar2Kur(O) {
         const sinir = (Z().kolay ? 2.2 : Z().zor ? 1.1 : 1.5) * O.has(), adimSinir = (Z().kolay ? 0.6 : Z().zor ? 0.3 : 0.4) * O.has();
         for (let i = 0; i < n; i++) {
           if (yakalandiT[i] > 0) { yakalandiT[i] -= dt; z[i] = Math.max(0, z[i] - dt * 12); continue; }
-          const kosHiz = sinirla((adimE[i] - 0.35) / 2.65, 0, 1) * 2 * (4 + seviye * 0.4);      // koşunca 2 kat hız      // kıpırdamayan oyuncu yerinde kalır
+          const kosHiz = sinirla((adimE[i] - DK_OLU) / DK_TAM, 0, 1) * 2 * (4 + seviye * 0.4);      // koşunca 2 kat hız      // kıpırdamayan oyuncu yerinde kalır
           if (isik !== "kirmizi") z[i] += kosHiz * dt;
           else if (adimBas[i] < 0 && (adimBas[i] = adimE[i]), (enerji[i] > sinir || adimE[i] > adimBas[i] * Math.exp(-2.2 * (performance.now() - kirmiziBas) / 1000) + adimSinir) && performance.now() - kirmiziBas > 350) {      // adım ölçüsü durunca yavaş söner (adimHiz): sönmesi beklenenin üstünde kalan (yürümeye devam eden) yakalanır
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); if (iki) O.oyuncuYaz(i, "😮 " + T("Yakalandın!")); else O.durumYaz("😮 " + T("Yakalandın!"));

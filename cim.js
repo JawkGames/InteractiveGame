@@ -148,7 +148,7 @@ export default function cimKur(O) {
       araclar.forEach((s, i) => { s.g.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 25 + i) * 0.012 : 0, s.z); s.g.rotation.y = s.a; K.cevre.tekerDondur(s.g, s.v * dt); s.g.userData.bl.rotation.y += dt * 30; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => surucuDurus(k, araclar[i], i ? araclar[i].D : O.D));
       if (!iki) { kamAyarla(kamB[0], araclar[0], 8.5, 7.2, 6, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { kamAyarla(kamB[0], araclar[0], 9, 7.6, 5, 0.4); kamAyarla(kamB[1], araclar[1], 9, 7.6, 5, 0.4); O.hPoz.set(0, 30, 24); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
+      else { kamAyarla(kamB[0], araclar[0], 9, 7.6, 5, 0.4); kamAyarla(kamB[1], araclar[1], 9, 7.6, 5, 0.4); O.hPoz.set(0, 30, 24); O.hBak.set(0, 0, 0); O.ikiTakip({ x: araclar[0].x, z: araclar[0].z }, { x: araclar[1].x, z: araclar[1].z }, { y: 8, geri: 9, ileri: 5, hep: true, bol: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "cim2" : "cim", esi: iki ? "cim" : undefined, ad: "Çim Biçme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,

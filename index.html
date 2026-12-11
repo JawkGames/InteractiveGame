@@ -362,7 +362,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.131";
+const SURUM = "5.132";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -3411,7 +3411,8 @@ function ikiKamGuncelle(ist, dt, kk, w, h) {
   // Ayrılma / birleşme kararı: hemen değil, BOL_SURE saniye aynı durumda kalınca
   const uzak = gerek > BOL_UZAK, yakin = gerek < BOL_YAKIN;
   bolUzakS = uzak ? bolUzakS + dt : 0; bolYakinS = yakin ? bolYakinS + dt : 0;
-  if (yeni) { bolHedef = uzak; bolT = uzak ? 1 : 0; bolSol = yan < 0 ? 1 : 0; }
+  if (a.bol) { bolHedef = true; bolSol = 0; if (yeni) bolT = 1; }      // dönen kameralı oyunlar: ekran hep ikiye bölük, soldaki oyuncu sol yarıda
+  else if (yeni) { bolHedef = uzak; bolT = uzak ? 1 : 0; bolSol = yan < 0 ? 1 : 0; }
   else if (!bolHedef && bolUzakS >= BOL_SURE) { bolHedef = true; if (bolT <= 0) bolSol = yan < 0 ? 1 : 0; }
   else if (bolHedef && bolYakinS >= BOL_SURE) bolHedef = false;
   bolT = sinirla(bolT + (bolHedef ? dt / 2.4 : -dt / 1.8), 0, 1);
@@ -3470,7 +3471,7 @@ kaliteUygula();
 // =====================================================================================================
 const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0), hPoz = new THREE.Vector3(), hBak = new THREE.Vector3();
 // 2 kişilik oyunlarda oyuncular uzaklaşınca ekran ikiye bölünür: her yarı ekranda o tarafta kalan oyuncuyu izler.
-// Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri, kameralar }); çağırmazsa ekran tektir. Bölünme ekranCiz'de (yakın: tek ortak kamera).
+// Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri, kameralar, bol }; bol: true = kamera araçla döner, ekran hep bölük); çağırmazsa ekran tektir. Bölünme ekranCiz'de (yakın: tek ortak kamera).
 // gerek: ikisini kadraja sığdırmak için kameranın ne kadar geri çekilmesi gerektiği (1 = hiç). BOL_UZAK üstü uzak, BOL_YAKIN altı yakın sayılır.
 const BOL_UZAK = 1.8, BOL_YAKIN = 1.45, BOL_KMAX = 2.4, BOL_SURE = 5;
 const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));

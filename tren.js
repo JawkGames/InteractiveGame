@@ -158,7 +158,7 @@ export default function trenKur(O) {
       yolcular.forEach((y, i) => { if (y.canli) y.m.position.y = Math.abs(Math.sin(zm * 3 + i)) * 0.25; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, trenler[i], i ? trenler[i].D : O.D, trenler[i].duduk > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], trenler[0], 9, 7.5, 6, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { trenler.forEach((t, i) => kamAyarla(kamB[i], t, 9, 7.8, 5, 0.6)); O.hPoz.set(0, 46, 38); O.hBak.set(0, 0, 0); O.ikiTakip({ x: trenler[0].x, z: trenler[0].z }, { x: trenler[1].x, z: trenler[1].z }, { y: 9, geri: 9, ileri: 5, hep: true, kameralar: kamB }); }
+      else { trenler.forEach((t, i) => kamAyarla(kamB[i], t, 9, 7.8, 5, 0.6)); O.hPoz.set(0, 46, 38); O.hBak.set(0, 0, 0); O.ikiTakip({ x: trenler[0].x, z: trenler[0].z }, { x: trenler[1].x, z: trenler[1].z }, { y: 9, geri: 9, ileri: 5, hep: true, bol: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Yolcu Treni", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,

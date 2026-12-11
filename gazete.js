@@ -241,15 +241,16 @@ export default function gazeteKur(O) {
       for (const q of kagitlar) {
         if (!q.aktif) continue;
         q.t += dt; q.vy -= 14 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.m.position.set(q.x, Math.max(0.05, q.y), q.z); q.m.rotation.set(q.t * 9, q.t * 6, 0);
-        if (q.y > 0.15) continue;
-        q.aktif = false; q.m.visible = false; const taraf = Math.sign(q.x), ax = Math.abs(q.x);
-        const ev = evler.find(e => e.taraf === taraf && Math.abs(q.z - e.z) < 3.4);
+        const taraf = Math.sign(q.x), ax = Math.abs(q.x);
+        if (q.y > 0.15 && !(ax >= 12.6 && q.y < 4.4)) continue;      // yere düştü ya da havadayken evin kendisine çarptı
+        q.aktif = false; q.m.visible = false;
+        const ev = evler.find(e => e.taraf === taraf && Math.abs(q.z - e.z) < 4.2);
         if (!ev) { O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07); continue; }
-        if (ax >= 12.6) {      // duvara / cama çarptı
+        if (ax >= 12.6 && !ev.abone) {      // abone olmayan evin duvarı / camı
           if (!ev.abone && !ev.kirik) { ev.kirik = true; ev.cam.visible = false; kalp--; kombo = 0; O.cal("camKir", 0.8); O.sarsinti(0.2); O.parAt(q.x, 2, q.z, 14, 0xbfe8ff, 5, 0.12); uyar("🪟💥 " + T("Camı kırdın!")); }
           continue;
         }
-        if (ev.abone && !ev.teslim && ax >= 6.8) {
+        if (ev.abone && !ev.teslim && ax >= 6.8) {      // abone: bahçeye düşmesi de evin kendisine değmesi de teslimdir
           ev.teslim = true; teslim++; kombo++; const puan = 10 + Math.min(10, kombo - 1) * 2; skor += puan; ev.halka.material.color.setHex(0x57d36a); ev.bayrak.material.color.setHex(0x57d36a); ev.bayrak.position.y = 1.9;
           O.cal("gazeteTeslim", 0.75, 0.96 + Math.min(0.45, kombo * 0.045)); O.parAt(q.x, 1, q.z, 14, 0xffe066, 5, 0.12); uyar("📰 +" + puan + (kombo > 2 ? "  🔥 x" + kombo : ""));
         } else O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07);
@@ -279,7 +280,7 @@ export default function gazeteKur(O) {
       ipucu: "Yerinde yürü: pedal çevirirsin. Yumruklarınla dön. Sol ya da sağ elini hızla kaldır: o tarafa gazete atar. Sarı halkalı evlere at, camları kırma",
       ogretici: [
         { tr: "Yerinde yürü: bisiklet gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yolda sağa sola gidersin" },
+        { tr: "Gidonu tut, vücudunu sağa-sola yatır", a: PZ.onde, b: PZ.onde, efekt: "🚲↔️", sonuc: "Yolda sağa sola gidersin" },
         { tr: "Sol ya da sağ elini hızla yukarı kaldır", a: { lu: 0.15, ll: 0.1, ru: 0.15, rl: 0.1 }, b: { lu: 0.15, ll: 0.1, ru: 2.95, rl: 2.95 }, efekt: "📰➡️🏠", sonuc: "O tarafa gazete fırlar" },
         { tr: "Sarı halkalı evlere at, camları kırma", a: PZ.onde, b: PZ.onde, efekt: "🟡🏠✅", sonuc: "Üst üste isabet puanı katlar" }
       ],
@@ -305,7 +306,7 @@ export default function gazeteKur(O) {
         const zr = O.Z(); ek.zorluk = Math.min(1, mesafe * zr.rampa / 900); ek.mesajT -= dt; atT[0] -= dt; atT[1] -= dt; s.atis -= dt; if (s.dok > 0) s.dok -= dt;
         // hız: yürüme enerjisi; yol boyunca ileri, yanlara direksiyonla
         let gaz, dir;
-        if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.ad / 1.2); dir = s.dirH; /* kollar gidonda: iki bacak tam hız */ } else { gaz = 0; dir = 0; } }
+        if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.ad / 1.2); dir = s.atis > -0.25 ? s.dir : s.yatH; /* yön: gövdeyi yatırmak (el kaldırıp atış yapmak yönü bozmaz) */ } else { gaz = 0; dir = 0; } }
         else { gaz = 0.7; dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
         const vmax = (11 + ek.zorluk * 6) * zr.hiz, vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
         s.x = sinirla(s.x - s.dir * 7.5 * dt, -3.6, 3.6); s.z += s.v * dt; mesafe += s.v * dt;

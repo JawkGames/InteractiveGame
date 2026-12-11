@@ -79,7 +79,7 @@ export default function uzayKur(O) {
       mermi.forEach(m => { m.m.visible = m.t > 0; m.m.position.set(m.x, 0.7, m.z); });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, gemiler[i], i ? gemiler[i].D : O.D, gemiler[i].elH > 0.6 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], gemiler[0], 9, 8, 6, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { gemiler.forEach((s, i) => kamAyarla(kamB[i], s, 9, 8, 6, 0.4)); O.hPoz.set(0, 62, 46); O.hBak.set(0, 0, 0); O.ikiTakip({ x: gemiler[0].x, z: gemiler[0].z }, { x: gemiler[1].x, z: gemiler[1].z }, { y: 9, geri: 9, ileri: 6, hep: true, kameralar: kamB }); }
+      else { gemiler.forEach((s, i) => kamAyarla(kamB[i], s, 9, 8, 6, 0.4)); O.hPoz.set(0, 62, 46); O.hBak.set(0, 0, 0); O.ikiTakip({ x: gemiler[0].x, z: gemiler[0].z }, { x: gemiler[1].x, z: gemiler[1].z }, { y: 9, geri: 9, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,

@@ -150,7 +150,7 @@ export default function kepceKur(O) {
       if (!iki) { kamAyarla(kam[0], pl[0], 9.5, 6.8, 6, 1.0); O.hPoz.copy(kam[0].poz); O.hBak.copy(kam[0].bak); return; }
       kamAyarla(kam[0], pl[0], 9.5, 6.8, 6, 1.0); kamAyarla(kam[1], pl[1], 11, 7.4, 7, 1.2);
       O.hPoz.set((pl[0].x + pl[1].x) / 2, 14, Math.max(pl[0].z, pl[1].z) + 12); O.hBak.set((pl[0].x + pl[1].x) / 2, 0, (pl[0].z + pl[1].z) / 2);
-      O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: 7, geri: 9, ileri: 7, hep: true, kameralar: kam });
+      O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: 7, geri: 9, ileri: 7, hep: true, bol: true, kameralar: kam });
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
