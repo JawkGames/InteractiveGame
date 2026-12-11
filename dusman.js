@@ -249,7 +249,7 @@ export default function dusmanKur(O, Y) {
         if (!TR_.hava && e.y < 0) { e.y = 0; e.vy = Math.abs(e.vy) * 0.3; O.parAt(e.x, 0.1, e.z, 4, 0xc9a26a, 2, 0.1); }
         e.ry += e.wy * dt; e.rz += e.wz * dt; e.wy *= Math.exp(-dt * 2.5); e.wz *= Math.exp(-dt * 2.5);
         e.dumanT -= dt; if (e.dumanT <= 0) { e.dumanT = 0.05; duman(e.x, e.y + 0.3, e.z, 0.4 * TR_.ol, 0.9, 0, 0.1); }
-        if (e.t > 1.05) { e.durum = "gel"; e.ry = sar(e.ry); e.rz = sar(e.rz); }
+        if (e.t > 1.05) { e.durum = "gel"; e.ry = sar(e.ry); e.rz = sar(e.rz); const o = oy[e.sahip]; e.hx = sinirla(e.x, o.x0 - 1.05 * o.S, o.x0 + 1.05 * o.S); }      // savrulduğu yerden devam eder; yalnız yoldan çıktıysa kenara çekilir
         else if (e.t > 0.6) { e.ry *= Math.exp(-dt * 6); e.rz *= Math.exp(-dt * 6); }
         e.hiz = TR_.hiz * Z().hiz * (1 + 0.45 * Math.min(1, sure * Z().rampa / 240));
       } else if (e.durum === "ucus") {
