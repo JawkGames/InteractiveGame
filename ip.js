@@ -45,7 +45,7 @@ export default function ipKur(O) {
       const dere = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 210), K.cevre.suMalzeme(K.cevre.suDoku(1, 14)));
       dere.rotation.x = -PI / 2; dere.rotation.z = 0.12; dere.position.set(0, -38.94, 34); g.add(dere);
       for (let i = 0; i < 12; i++) bulutL(o, (i % 2 ? 1 : -1) * (22 + i % 5 * 4.7), -15 - i % 3 * 3, i * 7.7, 1.5);
-      kutu(o, 0xcfc3b0, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); kutu(o, 0xcfc3b0, 0, -2.5, LEN + 3, iki ? 16 : 10, 5, 6); kutu(o, R.kirmizi, 0, 0.9, LEN + 3.2, iki ? 16.4 : 10.4, 0.6, 5.6);
+      const zemin = []; kutu(zemin, 0x88806f, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); kutu(zemin, 0x88806f, 0, -2.5, LEN + 3, iki ? 16 : 10, 5, 6); g.add(ag(zemin, false, kayaMalzeme));      // kule tepeleri dağlarla aynı taş kutu(o, R.kirmizi, 0, 0.9, LEN + 3.2, iki ? 16.4 : 10.4, 0.6, 5.6);
       kutu(o, R.sari, iki ? -4.5 : -2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, iki ? 4.5 : 2, 2.2, LEN + 1.2, 0.3, 4.4, 0.3); kutu(o, R.sari, 0, 4.3, LEN + 1.2, iki ? 9.3 : 4.3, 0.5, 0.3);
       g.add(ag(o));
       kuslar = [0, 1, 2].map(i => {
@@ -76,7 +76,7 @@ export default function ipKur(O) {
         else { s.g.position.set(s.cx, 0.05, s.z); s.g.rotation.set(0, 0, s.th * 0.6); }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, Math.abs(ks[i].th) > 0.6 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], { x: ks[0].cx, z: ks[0].z, a: 0 }, 6.5, 5.8, 6, -3.2); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      if (!iki) { kamAyarla(kamB[0], { x: ks[0].cx, z: ks[0].z, a: 0 }, 6.5, 5.8, 6, 0.65); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.cx, z: s.z, a: 0 }, 6.5, 3.4, 9, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 8, zz - 9); O.hBak.set(0, -4.5, zz + 11); O.ikiTakip({ x: ks[0].cx, z: ks[0].z }, { x: ks[1].cx, z: ks[1].z }, { y: 5.8, geri: 6.5, ileri: 6, hep: true, kameralar: kamB }); }
     }
     return {
@@ -93,7 +93,7 @@ export default function ipKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
         ks.forEach((s, i) => Object.assign(s, { x: s.cx, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, th: 0.05, om: 0, dus: null, kp: 0, bitirdi: false, kor: 0, en: { onc: null, e: 0 } }));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.1, 0, 0.4, PI));
-        sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 60 : 72); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; t0 = 0; O.fov(64); sahne_(0.016); yaz();
+        sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 60 : 72); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; t0 = 0; O.fov(iki ? 64 : 42); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
@@ -106,7 +106,7 @@ export default function ipKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); t0 += dt; const dtc = Math.min(dt, 0.04);
         ks.forEach((s, i) => {
-          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); if (O.kameraKontrol() && s.kamT > 0) s.dir = -s.yatH; s.a = 0; s.x = s.cx;      // dört uzuv da hız katar (kollar sallanabilir, denge gövde yatışıyla) • ters tarafa yatmak dengeler
+          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); s.dir = O.kameraKontrol() && s.kamT > 0 ? s.yatH : -s.dir; s.a = 0; s.x = s.cx;      // dört uzuv da hız katar (kollar sallanabilir, denge gövde yatışıyla) • düştüğü yönün tersine yatmak (ya da ters ok tuşu) dengeler
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0.05 * (i ? -1 : 1); s.om = 0; s.dus = null; s.v = 0; s.kor = 1.2; } return; }
           if (s.bitirdi) { s.v = 0; return; }
           s.kor = Math.max(0, s.kor - dt); s.z = Math.min(LEN, s.z + Math.max(0, s.v) * dt);
