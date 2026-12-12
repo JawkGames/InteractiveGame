@@ -250,6 +250,7 @@ export default function okcuKur(O, Y) {
     let patSira = 0, grup, dusmanlar = [], oklar = [], kiriklar = [], sokHalkalar = [], bulutlar = [], yanFlamalar = [];
     let can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak, panel, panelTuval, panelDoku, panelYazi = "", kalkanM;
     const ozel = {};      // etkin özellikler: ad → kalan saniye
+    let ozelYazT = 0;      // güç yazısı (alındı / süre bitti) küçük çıkar, kısa süre sonra silinir
     const var_ = ad => (ozel[ad] || 0) > 0;
     const geo = {}, parcaGeo = {}, kirikHavuz = [];
     const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), orta = new THREE.Vector3(), m4 = new THREE.Matrix4();
@@ -355,7 +356,7 @@ export default function okcuKur(O, Y) {
     function ozellikVer() {
       const adlar = Object.keys(OZELLIK), bos = adlar.filter(a => !var_(a)), ad = (bos.length ? bos : adlar)[rast((bos.length ? bos : adlar).length)];
       ozel[ad] = OZELLIK[ad].sure; O.cal("kazan", 0.6, 1.2);
-      O.durumYaz(OZELLIK[ad].ikon + " " + T(OZELLIK[ad].ad) + " · " + OZELLIK[ad].sure + " " + T("sn"), true);
+      O.durumYaz(OZELLIK[ad].ikon + " " + T(OZELLIK[ad].ad) + " · " + OZELLIK[ad].sure + " " + T("sn")); ozelYazT = 1.6;
     }
     // Okçunun tepesindeki pano: etkin özellikler ve kalan saniyeleri (saniye değişince yeniden çizilir)
     function panelCiz() {
@@ -374,7 +375,8 @@ export default function okcuKur(O, Y) {
       panelDoku.needsUpdate = true;
     }
     function ozellikGuncelle(dt) {
-      for (const a in ozel) if (ozel[a] > 0) { ozel[a] -= dt; if (ozel[a] <= 0) { ozel[a] = 0; O.durumYaz(OZELLIK[a].ikon + " " + T("Süre bitti")); } }
+      for (const a in ozel) if (ozel[a] > 0) { ozel[a] -= dt; if (ozel[a] <= 0) { ozel[a] = 0; O.durumYaz(OZELLIK[a].ikon + " " + T("Süre bitti")); ozelYazT = 1.6; } }
+      if (ozelYazT > 0 && (ozelYazT -= dt) <= 0) O.durumYaz("");
       panelCiz();
       kalkanM.visible = var_("kalkan"); if (kalkanM.visible) { kalkanM.material.opacity = 0.18 + Math.sin(O.zaman() * 4) * 0.06 + (ozel.kalkan < 5 ? Math.sin(O.zaman() * 20) * 0.08 : 0); kalkanM.rotation.y += dt * 0.4; }
     }
