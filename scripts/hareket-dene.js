@@ -85,9 +85,9 @@ bak("Hızlanınca hız artar (yavaş < normal < hızlı)", +(yavas < normal && n
 // --- Araç gazı: bacak açma (ayakGaz) ---  omuz genişliği 0.1; normal duruşta ayak bilekleri arası 0.06 (omzun %60'ı)
 const gaz = s => olc(s, A.ayakGaz, 6, 4).ort;
 bak("Ayaklar bitişik (hazır ol): durur", Math.abs(gaz({ dar: 0.02 })), 0, 0.05);
-bak("Normal duruş: durur ya da çok yavaş", gaz({}), 0, 0.2);
-bak("Sağ ayağı biraz sağa açtı: orta hız ileri", gaz({ acR: 0.035 }), 0.25, 0.8);
-bak("Sağ ayağı iyice sağa açtı: tam hız ileri", gaz({ acR: 0.07 }), 0.9, 1);
+bak("Normal duruş: yavaş", gaz({}), 0, 0.35);
+bak("Sağ ayağı biraz sağa açtı: orta hız ileri", gaz({ acR: 0.012 }), 0.25, 0.8);
+bak("Sağ ayağı yarım adım sağa açtı: tam hız ileri", gaz({ acR: 0.035 }), 0.9, 1);
 bak("Sol ayağı sola açtı: geri gider", gaz({ acL: 0.07 }), -0.56, -0.4);
 bak("İki ayak birden açık: ileri", gaz({ acL: 0.04, acR: 0.04 }), 0.6, 1);
 bak("Ayaklar kadrajda değil: durur", gaz({ ayakYok: true, acR: 0.07 }), 0, 0.01);
@@ -97,9 +97,10 @@ bak("Bitişik dururken yerinde yürüme: kıpırdamaz", Math.abs(gaz(Object.assi
 const dir = a => olc({ yumruk: 1, dir: a }, (d, H) => A.direksiyon(H) ?? 0, 3, 1).ort;
 bak("Direksiyon düz: 0", Math.abs(dir(0)), 0, 0.05);
 bak("Direksiyon 5° (titreme payı): ölü bölge", Math.abs(dir(5 * Math.PI / 180)), 0, 0.12);
-bak("Direksiyon 20° sağa", dir(20 * Math.PI / 180), 0.3, 0.8);
-bak("Direksiyon 35° sağa: tam", dir(35 * Math.PI / 180), 0.85, 1);
-bak("Direksiyon 20° sola", dir(-20 * Math.PI / 180), -0.8, -0.3);
+bak("Direksiyon 20° sağa (hassasiyet yarı, v5.136)", dir(20 * Math.PI / 180), 0.08, 0.3);
+bak("Direksiyon 35° sağa", dir(35 * Math.PI / 180), 0.25, 0.55);
+bak("Direksiyon 70° sağa: tam", dir(70 * Math.PI / 180), 0.85, 1);
+bak("Direksiyon 20° sola", dir(-20 * Math.PI / 180), -0.3, -0.08);
 
 // --- Gövde yatışı (kayak, motor, sörf, zıplama, cambaz) ---
 const yat = a => olc({ egim: a }, (d, H) => A.yatis(H), 3, 1).ort;
