@@ -154,8 +154,9 @@ export default function cimKur(O) {
       id: iki ? "cim2" : "cim", esi: iki ? "cim" : undefined, ad: "Çim Biçme", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün. Biçtiğin yer senin rengin olur; rakibin yerini yeniden biçip geri al. Süre bitince çok yer biçen kazanır" : "Dik dur: traktör gider, yumruklarınla dön. Süre dolmadan bahçenin çoğunu biç, ağaçlara ve çiçeklere çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Traktör sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Traktör sağa sola döner" },
         { tr: iki ? "Biçtiğin yer senin rengin olur" : "Uzun çimlerin üstünden geç, hepsini biç", a: PZ.onde, b: PZ.onde, efekt: iki ? "🟩🟦" : "🌾➡️🌱", sonuc: iki ? "Rakibin yerini yeniden biçerek geri al" : "Süre dolmadan çok yer biç" }
       ],
       kur() {

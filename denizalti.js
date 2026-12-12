@@ -116,8 +116,9 @@ export default function denizaltiKur(O) {
       id: iki ? "denizalti2" : "denizalti", esi: iki ? "denizalti" : undefined, ad: iki ? "Denizaltı Yarışı" : "Denizaltı", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip dalın. İncileri paylaşıyorsunuz: çok inci toplayan kazanır" : "Dik dur: denizaltı gider, yumruklarınla dön. Ellerini kaldır: yüksel, indir: dal. İncileri topla, mayınlara ve kayalara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚢💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Denizaltı sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚢💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Denizaltı sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: yüksel, indir: dal", a: PZ.yukari, b: PZ.duz, efekt: "⬆️⬇️", sonuc: "Kayaların altından ve üstünden geç" },
         { tr: "Parlayan incileri topla", a: PZ.onde, b: PZ.onde, efekt: "🦪✨", sonuc: iki ? "Çok inci toplayan kazanır" : "Dikenli mayınlara çarpma" }
       ],

@@ -71,7 +71,7 @@ export default function ucurtmaKur(O) {
       ipucu: iki ? "Yerinde yürüyerek uçurtmayı ilerletin, yumruklarınızı yana çevirerek yönlendirin, ellerinizi yukarı kaldırarak yükselin. Altın halkalardan geçin, kuşlara çarpmayın. Çok halka toplayan kazanır" : "Yerinde yürüyerek uçurtmayı ilerlet, yumruklarını yana çevirerek yönlendir, ellerini yukarı kaldırarak yüksel. Altın halkalardan geç, kuşlara çarpma",
       ogretici: [
         { tr: "Yerinde yürü: uçurtma ileri uçar", a: PZ.onde, b: PZ.onde, efekt: "🪁🚶", sonuc: "" },
-        { tr: "Yumruklarını yana çevir: sağa sola", a: PZ.dire, b: PZ.onde, efekt: "🪁↔️", sonuc: "" },
+        { tr: "Yumruklarını yana çevir: sağa sola", a: PZ.direL, b: PZ.direR, efekt: "🪁↔️", sonuc: "" },
         { tr: "Ellerini kaldır: yüksel", a: PZ.yukari, b: PZ.onde, efekt: "🪁⬆️", sonuc: "Eller aşağıda alçalırsın" },
         { tr: "Altın halkalardan geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: "Kuşlara çarpma" }
       ],

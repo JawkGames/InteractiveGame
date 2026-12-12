@@ -90,8 +90,9 @@ export default function balonKur(O) {
       id: iki ? "balon2" : "balon", esi: iki ? "balon" : undefined, ad: iki ? "Balon Yarışı" : "Sıcak Hava Balonu", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip alçalın. Altın halkaları paylaşıyorsunuz: çok halka geçen kazanır" : "Dik dur: balon ilerler, yumruklarınla dön. Ellerini kaldır: yüksel, indir: alçal. Altın halkalardan geç, dağlara ve kuşlara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🎈💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Balon sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🎈💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Balon sağa sola döner" },
         { tr: "Ellerini yukarı kaldır: balon yükselir", a: PZ.yukari, b: PZ.duz, efekt: "🔥⬆️", sonuc: "Ellerini indirince alçalır" },
         { tr: "Altın halkaların içinden geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: iki ? "Çok halka geçen kazanır" : "Dağlara ve kuşlara çarpma" }
       ],
@@ -130,9 +131,10 @@ export default function balonKur(O) {
           if (s.el > 0.55 && Math.random() < dt * 22) O.parAt(s.x, s.y + 2.4, s.z, 1, 0xffa23a, 1.5, 0.12);
         });
         if (iki) { const a = balonlar[0], b = balonlar[1], dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, d = Math.hypot(dx, dz) || 1; if (d < 3 && Math.abs(dy) < 4) { const it = (3 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
+        // geniş hitbox: sepetten zarf tepesine kadar balonun her yeri halkaya değince sayılır
         halkalar.forEach(h => {
           if (!h.canli) { h.bekle += dt; if (h.bekle > 1.2) halkaKoy(h); return; }
-          balonlar.forEach((s, i) => { if (h.canli && (s.x - h.x) ** 2 + (s.y + 1.6 - h.y) ** 2 + (s.z - h.z) ** 2 < 3.3 * 3.3) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("halka", 0.65, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
+          balonlar.forEach((s, i) => { const hy = h.y - sinirla(h.y, s.y + 0.4, s.y + 6.8); if (h.canli && (s.x - h.x) ** 2 + hy * hy + (s.z - h.z) ** 2 < 5.2 * 5.2) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("halka", 0.65, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
         });
         kuslar.forEach(k => {
           k.x += k.dx * k.hiz * dt; k.z += k.dz * k.hiz * dt; if (Math.abs(k.x) > SINIR + 12 || Math.abs(k.z) > SINIR + 12) kusKur(k);

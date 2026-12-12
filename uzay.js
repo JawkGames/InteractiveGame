@@ -85,8 +85,9 @@ export default function uzayKur(O) {
       id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Dik dur: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚀💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Gemi sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚀💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Gemi sağa sola döner" },
         { tr: "Ellerini yukarıda tut: lazer ateşle", a: PZ.yukari, b: PZ.yukari, efekt: "🔫💥", sonuc: "Büyük göktaşları ikiye bölünür" },
         { tr: "Göktaşlarını vur", a: PZ.onde, b: PZ.onde, efekt: "☄️✨", sonuc: iki ? "Çok göktaşı vuran kazanır" : "Göktaşına çarpma" }
       ],

@@ -164,8 +164,9 @@ export default function trenKur(O) {
       id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Yolcu Treni", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp düdük çalın. Yolcu toplayıp vagonlarınızı uzatın; rakibin vagonuna çarparsanız onun vagonlarını koparırsınız" : "Dik dur: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚂💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Tren sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚂💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Tren sağa sola döner" },
         { tr: "Ellerini kaldır: düdük çal", a: PZ.yukari, b: PZ.duz, efekt: "📯🧍", sonuc: "Yakındaki yolcular sana koşar" },
         { tr: "Yolcu topla, vagonların uzasın", a: PZ.onde, b: PZ.onde, efekt: "🧍➡️🚃", sonuc: iki ? "Rakibin vagonuna çarpıp onu kopar" : "Kendi vagonuna çarpma" }
       ],

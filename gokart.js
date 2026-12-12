@@ -84,8 +84,9 @@ export default function gokartKur(O) {
       id: iki ? "gokart2" : "gokart", esi: iki ? "gokart" : undefined, ad: iki ? "Gokart Düellosu" : "Gokart", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp turbo yapın. Pist dışında yavaşlarsınız. 2 turu ilk bitiren kazanır" : "Dik dur: gokart gider, yumruklarınla dön. Ellerini kaldır: turbo. Pist dışında yavaşlarsın. 3 robot rakibe karşı 2 tur at",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🏎️💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Virajları pistin içinde al" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🏎️💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Virajları pistin içinde al" },
         { tr: "Ellerini kaldır: turbo!", a: PZ.yukari, b: PZ.onde, efekt: "🔥⚡", sonuc: "Turbo şeridi boşalınca beklemen gerekir" },
         { tr: iki ? "2 turu ilk bitiren kazanır" : "3 robot rakibi geç", a: PZ.onde, b: PZ.onde, efekt: "🏁🏆", sonuc: iki ? "" : "Pist dışına çıkarsan yavaşlarsın" }
       ],
@@ -128,12 +129,24 @@ export default function gokartKur(O) {
             if (turbo && !k.tbSes) { k.tbSes = true; O.cal("hizBonus", 0.55); } else if (!turbo && k.elH < 0.55) k.tbSes = false;
             k.turbo = turbo ? 0.2 : Math.max(0, k.turbo - dt);
             if (turbo) k.meter = Math.max(0, k.meter - dt * 0.45); else k.meter = Math.min(1, k.meter + dt * 0.14);
-            surus(k, dt, { vmax: 10.4 * (k.mes > YOLW + 0.6 ? 0.55 : 1) * (turbo ? 1.45 : 1), don: 1.75 }, iki);
+            surus(k, dt, { vmax: 10.4 * (k.mes > YOLW + 0.6 ? 0.8 : 1) * (turbo ? 1.45 : 1), don: 2.1 }, iki);
           } else { k.v *= Math.exp(-dt * 2); k.x += Math.sin(k.a) * k.v * dt; k.z += Math.cos(k.a) * k.v * dt; }
           k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 6);
           const eskiTur = k.tur; enYakin(k);
           if (!k.bot && k.tur > eskiTur && k.tur > 0 && k.tur < TUR) O.cal("bayrak", 0.65);
-          if (k.mes > DUVAR) { const c = YOL[k.idx], f = DUVAR / k.mes, nx = (k.x - c[0]) / k.mes, nz = (k.z - c[1]) / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f; if (K.duvarKay(k, nx, nz, dt)) { if (k.v > 3 && !k.bot) O.cal("duvarCarp", 0.45); k.v *= 0.6; } }      // duvarı sıyırınca akıp gider
+          if (!k.bot && !k.bitti) { const tg = TEG[k.idx], ia = Math.atan2(tg[0], tg[1]), sp = K.sar(ia - k.a); if (Math.abs(sp) > 1.75) k.a += sp * Math.min(1, 2.2 * dt); }      // ters yöne dönülmez: burun geriye dönerse yarış yönüne çekilir
+          // Pist kenarı (sandal oyunundaki gibi): yoldan taşan kart yumuşakça yola geri itilir ve burnu yarış yönüne çevrilir; duvarda takılmaz, ters dönmez
+          if (k.mes > YOLW - 0.4) {
+            const c = YOL[k.idx], tg = TEG[k.idx], nx = (k.x - c[0]) / k.mes, nz = (k.z - c[1]) / k.mes, tasma = Math.min(1, (k.mes - (YOLW - 0.4)) / (DUVAR - YOLW + 0.4));
+            k.x -= nx * tasma * 7 * dt; k.z -= nz * tasma * 7 * dt;
+            if (!k.bot) k.a += K.sar(Math.atan2(tg[0], tg[1]) - k.a) * Math.min(1, (0.6 + tasma * 4) * dt);
+            if (k.mes > DUVAR) {
+              const f = DUVAR / k.mes; k.x = c[0] + (k.x - c[0]) * f; k.z = c[1] + (k.z - c[1]) * f;
+              k.a += K.sar(Math.atan2(tg[0], tg[1]) - k.a) * Math.min(1, 6 * dt);      // duvara değince yola hizalanır, hız çok az düşer
+              if (k.v > 3 && !k.bot && (!k.dvT || O.zaman() - k.dvT > 0.6)) { k.dvT = O.zaman(); O.cal("duvarCarp", 0.4); }
+              k.v *= Math.exp(-dt * 0.8); if (k.v < 2.5 && !k.bot) k.v = 2.5;
+            }
+          }
           if (k.turbo > 0 && Math.random() < dt * 30) O.parAt(k.x - Math.sin(k.a) * 1.4, 0.35, k.z - Math.cos(k.a) * 1.4, 2, 0xff8a3d, 2.5, 0.12);
           if (!k.bitti && k.tur >= TUR) { k.bitti = true; k.bitisSn = t0; O.cal("kazan", 0.6); }
         });

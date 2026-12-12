@@ -373,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.134";
+const SURUM = "5.135";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -572,7 +572,20 @@ const EN = {
   "Biriniz saklanır, biriniz arar: yerinde yürüyün, eğilerek dönün, çömelerek saklanın.": "One of you hides, the other seeks: walk in place, lean to turn, squat to hide.",
   "Kameranın karşısında dur: oyunları kollarınla seç, taç pozuyla başlat.": "Stand in front of the camera: pick games with your arms, start with the crown pose.",
   "Başla": "Start",
-  "🙆 Taç pozu: başla": "🙆 Crown pose: start"
+  "🙆 Taç pozu: başla": "🙆 Crown pose: start",
+  "Sağ ayağını sağa aç: itfaiye yolda gider, yumruklarınla dön. Yanan binaya varınca durur: elinle nişan al, su fışkırır. Süre bitmeden bütün yangınları söndür": "Step your right foot out to the right: the fire truck drives down the road, turn with your fists. It stops at the burning building: aim with your hand and water sprays. Put out every fire before time runs out",
+  "Yol kenarına çarpmak bir şey yapmaz": "Bumping the roadside does nothing",
+  "Yanan binaya varınca itfaiye kendiliğinden durur": "The fire truck stops by itself at the burning building",
+  "Elinle nişan al: su o yere fışkırır": "Aim with your hand: water sprays where you point",
+  "Süre bitmeden bütün pencereleri söndür": "Put out every window before time runs out",
+  "Her yeni bina daha büyük": "Each new building is bigger",
+  "Bina yandı!": "The building burned down!",
+  "Sağ ayağını sağa aç: araç ileri gider": "Step your right foot out to the right: the vehicle drives forward",
+  "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur": "The wider you open, the faster it goes; feet together, it stops",
+  "Sol ayağını sola aç: araç geri gider": "Step your left foot out to the left: the vehicle reverses",
+  "Geri giderken yavaştır": "Reversing is slower",
+  "🦶 Ayaklarını göster: biraz geri çekil, ayakların kadraja girsin": "🦶 Show your feet: step back a little so your feet are in view",
+  "İtfaiyeyi yanan binaya sür, elinle nişan alıp alevleri söndür; her bina bir öncekinden büyük.": "Drive the fire truck to the burning building, aim with your hand and put out the flames; each building is bigger than the last."
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -2578,12 +2591,20 @@ function kisiAyir(veri) {
 const uyariSay = { kalabalik: 0, karanlik: 0, yakin: 0, kenar: 0 }, uyariSon = {};
 let uyariT = 0, isikT = 0, isikDusuk = 0;
 const isikTuval = document.createElement("canvas"); isikTuval.width = 24; isikTuval.height = 18;
+// ayakUyari(b): araç oyunlarında ayaklar kadrajda değilken her karede çağrılır (b = true); çağrı kesilince uyarı kapanır.
+let ayakUyT = 0;
+function ayakUyari(b) {
+  if (!b) return; const e = $("uyari");
+  if (ayakUyT <= 0) { e.textContent = t("🦶 Ayaklarını göster: biraz geri çekil, ayakların kadraja girsin"); e.classList.add("acik"); }
+  ayakUyT = 0.35;
+}
 function uyariGoster(tur, yazi) {
   const simdi = performance.now(); if (uyariSon[tur] && simdi - uyariSon[tur] < 30000) return;
   uyariSon[tur] = simdi; const e = $("uyari"); e.textContent = t(yazi); e.classList.add("acik"); uyariT = 4.5;
 }
 function uyariKontrol(dt) {
   if (uyariT > 0 && (uyariT -= dt) <= 0) $("uyari").classList.remove("acik");
+  if (ayakUyT > 0 && (ayakUyT -= dt) <= 0) { $("uyari").classList.remove("acik"); uyariT = 0; }
   if (!kameraKontrol() || durum !== "oyun" || durdu() || !kameraVar) { for (const k in uyariSay) uyariSay[k] = 0; return; }
   const iki = aktif && aktif.ikiKisi;
   uyariSay.kalabalik = kalabalik && !iki ? uyariSay.kalabalik + dt : 0;
@@ -2703,20 +2724,32 @@ function egilmeGaz(H) {
   if (e <= EGIL_DUR) return 1 - (e - EGIL_BAS) / (EGIL_DUR - EGIL_BAS);
   return -0.5 * sinirla((e - EGIL_DUR) / (EGIL_GERI - EGIL_DUR), 0, 1);
 }
-// ayakGaz(d, H, dt): araçların gazı. İki ayak yerde (dik dur) = tam gider • bir ayağını biraz kaldır = yavaşlar • çok kaldır = durur.
-// Ölçü: iki ayak bileğinin yükseklik farkı / bacak boyu. Kameranın açısından gelen sabit fark (bir ayak önde vb.) yavaşça taban sayılır.
-// d = {} her oyuncu için ayrı tutulur; 0…1 döner. Ayaklar görünmezse son değer korunur (başta 1).
-const AYAK_ESIK = 0.06, AYAK_DUR = 0.32;
+// ayakGaz(d, H, dt): araçların gazı — bacak açma ("hazır ol" → "rahat"). İki ayak bileği arası açıklık = hız: ayaklar bitişik = durur,
+// ne kadar açılırsa o kadar hızlı. Hangi ayak açıldı: ayak bileğinin kalça ortasından yana uzaklığı + baldırın yana eğimi.
+// Sağ ayak sağa açılırsa ileri (1'e kadar), sol ayak sola açılırsa geri (en çok -BAC_GERI); ayırt edilemezse (iki ayak birden) ileri.
+// Ölçü omuz genişliğine oranlı; bitişik duruş (taban) en dar açıklıktan öğrenilir, ölü bölge + yumuşatma titremeyi yutar.
+// Ayaklar kadrajda değilse gaz 0 ve d.yok = true (araç durur, "Ayaklarını göster" uyarısı: ayakUyari). Eski "ayak kaldırma" yöntemi yok.
+const BAC_OLU = 0.12, BAC_TAM = 0.75, BAC_GERI = 0.55, BAC_KAPALI = [0.15, 0.45];
 function ayakGaz(d, H, dt) {
-  dt = Math.max(dt || 0.033, 0.016); if (d.g === undefined) { d.g = 1; d.taban = null; }
-  const a = H.ayakSol, b = H.ayakSag;
+  dt = Math.max(dt || 0.033, 0.016); if (d.g === undefined) { d.g = 0; d.taban = null; d.yon = 1; d.yokT = 9; d.yok = true; }
+  const a = H.ayakSol, b = H.ayakSag, w = Math.max(H.tgen || 0.2, 0.03); let hedef = 0;
   if (a.g > 0.4 && b.g > 0.4) {
-    const bacak = Math.max((a.y + b.y) / 2 - (H.kalcaY || 0), 0.05), r = Math.abs(a.y - b.y) / bacak * hasDeger;
-    if (d.taban === null || r < d.taban) d.taban = r; else d.taban += (r - d.taban) * Math.min(1, dt * 0.04);      // ~25 sn'de taban yükselir: tutulan kaldırma yutulmaz
-    const fark = Math.max(0, r - Math.min(d.taban, 0.12)), hedef = 1 - sinirla((fark - AYAK_ESIK) / (AYAK_DUR - AYAK_ESIK), 0, 1);
-    d.g += (hedef - d.g) * (1 - Math.exp(-dt * (hedef < d.g ? 4 : 3.5)));
-  }
-  return d.g;
+    d.yokT = 0; d.yok = false;
+    const ac = (b.x - a.x) / w * hasDeger;      // sağ ayak ekranda sağda (ayna)
+    if (d.taban === null || ac < d.taban) d.taban = ac; else d.taban += (ac - d.taban) * Math.min(1, dt * 0.02);
+    const kap = sinirla(d.taban, BAC_KAPALI[0], BAC_KAPALI[1]), acik = Math.max(0, ac - kap);
+    const guc = sinirla((acik - BAC_OLU) / (BAC_TAM - BAC_OLU), 0, 1);
+    if (guc > 0) {      // hangi ayak açıldı
+      const mx = H.kalcaG > 0.4 ? H.kalcaX : H.ox;
+      let asim = ((b.x - mx) - (mx - a.x)) / w;
+      if (H.dizSag.g > 0.4 && H.dizSol.g > 0.4) asim += ((b.x - H.dizSag.x) - (H.dizSol.x - a.x)) / w;      // açılan bacağın baldırı yana eğik
+      const r = asim * hasDeger / Math.max(acik, 0.25);
+      if (r < -0.35) d.yon = -1; else if (r > -0.1) d.yon = 1;
+    }
+    hedef = d.yon < 0 ? -guc * BAC_GERI : guc;
+  } else { d.yokT += dt; if (d.yokT > 0.4) d.yok = true; hedef = d.yok ? 0 : d.g; }
+  d.g += (hedef - d.g) * (1 - Math.exp(-dt * (Math.abs(hedef) < Math.abs(d.g) ? 4.5 : 3.5)));
+  return Math.abs(d.g) < 0.02 ? 0 : d.g;
 }
 // yanKayma(H): yana adım — omuz ortasının başlangıçtaki yerinden yana kayması (omuz genişliğine oranla) → -1…1 (sağ +). Pençe ve bowling nişanı.
 const KAY_TAM = 1.1, KAY_OLU = 0.1;
@@ -3135,7 +3168,7 @@ function jestIpucuYaz() { const e = $("jestIpucu"); e.style.display = kameraKont
 // =====================================================================================================
 const TAC_PZ = { lu: -2.2, ll: 2.45, ru: 2.2, rl: -2.45 };
 const OG_PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, yana: { lu: -1.57, ll: -1.57, ru: 1.57, rl: 1.57 },
-  direk: { lu: -0.45, ll: 1.5, ru: 0.45, rl: -1.5 }, gard: { lu: -0.35, ll: 2.75, ru: 0.35, rl: -2.75 } };
+  direk: { lu: -0.45, ll: 1.5, ru: 0.45, rl: -1.5 }, direL: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direR: { lu: -1.05, ll: 1.75, ru: 0.92, rl: -1.14, dk: -0.55 }, direD: { lu: -1.19, ll: 1.25, ru: 1.19, rl: -1.25, dk: 0 }, gard: { lu: -0.35, ll: 2.75, ru: 0.35, rl: -2.75 } };
 const og = (k, ek) => Object.assign({}, OG_PZ[k] || k, ek || {});
 const MENU_OG = [
   { tr: "Sağ kolunu yana aç: sağdaki oyuna geç", a: og("duz"), b: og("duz", { ru: 1.57, rl: 1.57 }), efekt: "➡️🎮", sonuc: "Her seferinde kolunu indir" },
@@ -3154,8 +3187,8 @@ const OG_ESKI = {
     { tr: "Zıpla: kalemlerin üstünden atla", a: og("duz"), b: og("duz", { y: 0.35 }), efekt: "✏️⤴️", sonuc: "" },
     { tr: "Eğil: köprülerin altından geç", a: og("duz"), b: og("duz", { cok: 0.9 }), efekt: "🌉⤵️", sonuc: "" },
     { tr: "Elmasları topla", a: og("yukari"), b: og("duz"), efekt: "💎", sonuc: "" }],
-  araba: [{ tr: "Yumruklarını direksiyon gibi tut", a: og("direk"), b: og("direk"), efekt: "🚗", sonuc: "" },
-    { tr: "Çevir: sağ yumruk aşağı = sağa", a: og("direk", { lu: -0.75, ru: 0.2 }), b: og("direk", { lu: -0.2, ru: 0.75 }), efekt: "🚗↔️", sonuc: "Araba yumuşakça döner" }],
+  araba: [{ tr: "Yumruklarını direksiyon gibi tut", a: og("direD"), b: og("direD"), efekt: "🚗", sonuc: "" },
+    { tr: "Çevir: sağ yumruk aşağı = sağa", a: og("direL"), b: og("direR"), efekt: "🚗↔️", sonuc: "Araba yumuşakça döner" }],
   motor: [{ tr: "Gidonu tutar gibi dur, vücudunu yatır", a: og("direk", { egim: -0.3 }), b: og("direk", { egim: 0.3 }), efekt: "🏍️↔️", sonuc: "Motor o yöne yatar" }],
   boks: [{ tr: "Kroşe: yumruğunu yandan içeri savur", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🥊💥", sonuc: "Eldiven rakibe vurur" },
     { tr: "Yumruğunu yukarı kaldır, aşağı indir", a: og("gard", { ru: 2.9, rl: 2.9 }), b: og("gard", { ru: 0.8, rl: -0.6 }), efekt: "🥊⬇️", sonuc: "Rakibin kafasına iner" },
@@ -3204,7 +3237,7 @@ const AMAC = {
   kepce: "Kepçeyi sür, kumu kepçeyle alıp kamyonun kasasına boşalt.",
   kepce2: "Biriniz kepçeyi, biriniz kamyonu sürer: kumu birlikte taşıyıp en çok yükü boşaltın.",
   gazete: "Yerinde yürüyerek pedal çevir, sarı halkalı evlere gazete fırlat; camları kırma.",
-  itfaiye: "İtfaiye aracını sür, kollarını kaldırıp hortumla alevleri söndür; evleri yanmaktan kurtar.",
+  itfaiye: "İtfaiyeyi yanan binaya sür, elinle nişan alıp alevleri söndür; her bina bir öncekinden büyük.",
   sumo: "Dozerinle robot rakipleri sahneden it; sen düşmeden tur tur ilerle.",
   sumo2: "Dozerinle rakibini sahneden it: önce 2 tur kazanan galip gelir.",
   cim: "Traktörü sürerek süre dolmadan bahçeyi biç; ağaçlara ve çiçeklere çarpma.",
@@ -3296,8 +3329,9 @@ function figur(c, cx, yer, s, pz, tip) {
     const ac = 0.18 + cok * 0.25, dz = cok * 0.35;
     for (const y of [-1, 1]) {
       const kal = Math.max(0, y < 0 ? yuru : -yuru) * 0.5;      // yerinde yürürken dizler sırayla kalkar
-      c.beginPath(); c.moveTo(kx + y * s * 0.12, kalcaY); c.lineTo(kx + y * s * (ac + dz), kalcaY + s * (0.5 - cok * 0.15 - kal * 0.4));
-      c.lineTo(kx + y * s * 0.18, kalcaY + s * (1.0 - cok * 0.35 - kal * 0.55)); c.stroke();
+      const ay = (y < 0 ? pz.al : pz.ar) || 0;      // ayağı yana açma (bacak açma gazı): + dışa, - içe (bitişik)
+      c.beginPath(); c.moveTo(kx + y * s * 0.12, kalcaY); c.lineTo(kx + y * s * (ac + dz + ay / 2), kalcaY + s * (0.5 - cok * 0.15 - kal * 0.4));
+      c.lineTo(kx + y * s * (0.18 + ay), kalcaY + s * (1.0 - cok * 0.35 - kal * 0.55 - Math.abs(ay) * 0.08)); c.stroke();
     }
   }
   c.save(); c.translate(kx, kalcaY); c.rotate(pz.egim || 0);
@@ -3310,6 +3344,13 @@ function figur(c, cx, yer, s, pz, tip) {
   };
   const sal = yuru * 0.35;
   if (pz.yan) kolC(0, 0.25, 0.4); else { kolC(-s * 0.26, (pz.lu || 0) - sal, (pz.ll || 0) - sal); kolC(s * 0.26, (pz.ru || 0) - sal, (pz.rl || 0) - sal); }
+  if (pz.dk !== undefined) {      // direksiyon: göğüs önünde, iki yumruk üstünde döner
+    c.save(); c.translate(0, -s * 0.5); c.rotate(-pz.dk); c.strokeStyle = "#2f3550"; c.lineWidth = s * 0.06;
+    c.beginPath(); c.arc(0, 0, s * 0.27, 0, 7); c.stroke(); c.lineWidth = s * 0.045;
+    c.beginPath(); for (const a of [-PI / 2, PI / 6, PI * 5 / 6]) { c.moveTo(0, 0); c.lineTo(Math.cos(a) * s * 0.27, Math.sin(a) * s * 0.27); } c.stroke();
+    c.fillStyle = "#ffffff"; for (const y of [-1, 1]) { c.beginPath(); c.arc(y * s * 0.27, 0, s * 0.1, 0, 7); c.fill(); }
+    c.restore();
+  }
   const hr = s * 0.36, hy = -s * 0.92 - hr;
   c.fillStyle = renk.sac;
   if (tip === "kiz") for (const y of [-1, 1]) {      // iki örgü + kurdele
@@ -3840,7 +3881,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];

@@ -1,5 +1,5 @@
 // Interactive Game — AY ARACI (1 kişi) ve AY YARIŞI (2 kişi)
-// Ay yüzeyinde oyuncak keşif aracıyla parlayan kristalleri topla. Dik dur: araç gider. Yumruklar direksiyondur.
+// Ay yüzeyinde oyuncak keşif aracıyla parlayan kristalleri topla. Sağ ayağını sağa aç: araç gider. Yumruklar direksiyondur.
 // Ellerini hızla yukarı kaldır: araç zıplar (Ay'da yerçekimi az!). Kraterlere düşme, meteor gölgelerinden kaç.
 // 2 kişi: aynı kristalleri paylaşırsınız, süre bitince çok kristal toplayan kazanır.
 import ortakKur from "./yeniOrtak.js";
@@ -57,9 +57,15 @@ export default function ayKur(O) {
       const dn = K.cevre.gezegen("dunya", 22);
       dn.position.set(-120, 90, -170); dn.rotation.y = 1.4; g.add(dn);
       const o = [];
+      // Krater: çanak biçimli çukur. Dışta yükselen açık renk kenar, içe doğru inen koyu yamaç, dipte gölgeli zemin (ışık yamaçlara vurunca çukur derin görünür).
+      // Lathe noktaları dıştan içe sıralı: normaller yukarı bakar.
+      const kraterGeo = nk => new THREE.LatheGeometry(nk.map(([x, y]) => new THREE.Vector2(x, y)), 28);
+      const KR_KENAR = kraterGeo([[1.6, 0.0], [1.38, 0.16], [1.2, 0.42], [1.08, 0.56], [1.0, 0.58]]);
+      const KR_YAMAC = kraterGeo([[1.0, 0.58], [0.93, 0.46], [0.8, 0.26], [0.64, 0.12], [0.48, 0.06]]);
+      const KR_DIP = kraterGeo([[0.48, 0.06], [0.24, 0.05], [0, 0.05]]);
       for (const [x, z, r] of KRATER) {
-        silL(o, 0x2c2e36, x, 0.03, z, r * 0.92, 0.06, 0, 0, 20); silL(o, 0x50525c, x, 0.02, z, r * 1.2, 0.04, 0, 0, 20);
-        for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; kureL(o, i % 2 ? 0xb4b6be : 0xa0a2aa, x + Math.cos(a) * r * 1.08, 0.18, z + Math.sin(a) * r * 1.08, 0.5, 0.32, 0.5, 6); }
+        o.push(p(KR_KENAR, 0xadafb7, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_YAMAC, 0x6c6e77, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_DIP, 0x4a4c54, x, 0, z, 0, 0, 0, r, 0.65, r));
+        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + x; kureL(o, i % 2 ? 0xb4b6be : 0x9a9ca4, x + Math.cos(a) * r * 1.18, 0.26, z + Math.sin(a) * r * 1.18, 0.32, 0.22, 0.32, 6); }      // kenarda birkaç taş
       }
       for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; kureL(o, i % 3 ? 0x8b8d95 : 0x75777f, x, 0.25, z, 0.5 + (i % 4) * 0.25, 0.35 + (i % 3) * 0.15, 0.5 + (i % 5) * 0.15, 6); }
       // Ay istasyonu: bağlantı tüneli, basınç kapağı, anten ve güneş paneli dizisi.
@@ -104,8 +110,9 @@ export default function ayKur(O) {
       id: iki ? "ay2" : "ay", esi: iki ? "ay" : undefined, ad: iki ? "Ay Yarışı" : "Ay Gezgini", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi hızla kaldırıp zıplayın. Parlayan kristalleri paylaşıyorsunuz: çok toplayan kazanır" : "Dik dur: araç gider, yumruklarınla dön. Ellerini hızla kaldır: zıpla. Kristalleri topla, kraterlere ve meteor gölgelerine dikkat",
       ogretici: [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🛰️💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Araç sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🛰️💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Araç sağa sola döner" },
         { tr: "Ellerini hızla kaldır: araç zıplar", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌑", sonuc: "Kraterlerin üstünden atla" },
         { tr: "Elmasları topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok kristal toplayan kazanır" : "Meteor gölgelerinden kaç" }
       ],

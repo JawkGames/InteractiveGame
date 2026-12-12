@@ -12,7 +12,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 ## Hareket kuralı (eforlu yarışlar)
 - `O.adimHiz`: dört uzvun (iki kol, iki bacak) her biri hıza kendi payını katar; yarı uzuv = yarı hız, en yüksek hız aşılmaz, titreme hız vermez.
 - Kollar direksiyon / gidon tutan oyunlarda (`yurumeK: 0.5`, gazete) iki bacak tek başına tam hız verir.
-- Araçlarda geri vites yok: ayağını kaldırmak yavaşlatır / durdurur.
+- Araç gazı bacak açmadır (`O.ayakGaz`, v5.135): ayaklar bitişik = durur, sağ ayağı sağa açtıkça ileri hızlanır, sol ayağı sola açınca geri gider (yavaş). Ayaklar kadrajda değilse araç durur ve "Ayaklarını göster" uyarısı çıkar (`O.ayakUyari`); eski yönteme düşülmez. Sonsuz yolda (itfaiye) geri gidilmez.
 
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.

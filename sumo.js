@@ -205,7 +205,9 @@ export default function sumoKur(O) {
       id: iki ? "sumo2" : "sumo", esi: iki ? "sumo" : undefined, ad: "Sumo Dozer", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "İkiniz de dik durun, yumruklarla dönün. Kollarını kaldır: hamle! Rakibi sahneden düşüren turu alır, önce 2 tur kazanan galip" : "Dik dur, yumruklarınla dön. Kollarını kaldır: hamle atarsın. Robot dozerleri sahneden düşür, sen düşme",
       ogretici: [
-        { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Kürekle rakibi it, yandan ya da arkadan yeme", a: PZ.onde, b: PZ.onde, efekt: "🚜💥🚜", sonuc: "" },
         { tr: "Kollarını kaldır: hamle atarsın", a: PZ.onde, b: PZ.yukari, efekt: "🙌⚡", sonuc: "Kısa süre çok güçlü, sonra beklersin" },
         { tr: "Rakibi sahneden düşür", a: PZ.onde, b: PZ.onde, efekt: "🚜➡️🚜🕳️", sonuc: iki ? "Önce 2 tur kazanan galip" : "Tur tur ilerle, 3 canın var" }

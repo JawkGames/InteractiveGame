@@ -117,8 +117,9 @@ export default function tekneKur(O) {
     id: "tekne", ad: "Balık Avı", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
     ipucu: "Dik dur: tekne gider, yumruklarınla dön. Ellerini yukarı kaldır: ağ iner. Balık sürülerinin içinden geç, sonra ellerini indirip ağı çek. Kayalara çarpma",
     ogretici: [
-      { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚤💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-      { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Tekne sağa sola döner" },
+      { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚤💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+      { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+      { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Tekne sağa sola döner" },
       { tr: "Ellerini yukarı kaldır: ağ suya iner", a: PZ.yukari, b: PZ.duz, efekt: "🥅🌊", sonuc: "Balık sürüsünün içinden geç" },
       { tr: "Ellerini indir: ağ çekilir", a: PZ.duz, b: PZ.yukari, efekt: "🐟🐟🐟", sonuc: "Ağdaki her balık puan olur" }
     ],
@@ -157,8 +158,7 @@ export default function tekneKur(O) {
         r.b.forEach(f => {
           if (!f.canli) return; kalan++;
           const a = r.a + f.off, rd = f.rad * (r.yaris / 2.6), x = r.cx + Math.cos(a) * rd * 1.8, z = r.cz + Math.sin(a) * rd * 1.8;
-          // tekne yaklaşırsa balıklar kaçar
-          const dx = x - s.x, dz = z - s.z; if (dx * dx + dz * dz < 9) { r.cx += dx * dt * 0.8; r.cz += dz * dt * 0.8; }
+          // tekne balıkları itmez / kaçırmaz: tekne sürünün içinden geçer, arkadaki ağ yakalar
           if (agT > 0.8 && (x - nx) ** 2 + (z - nz) ** 2 < 2.3 * 2.3) { f.canli = false; f.m.visible = false; agSayi++; O.parAt(x, 0.3, z, 4, 0xbfe8ff, 3, 0.09); O.cal("balikTut", 0.55, 0.9 + Math.min(agSayi, 10) * 0.04); kalan--; }
         });
         if (!kalan) { r.bekle += dt; if (r.bekle > 4) suruKur(i, null); }

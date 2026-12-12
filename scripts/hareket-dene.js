@@ -16,7 +16,8 @@ const ORAN = 16 / 9, OMUZ = 0.1, GOVDE = 0.23;
 let tohum = 7; const rast = () => ((tohum = (tohum * 16807) % 2147483647) / 2147483647) * 2 - 1;
 const nokta = (x, y, g = 0.95) => ({ x, y, z: 0, g });
 // s: { gurultu, sway, zipla, adim: { genlik (ekran boyuna göre diz/ayak kalkışı), hz, sol, sag }, kol: { genlik, hz, sol, sag },
-//      egim (rad: gövde yatışı), dir (rad: yumruk çizgisi), yumruk (eller göğüste), ayakKalk (sol ayak bileği kalkışı), ayakYok, kay (yana kayma) }
+//      egim (rad: gövde yatışı), dir (rad: yumruk çizgisi), yumruk (eller göğüste), ayakKalk (sol ayak bileği kalkışı), ayakYok, kay (yana kayma),
+//      acL / acR (sol / sağ ayak bileğinin dışa açılması, ekran enine göre; diz yarısı kadar), dar (iki ayağı birbirine yaklaştırma) }
 function kukla(t, s) {
   const n = () => rast() * (s.gurultu ?? 0.003);
   const eg = s.egim || 0, bx = 0.5 + (s.sway ? Math.sin(t * PI2 * 0.5) * s.sway : 0) + (s.kay || 0) + Math.sin(eg) * GOVDE / ORAN,      // yana yatınca omuzlar kalçanın yanına kayar
@@ -36,9 +37,9 @@ function kukla(t, s) {
   const H = { oran: ORAN, gen: OMUZ, govde: GOVDE, tgen: OMUZ, tgovde: GOVDE, tx: 0.5, ty: 0.32, ox: bx, oy: omY,
     sol: Object.assign(wL, { sx: sL.x, sy: sL.y, ex: 0, ey: 0 }), sag: Object.assign(wR, { sx: sR.x, sy: sR.y, ex: 0, ey: 0 }),
     kalcaX: kx + n(), kalcaY: kaY + n(), kalcaG: 0.9,
-    dizSol: nokta(kx - 0.03 + n(), kaY + 0.17 - kalkL * 0.8 + n()), dizSag: nokta(kx + 0.03 + n(), kaY + 0.17 - kalkR * 0.8 + n()),
-    ayakSol: nokta(kx - 0.03 + n(), kaY + 0.33 - kalkL - (t > 2 ? s.ayakKalk || 0 : 0) + n(), s.ayakYok ? 0.1 : 0.9),
-    ayakSag: nokta(kx + 0.03 + n(), kaY + 0.33 - kalkR + n(), s.ayakYok ? 0.1 : 0.9) };
+    dizSol: nokta(kx - 0.03 + (s.dar || 0) / 2 - (s.acL || 0) / 2 + n(), kaY + 0.17 - kalkL * 0.8 + n()), dizSag: nokta(kx + 0.03 - (s.dar || 0) / 2 + (s.acR || 0) / 2 + n(), kaY + 0.17 - kalkR * 0.8 + n()),
+    ayakSol: nokta(kx - 0.03 + (s.dar || 0) - (s.acL || 0) + n(), kaY + 0.33 - kalkL - (t > 2 ? s.ayakKalk || 0 : 0) + n(), s.ayakYok ? 0.1 : 0.9),
+    ayakSag: nokta(kx + 0.03 - (s.dar || 0) + (s.acR || 0) + n(), kaY + 0.33 - kalkR + n(), s.ayakYok ? 0.1 : 0.9) };
   return H;
 }
 const PI2 = Math.PI * 2, DT = 1 / 30;
@@ -81,12 +82,16 @@ const dizle = hiz(Object.assign(tum(0.1, 1.6, 0.07), { ayakYok: true }));
 bak("Ayaklar kadrajda yok, dizle koşuyor / ayaklı", dizle / hizli, 0.6, 1.25);
 bak("Hızlanınca hız artar (yavaş < normal < hızlı)", +(yavas < normal && normal < hizli && hizli <= cok), 1, 1);
 
-// --- Araç gazı: ayak kaldırma (ayakGaz) ---
+// --- Araç gazı: bacak açma (ayakGaz) ---  omuz genişliği 0.1; normal duruşta ayak bilekleri arası 0.06 (omzun %60'ı)
 const gaz = s => olc(s, A.ayakGaz, 6, 4).ort;
-bak("Dik duruyor: tam gaz", gaz({}), 0.95, 1);
-bak("Ayağını biraz kaldırdı (bacağın %15'i): yavaşlar", gaz({ ayakKalk: 0.05 }), 0.3, 0.85);
-bak("Ayağını iyice kaldırdı (bacağın %35'i): durur", gaz({ ayakKalk: 0.11 }), 0, 0.08);
-bak("Yerinde yürürken (araç oyunu) yavaşlar mı", gaz(tum(0.06, 1, 0.04)), 0.2, 1, "yürüyünce gaz titrer: bilgi");
+bak("Ayaklar bitişik (hazır ol): durur", Math.abs(gaz({ dar: 0.02 })), 0, 0.05);
+bak("Normal duruş: durur ya da çok yavaş", gaz({}), 0, 0.2);
+bak("Sağ ayağı biraz sağa açtı: orta hız ileri", gaz({ acR: 0.035 }), 0.25, 0.8);
+bak("Sağ ayağı iyice sağa açtı: tam hız ileri", gaz({ acR: 0.07 }), 0.9, 1);
+bak("Sol ayağı sola açtı: geri gider", gaz({ acL: 0.07 }), -0.56, -0.4);
+bak("İki ayak birden açık: ileri", gaz({ acL: 0.04, acR: 0.04 }), 0.6, 1);
+bak("Ayaklar kadrajda değil: durur", gaz({ ayakYok: true, acR: 0.07 }), 0, 0.01);
+bak("Bitişik dururken yerinde yürüme: kıpırdamaz", Math.abs(gaz(Object.assign(tum(0.06, 1, 0.04), { dar: 0.02 }))), 0, 0.15);
 
 // --- Direksiyon (yumruklar) ---
 const dir = a => olc({ yumruk: 1, dir: a }, (d, H) => A.direksiyon(H) ?? 0, 3, 1).ort;

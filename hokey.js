@@ -82,7 +82,7 @@ export default function hokeyKur(O) {
       ipucu: iki ? "Yerinde yürüyün, yumruklarla yön verin, ellerinizi kaldırıp atılın. Diski rakibin kalesine sokun; 5 golü ilk atan ya da süre bitince önde olan kazanır" : "Yerinde yürü, yumruklarınla yön ver. Ellerini kaldır: atıl! Diski robotun kalesine sok. 5 golü ilk atan ya da süre bitince önde olan kazanır",
       ogretici: [
         { tr: "Yerinde yürü: oyuncağın buzda ilerler", a: PZ.onde, b: PZ.onde, efekt: "🏒💨", sonuc: "" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Yönünü seçersin" },
+        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Yönünü seçersin" },
         { tr: "Ellerini kaldır: atıl", a: PZ.yukari, b: PZ.duz, efekt: "⚡🏒", sonuc: "Diske sertçe vurursun" },
         { tr: "Diski rakibin kalesine sok", a: PZ.onde, b: PZ.onde, efekt: "⚫🥅", sonuc: "5 gol atan kazanır" }
       ],

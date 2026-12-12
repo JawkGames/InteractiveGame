@@ -166,12 +166,14 @@ export default function kepceKur(O) {
       id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Kepçe Operatörü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: dik durun, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Dik dur: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
       ogretici: iki ? [
-        { tr: "Dik dur: araç gider, yumruklarınla direksiyonu çevir", a: PZ.onde, b: PZ.dire, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚜↪️", sonuc: "" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Kepçe: kumun yanında kollarını kaldır, kamyon kasasının yanında indir", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
         { tr: "Kamyon: yeşil alanda kollarını kaldır, kasa yatar", a: PZ.onde, b: PZ.yukari, efekt: "🚛⬆️🟢", sonuc: "Birlikte en çok yükü taşıyın" }
       ] : [
-        { tr: "Dik dur: araç gider", a: PZ.onde, b: PZ.onde, efekt: "🚜💨", sonuc: "Ayağını biraz kaldır: yavaşlar, iyice kaldır: durur" },
-        { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.dire, b: PZ.onde, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
+        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
+        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
+        { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
         { tr: "Kumun yanında kollarını kaldır: kepçe dolar", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️", sonuc: "" },
         { tr: "Kollarını indir: kasanın yanında kamyona, diğer yerlerde yere boşaltır", a: PZ.yukari, b: PZ.onde, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }
       ],

@@ -1,5 +1,5 @@
 // Interactive Game — yeni araç oyunları (kepçe, gazete, itfaiye, sumo, çim biçme) için ortak yardımcılar.
-//   Araç: iki ayak yerde = gider, bir ayağı biraz kaldır = yavaşlar, çok kaldır = durur (O.ayakGaz). Yürüme oyunları (a.yurume): dört uzvun hızı (O.adimHiz).
+//   Araç: bacak açma (O.ayakGaz): ayaklar bitişik = durur, sağ ayağı sağa aç = ileri (açtıkça hızlanır), sol ayağı sola aç = geri; ayaklar görünmezse durur. Yürüme oyunları (a.yurume): dört uzvun hızı (O.adimHiz).
 //   Kendi giden oyunlar (a.kendi = gaz): sağa sola yatmak yön verir (O.yatis).  Direksiyon: iki yumruğun eğimi.  Kepçe / hortum / pedal: ellerin yüksekliği.
 //   Klavye (kamera yokken): 1 kişilik oyunda ok tuşları + A/D, W/S; 2 kişilik oyunda sol oyuncu A/D W/S, sağ oyuncu ok tuşları.
 import cevreKur from "./cevre.js";
@@ -33,6 +33,7 @@ export default function ortakKur(O) {
   // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, yurumeK (yürümede gereken hız oranı), kendi }
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
+    if (kam && a.vmax > 0 && !a.yurume && !a.kendi) O.ayakUyari(!!(s.agD && s.agD.yok));      // bacak açma gazı: ayaklar kadrajda değilse araç durur, uyarı çıkar
     if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
@@ -59,7 +60,8 @@ export default function ortakKur(O) {
     if (ek) D.basX = Math.sin(O.zaman() * 30) * 0.2;
     O.durusUygula(k, D);
   }
-  const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: 1.2, ru: -1.2, ll: -1.9, rl: 1.9 } };
+  const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direL: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direR: { lu: -1.05, ll: 1.75, ru: 0.92, rl: -1.14, dk: -0.55 } };
+  PZ.bacKapa = Object.assign({}, PZ.onde, { al: -0.08, ar: -0.08 }); PZ.bacSag = Object.assign({}, PZ.onde, { al: -0.08, ar: 0.42 }); PZ.bacSol = Object.assign({}, PZ.onde, { al: 0.42, ar: -0.08 });      // bacak açma gazı: ayaklar bitişik / sağ ayak sağa / sol ayak sola      // direksiyon: iki yumruk göğüs önünde, direksiyon (dk) bir yana / öbür yana döner
   // engelKay(s, x, z, r, dt, ar): dairesel engel (ortak, bütün araç oyunları). Yalnız tam önden (kafa kafaya) bindirme çarpmadır → true döner,
   // oyun hızı keser / ceza verir. Yandan ya da burnun bir kenarıyla değmek çarpma değildir: araç engelin yanından itilir,
   // biraz o yöne döner ve hızını koruyarak akıp gider (oyun takılmaz, zorlaşmaz).
