@@ -373,7 +373,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.137";
+const SURUM = "5.138";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -586,7 +586,13 @@ const EN = {
   "Geri giderken yavaştır": "Reversing is slower",
   "🦶 Ayaklarını göster: biraz geri çekil, ayakların kadraja girsin": "🦶 Show your feet: step back a little so your feet are in view",
   "İtfaiyeyi yanan binaya sür, elinle nişan alıp alevleri söndür; her bina bir öncekinden büyük.": "Drive the fire truck to the burning building, aim with your hand and put out the flames; each building is bigger than the last.",
-  "Aferin! Bölüm geçti": "Well done! Level complete"
+  "Aferin! Bölüm geçti": "Well done! Level complete",
+  "Tekne kendi gider, yumruklarınla dön. Balık sürülerinin içinden geç, arkadaki ağ toplar. Süre bitmeden istenen balığı topla": "The boat moves by itself, turn with your fists. Go through the schools of fish, the net behind collects them. Catch the required fish before time runs out",
+  "Balık sürülerinin içinden geç": "Go through the schools of fish",
+  "Arkadaki ağ hep açık, balıkları kendisi toplar": "The net behind is always open and collects the fish by itself",
+  "Süre bitmeden istenen balığı topla": "Catch the required fish before time runs out",
+  "Her bölümde biraz daha çok balık istenir": "Each level asks for a few more fish",
+  "Tekne kendi gider, sen yalnız direksiyonla balık sürülerinin içinden geç; arkadaki ağ balıkları toplar. Süre bitmeden istenen balığı topla.": "The boat moves by itself; just steer through the schools of fish and the net behind collects them. Catch the required fish before time runs out."
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -3244,7 +3250,7 @@ const AMAC = {
   sumo2: "Dozerinle rakibini sahneden it: önce 2 tur kazanan galip gelir.",
   cim: "Traktörü sürerek süre dolmadan bahçeyi biç; ağaçlara ve çiçeklere çarpma.",
   cim2: "Traktörünüzü sürüp bahçeyi kendi renginize boyayın: süre bitince çok yer biçen kazanır.",
-  tekne: "Tekneyi sür; ağı balık sürüsünün içinde indir, sonra çekip balıkları topla. Kayalara çarpma.",
+  tekne: "Tekne kendi gider, sen yalnız direksiyonla balık sürülerinin içinden geç; arkadaki ağ balıkları toplar. Süre bitmeden istenen balığı topla.",
   ay: "Ay aracını sür, kraterlerin üstünden zıpla, parlayan kristalleri topla.",
   ay2: "Ay araçlarınızı sürün, kristalleri kapın: çok kristal toplayan kazanır.",
   gokart: "Gokartını pistte sür, turboyla hızlan ve 2 turda 3 robot rakibi geç.",

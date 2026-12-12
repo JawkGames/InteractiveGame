@@ -1,6 +1,6 @@
 // Interactive Game — BALIKÇI TEKNESİ (1 kişi)
-// Oyuncak balıkçı teknesiyle denizde balık sürülerini kovala. Dik dur: tekne gider. Yumruklar direksiyondur.
-// Ellerini başının üstüne kaldır: ağ suya iner, ağın içinden geçen balıklar ağa girer. Ellerini indir: ağ çekilir, balıklar puan olur. Kayalara çarpma!
+// Oyuncak balıkçı teknesiyle denizde balık sürülerini kovala. Tekne hep aynı hızda kendi gider, arkadaki ağ hep açıktır;
+// oyuncu yalnız yumruklarla (direksiyon) sürülerin içinden geçer. Bölüm bölüm: süre bitmeden istenen sayıda balık topla (TUR_*).
 import ortakKur from "./yeniOrtak.js";
 export default function tekneKur(O) {
   const K = ortakKur(O);
@@ -72,7 +72,9 @@ export default function tekneKur(O) {
     return go;
   }
 
-  let grup, tekne, s, kamB = kamYeni(), sulama, ag_, agKapak, suru = [], sure, puan, agSayi, agT, bitti, bitisT, bitirildi, hamle, sonYaz, mesajT, ky = [];
+  // Bölümler: istenen balık her bölümde artar, süre biraz daha az artar (her bölüm biraz zorlaşır), hız çok az artar
+  const TUR_HEDEF = t => 6 + (t - 1) * 3, TUR_SURE = t => 40 + TUR_HEDEF(t) * 3, TUR_HIZ = t => 6.2 + Math.min(1.2, (t - 1) * 0.2);
+  let grup, tekne, s, kamB = kamYeni(), sulama, ag_, agKapak, suru = [], sure, puan, agSayi, agT, bitti, bitisT, bitirildi, hamle, sonYaz, mesajT, ky = [], tur, tutulan, zSure = 1;
   const BKR = baligiYap; // kısaltma
 
   function dunya(g) {
@@ -99,7 +101,7 @@ export default function tekneKur(O) {
     r.b.forEach(f => { f.canli = true; f.m.visible = true; });
   }
   function yaz() {
-    const sn = Math.max(0, Math.ceil(sure)), y = "⏱ " + sn + "   🐟 " + puan + (agSayi ? "   🎣 +" + agSayi : "");
+    const sn = Math.max(0, Math.ceil(sure)), y = "🏁 " + tur + "   🐟 " + tutulan + "/" + TUR_HEDEF(tur) + "   ⏱ " + sn + "   ⭐ " + puan;
     hud(mesajT > 0 ? sonYaz : y);
   }
   function sahne_(dt) {
@@ -114,14 +116,12 @@ export default function tekneKur(O) {
   }
 
   return [{
-    id: "tekne", ad: "Balık Avı", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
-    ipucu: "Dik dur: tekne gider, yumruklarınla dön. Ellerini yukarı kaldır: ağ iner. Balık sürülerinin içinden geç, sonra ellerini indirip ağı çek. Kayalara çarpma",
+    id: "tekne", ad: "Balık Avı", ikiKisi: false, elSerbest: true, elGerek: true,
+    ipucu: "Tekne kendi gider, yumruklarınla dön. Balık sürülerinin içinden geç, arkadaki ağ toplar. Süre bitmeden istenen balığı topla",
     ogretici: [
-      { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚤💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
-      { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
       { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Tekne sağa sola döner" },
-      { tr: "Ellerini yukarı kaldır: ağ suya iner", a: PZ.yukari, b: PZ.duz, efekt: "🥅🌊", sonuc: "Balık sürüsünün içinden geç" },
-      { tr: "Ellerini indir: ağ çekilir", a: PZ.duz, b: PZ.yukari, efekt: "🐟🐟🐟", sonuc: "Ağdaki her balık puan olur" }
+      { tr: "Balık sürülerinin içinden geç", a: PZ.direL, b: PZ.direR, efekt: "🥅🐟", sonuc: "Arkadaki ağ hep açık, balıkları kendisi toplar" },
+      { tr: "Süre bitmeden istenen balığı topla", a: PZ.onde, b: PZ.onde, efekt: "⏱🐟", sonuc: "Her bölümde biraz daha çok balık istenir" }
     ],
     kur() {
       grup = grupYap(); dunya(grup); tekne = tekneYap(); grup.add(tekne); s = oyuncuYeni(0);
@@ -136,17 +136,15 @@ export default function tekneKur(O) {
     ac() {
       grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla(); suru.forEach((r, i) => suruKur(i));
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } });
-      const z = O.Z(); sure = z.kolay ? 90 : z.zor ? 65 : 78; puan = 0; agSayi = 0; agT = 0; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; hamle = false; O.fov(64); sahne_(0.016); yaz();
+      const z = O.Z(); zSure = z.kolay ? 1.2 : z.zor ? 0.85 : 1; tur = 1; tutulan = 0; sure = TUR_SURE(1) * zSure; puan = 0; agSayi = 0; agT = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; hamle = false; O.fov(64); sahne_(0.016); yaz();
     },
     kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); },
     bekle(dt) { sahne_(dt); },
     guncelle(dt) {
-      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); O.bitir(puan, { baslik: T("Süre doldu!"), satir: "🐟 " + puan }); } return 0; }
+      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); O.bitir(puan, { baslik: T("Süre doldu!"), satir: "🏁 " + tur + "  •  ⭐ " + puan }); } return 0; }
       sure -= dt; mesajT -= dt;
-      const hedef = s.el > 0.62 ? 1 : 0;
-      if (hedef !== (s.agSon || 0)) { s.agSon = hedef; O.cal("agAt", 0.5, hedef ? 0.95 : 1.15); }
-      agT += (hedef - agT) * us(dt, 4);
-      surus(s, dt, { vmax: 7.4 * (1 - 0.28 * agT), don: 1.55 });
+      agT = 1;      // ağ hep açık
+      surus(s, dt, { vmax: TUR_HIZ(tur), don: 1.55, sabit: 1 });      // tekne hep aynı hızda gider: yalnız direksiyon
       for (const [x, z, r] of KAYA) { if (K.engelKay(s, x, z, r, dt, 1.3) && s.v > 2 && (!s.carpT || O.zaman() - s.carpT > 0.6)) { s.carpT = O.zaman(); O.cal("sandalCarp", 0.6); } }
       K.engelKay(s, 40, 40, 6.2, dt, 1.3);
       K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür
@@ -159,14 +157,14 @@ export default function tekneKur(O) {
           if (!f.canli) return; kalan++;
           const a = r.a + f.off, rd = f.rad * (r.yaris / 2.6), x = r.cx + Math.cos(a) * rd * 1.8, z = r.cz + Math.sin(a) * rd * 1.8;
           // tekne balıkları itmez / kaçırmaz: tekne sürünün içinden geçer, arkadaki ağ yakalar
-          if (agT > 0.8 && (x - nx) ** 2 + (z - nz) ** 2 < 2.3 * 2.3) { f.canli = false; f.m.visible = false; agSayi++; O.parAt(x, 0.3, z, 4, 0xbfe8ff, 3, 0.09); O.cal("balikTut", 0.55, 0.9 + Math.min(agSayi, 10) * 0.04); kalan--; }
+          if (agT > 0.8 && (x - nx) ** 2 + (z - nz) ** 2 < 2.3 * 2.3) { f.canli = false; f.m.visible = false; agSayi++; O.parAt(x, 0.3, z, 4, 0xbfe8ff, 3, 0.09); O.cal("balikTut", 0.55, 0.9 + Math.min(tutulan, 10) * 0.04); kalan--; tutulan++; puan += 10; }
         });
         if (!kalan) { r.bekle += dt; if (r.bekle > 4) suruKur(i, null); }
       });
-      if (agT < 0.3 && agSayi > 0 && !hamle) {
-        const ek = agSayi >= 6 ? agSayi * 5 : 0, kz = agSayi * 10 + ek; puan += kz; sonYaz = "🎣 +" + kz + (ek ? " 🔥" : ""); mesajT = 1.4; O.cal("kazan", 0.6); O.parAt(s.x, 1.5, s.z, 8, 0xffd23f, 4, 0.12); agSayi = 0;
+      if (tutulan >= TUR_HEDEF(tur)) {      // bölüm geçti: sonraki bölüm biraz daha çok balık ister
+        const bonus = 20 * tur + Math.round(Math.max(0, sure)) * 2; puan += bonus; tur++; tutulan = 0; sure = TUR_SURE(tur) * zSure;
+        sonYaz = "🎉 " + T("Aferin! Bölüm geçti") + "  ⭐ +" + bonus; mesajT = 2.2; O.cal("kazan", 0.6); O.flas && O.flas(); O.parAt(s.x, 1.5, s.z, 14, 0xffd23f, 5, 0.13);
       }
-      if (agT > 0.5) hamle = false;
       if (Math.abs(s.v) > 0.7 && Math.random() < dt * 14) O.parAt(s.x - fx * 1.9, 0.12, s.z - fz * 1.9, 1, 0xffffff, 1.2, 0.1);
       O.sesDongu("arabaMotor", 0.14, 0.5 + Math.abs(s.v) * 0.05); O.sesDongu("dalgaDongu", 0.12, 0.85);
       if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
@@ -176,7 +174,7 @@ export default function tekneKur(O) {
     tus() {}, dokun() {},
     poz(P, dt) { girdiOku(s, P, dt || 0.033); },
     onizle() {
-      this.ac(); s.x = -3; s.z = -2; s.a = 0.5; agT = 1; sure = 60; puan = 120; suru[0].cx = s.x - Math.sin(0.5) * 5; suru[0].cz = s.z - Math.cos(0.5) * 5; suru[1].cx = 9; suru[1].cz = 12; suru[2].cx = -8; suru[2].cz = 11;
+      this.ac(); s.x = -3; s.z = -2; s.a = 0.5; agT = 1; sure = 50; puan = 120; tutulan = 4; suru[0].cx = s.x - Math.sin(0.5) * 5; suru[0].cz = s.z - Math.cos(0.5) * 5; suru[1].cx = 9; suru[1].cz = 12; suru[2].cx = -8; suru[2].cz = 11;
       suru.forEach(r => { r.hz = 0; }); sahne_(0.05); yaz();
     }
   }];

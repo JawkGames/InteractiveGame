@@ -30,15 +30,15 @@ export default function ortakKur(O) {
       const w = Math.max(H.tgovde || 0.25, 0.05); s.elH = sinirla(((H.oy - (H.sol.y + H.sag.y) / 2) / w + 0.4) / 0.9, 0, 1);      // eller göğüste: 0.1 • omuzda: 0.45 • başın üstünde: 1
     }
   }
-  // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, yurumeK (yürümede gereken hız oranı), kendi }
+  // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, yurumeK (yürümede gereken hız oranı), kendi, sabit (gaz sabit: araç kendi gider, yalnız direksiyon) }
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
-    if (kam && a.vmax > 0 && !a.yurume && !a.kendi) O.ayakUyari(!!(s.agD && s.agD.yok));      // bacak açma gazı: ayaklar kadrajda değilse araç durur, uyarı çıkar
-    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
+    if (kam && a.vmax > 0 && !a.yurume && !a.kendi && !a.sabit) O.ayakUyari(!!(s.agD && s.agD.yok));      // bacak açma gazı: ayaklar kadrajda değilse araç durur, uyarı çıkar
+    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.sabit ? a.sabit : a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
       const bas = i => K ? !!t[K[i]] : !!(t[ok[i]] || t[hf[i]]);
-      dir = (bas(1) ? 1 : 0) - (bas(0) ? 1 : 0); gaz = 0.65;
+      dir = (bas(1) ? 1 : 0) - (bas(0) ? 1 : 0); gaz = a.sabit || 0.65;
       if (bas(2)) s.elH = 1; if (bas(3)) s.elH = 0; s.el += (s.elH - s.el) * us(dt, 7);
     }
     if (s.gazZorla) { gaz = Math.max(gaz, s.gazZorla); s.gazZorla = 0; }      // hamle / turbo gibi kısa zorunlu gaz

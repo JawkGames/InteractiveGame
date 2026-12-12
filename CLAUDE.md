@@ -16,6 +16,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Çarpma (v5.137, `yeniOrtak.js` `yolaCevir`): hiçbir araç oyununda kilitlenme yok (kürek oyunundaki gibi). `engelKay` (daire), `kutuKay` (bina/kutu), `alanKay` (dikdörtgen alan), `sinirKay` (daire alan), `duvarKay`: araç dışarı itilir, burnu engel boyunca yola bükülür, hız çok az düşer; kafa kafaya da bir yana açılır. Dönen `true` yalnız ses içindir, çağıran oyun hızı kesmez.
 - Direksiyon dönüşü hıza oranlı (`surus`): dönüş hızı × (0.12 + 0.88 × hız/vmax); yavaş giderken yavaş döner.
 - Taksi (v5.137): bölüm sistemi `BOLUM` tablosu (`aN` al / `bN` bırak, en çok 4 yolcu); 1. bölüm 1 yolcu 2-3 sokak öteye. Yolcu sabırsızlanıp gitmez; süre 180/150/120, teslimde +10, bölümde +15 sn.
+- Balık avı (v5.138, tekne.js): ağ hep açık, tekne sabit hızda kendi gider (`surus` `sabit: 1`, ayak gerekmez), yalnız direksiyon. Bölüm: `TUR_HEDEF` (6, +3) balığı `TUR_SURE` içinde topla; hız çok az artar (`TUR_HIZ`).
 
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
