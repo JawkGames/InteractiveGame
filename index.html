@@ -255,6 +255,31 @@
     filter: drop-shadow(0 6px 10px rgba(0,40,110,.35)); animation: devamNabiz 1.4s ease-in-out infinite; }
   #devamBtn:active { transform: scale(.92); }
   @keyframes devamNabiz { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  /* Karakter seçim ekranı: arkada 3D çocuk odası (oyun tuvali), üstte bu katman */
+  #secim { position: fixed; inset: 0 0 var(--alt) 0; z-index: 12; display: none; flex-direction: column; pointer-events: none; font-family: inherit; }
+  #secim.acik { display: flex; }
+  #secUst { text-align: center; padding: 10px 0 0; font-size: 26px; font-weight: 700; color: #fff; -webkit-text-stroke: 1px #b0541a; paint-order: stroke fill; text-shadow: 0 3px 0 #b0541a, 0 5px 14px rgba(90,40,0,.35); }
+  #secPaneller { flex: 1; display: flex; position: relative; direction: ltr; }
+  .secPanel { flex: 1; position: relative; pointer-events: auto; touch-action: none; cursor: pointer; }
+  .secPanel + .secPanel { border-left: 3px dashed rgba(255,255,255,.55); }
+  .secBas { position: absolute; top: 4px; left: 0; right: 0; text-align: center; pointer-events: none; }
+  .secBas b { display: inline-block; font-size: 18px; color: #fff; background: #ff4f9a; border-radius: 12px; padding: 2px 12px; box-shadow: 0 3px 0 #c22c6c; }
+  .secPanel[data-o="1"] .secBas b { background: #2f8bff; box-shadow: 0 3px 0 #1b5fc0; }
+  .secKare { position: absolute; box-sizing: border-box; border: 6px solid #ffd23f; border-radius: 22px; box-shadow: 0 0 0 4px rgba(255,255,255,.75), 0 0 28px rgba(255,190,40,.75), inset 0 0 22px rgba(255,210,63,.35); pointer-events: none; transition: border-color .2s; }
+  .secPanel.onay .secKare { border-color: #3fdc6a; box-shadow: 0 0 0 4px rgba(255,255,255,.8), 0 0 28px rgba(60,220,110,.8); }
+  .secAd { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 24px; font-weight: 700; color: #6b3b00; background: #ffd23f; border-radius: 16px; padding: 3px 18px; box-shadow: 0 3px 0 #c98f00; }
+  .secPanel.onay .secAd { background: #3fdc6a; color: #fff; box-shadow: 0 3px 0 #23a24a; }
+  .secDurum { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 30px; font-weight: 700; color: #fff; background: rgba(35,162,74,.88); border-radius: 18px; padding: 6px 22px; display: none; pointer-events: none; }
+  .secPanel.onay .secDurum { display: block; }
+  .secOk { position: absolute; top: 46%; transform: translateY(-50%); width: 58px; height: 58px; border: 0; border-radius: 50%; font-size: 40px; line-height: 50px; font-weight: 700; color: #fff; background: #ff9f1a; box-shadow: 0 4px 0 #c46a00; cursor: pointer; padding: 0; }
+  .secOk.sol { left: 10px; } .secOk.sag { right: 10px; }
+  .secSec { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); border: 0; border-radius: 18px; font-size: 22px; font-weight: 700; padding: 8px 34px; color: #fff; background: linear-gradient(#ffcf3a, #ff9f1a); box-shadow: 0 4px 0 #c46a00; cursor: pointer; }
+  #secIpucu { text-align: center; font-size: 17px; font-weight: 700; color: #fff; padding: 4px 8px 8px; text-shadow: 0 2px 0 #8a4a14, 0 3px 10px rgba(0,0,0,.35); }
+  #hubUst .kart.kafa { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 3px; }
+  #hubUst .kafa img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #ffe9d2; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  #hubUst .kafa .pNo { font-size: 11px; color: #fff; background: #ff4f9a; border-radius: 8px; padding: 1px 5px; }
+  #hubUst .kafa[data-k="erkek"] .pNo { background: #2f8bff; }
+  #hubUst .kafa.pasif { opacity: .7; }
 </style>
 </head>
 <body>
@@ -322,7 +347,8 @@
   <button class="ana" id="ayKapat"></button></div></div>
 <div id="hub"><div id="hubUst"><h1>Interactive Game <small id="surumYazi"></small></h1><div id="modSec"><button data-m="1">👤 1 Player</button><button data-m="2">👥 2 Player</button></div>
   <button class="kart" id="sesAc" aria-label="Ses">🔊</button><button class="kart" id="kameraAc">📷</button><button class="kart" id="ogMenu">❓</button><button class="kart" id="ayarAc">⚙️</button>
-  <button class="kart" data-k="kiz">Ponçik</button><button class="kart" data-k="erkek">Zıpır</button></div><div id="hubBilgi"></div><div id="kartlar"></div><div id="jestIpucu"></div></div>
+  <button class="kart kafa" data-k="kiz"></button><button class="kart kafa" data-k="erkek"></button></div><div id="hubBilgi"></div><div id="kartlar"></div><div id="jestIpucu"></div></div>
+<div id="secim"></div>
 <div id="kilit"><div class="ikon" id="kilitIkon"></div><div id="kilitYazi"></div>
   <button class="ana" id="kilitDugme">Tam ekran yap</button></div>
 <div id="panel"></div>
@@ -365,6 +391,8 @@ import gokart from "./gokart.js";
 import ay from "./ay.js";
 import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
+import cocukKit from "./cocuk.js";
+import COCUKLAR from "./karakterler/hepsi.js";
 // 2 Player: sayfa ikiye bölünür, her yarıda bu sayfanın bir kopyası (iframe, ?dis=1) çalışır; kamera ve algılama ana sayfadadır
 const YAZI = '"Fredoka", system-ui, sans-serif';      // tuvale yazılan yazılar da oyunun yazı tipiyle
 let oyuncuModu = 1; try { if (localStorage.getItem("ig_mod") === "2") oyuncuModu = 2; } catch (e) {}
@@ -373,7 +401,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.138";
+const SURUM = "5.139";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -592,7 +620,13 @@ const EN = {
   "Arkadaki ağ hep açık, balıkları kendisi toplar": "The net behind is always open and collects the fish by itself",
   "Süre bitmeden istenen balığı topla": "Catch the required fish before time runs out",
   "Her bölümde biraz daha çok balık istenir": "Each level asks for a few more fish",
-  "Tekne kendi gider, sen yalnız direksiyonla balık sürülerinin içinden geç; arkadaki ağ balıkları toplar. Süre bitmeden istenen balığı topla.": "The boat moves by itself; just steer through the schools of fish and the net behind collects them. Catch the required fish before time runs out."
+  "Tekne kendi gider, sen yalnız direksiyonla balık sürülerinin içinden geç; arkadaki ağ balıkları toplar. Süre bitmeden istenen balığı topla.": "The boat moves by itself; just steer through the schools of fish and the net behind collects them. Catch the required fish before time runs out.",
+  "Soldaki kişi P1, sağdaki kişi P2": "The left person is P1, the right person is P2",
+  "❌ Çarpı: karakter seç": "❌ Cross: choose character",
+  "Karakterini seç": "Choose your character",
+  "🙆 Taç işareti ile seçin  •  ✋ Sağ / sol: değiştir": "🙆 Crown pose to select  •  ✋ Right / left: change",
+  "Hazır": "Ready",
+  "Seç": "Select"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -2130,7 +2164,27 @@ function karakterYap(tip) {
   sahne.add(kok);
   return K;
 }
-const KARAKTER = { kiz: karakterYap("kiz"), erkek: karakterYap("erkek") };
+// Oyuncular seçim ekranındaki çocuklardır (karakterler/ + cocuk.js). "kiz" yuvası 1. oyuncu (P1), "erkek" yuvası 2. oyuncu (P2):
+// yuva adları eski koddan kalır, K.tip ise çocuğun cinsiyetidir ("kiz" / "erkek"). Seçim değişince aynı K nesnesi yeniden giydirilir.
+const kit = cocukKit({ THREE, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, PI, KALCA_Y, mTen, mDokuma, mKumas, mGoz, mPlastik, mMetal, mParlak });
+const cocukBul = id => COCUKLAR.find(c => c.id === id) || null;
+const YUVA = ["kiz", "erkek"], cocukId = ["poncik", "zipir"];
+try { ["ig_cocuk1", "ig_cocuk2"].forEach((a, i) => { const id = localStorage.getItem(a); if (cocukBul(id)) cocukId[i] = id; }); } catch (e) {}
+for (let i = 0; i < 2; i++) if (!cocukBul(cocukId[i])) cocukId[i] = COCUKLAR[i % COCUKLAR.length].id;
+// Bir tanım bozuksa oyun açılmaz kalmasın: yedek çocuk (o da olmazsa eski oyuncak) kullanılır; giydirme bozulursa eski çocuğa dönülür
+function cocukYerlestir(id, yedek) {
+  try { const t = cocukBul(id), K = kit.cocukYap(t); K.tip = t.cinsiyet; sahne.add(K.kok); return K; }
+  catch (e) { console.error("çocuk yapılamadı: " + id, e); return yedek ? yedek() : null; }
+}
+function cocukGiydir(K, id) {
+  const t = cocukBul(id), eski = K && K.cocuk;
+  if (!t || !eski) return false; if (eski.id === id) return true;
+  try { kit.giydir(K, t); K.tip = t.cinsiyet; return true; }
+  catch (e) { console.error("çocuk giydirilemedi: " + id, e); try { kit.giydir(K, eski); K.tip = eski.cinsiyet; } catch (h) {} return false; }
+}
+const ucuncuId = () => (COCUKLAR.find(c => c.id !== cocukId[0] && c.id !== cocukId[1]) || COCUKLAR[0]).id;      // 3. oyuncak: seçilmemiş bir çocuk
+const KARAKTER = { kiz: cocukYerlestir(cocukId[0], () => cocukYerlestir("poncik", () => karakterYap("kiz"))), erkek: cocukYerlestir(cocukId[1], () => cocukYerlestir("zipir", () => karakterYap("erkek"))) };
+YUVA.forEach((y, i) => { if (KARAKTER[y].cocuk) cocukId[i] = KARAKTER[y].cocuk.id; });
 // Oyuncak dinozor (koşuda arkadan kovalar): detaylı T-Rex — pullu kuyruk, sırt dikenleri, parlak kehribar gözler, açılıp kapanan çene, dişler ve pençeler. Önü -z.
 function dinoYap() {
   const yesil = 0x52c462, acik = 0xc5f2b6, koyu = 0x2a7d3e, benek = 0x3ba64d, beyaz = 0xffffff, siyah = 0x1a1624, kirmizi = 0xe63946, pembe = 0xff758f, kehribar = 0xffb703;
@@ -2246,14 +2300,19 @@ function dinoGuncelle(dt) {
   dino.cene.rotation.x = 0.15 + Math.max(0, Math.sin(t * (6 + yakin * 10))) * (0.35 + yakin * 0.35);
 }
 let UCUNCU = null, ROBOT = null, KOTU = null;      // ROBOT: Dur-Kalk bekçisi, KOTU: boks rakibi (ilk kullanımda yapılır)      // 2 kişilik Dur-Kalk'ta bekçi (iki oyuncak da yarıştığı için)
-let secili = "kiz";
-try { if (localStorage.getItem("igKarakter") === "erkek") secili = "erkek"; } catch (e) {}
+let secili = "kiz";      // 1 Player her zaman P1 ("kiz" yuvası); "erkek" yuvasına sadece geliştirici araçları geçer
 let K = KARAKTER[secili];
 function karakterSec(tip) {
   secili = tip; K = KARAKTER[tip];
   KARAKTER.kiz.kok.visible = tip === "kiz"; KARAKTER.erkek.kok.visible = tip === "erkek";
-  try { localStorage.setItem("igKarakter", tip); } catch (e) {}
   secimZip = 1;
+}
+// Oyuncu i (0 = P1, 1 = P2) için çocuk seç: aynı K yeniden giydirilir, 3. oyuncak seçilen biriyse o da değişir
+function cocukSec(i, id) {
+  if (!cocukBul(id) || cocukId[i] === id) return;
+  if (!cocukGiydir(KARAKTER[YUVA[i]], id)) return;
+  cocukId[i] = id; try { localStorage.setItem(i ? "ig_cocuk2" : "ig_cocuk1", id); } catch (e) {}
+  if (UCUNCU && UCUNCU.cocuk && (UCUNCU.cocuk.id === cocukId[0] || UCUNCU.cocuk.id === cocukId[1])) cocukGiydir(UCUNCU, ucuncuId());
 }
 let secimZip = 0;
 
@@ -3075,6 +3134,7 @@ function kisiJestleri(ana, anaJ) {
 }
 function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   const anaJ = jestBak(v, oran, gen, govde), hepsi = kisiJestleri(v, anaJ);
+  if (secimAcik() && !yasAcik() && !bilgiAcik()) { secimJest(anaJ, dt); return; }      // seçim ekranı: jestler panellere
   if (!hepsi.some(j => j.bilek)) { jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.tacTutT = 0; return; }
   const ikiSon = durum === "bitti" && aktif && aktif.ikiKisi;
   const tac = hepsi.some(j => j.tac), capraz = hepsi.some(j => j.capraz);
@@ -3082,6 +3142,16 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   // Yeni hareket için iki kol da gerçekten aşağı inmeli (yarı kalkık kol tekrar tetiklemez)
   if (anaJ.asagi) { jest.indiT += dt; if (jest.indiT > 0.15) jest.serbest = true; } else jest.indiT = 0;
   jest.carpiT = capraz ? (jest.carpiT || 0) + dt : 0;
+  if (jest.carpiT > 0.5 && durum === "menu" && !cikisAcik() && !ogAcik() && !yasAcik() && !bilgiAcik() && $("ayarPanel").style.display !== "flex" && $("kilitPanel").style.display !== "flex") {
+    jest.carpiT = 0; jest.serbest = false; jest.tacT = jest.tamT = 0;      // ana menüde çarpı: karakter seçimi (2 Player'da çarpıyı yapanın paneli)
+    let o = 0;
+    if (oyuncuModu === 2) {
+      const L = kisilerSirali(), c = L.filter(a => a.j.capraz), x = 1 - (v[3] + v[6]) / 2;
+      if (c.length) o = L.length >= 2 ? (c[0] === L[0] ? 0 : 1) : (c[0].x < 0.5 ? 0 : 1);
+      else o = L.length >= 2 ? (Math.abs(x - L[0].x) <= Math.abs(x - L[L.length - 1].x) ? 0 : 1) : (x < 0.5 ? 0 : 1);
+    }
+    kafaTiklandi(o); return;
+  }
   if (jest.carpiT > 0.5 && durum !== "menu" && !cikisAcik() && !ogAcik()) {
     jest.carpiT = 0; jest.serbest = true; jest.tacT = jest.tamT = 0;
     if (durum === "bitti") { if (bittiSure > 1.0) menuGoster(); }      // oyun sonu: çarpı = ana menü
@@ -3131,7 +3201,7 @@ function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene ka
     if (tur === "tam") {      // iki kol yukarı: kaç kişi kaldırdıysa o mod (2 kişi = 2 Player, tek kişi = 1 Player)
       const ust = k => k[17] > 0.4 && k[20] > 0.4 && k[16] < k[1] && k[19] < k[1];
       const yeni = kisiListe.filter(ust).length >= 2 ? 2 : 1;
-      if (yeni !== oyuncuModu) { oyuncuModu = yeni; try { localStorage.setItem("ig_mod", String(yeni)); } catch (e) {} modUygula(); cal("tikla", 0.8, yeni === 2 ? 1.15 : 1); durumYaz(yeni === 2 ? "👥 2 Player" : "👤 1 Player"); setTimeout(() => { if (durum === "menu") durumYaz(""); }, 1500); }
+      if (yeni !== oyuncuModu) { oyuncuModu = yeni; try { localStorage.setItem("ig_mod", String(yeni)); } catch (e) {} modUygula(); cal("tikla", 0.8, yeni === 2 ? 1.15 : 1); durumYaz(yeni === 2 ? "👥 2 Player" : "👤 1 Player"); setTimeout(() => { if (durum === "menu") durumYaz(""); }, 1500);  kafalariYaz(); if (yeni === 2) secimAc([0, 1]); }
       return true;
     }
     return false;
@@ -3169,7 +3239,7 @@ function modUygula() {
   if (!gorunur(OYUNLAR[secIdx])) secIdx = OYUNLAR.indexOf(gorunenler()[0]);
   secimYaz(false);
 }
-function jestIpucuYaz() { const e = $("jestIpucu"); e.style.display = kameraKontrol() ? "block" : "none"; e.textContent = t("🙆 Taç pozu: seç  •  ✋ Kol yana: sağ / sol  •  ✋ El yukarı: satır"); }
+function jestIpucuYaz() { const e = $("jestIpucu"); e.style.display = kameraKontrol() ? "block" : "none"; e.textContent = t("🙆 Taç pozu: seç  •  ✋ Kol yana: sağ / sol  •  ✋ El yukarı: satır") + "  •  " + t("❌ Çarpı: karakter seç"); }
 
 // =====================================================================================================
 //  ÖĞRETİCİ — solda "sen", sağda oyuncak: hangi hareket ne yapar, kısa animasyonla
@@ -3384,8 +3454,8 @@ function ogKareCiz(c, a, tt) {
   pz.yuru = a.yuru !== undefined ? a.yuru : YURU_DESEN.test(a.tr); pz.t = tt;
   c.clearRect(0, 0, 300, 220);
   c.fillStyle = "rgba(74,42,107,.08)"; c.fillRect(0, 198, 300, 22);
-  if (ogIki) { figur(c, 92, 198, 44, pz, "kiz"); figur(c, 208, 198, 44, pz, "erkek"); }
-  else figur(c, 150, 198, 56, pz, secili);
+  if (ogIki) { figur(c, 92, 198, 44, pz, KARAKTER.kiz.tip); figur(c, 208, 198, 44, pz, KARAKTER.erkek.tip); }
+  else figur(c, 150, 198, 56, pz, KARAKTER[secili].tip);
   if (a.efekt) { c.font = "30px " + YAZI; c.textAlign = "left"; simgeliYaz(c, a.efekt, 10, 42 + Math.sin(tt * 4) * 3, 34); c.textAlign = "center"; }
 }
 function ogCiz(ts) {
@@ -3422,7 +3492,8 @@ function menuGoster() {
   for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
   hubBilgiYaz(); $("bilgiPanel").style.display = "none";
   dilUygula();
-  hub.querySelectorAll(".kart[data-k]").forEach(k => k.classList.toggle("secili", k.dataset.k === secili));
+  kafalariYaz();
+  if (SEC && SEC.acik) hub.style.display = "none";      // seçim ekranı açıkken menü altta kalır
   secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
 }
 async function baslaTiklandi() {
@@ -3886,7 +3957,7 @@ const KOSU = { id: "kosu", ad: "Dinozordan Kaç", yerlesik: true, ipucu: "Yerind
   } };
 const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
-  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = karakterYap("erkek")), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
+  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
@@ -3895,7 +3966,7 @@ const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "dur
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x.id === o.esi);
-  o.ogretici = [{ tr: "İki kişi yan yana kameraya geçin", a: og("duz"), b: og("duz"), efekt: "🧍🧍", sonuc: "Soldaki kişi Ponçik, sağdaki kişi Zıpır" }, ...(o.ogretici || (e && e.ogretici) || [])]; }
+  o.ogretici = [{ tr: "İki kişi yan yana kameraya geçin", a: og("duz"), b: og("duz"), efekt: "🧍🧍", sonuc: "Soldaki kişi P1, sağdaki kişi P2" }, ...(o.ogretici || (e && e.ogretici) || [])]; }
 
 for (const o of OYUNLAR) o.amac = AMAC[o.id] || o.ipucu;
 
@@ -3922,6 +3993,7 @@ function geriTusu() {
   if (acik("ayarPanel")) { $("ayKapat").click(); return; }
   if (acik("bilgiPanel")) { $("bilgiPanel").style.display = "none"; return; }
   if (acik("kilitPanel")) { kilitKapat(); return; }
+  if (secimAcik()) { secimKapat(true); return; }      // seçim ekranı: önceki seçimlerle menüye dön
   if (durum !== "menu") { menuGoster(); return; }
   cikisUygulama = true;
   $("ckBaslik").textContent = t("Uygulamadan çıkılsın mı?"); $("ckEvet").textContent = ""; $("ckHayir").textContent = "";
@@ -3944,7 +4016,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   O.cevre.kaplama.etkinZeminler(sahne, o, zemin, yol);
 }
 // Kart resimleri: assets/ikon/<oyuncak>-<id>.webp (1 Player, seçili oyuncağa göre) ve <id>.webp (2 Player). 3D önizleme çizilmez: açılış hızlanır.
-const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : secili + "-" + o.id) + ".webp";
+const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : (KARAKTER.kiz.tip === "erkek" ? "erkek" : "kiz") + "-" + o.id) + ".webp";      // kart resmi P1 çocuğunun cinsiyetine göre
 function ikonlariYaz() { for (const o of OYUNLAR) if (o.kartResim) { const y = ikonYolu(o); if (o.kartResim.getAttribute("src") !== y) o.kartResim.src = y; } }
 function hasYaz() { $("ayarKaydir").value = hasDeger; $("ayarYazi").textContent = t("Hassasiyet") + " " + hasDeger.toFixed(1); }
 function dilUygula() {
@@ -3974,7 +4046,7 @@ function hubKur() {
   $("ckEvetB").addEventListener("click", () => cikisKapat(true)); $("ckHayirB").addEventListener("click", () => cikisKapat(false));
   $("ayarKaydir").addEventListener("input", e => { hasDeger = parseFloat(e.target.value) || 1; hasYaz(); try { localStorage.setItem("ig_has_" + aktif.id, String(hasDeger)); } catch (h) {} });
   $("surumYazi").textContent = "v" + SURUM;
-  document.querySelectorAll("#modSec [data-m]").forEach(b => b.addEventListener("click", () => { oyuncuModu = +b.dataset.m; try { localStorage.setItem("ig_mod", String(oyuncuModu)); } catch (e) {} modUygula(); }));
+  document.querySelectorAll("#modSec [data-m]").forEach(b => b.addEventListener("click", () => { const eski = oyuncuModu; oyuncuModu = +b.dataset.m; try { localStorage.setItem("ig_mod", String(oyuncuModu)); } catch (e) {} modUygula(); kafalariYaz(); if (oyuncuModu === 2 && eski !== 2) secimAc([0, 1]); }));      // 2 Player'a geçince iki oyuncu da seçer
   for (const o of OYUNLAR) {
     const b = document.createElement("button"), c = document.createElement("img"), ad = document.createElement("div");
     b.className = "oyunKart"; c.alt = ""; c.decoding = "async"; c.draggable = false; ad.className = "ad"; ad.innerHTML = "<span></span><small></small>";
@@ -3984,9 +4056,230 @@ function hubKur() {
     b.addEventListener("click", () => oyunAc(o));
     $("kartlar").appendChild(b);
   }
-  hub.querySelectorAll(".kart[data-k]").forEach(k => { const y = simgeEl(k.dataset.k); y.classList.add("yuz"); k.prepend(y); });      // karakter düğmelerinde oyuncağın yüzü
-  hub.querySelectorAll(".kart[data-k]").forEach(k => k.addEventListener("click", () => { karakterSec(k.dataset.k); ikonlariYaz(); menuGoster(); }));
+  hub.querySelectorAll(".kart[data-k]").forEach(k => k.addEventListener("click", () => kafaTiklandi(k.dataset.k === "erkek" ? 1 : 0)));      // P1 / P2 kafası: o oyuncu için seçim ekranı
   $("ev").addEventListener("click", menuGoster);
+}
+
+// =====================================================================================================
+//  KARAKTER SEÇİM EKRANI — çocuk odasında çocuklar yan yana; taç = seç, sağ / sol (ya da dokunma, ok tuşları) = değiştir.
+//  2 Player: solda P1 paneli, sağda P2 paneli; kadrajın solundaki kişi sol paneli, sağdaki kişi sağ paneli kontrol eder.
+//  Oda ayrı bir sahnedir (secimSahne), ana sahneye dokunmaz. Çocuk kopyaları ilk görüldüklerinde yapılır.
+// =====================================================================================================
+var SEC = null;      // var: menuGoster gibi erken çağrılar da güvenle bakabilsin
+SEC = { acik: false, paneller: [], sahne: null, kam: new THREE.PerspectiveCamera(36, 1, 0.1, 60), kopya: {}, bozuk: {}, foto: {}, t: 0, el: null };
+const SEC_ARA = 1.3;      // yan yana çocukların arası
+const secimAcik = () => !!(SEC && SEC.acik);
+const secSar = (n, m) => ((n % m) + m) % m;
+// Çocuk odası: ahşap zemin, yuvarlak halı, desenli duvar kâğıdı, pencere ve perdeler, raf ve kitaplar, yatak, oyuncak kutusu, sıcak ışık
+function secimOdaKur() {
+  if (SEC.sahne) return SEC.sahne;
+  const S = new THREE.Scene(); S.background = new THREE.Color(0xffe7cf);
+  const ag = (l, m = mPlastik) => { const a = new THREE.Mesh(birlestir(l), m); S.add(a); return a; };
+  const zemin = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, envMapIntensity: 0.35, map: dokuYap(256, 256, (c, w, h) => {
+    for (let i = 0; i < 8; i++) { c.fillStyle = ["#d9a46b", "#cf9860", "#e0ad75", "#d39c63"][i % 4]; c.fillRect(0, i * h / 8, w, h / 8); c.fillStyle = "rgba(120,70,30,.35)"; c.fillRect(0, i * h / 8, w, 2); c.fillRect(((i * 97) % 200) + 20, i * h / 8, 2, h / 8); }
+  }, 4, 3) });
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), zemin); f.rotation.x = -PI / 2; f.position.set(0, 0, 0.5); S.add(f);
+  const duvar = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, envMapIntensity: 0.3, map: dokuYap(256, 256, (c, w, h) => {
+    c.fillStyle = "#ffe3ec"; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) { c.fillStyle = "#ffd3e1"; c.fillRect(i * w / 4, 0, w / 8, h); }
+    const renk = ["#ffffff", "#ffd23f", "#8fd3ff"]; let k = 0;
+    for (let y = 24; y < h; y += 64) for (let x = 24 + (y % 128 ? 32 : 0); x < w; x += 64) { c.fillStyle = renk[k++ % 3]; c.beginPath(); c.arc(x, y, 7, 0, PI * 2); c.fill(); }
+  }, 6, 2) });
+  const arka = new THREE.Mesh(new THREE.PlaneGeometry(18, 6), duvar); arka.position.set(0, 3, 3.2); arka.rotation.y = PI; S.add(arka);
+  for (const sx of [-1, 1]) { const y = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), duvar); y.position.set(sx * 7, 3, -1.5); y.rotation.y = -sx * PI / 2; S.add(y); }
+  // süpürgelik, pencere (çerçeve, cam, perde), raf ve kitaplar, yatak, oyuncak kutusu ve oyuncaklar
+  const l = [p(yKutu(18, 0.22, 0.08, 0.03), 0xffffff, 0, 0.11, 3.16)];
+  l.push(p(yKutu(2.5, 1.9, 0.12, 0.05), 0xffffff, -3, 2.55, 3.12), p(yKutu(2.6, 0.14, 0.32, 0.05), 0xffffff, -3, 1.55, 3.0));
+  for (const sx of [-1, 1]) l.push(p(kapsul(0.24, 1.9), sx < 0 ? 0xff7fae : 0xff7fae, -3 + sx * 1.45, 2.45, 3.0, 0, 0, sx * 0.05, 1, 1, 0.5));
+  l.push(p(yKutu(3.3, 0.16, 0.1, 0.05), 0xff4f9a, -3, 3.62, 3.0));
+  l.push(p(yKutu(2.6, 0.1, 0.42, 0.03), 0xffffff, 3, 2.15, 3.0), p(yKutu(2.6, 0.1, 0.42, 0.03), 0xffffff, 3, 3.05, 3.0));
+  const kitap = [0xef3f5d, 0x3aa0ff, 0xffd23f, 0x3fdc6a, 0x9b6bff, 0xff9f1a];
+  for (let i = 0; i < 9; i++) l.push(p(yKutu(0.14, 0.5 + (i % 3) * 0.08, 0.32, 0.02), kitap[i % 6], 1.95 + i * 0.17, 2.45 + (i % 3) * 0.04, 3.0, 0, 0, i === 8 ? 0.3 : 0));
+  l.push(p(kure(18), 0xef3f5d, 3.9, 2.44, 3.0, 0, 0, 0, 0.19), p(yKutu(0.3, 0.3, 0.3, 0.05), 0x3aa0ff, 2.3, 3.25, 3.0), p(yKutu(0.26, 0.26, 0.26, 0.05), 0xffd23f, 2.75, 3.23, 3.0, 0, 0.4, 0));
+  l.push(p(yKutu(2.2, 0.5, 3.0, 0.08), 0xb8875a, -4.7, 0.25, 1.4), p(yKutu(2.1, 0.32, 2.9, 0.14), 0xffffff, -4.7, 0.62, 1.4), p(yKutu(2.15, 0.2, 2.1, 0.12), 0x7cc8ff, -4.7, 0.82, 1.0),
+    p(yKutu(1.4, 0.24, 0.6, 0.14), 0xfff4d0, -4.7, 0.88, 2.5), p(yKutu(2.3, 1.3, 0.14, 0.06), 0xb8875a, -4.7, 0.65, 2.9));
+  l.push(p(yKutu(1.6, 0.9, 1.0, 0.08), 0xff9f1a, 4.4, 0.45, 2.1), p(yKutu(1.7, 0.12, 1.1, 0.05), 0xffd23f, 4.4, 0.95, 2.6, -1.1, 0, 0),
+    p(kure(18), 0x3aa0ff, 4.1, 1.05, 2.0, 0, 0, 0, 0.26), p(yKutu(0.3, 0.3, 0.3, 0.05), 0x3fdc6a, 4.75, 1.0, 2.0, 0, 0.5, 0.3), p(kure(14), 0xef3f5d, 3.4, 0.22, 1.2, 0, 0, 0, 0.22));
+  ag(l);
+  // halı: iç içe renkli halkalar
+  const h = [];
+  [[2.7, 0xffb4cf], [2.3, 0xfff1c2], [1.85, 0x9ad8ff], [1.35, 0xfff1c2], [0.9, 0xffb4cf]].forEach(([r, c], i) => h.push(p(sil(48), c, 0, 0.012 + i * 0.003, -0.2, 0, 0, 0, r, 0.012, r * 0.62)));
+  ag(h, mKumas);
+  const cam = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, toneMapped: false })); cam.position.set(-3, 2.55, 3.05); cam.rotation.y = PI; S.add(cam);
+  S.add(new THREE.HemisphereLight(0xfff3e0, 0xd2a77c, 1.25));
+  const gun = new THREE.DirectionalLight(0xffe0b8, 1.9); gun.position.set(-3, 6, -5); S.add(gun);
+  const dolgu = new THREE.DirectionalLight(0xcfe6ff, 0.55); dolgu.position.set(4, 3, -2); S.add(dolgu);
+  const pencere = new THREE.PointLight(0xfff0d0, 6, 9, 1.6); pencere.position.set(-3, 2.6, 2.2); S.add(pencere);
+  SEC.sahne = S; return S;
+}
+// Seçim ekranındaki çocuk kopyası (oyundaki K'ler değil): ilk istekte yapılır, altında yumuşak gölge
+const secGolgeMat = new THREE.MeshBasicMaterial({ color: 0x5a3010, transparent: true, opacity: 0.22, depthWrite: false });
+function secKopya(id) {
+  if (SEC.kopya[id] || SEC.bozuk[id]) return SEC.kopya[id] || null;
+  const t = cocukBul(id); if (!t) return null;
+  let K; try { K = kit.cocukYap(t); } catch (e) { console.error("seçim kopyası yapılamadı: " + id, e); SEC.bozuk[id] = true; return null; }
+  K.tip = t.cinsiyet;
+  const g = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), secGolgeMat); g.rotation.x = -PI / 2; g.position.y = 0.02; K.kok.add(g);
+  secimOdaKur().add(K.kok); SEC.kopya[id] = K; return K;
+}
+function secimKur() {
+  if (SEC.el) return;
+  const e = $("secim"); SEC.el = e;
+  e.innerHTML = "<div id='secUst'></div><div id='secPaneller'></div><div id='secIpucu'></div>";
+}
+// oyuncular: hangi oyuncular için panel açılır ([0], [1] ya da [0, 1]); kim: 2 Player'da sadece o oyuncu seçecekse (diğeri hazır başlar)
+function secimAc(oyuncular, kim) {
+  if (secimAcik()) secimKapat(false);
+  secimKur(); secimOdaKur();
+  const kap = $("secPaneller"); kap.innerHTML = "";
+  SEC.paneller = oyuncular.map(o => {
+    const el = document.createElement("div"); el.className = "secPanel"; el.dataset.o = o;
+    el.innerHTML = "<div class='secBas'><b></b></div><div class='secKare'><div class='secAd'></div></div><div class='secDurum'></div><button class='secOk sol'>‹</button><button class='secOk sag'>›</button><button class='secSec'></button>";
+    const P = { o, el, idx: Math.max(0, COCUKLAR.findIndex(c => c.id === cocukId[o])), onay: kim !== undefined && kim !== o, kare: el.querySelector(".secKare"), ad: el.querySelector(".secAd"),
+      j: { tacT: 0, sagT: 0, solT: 0, indiT: 0, serbest: false }, cx: 0, araPx: 100, adId: null };
+    P.pos = P.idx;
+    el.querySelector(".secBas b").textContent = "P" + (o + 1);
+    el.querySelector(".secDurum").textContent = "✅ " + t("Hazır");
+    el.querySelector(".secSec").textContent = t("Seç");
+    el.querySelector(".secOk.sol").addEventListener("click", ev => { ev.stopPropagation(); secKaydir(P, -1); });
+    el.querySelector(".secOk.sag").addEventListener("click", ev => { ev.stopPropagation(); secKaydir(P, 1); });
+    el.querySelector(".secSec").addEventListener("click", ev => { ev.stopPropagation(); secOnay(P); });
+    el.addEventListener("click", ev => secDokun(P, ev));
+    el.classList.toggle("onay", P.onay);
+    kap.appendChild(el); return P;
+  });
+  $("secUst").textContent = t("Karakterini seç");
+  $("secIpucu").textContent = t("🙆 Taç işareti ile seçin  •  ✋ Sağ / sol: değiştir");
+  SEC.acik = true; SEC.el.classList.add("acik"); hub.style.display = "none";
+  jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.carpiT = 0; jest.serbest = false;
+  boyutla();
+}
+function secimKapat(menuye = true) {
+  if (!SEC.acik) return;
+  SEC.acik = false; SEC.el.classList.remove("acik"); $("secPaneller").innerHTML = ""; SEC.paneller = [];
+  jest.serbest = false; jest.tacT = jest.tamT = 0; jest.tacTutT = -1e9;      // onaylayan taç tutulmaya devam etse de menüde oyun başlatmasın
+  if (menuye) { ikonlariYaz(); menuGoster(); }
+}
+function secKaydir(P, d) {
+  P.idx += d; if (P.onay) { P.onay = false; P.el.classList.remove("onay"); }
+  cal("tikla", 0.6, d > 0 ? 1.1 : 0.95);
+}
+function secOnay(P) {
+  const c = COCUKLAR[secSar(P.idx, COCUKLAR.length)];
+  cocukSec(P.o, c.id); P.onay = true; P.el.classList.add("onay"); cal("tikla", 0.9, 1.3);
+  if (SEC.paneller.every(q => q.onay)) setTimeout(() => { if (SEC.acik && SEC.paneller.every(q => q.onay)) secimKapat(true); }, 650);
+}
+function secDokun(P, ev) {      // ortadaki çocuğa dokunmak seçer, yandakine dokunmak ona kaydırır
+  const r = P.el.getBoundingClientRect(), d = Math.round((ev.clientX - r.left - P.cx) / Math.max(30, P.araPx));
+  if (d === 0) secOnay(P); else secKaydir(P, d);
+}
+function secAktif() { return SEC.paneller.find(q => !q.onay) || SEC.paneller[0]; }
+addEventListener("keydown", e => {
+  if (!secimAcik() || yasAcik() || bilgiAcik()) return;
+  const P = secAktif(); if (!P) return;
+  if (e.key === "ArrowLeft") secKaydir(P, -1); else if (e.key === "ArrowRight") secKaydir(P, 1);
+  else if (e.key === "Enter" || e.key === " ") { if (!e.repeat) secOnay(P); } else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+// Jestler: 1 kişide ana kişi, 2 kişide kadrajdaki kişiler soldan sağa panellere dağılır (her kişinin kendi zamanlayıcısı)
+function kisiJestBilgi(k) {
+  const oran = video.videoWidth / Math.max(1, video.videoHeight), kg = Math.abs(k[3] - k[6]), kk = k[23] > 0.4 && k[26] > 0.4;
+  const kgov = kk ? Math.abs((k[22] + k[25]) / 2 - (k[4] + k[7]) / 2) : kg * oran * 1.35;
+  return { j: jestBak(k, oran, kg, kgov), x: 1 - (k[3] + k[6]) / 2, g: kg };
+}
+function kisilerSirali() {      // kadrajdaki (arkadaki küçükler hariç) kişiler, ekranda soldan sağa
+  const L = kisiListe.filter(k => k && k.length >= 27 && k[5] > 0.5 && k[8] > 0.5).map(kisiJestBilgi), en = L.reduce((a, b) => Math.max(a, b.g), 0);
+  return L.filter(a => a.g >= en * 0.45).sort((a, b) => a.x - b.x);
+}
+function secimJest(anaJ, dt) {
+  const PP = SEC.paneller; if (!PP.length) return;
+  const atama = PP.map(() => null);
+  if (PP.length === 1) atama[0] = anaJ;
+  else {
+    const L = kisilerSirali();
+    if (L.length >= 2) { atama[0] = L[0].j; atama[PP.length - 1] = L[L.length - 1].j; }
+    else if (L.length === 1) atama[L[0].x < 0.5 ? 0 : PP.length - 1] = L[0].j;
+    else atama[0] = anaJ;
+  }
+  PP.forEach((P, i) => {
+    const J = atama[i], s = P.j;
+    if (!J || !J.bilek) { s.tacT = s.sagT = s.solT = 0; if (J && J.asagi) { s.indiT += dt; if (s.indiT > 0.15) s.serbest = true; } return; }
+    if (J.asagi) { s.indiT += dt; if (s.indiT > 0.15) s.serbest = true; } else s.indiT = 0;
+    s.tacT = J.tac ? s.tacT + dt : 0; s.sagT = J.sag ? s.sagT + dt : 0; s.solT = J.sol ? s.solT + dt : 0;
+    if (!s.serbest) return;
+    let ok = true;
+    if (s.tacT > 0.35) { if (!P.onay) secOnay(P); } else if (s.sagT > 0.2) secKaydir(P, 1); else if (s.solT > 0.2) secKaydir(P, -1); else ok = false;
+    if (ok) { s.serbest = false; s.tacT = s.sagT = s.solT = s.indiT = 0; }
+  });
+}
+// Çizim: her panel tuvalde kendi sütununu çizer; aynı çocuk kopyaları her panel için o panelin sırasına göre yerleştirilir
+const _secV = new THREE.Vector3(), _secB = new THREE.Vector2();
+function secimCiz(dt) {
+  SEC.t += dt;
+  const S = secimOdaKur(); S.environment = sahne.environment;
+  cizer.getSize(_secB); const W = _secB.x, H = _secB.y, n = SEC.paneller.length, N = COCUKLAR.length;
+  if (!n) return;
+  const tr = tuval.getBoundingClientRect(), kam = SEC.kam;
+  cizer.setScissorTest(true);
+  SEC.paneller.forEach((P, pi) => {
+    P.pos += (P.idx - P.pos) * (1 - Math.exp(-dt * 9)); if (Math.abs(P.idx - P.pos) < 0.001) P.pos = P.idx;
+    const x0 = Math.round(pi * W / n), w = Math.round((pi + 1) * W / n) - x0, menzil = n > 1 ? 2.4 : 3.3;
+    for (const id in SEC.kopya) SEC.kopya[id].kok.visible = false;
+    for (let i = 0; i < N; i++) {
+      let d = secSar(i - P.pos + N / 2, N) - N / 2;      // sarmalı sıra: en yakın yoldan
+      if (Math.abs(d) > menzil) continue;
+      const K = secKopya(COCUKLAR[i].id); if (!K) continue;
+      const yak = Math.max(0, 1 - Math.abs(d)), on = i === secSar(P.idx, N);
+      K.kok.visible = true; K.kok.position.set(d * SEC_ARA, on ? Math.abs(Math.sin(SEC.t * 2.2)) * 0.04 * yak : 0, -0.55 * yak);
+      K.kok.scale.setScalar(0.84 + 0.26 * yak);
+      K.kok.rotation.set(0, -d * 0.22 + (on ? Math.sin(SEC.t * 1.3) * 0.18 * yak : 0), 0);
+      K.bas.rotation.set(0, 0, on ? Math.sin(SEC.t * 1.7) * 0.07 : 0);
+      K.solOmuz.rotation.set(0, 0, on && P.onay ? -2.5 + Math.sin(SEC.t * 9) * 0.25 : -0.08); K.sagOmuz.rotation.set(0, 0, 0.08);      // onaylanınca el sallar
+    }
+    kam.aspect = w / H; kam.fov = 36; kam.position.set(0, 1.35, n > 1 ? -6.1 : -5.6); kam.lookAt(0, 0.85, 0); kam.updateProjectionMatrix();
+    cizer.setViewport(x0, 0, w, H); cizer.setScissor(x0, 0, w, H); S.updateMatrixWorld(); cizer.render(S, kam);
+    // kare çerçeve: ortadaki çocuğun ekrandaki boyuna göre (panel kutusuna göre konum)
+    const pr = P.el.getBoundingClientRect(), olc = 0.84 + 0.26 * Math.max(0, 1 - Math.abs(P.idx - P.pos));
+    const ekY = y => { _secV.set(0, y * olc, -0.55).project(kam); return tr.top + (1 - _secV.y) / 2 * H - pr.top; };
+    const ust = ekY(2.22), alt = ekY(-0.02), boy = Math.max(60, (alt - ust) * 1.08), merk = (ust + alt) / 2;
+    _secV.set(SEC_ARA, 0, 0).project(kam); P.araPx = Math.abs(_secV.x) / 2 * w; P.cx = tr.left + x0 - pr.left + w / 2;
+    const ks = P.kare.style, kn = Math.min(boy, w * 0.92);
+    ks.width = ks.height = kn + "px"; ks.left = (P.cx - kn / 2) + "px"; ks.top = (merk - kn / 2) + "px";
+    const c = COCUKLAR[secSar(P.idx, N)]; if (P.adId !== c.id) { P.adId = c.id; P.ad.textContent = c.ad; }
+  });
+  cizer.setScissorTest(false); cizer.setViewport(0, 0, W, H);
+}
+// Hub tepesindeki P1 / P2 kafaları: seçilen çocuğun odada çekilmiş portresi (önbellekte), adı ve oyuncu etiketi
+function kafaFoto(id) {
+  if (SEC.foto[id]) return SEC.foto[id];
+  const K = secKopya(id); if (!K) return "";
+  const S = secimOdaKur(); S.environment = sahne.environment; S.updateMatrixWorld();
+  cizer.getSize(_secB); const pr = cizer.getPixelRatio(), b = Math.min(160, _secB.x, _secB.y), bp = Math.floor(b * pr);
+  const gizli = [];
+  for (const k in SEC.kopya) if (SEC.kopya[k] !== K) { if (SEC.kopya[k].kok.visible) gizli.push(SEC.kopya[k]); SEC.kopya[k].kok.visible = false; }
+  K.kok.visible = true; K.kok.position.set(0, 0, 0); K.kok.scale.setScalar(1); K.kok.rotation.set(0, 0, 0); K.bas.rotation.set(0, 0, 0);
+  K.solOmuz.rotation.set(0, 0, -0.08); K.sagOmuz.rotation.set(0, 0, 0.08);
+  const kam = new THREE.PerspectiveCamera(30, 1, 0.1, 40); kam.position.set(0.25, 1.82, -1.75); kam.lookAt(0, 1.66, 0);
+  cizer.setScissorTest(true); cizer.setViewport(0, 0, b, b); cizer.setScissor(0, 0, b, b); S.updateMatrixWorld(); cizer.render(S, kam);
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  let u = "";
+  try { c.getContext("2d").drawImage(tuval, 0, tuval.height - bp, bp, bp, 0, 0, 128, 128); u = c.toDataURL("image/png"); } catch (e) {}
+  cizer.setScissorTest(false); cizer.setViewport(0, 0, _secB.x, _secB.y);
+  for (const k of gizli) k.kok.visible = true;
+  if (u) SEC.foto[id] = u;
+  return u;
+}
+function kafalariYaz() {
+  hub.querySelectorAll(".kart.kafa[data-k]").forEach(b => {
+    const o = b.dataset.k === "erkek" ? 1 : 0, c = cocukBul(cocukId[o]);
+    if (!b.firstChild) { const im = document.createElement("img"), ad = document.createElement("span"), no = document.createElement("b"); im.alt = ""; im.draggable = false; ad.className = "kAd"; no.className = "pNo"; no.textContent = "P" + (o + 1); b.append(im, ad, no); }
+    let u = ""; try { u = c ? kafaFoto(c.id) : ""; } catch (e) { console.error(e); } if (u && b.firstChild.getAttribute("src") !== u) b.firstChild.src = u;
+    b.children[1].textContent = c ? c.ad : "";
+    b.classList.toggle("secili", o === 0 || oyuncuModu === 2); b.classList.toggle("pasif", o === 1 && oyuncuModu !== 2);
+  });
+}
+function kafaTiklandi(o) {      // 1 Player: sadece o oyuncu; 2 Player: iki panel, diğeri hazır başlar
+  if (oyuncuModu === 2) secimAc([0, 1], o); else secimAc([o]);
 }
 
 let sonZamanDamga = 0;
@@ -3999,6 +4292,7 @@ function dongu(damga) {
     const m = muzikIstenen();
     if (m !== muzikSon) { if (MENU_LISTE.includes(muzikSon) && !menuMuzigi()) menuSiradaki(); muzikSon = m; muzikGuncelle(); }      // oyuna girişte ana sayfa listesi bir ilerler
   }
+  if (secimAcik() && !document.hidden) { secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
   if (engel || document.hidden || durum === "menu") return;      // ana ekranda ana sahne çizilmez (pil)
   zaman += dt;
 
@@ -4273,6 +4567,7 @@ sesleriYukle(); muzikGuncelle();      // açılışta dene: telefon uygulaması 
   const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
   Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 3000))]).then(() => {
     window.yuklemeBitir && yuklemeBitir();
+    if (durum === "menu" && !secimAcik()) secimAc(oyuncuModu === 2 ? [0, 1] : [0]);      // açılışta karakter seçimi
     setTimeout(sesOnYukle, 1200);      // ana sayfa açıldıktan sonra arkada: sesler, sonra algılama modeli
     setTimeout(() => { pozKur().catch(() => {}); }, 2500);
   });

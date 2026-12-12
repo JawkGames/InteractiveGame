@@ -24,3 +24,9 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 ## Çeviri kuralı (AAB öncesi)
 - **AAB'den önce kullanıcının onayladığı Türkçe anlatımlar diğer dillere çevrilmeden AAB alınmaz.** Kullanıcının bir Türkçe anlatımı onayladığını görünce "diğer dillere çevireyim mi?" diye sor.
 - Çeviri bekleyen yazı yok (v5.129: anlatım yazıları 14 dile çevrildi). Yeni Türkçe anlatım eklenince EN sözlüğünün sonuna ve tüm `dil/*.js` dizilerinin sonuna aynı sırayla eklenir.
+
+## Oyuncu çocuklar ve seçim ekranı (v5.139)
+- Oyuncular `cocuk.js` (ortak gövde, yüz, kıyafet) + `karakterler/<id>.js` tanımlarıyla çizilen 12 çocuktur; liste `karakterler/hepsi.js`. Kurallar ve ölçüler `karakterler/STIL.md`.
+- `KARAKTER.kiz` yuvası = Player 1, `KARAKTER.erkek` yuvası = Player 2 (adlar eski koddan); `K.tip` çocuğun cinsiyeti. Seçim değişince aynı K `kit.giydir` ile yeniden giydirilir. Seçimler localStorage `ig_cocuk1` / `ig_cocuk2`.
+- Seçim ekranı (`secimAc`, `secimCiz`): açılışta, 2 Player'a geçince, hub'daki P1/P2 kafalarına dokununca ve menüde çarpı jestiyle açılır. Oda ayrı sahnedir (`secimOdaKur`).
+- Bekçi, robot ve boks rakibi hâlâ eski `karakterYap` ile çizilir.

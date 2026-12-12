@@ -1,1 +1,11 @@
 # InteractiveGame
+## Çocuk karakterleri değiştirmek (başka bir yapay zekâya yaptırmak için)
+
+Oyundaki 12 çocuk kodla çizilir; resim ya da 3D dosya gerekmez.
+
+- `cocuk.js`: bütün çocukların ortak gövdesi, yüzü, elleri, ayakkabıları ve hazır kıyafet türleri (tişört, elbise, kazak, kapüşonlu, etek, pantolon, şort, tayt).
+- `karakterler/<ad>.js`: her çocuk için tek dosya. Renkler, kıyafet türü, saç ve aksesuarlar burada.
+- `karakterler/hepsi.js`: seçim ekranındaki sıra. Yeni çocuk eklemek için dosyayı yazıp buraya bir satır eklemek yeter.
+- `karakterler/STIL.md`: ölçüler, kurallar ve kullanılabilecek parçalar. Başka bir yapay zekâya bir çocuğu yeniden yaptırırken bu dosyayı, `cocuk.js`'i ve örnek olarak `karakterler/_ornek.js`'i verin, "sadece `karakterler/<ad>.js` dosyasını yaz" deyin.
+
+Bir çocuğun dosyası bozulursa oyun açılmaz kalmaz: o çocuğun yerine Ponçik ya da Zıpır gelir.

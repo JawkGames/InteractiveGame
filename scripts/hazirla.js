@@ -16,9 +16,10 @@ if (adim === "www") {
   const www = path.join(kok, "www");
   fs.rmSync(www, { recursive: true, force: true });
   fs.mkdirSync(www);
-  for (const f of ["index.html", "cevre.js", "kaplama.js", "atmosfer.js", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "kovboy.js", "okcu.js", "kungfu.js", "tank.js", "saklambac.js", "yeniOrtak.js", "kepce.js", "gazete.js", "itfaiye.js", "sumo.js", "cim.js", "ucurtma.js", "ip.js", "hafiza.js", "park.js", "pence.js", "ziplama.js", "bowling.js", "tirmanis.js", "kule.js", "hokey.js", "tren.js", "uzay.js", "sorf.js", "denizalti.js", "taksi.js", "balon.js", "gokart.js", "ay.js", "tekne.js", "poz-isci.js", "pozlar.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
+  for (const f of ["index.html", "cevre.js", "kaplama.js", "atmosfer.js", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "kovboy.js", "okcu.js", "kungfu.js", "tank.js", "saklambac.js", "yeniOrtak.js", "kepce.js", "gazete.js", "itfaiye.js", "sumo.js", "cim.js", "ucurtma.js", "ip.js", "hafiza.js", "park.js", "pence.js", "ziplama.js", "bowling.js", "tirmanis.js", "kule.js", "hokey.js", "tren.js", "uzay.js", "sorf.js", "denizalti.js", "taksi.js", "balon.js", "gokart.js", "ay.js", "tekne.js", "poz-isci.js", "pozlar.js", "cocuk.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
   fs.cpSync(path.join(kok, "assets"), path.join(www, "assets"), { recursive: true });
   fs.cpSync(path.join(kok, "dil"), path.join(www, "dil"), { recursive: true });      // dil çevirileri (dil/<kod>.js)
+  fs.cpSync(path.join(kok, "karakterler"), path.join(www, "karakterler"), { recursive: true, filter: k => !k.endsWith(".md") });      // çocuk karakter tanımları
   // Telefon eklentileri (Capacitor, AdMob, Google Play satın alma): sadece uygulamaya eklenir, web sürümünü etkilemez
   const lib = path.join(www, "lib"); fs.mkdirSync(lib);
   const nm = path.join(kok, "node_modules");
