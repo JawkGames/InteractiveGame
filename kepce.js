@@ -207,7 +207,7 @@ export default function kepceKur(O) {
           surus(P, dt, { vmax: 11, don: 1.5 }, iki); t.x = P.x; t.z = P.z; t.a = P.a; t.v = P.v;
           t.kaldir += ((P.el > 0.65 && yakin(t, bolge.position, 5.6) ? 1 : 0) - t.kaldir) * us(dt, 3);
         }
-        for (const s of pl) { const m = YARI - 2.4; s.x = sinirla(s.x, -m, m); s.z = sinirla(s.z, -m, m); }
+        for (const s of pl) K.alanKay(s, YARI - 2.4, YARI - 2.4, dt);
         // araçlar birbirinden geçmesin
         if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; } t.x = P.x; t.z = P.z; }
         else if (t.durum === "bekle" || t.durum === "git" || t.durum === "gel") { const b = yatak(t), dx = L.x - b.x, dz = L.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < 3.1) { L.x = b.x + dx / d * 3.1; L.z = b.z + dz / d * 3.1; L.v *= 0.7; } }

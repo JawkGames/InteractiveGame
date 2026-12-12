@@ -184,8 +184,8 @@ export default function cimKur(O) {
         sure -= dt;
         araclar.forEach(s => {
           surus(s, dt, { vmax: iki ? 8.2 : 8.8, don: 1.7 }, iki);
-          for (const [x, z, r] of ENGEL) { if (K.engelKay(s, x, z, r, dt, 1.0)) { if (s.v > 2.8 && (!s.carpT || O.zaman() - s.carpT > 0.5)) { s.carpT = O.zaman(); O.cal("kosuCarp", 0.45); } s.v *= 0.6; } }
-          const m = YARI - 1.2; s.x = sinirla(s.x, -m, m); s.z = sinirla(s.z, -m, m);
+          for (const [x, z, r] of ENGEL) { if (K.engelKay(s, x, z, r, dt, 1.0)) { if (s.v > 2.8 && (!s.carpT || O.zaman() - s.carpT > 0.5)) { s.carpT = O.zaman(); O.cal("kosuCarp", 0.45); } } }
+          K.alanKay(s, YARI - 1.2, YARI - 1.2, dt);
         });
         if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         araclar.forEach((s, i) => bic(s, i));

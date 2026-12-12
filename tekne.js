@@ -147,9 +147,9 @@ export default function tekneKur(O) {
       if (hedef !== (s.agSon || 0)) { s.agSon = hedef; O.cal("agAt", 0.5, hedef ? 0.95 : 1.15); }
       agT += (hedef - agT) * us(dt, 4);
       surus(s, dt, { vmax: 7.4 * (1 - 0.28 * agT), don: 1.55 });
-      for (const [x, z, r] of KAYA) { if (K.engelKay(s, x, z, r, dt, 1.3)) { if (s.v > 2) O.cal("sandalCarp", 0.6); s.v *= 0.4; } }
-      if (K.engelKay(s, 40, 40, 6.2, dt, 1.3)) s.v *= 0.5;
-      { const d = Math.hypot(s.x, s.z); if (d > SINIR) { s.x *= SINIR / d; s.z *= SINIR / d; s.v *= 0.6; } }
+      for (const [x, z, r] of KAYA) { if (K.engelKay(s, x, z, r, dt, 1.3) && s.v > 2 && (!s.carpT || O.zaman() - s.carpT > 0.6)) { s.carpT = O.zaman(); O.cal("sandalCarp", 0.6); } }
+      K.engelKay(s, 40, 40, 6.2, dt, 1.3);
+      K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür
       const fx = Math.sin(s.a), fz = Math.cos(s.a), nx = s.x - fx * 4.6, nz = s.z - fz * 4.6;
       suru.forEach((r, i) => {
         r.a += r.hz * dt; r.cx += Math.cos(r.a * 0.3 + i) * dt * 0.7; r.cz += Math.sin(r.a * 0.25 + i * 2) * dt * 0.7;

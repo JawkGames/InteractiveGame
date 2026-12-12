@@ -45,7 +45,7 @@ export default function ortakKur(O) {
     s.dir = dir; s.gaz = gaz;
     s.v += (gaz * a.vmax - s.v) * us(dt, 3.2);
     s.don += (dir * a.don - s.don) * us(dt, 6);
-    s.a -= s.don * dt * (0.4 + 0.6 * Math.min(1, Math.abs(s.v) / a.vmax));
+    s.a -= s.don * dt * (0.12 + 0.88 * Math.min(1, Math.abs(s.v) / (a.vmax || 1)));      // dönüş hıza oranlı: yavaş giderken yavaş döner (hassas iş), durunca çok az
     s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt;
   }
   // kamera: oyuncunun arkasından
@@ -62,33 +62,51 @@ export default function ortakKur(O) {
   }
   const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direL: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direR: { lu: -1.05, ll: 1.75, ru: 0.92, rl: -1.14, dk: -0.55 } };
   PZ.bacKapa = Object.assign({}, PZ.onde, { al: -0.08, ar: -0.08 }); PZ.bacSag = Object.assign({}, PZ.onde, { al: -0.08, ar: 0.42 }); PZ.bacSol = Object.assign({}, PZ.onde, { al: 0.42, ar: -0.08 });      // bacak açma gazı: ayaklar bitişik / sağ ayak sağa / sol ayak sola      // direksiyon: iki yumruk göğüs önünde, direksiyon (dk) bir yana / öbür yana döner
-  // engelKay(s, x, z, r, dt, ar): dairesel engel (ortak, bütün araç oyunları). Yalnız tam önden (kafa kafaya) bindirme çarpmadır → true döner,
-  // oyun hızı keser / ceza verir. Yandan ya da burnun bir kenarıyla değmek çarpma değildir: araç engelin yanından itilir,
-  // biraz o yöne döner ve hızını koruyarak akıp gider (oyun takılmaz, zorlaşmaz).
+  // ÇARPMA (ortak, bütün araç oyunları; kürek oyunundaki gibi): hiçbir engelde / duvarda / kenarda kilitlenme yok.
+  // Araç dışarı itilir, burnu engelin yanına (yola) doğru bükülür, hız çok az düşer ve akıp gider. Kafa kafaya bindirmede de
+  // araç bir yana döndürülüp yolu açılır. Dönen değer yalnız sert (önden) değmeyi bildirir: ses / ufak geri bildirim içindir,
+  // çağıran oyun hızı kesmez.
   const KAFA_ESIK = 0.82;
+  // yolaCevir(s, ix, iz, dt): (ix, iz) = aracın engele doğru gittiği birim yön (engelin içine bakar)
+  function yolaCevir(s, ix, iz, dt) {
+    const fx = Math.sin(s.a), fz = Math.cos(s.a), yon = s.v < 0 ? -1 : 1, kafa = (fx * ix + fz * iz) * yon;
+    if (kafa <= 0) return false;
+    let tx = -iz, tz = ix, yan = (tx * fx + tz * fz) * yon;
+    if (Math.abs(yan) < 0.08) yan = (s.don || s.dir || 1) * yon;      // tam kafa kafaya: direksiyonun baktığı yana (yoksa bir yana) aç
+    if (yan < 0) { tx = -tx; tz = -tz; }
+    const mx = tx - ix * 0.45, mz = tz - iz * 0.45;      // gidilecek yön: engel boyunca, biraz da engelden uzağa (yola)
+    const hedef = yon > 0 ? Math.atan2(mx, mz) : Math.atan2(-mx, -mz);
+    s.a += sar(hedef - s.a) * Math.min(1, (2 + 10 * kafa) * dt);      // burun yola bükülür (kafa kafaya ise hızla)
+    if ((s.don || 0) * sar(hedef - s.a) < 0) s.don *= Math.exp(-dt * 10 * kafa);      // engele doğru dönmeyi keser
+    const it = Math.abs(s.v) * kafa * dt * 0.8; s.x += tx * it - ix * it * 0.3; s.z += tz * it - iz * it * 0.3;      // yana kaydırarak açar: araç durmaz
+    s.v *= Math.exp(-dt * 1.2 * kafa);      // çok az yavaşlar
+    return kafa > KAFA_ESIK;
+  }
+  // engelKay(s, x, z, r, dt, ar): dairesel engel (kaya, koni, trafik arabası…)
   function engelKay(s, x, z, r, dt, ar = 1) {
     const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) || 0.001, mn = r + ar;
     if (d >= mn) return false;
-    const nx = dx / d, nz = dz / d, fx = Math.sin(s.a), fz = Math.cos(s.a), yon = s.v < 0 ? -1 : 1;
-    const kafa = -(fx * nx + fz * nz) * yon;      // 1 = tam üstüne gidiyor
-    s.x = x + nx * mn; s.z = z + nz * mn;
-    if (kafa > KAFA_ESIK) return true;
-    let tx = -nz, tz = nx; if ((tx * fx + tz * fz) * yon < 0) { tx = -tx; tz = -tz; }      // engelin hangi yanından geçecekse o yöne
-    const it = Math.max(0, kafa) * Math.abs(s.v) * dt;
-    s.x += tx * it * 0.9; s.z += tz * it * 0.9;
-    s.a += Math.sign(Math.cos(s.a) * tx - Math.sin(s.a) * tz) * yon * Math.max(0, kafa) * 1.8 * dt;      // burnu yavaşça engelden çevir
-    return false;
+    s.x = x + dx / d * mn; s.z = z + dz / d * mn;
+    return yolaCevir(s, -dx / d, -dz / d, dt);
   }
-  // duvarKay(s, nx, nz, dt): duvara / alan sınırına değme (n = duvardan dışarı bakan birim yön). Duvara dik bindirmek çarpmadır (true);
-  // duvar boyunca sürtünerek gitmek değildir: hız korunur, burun duvara paralel döner. Konumu oyun kendisi düzeltir.
-  function duvarKay(s, nx, nz, dt) {
-    const fx = Math.sin(s.a), fz = Math.cos(s.a), yon = s.v < 0 ? -1 : 1, kafa = (fx * nx + fz * nz) * yon;
-    if (kafa > KAFA_ESIK) return true;
-    let tx = -nz, tz = nx; if ((tx * fx + tz * fz) * yon < 0) { tx = -tx; tz = -tz; }
-    s.a += Math.sign(Math.cos(s.a) * tx - Math.sin(s.a) * tz) * yon * Math.max(0, kafa) * 1.8 * dt;
-    return false;
+  // duvarKay(s, nx, nz, dt): duvar / alan sınırı (n = duvara doğru, alanın dışına bakan birim yön). Konumu oyun düzeltir.
+  const duvarKay = (s, nx, nz, dt) => yolaCevir(s, nx, nz, dt);
+  // kutuKay(s, x, z, w, d, dt, ar): eksene hizalı kutu (bina, blok). Araç en yakın yüzden dışarı itilir, burnu sokak boyunca döner
+  function kutuKay(s, x, z, w, d, dt, ar = 1) {
+    const hx = w / 2 + ar, hz = d / 2 + ar, dx = s.x - x, dz = s.z - z;
+    if (Math.abs(dx) >= hx || Math.abs(dz) >= hz) return false;
+    const px = hx - Math.abs(dx), pz = hz - Math.abs(dz);
+    if (px < pz) { const sx = Math.sign(dx || 1); s.x += sx * px; return yolaCevir(s, -sx, 0, dt); }
+    const sz = Math.sign(dz || 1); s.z += sz * pz; return yolaCevir(s, 0, -sz, dt);
+  }
+  // alanKay(s, mx, mz, dt): dikdörtgen oyun alanının kenarı (±mx, ±mz); kenarda takılmaz, burnu içeri bükülür
+  function alanKay(s, mx, mz = mx, dt) {
+    let c = false;
+    if (s.x > mx) { s.x = mx; c = yolaCevir(s, 1, 0, dt) || c; } else if (s.x < -mx) { s.x = -mx; c = yolaCevir(s, -1, 0, dt) || c; }
+    if (s.z > mz) { s.z = mz; c = yolaCevir(s, 0, 1, dt) || c; } else if (s.z < -mz) { s.z = -mz; c = yolaCevir(s, 0, -1, dt) || c; }
+    return c;
   }
   // sinirKay(s, R, dt): daire biçimli oyun alanının kenarı
   function sinirKay(s, R_, dt) { const d = Math.hypot(s.x, s.z); if (d <= R_) return false; s.x *= R_ / d; s.z *= R_ / d; return duvarKay(s, s.x / R_, s.z / R_, dt); }
-  return { engelKay, duvarKay, sinirKay, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
+  return { engelKay, duvarKay, kutuKay, alanKay, sinirKay, yolaCevir, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
 }

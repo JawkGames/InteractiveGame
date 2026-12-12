@@ -1,5 +1,6 @@
 // Interactive Game — TAKSİ (1 kişi)
-// Oyuncak şehirde taksi şoförüsün. Dik dur: taksi gider. Yumruklar direksiyondur. Mavi ışığın yanındaki yolcuyu al, yeşil ışığa götür.
+// Oyuncak şehirde taksi şoförüsün. Bacak açma gazdır, yumruklar direksiyondur. Mavi ışıktaki yolcuyu al, yeşil ışığa götür.
+// Bölüm bölüm ilerler (BOLUM tablosu): 1. bölüm 1 yolcu, 2-3 sokak ötesi; sonra yavaş yavaş daha çok yolcu (en çok 4) ve daha uzak yol.
 // Ne kadar hızlı götürürsen o kadar bahşiş alırsın. Ellerini kaldır: korna çal, önündeki trafik çekilir. Binalara ve arabalara çarpma!
 import ortakKur from "./yeniOrtak.js";
 export default function taksiKur(O) {
@@ -17,6 +18,13 @@ export default function taksiKur(O) {
   function insanYap(renk) { const l = []; silL(l, renk, 0, 0.55, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.15, 0, 0.24, 0.24, 0.24, 8); kureL(l, R.siyah, 0, 1.28, 0, 0.26, 0.14, 0.26, 8); return ag(l); }
   function isaretYap(renk) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.position.y = 7; return m; }
 
+  // Bölümler: her adım "aN" = N yolcu al (aynı durakta), "bN" = N yolcu bırak. Taksiye en çok 4 kişi biner. Tablo bitince son bölümler
+  // dönerek tekrar eder, yollar biraz daha uzar. Amaç zorlamak değil: yolcu sabırsızlanıp gitmez, hızlı götürmek yalnız bahşiş getirir.
+  const BOLUM = ["a1 b1", "a1 b1 a1 b1", "a2 b2", "a1 a1 b2", "a2 b1 b1", "a3 b3", "a2 b1 a2 b3", "a4 b2 b2", "a1 a2 b3 a1 b1", "a4 b1 b1 b1 b1"];
+  const YOLCU_MAX = 4, SOKAK = PITCH;
+  const birakUz = n => [Math.min(5, 2 + (n - 1) * 0.3) * SOKAK, Math.min(6, 3 + (n - 1) * 0.35) * SOKAK];      // 1. bölüm: 2-3 sokak öteye
+  const alUz = n => [18, 40 + Math.min(40, n * 4)];      // yolcu hep yakında bekler
+  let bolum, adimlar, adimI, icerde, insanlar = [];
   let grup, s, taksi, ok, kamB = kamYeni(), trafik = [], yolcu, hedef, isaretM, isaretY, insan, bayrak, sure, kazanc, teslim, bitti, bitisT, bitirildi, durum, yolcuT, mesajT, sonYaz, kornaT, sersem;
 
   function dunya(g) {
@@ -45,25 +53,42 @@ export default function taksiKur(O) {
     g.add(ag(o)); ufukDekor(g, KENAR + 12, "sehir");
   }
   function mesaj(y) { sonYaz = y; mesajT = 1.3; }
-  function rastgeleNokta(minUz = 0) {
-    for (let i = 0; i < 40; i++) {
+  function rastgeleNokta(minUz = 0, maxUz = 1e9) {
+    let en = null, enF = 1e9;
+    for (let i = 0; i < 80; i++) {
       const eks = Math.random() < 0.5, c = YOLLAR[1 + Math.floor(Math.random() * 4)], t = (Math.random() - 0.5) * 140, yan = (Math.random() < 0.5 ? -1 : 1) * 5.6;
-      const x = eks ? c + yan : t, z = eks ? t : c + yan; if (Math.hypot(x - s.x, z - s.z) >= minUz) return [x, z];
+      const x = eks ? c + yan : t, z = eks ? t : c + yan, d = Math.hypot(x - s.x, z - s.z);
+      if (d >= minUz && d <= maxUz) return [x, z];
+      const f = d < minUz ? minUz - d : d - maxUz; if (f < enF) { enF = f; en = [x, z]; }
     }
-    return [10, 10];
+    return en || [10, 10];
   }
-  function yolcuKur() {
-    const [x, z] = rastgeleNokta(40); yolcu = { x, z }; durum = "bekle"; hedef = null; yolcuT = 0;
-    isaretM = isaretM || null; isaretY.position.set(x, 7, z); isaretY.visible = true; isaretM.visible = false; insan.position.set(x, 0.2, z); insan.visible = true; bayrak.visible = false;
+  function bolumBasla() {
+    adimlar = BOLUM[(bolum - 1) < BOLUM.length ? bolum - 1 : BOLUM.length - 3 + (bolum - 1 - BOLUM.length) % 3].split(" ").map(a => ({ tip: a[0], n: +a.slice(1) }));
+    adimI = 0; icerde = 0; durakKur();
   }
-  function hedefKur() {
-    const [x, z] = rastgeleNokta(45); hedef = { x, z }; durum = "tasi"; insan.visible = false; isaretY.visible = false; isaretM.position.set(x, 7, z); isaretM.visible = true; bayrak.position.set(x, 0, z); bayrak.visible = true;
-    yolcuT = Math.hypot(x - s.x, z - s.z) / 6.2 + 10; yolcuBas = yolcuT;
+  function durakKur() {
+    const ad = adimlar[adimI];
+    insanlar.forEach(m => { m.visible = false; });
+    if (ad.tip === "a") {
+      const [x, z] = rastgeleNokta(...alUz(bolum)); yolcu = { x, z, n: Math.min(ad.n, YOLCU_MAX - icerde) }; durum = "bekle"; hedef = null;
+      isaretY.position.set(x, 7, z); isaretY.visible = true; isaretM.visible = false; bayrak.visible = false;
+      for (let i = 0; i < yolcu.n; i++) { const m = insanlar[i]; m.visible = true; m.userData.x = x + (i % 2 ? 0.7 : -0.7) * (i > 1 ? 1 : 0.5); m.userData.z = z + (i - (yolcu.n - 1) / 2) * 0.75; m.position.set(m.userData.x, 0.2, m.userData.z); }
+    } else {
+      const [x, z] = rastgeleNokta(...birakUz(bolum)); hedef = { x, z, n: Math.min(ad.n, icerde) }; durum = "tasi"; yolcu = null;
+      isaretY.visible = false; isaretM.position.set(x, 7, z); isaretM.visible = true; bayrak.position.set(x, 0, z); bayrak.visible = true;
+      yolcuT = Math.hypot(x - s.x, z - s.z) / 6.2 + 12; yolcuBas = yolcuT;
+    }
+  }
+  function sonrakiAdim() {
+    adimI++;
+    if (adimI < adimlar.length) { durakKur(); return; }
+    O.cal("kazan", 0.6); O.flas && O.flas(); mesaj("🎉 " + T("Aferin! Bölüm geçti")); mesajT = 2.2; sure += 15; bolum++; bolumBasla();
   }
   let yolcuBas = 20;
   function yaz() {
     const sn = Math.max(0, Math.ceil(sure));
-    let y = "⏱ " + sn + "   💰 " + kazanc; if (durum === "tasi") y += "   🧍⏳ " + Math.max(0, Math.ceil(yolcuT));
+    let y = "🏁 " + bolum + "   ⏱ " + sn + "   💰 " + kazanc; if (icerde > 0) y += "   🧍×" + icerde;
     hud(mesajT > 0 ? sonYaz : y);
   }
   function sahne_(dt) {
@@ -71,7 +96,7 @@ export default function taksiKur(O) {
     taksi.position.set(s.x, s.kaldirim || 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05); K.cevre.tekerDondur(taksi.children[0], -s.v * dt);
     trafik.forEach(t => { t.g.position.set(t.x, 0, t.z); t.g.rotation.y = t.ry; });
     const h = durum === "tasi" ? hedef : yolcu; if (h) { ok.visible = true; ok.position.set(s.x, 3.2 + Math.sin(zm * 4) * 0.1, s.z); ok.rotation.y = Math.atan2(h.x - s.x, h.z - s.z); } else ok.visible = false;
-    if (insan.visible) insan.position.y = 0.2 + Math.abs(Math.sin(zm * 3)) * 0.2;
+    insanlar.forEach((m, i) => { if (m.visible) m.position.y = 0.2 + Math.abs(Math.sin(zm * 3 + i * 0.9)) * 0.2; });
     if (bayrak.visible) bayrak.rotation.y = zm * 2;
     kamAyarla(kamB, s, 9.5, 7.2, 6, 0.6); O.hPoz.copy(kamB.poz); O.hBak.copy(kamB.bak);
   }
@@ -98,7 +123,7 @@ export default function taksiKur(O) {
     kur() {
       grup = grupYap(); dunya(grup); taksi = arabaYap(0xffc61a, true); grup.add(taksi); s = oyuncuYeni(0);
       ok = okYap(); grup.add(ok); isaretY = isaretYap(0x4aa8ff); isaretM = isaretYap(0x4aff6a); grup.add(isaretY, isaretM);
-      insan = insanYap(R.mavi); grup.add(insan); const bl = []; silL(bl, R.gri, 0, 2, 0, 0.06, 4, 0, 0, 5); kutu(bl, 0x4aff6a, 0.6, 3.6, 0, 1.2, 0.8, 0.05); bayrak = ag(bl, false); grup.add(bayrak);
+      insanlar = [R.mavi, 0xd9534f, 0x6bbf59, 0xb07cd8].map(r => { const m = insanYap(r); m.visible = false; grup.add(m); return m; }); insan = insanlar[0]; const bl = []; silL(bl, R.gri, 0, 2, 0, 0.06, 4, 0, 0, 5); kutu(bl, 0x4aff6a, 0.6, 3.6, 0, 1.2, 0.8, 0.05); bayrak = ag(bl, false); grup.add(bayrak);
       trafik = []; for (let i = 0; i < 12; i++) { const g = arabaYap(RENK[i % RENK.length], false); grup.add(g); trafik.push({ g, x: 0, z: 0, ry: 0, eks: true, yon: 1, hiz: 6, dur: 0 }); }
     },
     ac() {
@@ -106,36 +131,29 @@ export default function taksiKur(O) {
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, en: { onc: null, e: 0 } });
       s.x = 16; s.z = -8; s.kaldirim = 0; trafikKur();
       O.karakter().kok.visible = false;
-      const z = O.Z(); sure = z.kolay ? 110 : z.zor ? 80 : 95; kazanc = 0; teslim = 0; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; kornaT = 0; sersem = 0; yolcuKur(); O.fov(64); sahne_(0.016); yaz();
+      const z = O.Z(); sure = z.kolay ? 180 : z.zor ? 120 : 150; kazanc = 0; teslim = 0; bolum = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; kornaT = 0; sersem = 0; bolumBasla(); O.fov(64); sahne_(0.016); yaz();
     },
     kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
     bekle(dt) { sahne_(dt); },
     guncelle(dt) {
-      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(kazanc, { baslik: T("Süre doldu!"), satir: "🚕 " + teslim + " " + T("yolcu") + "  •  💰 " + kazanc }); } return 0; }
+      if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.bitir(kazanc, { baslik: T("Süre doldu!"), satir: "🏁 " + bolum + "  •  🚕 " + teslim + " " + T("yolcu") + "  •  💰 " + kazanc }); } return 0; }
       sure -= dt; mesajT -= dt; sersem = Math.max(0, sersem - dt); kornaT -= dt;
       surus(s, dt, { vmax: 9.6 * (sersem > 0 ? 0.4 : 1), don: 1.8 });
-      // binalar
-      for (const b of binalar) {
-        const hx = b.w / 2 + 0.83, hz = b.d / 2 + 0.83, dx = s.x - b.x, dz = s.z - b.z;
-        if (Math.abs(dx) >= hx || Math.abs(dz) >= hz) continue;
-        const px = hx - Math.abs(dx), pz = hz - Math.abs(dz);
-        if (px < pz) s.x += Math.sign(dx || 1) * px; else s.z += Math.sign(dz || 1) * pz;
-        if (Math.abs(s.v) > 2.5) { O.cal("duvarCarp", 0.5); sersem = 0.5; }
-        s.v *= 0.35;
-      }
+      // binalar: çarpınca takılmaz, araç sokağa itilir ve burnu sokak boyunca döner
+      for (const b of binalar) if (K.kutuKay(s, b.x, b.z, b.w, b.d, dt, 0.83) && Math.abs(s.v) > 2.5 && (!s.carpT || O.zaman() - s.carpT > 0.6)) { s.carpT = O.zaman(); O.cal("duvarCarp", 0.4); }
       const kaldirim = BLOKLAR.some(([x, z]) => Math.abs(s.x - x) < 11.75 && Math.abs(s.z - z) < 11.75);
       s.kaldirim = (s.kaldirim || 0) + ((kaldirim ? 0.2 : 0) - (s.kaldirim || 0)) * us(dt, 14);
-      s.x = sinirla(s.x, -KENAR, KENAR); s.z = sinirla(s.z, -KENAR, KENAR);
+      K.alanKay(s, KENAR, KENAR, dt);
       // korna
       if (s.elH > 0.78 && s.el > 0.55 && kornaT <= 0) { kornaT = 1.3; O.cal("taksiKorna", 0.75); const fx = Math.sin(s.a), fz = Math.cos(s.a); trafik.forEach(t => { const dx = t.x - s.x, dz = t.z - s.z, ileri = dx * fx + dz * fz, yan = dx * fz - dz * fx; if (ileri > 0 && ileri < 20 && Math.abs(yan) < 6) t.dur = 1.8; }); mesaj("📯"); }
       // trafik
       trafik.forEach(t => {
         if (t.dur > 0) t.dur -= dt; else { K.cevre.tekerDondur(t.g.children[0], -t.hiz * dt); if (t.eks) { t.x += t.yon * t.hiz * dt; if (Math.abs(t.x) > KENAR + 6) t.x = -Math.sign(t.x) * (KENAR + 6); } else { t.z += t.yon * t.hiz * dt; if (Math.abs(t.z) > KENAR + 6) t.z = -Math.sign(t.z) * (KENAR + 6); } }
-        if (K.engelKay(s, t.x, t.z, 1.5, dt, 1.0)) { if (s.v > 3) { O.cal("kaza", 0.5); sersem = 0.7; sure -= 1.5; mesaj("💥 -1.5 " + T("sn")); } s.v *= 0.4; t.dur = 0.8; }
+        if (K.engelKay(s, t.x, t.z, 1.5, dt, 1.0)) { t.dur = 0.8; if (s.v > 3 && (!s.kzT || O.zaman() - s.kzT > 1)) { s.kzT = O.zaman(); O.cal("kaza", 0.5); } }      // arabaya değince yanından kayar, durmaz
       });
-      // yolcu / hedef
-      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 3.8) { O.cal("yolcuBin", 0.75); mesaj("🧍 +"); hedefKur(); } }
-      else { yolcuT -= dt; if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 4.2) { const ucret = 30 + Math.max(0, Math.round(yolcuT * 3)); kazanc += ucret; teslim++; sure += 8; O.cal("kasaPara", 0.75); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +8"); yolcuKur(); } else if (yolcuT <= 0) { mesaj("😠"); O.cal("yanlis", 0.5); yolcuKur(); } }
+      // yolcu / hedef (bölüm adımları)
+      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 4.2) { icerde += yolcu.n; O.cal("yolcuBin", 0.75); mesaj("🧍 +" + yolcu.n); sonrakiAdim(); } }
+      else { yolcuT = Math.max(0, yolcuT - dt); if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 4.6) { const ucret = (30 + Math.round(yolcuT * 3)) * hedef.n; kazanc += ucret; teslim += hedef.n; icerde -= hedef.n; sure += 10; O.cal("kasaPara", 0.75); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +10"); sonrakiAdim(); } }
       if (Math.abs(s.v) > 1 && Math.random() < dt * 8) O.parAt(s.x - Math.sin(s.a) * 1.9, 0.1, s.z - Math.cos(s.a) * 1.9, 1, 0xc4c6ce, 1, 0.1);
       O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(s.v) * 0.05);
       if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
@@ -145,7 +163,7 @@ export default function taksiKur(O) {
     tus() {}, dokun() {},
     poz(P, dt) { girdiOku(s, P, dt || 0.033); },
     onizle() {
-      this.ac(); s.x = 14; s.z = -30; s.a = 0.12; s.v = 7; yolcu = { x: 22, z: -4 }; isaretY.position.set(22, 7, -4); insan.position.set(22, 0.2, -4); kazanc = 85; sure = 60; sahne_(0.05); yaz();
+      this.ac(); s.x = 14; s.z = -30; s.a = 0.12; s.v = 7; yolcu = { x: 22, z: -4, n: 1 }; isaretY.position.set(22, 7, -4); insanlar.forEach((m, i) => { m.visible = !i; }); insan.position.set(22, 0.2, -4); kazanc = 85; sure = 60; sahne_(0.05); yaz();
     }
   }];
 }
