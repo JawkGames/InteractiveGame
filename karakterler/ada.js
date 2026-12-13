@@ -1,4 +1,4 @@
-// Ada (kız): açık pembemsi ten, mavi gözler; bal sarısı, çene hizasında küt kesim (bob) saç ve düz kesik kakül,
+// Şeker (kız): açık pembemsi ten, mavi gözler; bal sarısı, çene hizasında küt kesim (bob) saç ve düz kesik kakül,
 // başın yanında kırmızı fiyonk toka. Açık mavi, beyaz puantiyeli elbise, beyaz yuvarlak (bebe) yaka,
 // fırfırlı beyaz çorap, bilek kayışlı kırmızı rugan ayakkabı.
 const PI = Math.PI;
@@ -14,7 +14,7 @@ function yuzey(cx, cy, cz, a, b, c, x, y, onde = true) {
 }
 
 export default {
-  id: "ada", ad: "Ada", cinsiyet: "kiz",
+  id: "ada", ad: "Şeker", cinsiyet: "kiz",
   ust: "elbise",
   renk: {
     ten: 0xfbd9c9, tenGolge: 0xeeb39e, yanak: 0xff9aa6, dudak: 0xd4535a,

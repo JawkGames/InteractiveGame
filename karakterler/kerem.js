@@ -1,4 +1,4 @@
-// Kerem (erkek): orta-koyu esmer ten, koyu kahve gözler; kafaya yakın, sık kıvırcık kısa siyah saç ve alnında kırmızı ter bandı.
+// Fişek (erkek): orta-koyu esmer ten, koyu kahve gözler; kafaya yakın, sık kıvırcık kısa siyah saç ve alnında kırmızı ter bandı.
 // Sarı kolsuz basketbol forması (yanlarda mavi kenar şeritleri, göğüste turuncu top amblemi), yanları beyaz şeritli mavi şort,
 // kısa beyaz çorap, beyaz-kırmızı spor ayakkabı.
 const PI = Math.PI;
@@ -12,7 +12,7 @@ function yuzey(cx, cy, cz, a, b, c, x, y) {
 }
 
 export default {
-  id: "kerem", ad: "Kerem", cinsiyet: "erkek",
+  id: "kerem", ad: "Fişek", cinsiyet: "erkek",
   ust: "tisort", kolsuz: true, alt: "sort",
   renk: {
     ten: 0xa86c45, tenGolge: 0x87512f, yanak: 0xc4705a, dudak: 0x8a3a30, agizIc: 0x5e1c24,

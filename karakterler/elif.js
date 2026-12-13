@@ -1,8 +1,8 @@
-// Elif — 7-8 yaşlarında, açık buğday tenli, ela gözlü kız. Omuzlarının altına inen dalgalı koyu kahve saçı,
+// Karamel — 7-8 yaşlarında, açık buğday tenli, ela gözlü kız. Omuzlarının altına inen dalgalı koyu kahve saçı,
 // sarı saç bandı ve beyaz çiçek baskılı sarı-turuncu yazlık elbisesiyle tanınır. Sarı ayakkabı, beyaz çorap.
 // Sadece B yapım setiyle çizilir (bkz. karakterler/STIL.md).
 export default {
-  id: "elif", ad: "Elif", cinsiyet: "kiz",
+  id: "elif", ad: "Karamel", cinsiyet: "kiz",
   ust: "elbise",
   renk: {
     ten: 0xeec29a, tenGolge: 0xd6a07a, yanak: 0xf59a88, dudak: 0xc04a44,

@@ -1,4 +1,4 @@
-// Ali — erkek çocuk. Açık kahve dağınık saç (bereden alnına, şakaklarına ve kulak arkasına taşan tutamlar),
+// Pıtır — erkek çocuk. Açık kahve dağınık saç (bereden alnına, şakaklarına ve kulak arkasına taşan tutamlar),
 // turuncu örgü bere (alt kenarı katlı, tepesinde ponpon; Kovboy oyununda çıkarılır), sarı yağmurluk
 // (önde çıtçıtlı pat, cep kapakları, arkada katlı kapüşon), mavi pantolon, koyu yeşil ayakkabı. Buğday ten, kahverengi gözler.
 const PI = Math.PI;
@@ -40,7 +40,7 @@ const BT = 0.35, BC = [0, 0.1, 0.058], BSX = 0.312, BSZ = 0.283;
 const bere = (x, y, z) => [BC[0] + x, BC[1] + y * Math.cos(BT) - z * Math.sin(BT), BC[2] + y * Math.sin(BT) + z * Math.cos(BT)];
 
 export default {
-  id: "ali", ad: "Ali", cinsiyet: "erkek",
+  id: "ali", ad: "Pıtır", cinsiyet: "erkek",
   ust: "uzunKol", alt: "pantolon",
   renk: {
     ten: 0xe2b48c, tenGolge: 0xcc9469, yanak: 0xf0957f, dudak: 0xb04a3f,

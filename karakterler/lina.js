@@ -1,4 +1,4 @@
-// Lina — kız çocuk. Düz parlak siyah saç: kaşların üstünde düz kakül, başın üstünde iki yuvarlak topuz
+// Minnoş — kız çocuk. Düz parlak siyah saç: kaşların üstünde düz kakül, başın üstünde iki yuvarlak topuz
 // (diplerinde turuncu lastik), arkada omuza inen düz saç. Nane yeşili fermuarlı mont (fermuar + iki cep),
 // kot mavisi etek, beyaz çorap, sarı ayakkabı. Açık ten, koyu kahve gözler.
 const PI = Math.PI;
@@ -23,7 +23,7 @@ const KABUK = [[0, 0.075, 0.06, 0.318, 0.298, 0.31]];
 const KAFA = [[0, 0, 0, 0.3, 0.305, 0.285]];
 
 export default {
-  id: "lina", ad: "Lina", cinsiyet: "kiz",
+  id: "lina", ad: "Minnoş", cinsiyet: "kiz",
   ust: "uzunKol", alt: "etek",
   renk: {
     ten: 0xf9dcc4, tenGolge: 0xebb99a, yanak: 0xffa3a3, dudak: 0xc9534c,

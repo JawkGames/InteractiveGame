@@ -1,4 +1,4 @@
-// Defne — esmer tenli, kıvırcık siyah saçlı kız. Başının iki yanında yukarıda iki kabarık afro topuz (renkli lastik tokalı),
+// Cimcime — esmer tenli, kıvırcık siyah saçlı kız. Başının iki yanında yukarıda iki kabarık afro topuz (renkli lastik tokalı),
 // önde kısa kıvırcık kenar. Nane yeşili tişört (önünde pembe kalp), turuncu şort, uzun beyaz çorap, mor ayakkabı.
 const PI = Math.PI;
 
@@ -15,7 +15,7 @@ function noktalar(n) {
 }
 
 export default {
-  id: "defne", ad: "Defne", cinsiyet: "kiz",
+  id: "defne", ad: "Cimcime", cinsiyet: "kiz",
   ust: "tisort", alt: "sort",
   renk: {
     ten: 0x8d5a3b, tenGolge: 0x6a3f27, yanak: 0xc0645a, dudak: 0x8e3a36, agizIc: 0x5e1a22,

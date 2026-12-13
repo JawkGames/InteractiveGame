@@ -11,7 +11,7 @@ dikiş, düğme göz, kurma anahtarı, menteşe, plastik parlaklığı yok. Tan�
 ## Tanım alanları
 ```js
 export default {
-  id: "elif", ad: "Elif", cinsiyet: "kiz",      // "kiz" | "erkek"
+  id: "elif", ad: "Karamel", cinsiyet: "kiz",      // "kiz" | "erkek"
   ust: "tisort",      // "tisort" | "uzunKol" | "kazak" | "kapusonlu" | "elbise"   (+ kolsuz: true → askılı)
   alt: "etek",        // "etek" | "pantolon" | "sort" | "tayt"   (ust "elbise" ise alt yok sayılır)
   cil: false,         // true → yanaklarda çil

@@ -1,8 +1,8 @@
-// Can — 7-8 yaşlarında, açık tenli, koyu kahve gözlü erkek çocuk. Tepede hafif dikleştirilmiş kısa siyah saçı
+// Haylaz — 7-8 yaşlarında, açık tenli, koyu kahve gözlü erkek çocuk. Tepede hafif dikleştirilmiş kısa siyah saçı
 // (sivri tutamlar, kısa yanlar), kanguru cepli ve beyaz kapüşon ipli kırmızı sweatshirt'ü, koyu mavi kotu
 // ve siyah-beyaz spor ayakkabısıyla tanınır. Sadece B yapım setiyle çizilir (bkz. karakterler/STIL.md).
 export default {
-  id: "can", ad: "Can", cinsiyet: "erkek",
+  id: "can", ad: "Haylaz", cinsiyet: "erkek",
   ust: "kapusonlu", alt: "pantolon",
   renk: {
     ten: 0xf7d2b4, tenGolge: 0xe5ae8c, yanak: 0xffa08f, dudak: 0xc04840,

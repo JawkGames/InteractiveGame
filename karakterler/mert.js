@@ -1,4 +1,4 @@
-// Mert — açık tenli, mavi gözlü erkek çocuk. Açık altın sarısı, yandan ayrımlı ve alında kabarık dalgayla yana taranmış kısa saç;
+// Leblebi — açık tenli, mavi gözlü erkek çocuk. Açık altın sarısı, yandan ayrımlı ve alında kabarık dalgayla yana taranmış kısa saç;
 // lacivert çerçeveli yuvarlak gözlük. Yeşil kazak (yakasından beyaz gömlek yakası görünür), bej pantolon, kahverengi ayakkabı.
 const PI = Math.PI;
 
@@ -10,7 +10,7 @@ function arasi(a, b) {
 }
 
 export default {
-  id: "mert", ad: "Mert", cinsiyet: "erkek",
+  id: "mert", ad: "Leblebi", cinsiyet: "erkek",
   ust: "kazak", alt: "pantolon",
   renk: {
     ten: 0xf9d9c0, tenGolge: 0xeab595, yanak: 0xffa5a0, dudak: 0xc9534a,

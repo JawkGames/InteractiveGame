@@ -27,6 +27,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 ## Oyuncu çocuklar ve seçim ekranı (v5.139)
 - Oyuncular `cocuk.js` (ortak gövde, yüz, kıyafet) + `karakterler/<id>.js` tanımlarıyla çizilen 12 çocuktur; liste `karakterler/hepsi.js`. Kurallar ve ölçüler `karakterler/STIL.md`.
+- Görünen adlar `hepsi.js`'teki `ad` alanındadır (Ponçik/Zıpır tarzı: Karamel, Cimcime, Lokum, Şeker, Minnoş, Haylaz, Leblebi, Havuç, Fişek, Pıtır). `id` ve dosya adları eski kalır (localStorage `ig_cocuk1/2` bu id'leri tutar).
 - `KARAKTER.kiz` yuvası = Player 1, `KARAKTER.erkek` yuvası = Player 2 (adlar eski koddan); `K.tip` çocuğun cinsiyeti. Seçim değişince aynı K `kit.giydir` ile yeniden giydirilir. Seçimler localStorage `ig_cocuk1` / `ig_cocuk2`.
 - Seçim ekranı (`secimAc`, `secimCiz`): açılışta, 2 Player'a geçince, hub'daki P1/P2 kafalarına dokununca ve menüde çarpı jestiyle açılır. Oda ayrı sahnedir (`secimOdaKur`).
 - Bekçi, robot ve boks rakibi hâlâ eski `karakterYap` ile çizilir.

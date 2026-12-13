@@ -1,4 +1,4 @@
-// Zeynep — buğday tenli, koyu kahve gözlü kız. Uzun düz siyah saçı arkada beline inen tek kalın örgüde (ucunda toka),
+// Lokum — buğday tenli, koyu kahve gözlü kız. Uzun düz siyah saçı arkada beline inen tek kalın örgüde (ucunda toka),
 // yanda sarı yıldız toka, kısa yan perçem. Mor uzun kollu tişört (önünde beyaz yıldız), pembe kısa etek, lacivert tayt, pembe ayakkabı.
 const PI = Math.PI;
 
@@ -16,7 +16,7 @@ function yildiz(B, renk, cx, cy, cz, ry, r, kalin = 0.3) {
 }
 
 export default {
-  id: "zeynep", ad: "Zeynep", cinsiyet: "kiz",
+  id: "zeynep", ad: "Lokum", cinsiyet: "kiz",
   ust: "uzunKol", alt: "etek",
   renk: {
     ten: 0xe2b48c, tenGolge: 0xcb946c, yanak: 0xf08f86, dudak: 0xb8443f,

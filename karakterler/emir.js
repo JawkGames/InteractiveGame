@@ -1,4 +1,4 @@
-// Emir — açık tenli, çilli, yeşil gözlü erkek çocuk. Kızıl-turuncu kıvırcık saç (kürecik bukleler),
+// Havuç — açık tenli, çilli, yeşil gözlü erkek çocuk. Kızıl-turuncu kıvırcık saç (kürecik bukleler),
 // arkaya ters takılmış yeşil beyzbol şapkası (siperlik arkada), beyaz-mavi yatay çizgili tişört, kahverengi şort, kırmızı ayakkabı.
 const PI = Math.PI;
 
@@ -15,7 +15,7 @@ const kepYerel = (x, y, z) => {
 };
 
 export default {
-  id: "emir", ad: "Emir", cinsiyet: "erkek",
+  id: "emir", ad: "Havuç", cinsiyet: "erkek",
   ust: "tisort", alt: "sort", cil: true,
   renk: {
     ten: 0xfbdcc6, tenGolge: 0xeeb79a, yanak: 0xff9d93, dudak: 0xc04a40, cil: 0xcf7f55,
