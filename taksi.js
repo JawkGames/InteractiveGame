@@ -152,8 +152,8 @@ export default function taksiKur(O) {
         if (K.engelKay(s, t.x, t.z, 1.5, dt, 1.0)) { t.dur = 0.8; if (s.v > 3 && (!s.kzT || O.zaman() - s.kzT > 1)) { s.kzT = O.zaman(); O.cal("kaza", 0.5); } }      // arabaya değince yanından kayar, durmaz
       });
       // yolcu / hedef (bölüm adımları)
-      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 4.2) { icerde += yolcu.n; O.cal("yolcuBin", 0.75); mesaj("🧍 +" + yolcu.n); sonrakiAdim(); } }
-      else { yolcuT = Math.max(0, yolcuT - dt); if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 4.6) { const ucret = (30 + Math.round(yolcuT * 3)) * hedef.n; kazanc += ucret; teslim += hedef.n; icerde -= hedef.n; sure += 10; O.cal("kasaPara", 0.75); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +10"); sonrakiAdim(); } }
+      if (durum === "bekle") { if (Math.hypot(s.x - yolcu.x, s.z - yolcu.z) < 8.5) { icerde += yolcu.n; O.cal("yolcuBin", 0.75); mesaj("🧍 +" + yolcu.n); sonrakiAdim(); } }
+      else { yolcuT = Math.max(0, yolcuT - dt); if (Math.hypot(s.x - hedef.x, s.z - hedef.z) < 9.0) { const ucret = (30 + Math.round(yolcuT * 3)) * hedef.n; kazanc += ucret; teslim += hedef.n; icerde -= hedef.n; sure += 10; O.cal("kasaPara", 0.75); O.parAt(hedef.x, 1.5, hedef.z, 12, 0xffd23f, 4, 0.12); mesaj("💰 +" + ucret + "  ⏱ +10"); sonrakiAdim(); } }
       if (Math.abs(s.v) > 1 && Math.random() < dt * 8) O.parAt(s.x - Math.sin(s.a) * 1.9, 0.1, s.z - Math.cos(s.a) * 1.9, 1, 0xc4c6ce, 1, 0.1);
       O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(s.v) * 0.05);
       if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }

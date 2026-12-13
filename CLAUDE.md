@@ -36,6 +36,10 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Hokey (v5.153, "Masa Hokeyi"): masa hokeyi; tokmak yalnız yatışla sağa sola, kollar yukarı = ileri atılır (kalkış hızı = vuruş gücü), kollar havada = ileride bekler; disk değme noktasına göre seker; 2P bölünmüş ekran.
 - Çim (v5.153): bank kalktı, süre 2 kat. Bulut zıplama (v5.153): `YAVAS` 0.55 zaman ölçeği. Tırmanış (v5.153): sırt çantası yok, yay hareketiyle yumuşak geçiş.
 
+- v5.154: Göktaşı Vur (uzay.js) dikey nişancı: gemi kendi uçar + kendi ateş eder, yatış oranında yana kayar (dik = durur); düşman yukarıdan (göktaşı, büyük göktaşı, uçan daire); güçler: ikili, çapraz, hızlı atış, can (vurulunca son güç gider); can bitince biter, bölüm yok. 2P aynı ekran, çok puan kazanır.
+- v5.154: kilit paneli ekran ortasında kare kart (büyük nabızlı "reklam izle 12 saat" düğmesi). Menüde "arkanda biri var" uyarısı yok; menü jestleri kişi başı (2P'de iki kişinin jesti ayrı sayılır); sağ/sol üst tutunca 0.5 sn'de bir satır kayar. `O.araSayim(kalan)`: bölüm arası 3-2-1.
+- v5.154: İp cambazı bölüm arası 3-2-1, yatma %50 sık + bölümle artar. Hokey her tur diski bir oyuncuya atar. Yılan/kule/hokey/pençe/tren: çocuk gizli, yalnız araç. Denizaltı pervanesi döner. Yüzme parkuru 150 m, Dinozordan Kaç 360 m, hız tavanı %25 düşük; Kırmızı ışık tavanı 1.5. Kepçe: baş jesti yok (kuma daldır = al, hedefin yanından geç = dök), ok ucu sarı yatay. Saklambaç: saklanma 60 sn, tepki 1.5 kat, ölçüm yazısı ezilmez, 2P oyunda herkesin çarpısı sayılır, cam z-çakışması giderildi. Taksi yolcu alma 8.5, bırakma 9. Pençe tutma yarıçapı yarı. Bulut kamera yakın, bulut geniş.
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 

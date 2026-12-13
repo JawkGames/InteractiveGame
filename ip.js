@@ -29,7 +29,7 @@ export default function ipKur(O) {
   const sar = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   function oyun(iki) {
-    let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, LEN = 40, bolum = 1, can = 3, kule, ipler = [], toplam = 0;
+    let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, LEN = 40, bolum = 1, can = 3, kule, ipler = [], toplam = 0, araT = 0;
     function dunya(g) {
       const o = [], kayalar = [], dokular = [0x746857, 0x88806f, 0x959184, 0x768164];
       // İki kuleyi ayıran geçidin tabanı ve derinliği görünen kaya sırtları.
@@ -51,7 +51,7 @@ export default function ipKur(O) {
       }
       for (let i = 0; i < 9; i++) { const y = -10.5 - i * 3.5; kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], 0, y, -4.8, i * 0.13, i * 0.12, 0.08, 9 + i * 0.53, 4.55, 4.5 + i * 0.55)); }
       const kayaMalzeme = K.cevre.dogal.clone();
-      K.cevre.kaplama.uygula(kayaMalzeme, "tas", "xy");
+      // (v5.154) taş dokusu kaldırıldı: uzakta tozlu görünüp titreşiyordu; düz, gölgeli alçak poli kaya
       g.add(ag(kayalar, false, kayaMalzeme));
       const dere = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 260), K.cevre.suMalzeme(K.cevre.suDoku(1, 14)));
       dere.rotation.x = -PI / 2; dere.rotation.z = 0.12; dere.position.set(0, -38.94, 50); g.add(dere);
@@ -77,7 +77,7 @@ export default function ipKur(O) {
     }
     const Z = () => O.Z();
     const hiz = () => (Z().kolay ? 1.8 : Z().zor ? 2.6 : 2.2) + Math.min(0.8, (bolum - 1) * 0.12);      // kendiliğinden yürüme hızı (orta)
-    const araSure = () => { const b = Z().kolay ? 8 : Z().zor ? 5.5 : 6.8; return Math.max(3.8, b - (bolum - 1) * 0.4) + Math.random() * 2.5; };      // iki rüzgâr arası (eskisinden ~3 kat seyrek)
+    const araSure = () => { const b = Z().kolay ? 5.3 : Z().zor ? 3.7 : 4.5; return Math.max(1.8, b - (bolum - 1) * 0.45) + Math.random() * 1.7; };      // iki rüzgâr arası (v5.154: %50 daha sık, bölüm geçtikçe daha da sık)
     function yaz() {
       const bar = s => { const k = Math.round((sinirla(s.th, -1, 1) + 1) / 2 * 8); return "◀" + "─".repeat(k) + "●" + "─".repeat(8 - k) + "▶"; };
       if (iki) { O.solYaz(AD[0] + " 🎪 " + Math.round(ks[0].z) + " m"); O.sagYaz(AD[1] + " 🎪 " + Math.round(ks[1].z) + " m"); hud("🎪 " + LEN + " m" + (mesajT > 0 ? "   " + mesaj : "")); }
@@ -136,7 +136,7 @@ export default function ipKur(O) {
         bolum = 1; can = 3; toplam = 0; LEN = iki ? LEN2 : 40; ipBoy();
         ks.forEach((s, i) => cambazSifirla(s, i));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.1, 0, 0.4, PI));
-        bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(iki ? 64 : 42); sahne_(0.016); yaz();
+        bitti = false; bitirildi = false; bitisT = 0; sonuc = null; araT = 0; mesaj = ""; mesajT = 0; O.fov(iki ? 64 : 42); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
@@ -147,6 +147,7 @@ export default function ipKur(O) {
           return 0;
         }
         mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04);
+        if (araT > 0) { araT -= dt; O.araSayim(araT - 0.6); if (araT <= 0) O.araSayim(null); ks.forEach(s => { s.th *= Math.exp(-dt * 4); surus(s, dt, { vmax: 0, don: 0 }, iki); }); sahne_(dt); yaz(); return 0; }      // bölüm arası 3-2-1
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.a = 0; s.x = s.cx; s.v = 0;
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0; s.dus = null; s.kor = 1.5; s.faz = "sakin"; s.fazT = 2.5; if (!iki && can <= 0) { bitti = true; bitisT = 0; } } return; }
@@ -162,7 +163,7 @@ export default function ipKur(O) {
           if (s.z >= LEN && !s.bitirdi) {
             O.cal("kazan", 0.8); O.parAt(s.cx, 1.5, LEN, 20, 0xffd23f, 5, 0.15);
             if (iki) { s.bitirdi = true; if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }
-            else { toplam += LEN; bolum++; LEN = Math.min(LEN_MAX, 40 + (bolum - 1) * 15); ipBoy(); cambazSifirla(s, 0); mesaj = "🏆 " + T("Bölüm") + " " + (bolum - 1) + " " + T("tamam!"); mesajT = 2.6; }
+            else { toplam += LEN; bolum++; LEN = Math.min(LEN_MAX, 40 + (bolum - 1) * 15); ipBoy(); cambazSifirla(s, 0); mesaj = "🏆 " + T("Bölüm") + " " + (bolum - 1) + " " + T("tamam!"); mesajT = 2.6; araT = 4.8; }
           }
         });
         sahne_(dt); yaz();

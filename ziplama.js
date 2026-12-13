@@ -55,8 +55,8 @@ export default function ziplamaKur(O) {
       while (s.ny < s.camY + 24) {
         const h = s.ny, gap = Math.min(3.1, 1.7 + h * 0.012 + s.rng() * 0.8), r = s.rng(), tip = h > 14 && r < 0.12 ? 1 : h > 20 && r < 0.3 ? 2 : 0, pl = s.pl.find(q => !q.a) || null;
         s.ny += gap; if (!pl) break;
-        pl.a = true; pl.t = tip; pl.y = s.ny; pl.x = (s.rng() - 0.5) * 2 * (YARI - 1.1); pl.hx = pl.x; pl.ph = s.rng() * 6.28; pl.mov = h > 38 && s.rng() < 0.4; pl.kirik = false; pl.w = tip === 2 ? 2.0 : 2.4;
-        pl.g.visible = true; pl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; }); pl.g.position.set(s.cx + pl.x, pl.y, 0); pl.g.scale.setScalar(1);
+        pl.a = true; pl.t = tip; pl.y = s.ny; pl.w = tip === 2 ? 2.9 : 3.4; pl.x = (s.rng() - 0.5) * 2 * (YARI - pl.w / 2 + 0.2); pl.hx = pl.x; pl.ph = s.rng() * 6.28; pl.mov = h > 38 && s.rng() < 0.4; pl.kirik = false;
+        pl.g.visible = true; pl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; }); pl.g.position.set(s.cx + pl.x, pl.y, 0); pl.g.scale.set(pl.w / 2.3, 1, 1.15);
       }
     }
     function yaz() {
@@ -78,8 +78,8 @@ export default function ziplamaKur(O) {
         s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if (q.y < s.camY - 11 || q.g.position.y < s.camY - 11) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].vy > 5 ? 1 : 0));
-      if (!iki) { const s = ks[0]; kamB[0].poz.set(0, s.camY + 1.5, 17); kamB[0].bak.set(0, s.camY + 1.8, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx, s.camY + 1.5, 15); kamB[i].bak.set(s.cx, s.camY + 1.8, 0); }); const my = Math.max(ks[0].camY, ks[1].camY); O.hPoz.set(0, my + 3, 30); O.hBak.set(0, my + 1.5, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 4, geri: 15, ileri: 0, hep: true, kameralar: kamB }); }
+      if (!iki) { const s = ks[0]; kamB[0].poz.set(s.x * 0.35, s.camY + 1.2, 11.5); kamB[0].bak.set(s.x * 0.35, s.camY + 1.6, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }      // v5.154: kamera daha yakın
+      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.x * 0.3, s.camY + 1.2, 11); kamB[i].bak.set(s.cx + s.x * 0.3, s.camY + 1.6, 0); }); const my = Math.max(ks[0].camY, ks[1].camY); O.hPoz.set(0, my + 3, 30); O.hBak.set(0, my + 1.5, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 4, geri: 15, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulut Zıplama", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,

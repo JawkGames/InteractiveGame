@@ -99,7 +99,7 @@ export default function kuleKur(O) {
           s.havuz.forEach(m => { m.visible = false; }); s.dus.forEach(d => { d.m.visible = false; });
           const m0 = s.havuz[HAVUZ - 1]; m0.visible = true; m0.position.set(s.cx, 0.4 + BY / 2, 0); m0.scale.set(W0, BY, BD); m0.material.color.setHex(0x7aa0ff); s.n = 0; yeniBlok(s);
         });
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 1.0, 0, 0.36, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 1.0, 0, 0.36, PI)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         sure = 120; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(58); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },

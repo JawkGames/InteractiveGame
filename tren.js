@@ -177,7 +177,7 @@ export default function trenKur(O) {
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); trenler.forEach((t, i) => trenSifirla(t, i));
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, trenler[i].g, 0, 1.75, -0.85, 0.36, PI));
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, trenler[i].g, 0, 1.75, -0.85, 0.36, PI)); ks.forEach(q => { q.kok.visible = false; });      // v5.154: çocuk görünmez, yalnız tren
         yolcular.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yolcuKoy(y); });
         kaybeden = -1; const z = O.Z(); sure = iki ? 0 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },

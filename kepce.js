@@ -1,7 +1,7 @@
 // Interactive Game — KEPÇE YÜKLEYİCİ (1 kişi) ve KEPÇE & KAMYON (2 kişi)
 // Şantiyede sarı oyuncak kepçe: ayaklarla gider (bacak açma gazı), yumruklar direksiyondur, BAŞIN kepçedir (v5.151):
-// baş dik: kepçe havada • başını eğ: kepçe iner (kum yığınının yanında kum alır) • başını kaldır: kepçe kalkar, dolu kepçe hiçbir yere dökülmez.
-// Kamyonun yanında başını eğ: kepçe kamyona kilitlenir, kum topak topak (sümük gibi) kasaya akar. 3 kepçe dolunca kamyon gider.
+// v5.154: baş hareketi yok. Kepçe kum tepesine değince kendiliğinden iner, kum alır; dolu kepçe kamyonun yanına (2 kişide kendi köşesine) gelince
+// kum topak topak (sümük gibi) kendiliğinden dökülür. 3 kepçe dolunca kamyon gider.
 // Boş kepçenin ağzı kollarına bakar (eller yukarı: ağız yukarı); doluyken ağız kapalı tutulur.
 // v5.153 1 kişi: bölümler — 1. bölümde 1 kamyon, 2. bölümde 2 kamyon... doldur. Dolan kamyon döküm alanına gidip kasasını yatırır, sonra geri gelir.
 // v5.153 2 kişi: iki kepçe. Kum tepesi karşı duvarın ortasında; herkes kumu kendi köşesine (arkada sol / sağ) taşır. Ok gideceği yeri gösterir.
@@ -107,7 +107,11 @@ export default function kepceKur(O) {
     return { g: a, isik: d, yigin: y, x, z, r, yuk: 0, yuk_: 0 };
   }
   function okYap(renk) {      // kepçenin üstünde gideceği yeri gösteren ok
-    const l = [p(koni(10), renk, 0, 0, 0.75, PI / 2, 0, 0, 0.6, 1.0, 0.6)]; kutu(l, renk, 0, 0, -0.25, 0.42, 0.22, 1.3);      // +z yönünü gösterir
+    // v5.154: yatay düz ok (➡ gibi): gövde oyuncunun renginde, ucu parlak sarı üçgen; +z yönünü gösterir
+    const sek = new THREE.Shape(); sek.moveTo(-0.85, 0); sek.lineTo(0.85, 0); sek.lineTo(0, 1.15); sek.closePath();
+    const uc = new THREE.ExtrudeGeometry(sek, { depth: 0.22, bevelEnabled: false }); uc.translate(0, 0, -0.11);
+    const l = [p(uc, 0xffe14d, 0, 0, 0.45, PI / 2, 0, 0)]; kutu(l, renk, 0, 0, -0.5, 0.5, 0.2, 1.9);
+    kutu(l, 0xffffff, 0, 0.11, -0.5, 0.2, 0.03, 1.7);      // gövdenin ortasında ince beyaz çizgi
     const g = new THREE.Group(); g.add(ag(l, false, O.mParlak)); return g;
   }
   function oyunYap(iki) {
@@ -227,12 +231,14 @@ export default function kepceKur(O) {
     }
     // bir kepçe: sürüş, kepçe yüksekliği (baş), kum alma, dökme (1 kişide kamyona, 2 kişide kendi alanına)
     function kepceGuncelle(L, i, dt) {
-      const asagi = O.kameraKontrol() ? L.basAsagi : L.el < 0.4;      // klavyede ↓ / ↑: el yüksekliği
-      L.kepY += ((asagi ? 0 : 1) - L.kepY) * us(dt, 3.2);
+      // v5.154: baş hareketi yok. Kepçe kum tepesine değince kendiliğinden iner ve kum alır; dökme yerinin üstünden geçince kendiliğinden döker.
       const bx = L.x + Math.sin(L.a) * 3.0, bz = L.z + Math.cos(L.a) * 3.0;
+      const kumda = L.dolu < 1 && yiginlar.some(y => y.kum > 0.08 && Math.hypot(bx - y.x, bz - y.z) < y.r * (0.4 + 0.6 * y.kum) + 1.3);
+      const asagi = kumda || L.bosalt;
+      L.kepY += ((asagi ? 0 : 1) - L.kepY) * us(dt, 4);
       for (const y of yiginlar) {
         const sc = 0.4 + 0.6 * y.kum;
-        if (!asagi || L.kepY > 0.45 || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
+        if (!asagi || L.kepY > 0.6 || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
         const miktar = Math.min(1 - L.dolu, dt * 1.65);
         L.dolu += miktar; y.kum -= miktar * (iki ? 0.08 : 0.25);
         L.kazT = (L.kazT || 0) - dt; if (L.kazT <= 0) { L.kazT = 0.26; O.cal("kumKaz", 0.45, 0.9 + Math.random() * 0.2); }
@@ -243,15 +249,15 @@ export default function kepceKur(O) {
       let hx = null, hz = 0, hy = 0, hedef = null;
       if (iki) { const a = alanlar[i]; if (Math.hypot(bx - a.x, bz - a.z) < a.r) { hx = a.x + (Math.random() - 0.5) * 1.5; hz = a.z + (Math.random() - 0.5) * 1.5; hy = 0.25; hedef = a; } }
       else { const t = kamyon[0]; if (t.durum === "bekle" && t.yuk < KAPASITE - 0.02) { const yt = yatak(t); if (Math.hypot(bx - yt.x, bz - yt.z) < 4.2) { hx = yt.x; hz = yt.z; hy = 1.55; hedef = t; } } }
-      if (!L.bosalt && L.dolu > 0.05 && asagi && hedef) {
-        L.bosalt = true; L.kilitT = 0.9; L.kilit = { x: hx, z: hz };
+      if (!L.bosalt && L.dolu > 0.05 && !kumda && hedef) {
+        L.bosalt = true; L.kilitT = 0.6; L.kilit = { x: hx, z: hz };
         const kv = kep[i].kova.getWorldPosition(new THREE.Vector3()), parca = iki ? L.dolu : Math.min(L.dolu, KAPASITE - hedef.yuk), n = 4;
         for (let j = 0; j < n; j++) blopAt(kv.x, Math.max(kv.y, 2.4) + 0.3, kv.z, hx + (Math.random() - 0.5) * 0.6, hy, hz + (Math.random() - 0.5) * 1.2, parca / n, j * 0.16, hedef);
         L.dolu = 0; O.cal("kumDok", 0.6, 0.8);
       }
       if (L.bosalt) {
         L.kilitT -= dt;
-        const k = L.kilit, kx = k.x - Math.sin(L.a) * 3.0, kz = k.z - Math.cos(L.a) * 3.0, u = us(dt, 6); L.x += (kx - L.x) * u; L.z += (kz - L.z) * u; L.v *= 0.5;      // kilit: kepçe dökülen yerin üstüne oturur
+        L.v *= Math.exp(-dt * 2);      // dökerken biraz yavaşlar (üstünden geçerken döker, kilitlenmez)
         if (L.kilitT <= 0) L.bosalt = false;
       }
     }
@@ -283,18 +289,18 @@ export default function kepceKur(O) {
     }
     return {
       id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: iki ? "Kepçe Yarışı" : "Kepçe Operatörü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "İkiniz de kepçe sürersiniz. Ortadaki kum tepesinin yanında başınızı eğip kum alın, kendi köşenize götürüp orada başınızı eğerek dökün. Ok gideceğiniz yeri gösterir. 2 dakikada çok kum taşıyan kazanır" : "Ayaklarınla sür, yumruklarınla dön. Kumun yanında başını eğ: kepçe kum alır. Başını kaldır: kepçe kalkar. Kamyonun yanında başını eğ: kum kamyona dökülür. Her bölümde bir kamyon daha doldur",
+      ipucu: iki ? "İkiniz de kepçe sürersiniz. Kepçeyi ortadaki kum tepesine daldırın: kum kendiliğinden alınır. Kendi köşenizin üstünden geçin: kum kendiliğinden dökülür. Ok gideceğiniz yeri gösterir. 2 dakikada çok kum taşıyan kazanır" : "Ayaklarınla sür, yumruklarınla dön. Kepçeyi kuma daldır: kum kendiliğinden alınır. Kamyonun yanına git: kum kendiliğinden kasaya dökülür. Her bölümde bir kamyon daha doldur",
       ogretici: iki ? [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚜↪️", sonuc: "" },
-        { tr: "Kum tepesinin yanında başını eğ: kum al", a: PZ.duz, b: PZ.duz, efekt: "🙇⛏️🏖️", sonuc: "Ok gideceğin yeri gösterir" },
-        { tr: "Kendi köşende başını eğ: kumu dök", a: PZ.duz, b: PZ.duz, efekt: "🙇🏖️✨", sonuc: "2 dakikada çok kum taşıyan kazanır" }
+        { tr: "Kepçeyi kum tepesine daldır: kum alınır", a: PZ.duz, b: PZ.duz, efekt: "🚜⛏️🏖️", sonuc: "Ok gideceğin yeri gösterir" },
+        { tr: "Kendi köşenin üstünden geç: kum dökülür", a: PZ.duz, b: PZ.duz, efekt: "🚜🏖️✨", sonuc: "2 dakikada çok kum taşıyan kazanır" }
       ] : [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
-        { tr: "Kumun yanında başını eğ: kepçe iner, kum alır", a: PZ.duz, b: PZ.duz, efekt: "🙇⛏️🏖️", sonuc: "Başını kaldır: kepçe kalkar, kum dökülmez" },
-        { tr: "Kamyonun yanında başını eğ: kum kamyona dökülür", a: PZ.duz, b: PZ.duz, efekt: "🙇🚛", sonuc: "3 kepçede kamyon dolup döküm alanına gider" },
+        { tr: "Kepçeyi kuma daldır: kum kendiliğinden alınır", a: PZ.duz, b: PZ.duz, efekt: "🚜⛏️🏖️", sonuc: "" },
+        { tr: "Kamyonun yanına git: kum kasaya dökülür", a: PZ.duz, b: PZ.duz, efekt: "🚜🚛", sonuc: "3 kepçede kamyon dolup döküm alanına gider" },
         { tr: "1. bölüm 1 kamyon, 2. bölüm 2 kamyon…", a: PZ.duz, b: PZ.duz, efekt: "🚛🚛🏆", sonuc: "Her bölümde süre baştan başlar" }
       ],
       kur() {

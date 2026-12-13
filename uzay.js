@@ -1,6 +1,6 @@
-// Interactive Game — UZAY GEMİSİ (1 kişi) ve UZAY DÜELLOSU (2 kişi)
-// Oyuncak uzay gemisiyle göktaşlarını vur. Dik dur: gemi gider. Yumruklar yönü çevirir. Ellerini yukarıda tut: lazer ateşlenir.
-// Büyük göktaşları ikiye bölünür. Göktaşına çarparsan can kaybedersin. 2 kişi: ikiniz de aynı göktaşlarını vurursunuz, süre bitince çok puan alan kazanır.
+// Interactive Game — GÖKTAŞI VUR (1 kişi) ve UZAY DÜELLOSU (2 kişi), v5.154: dikey nişancı
+// Gemi kendi yukarı uçar ve kendi ateş eder. Gövde yatışı = yana kayma (yatış oranında; dik durunca olduğu yerde kalır).
+// Düşmanlar yukarıdan gelir; vurulanlardan güç çıkar: ikili atış, çapraz atış, hızlı atış, can. Can bitince oyun biter. Sonsuz, bölüm yok.
 import ortakKur from "./yeniOrtak.js";
 export default function uzayKur(O) {
   const K = ortakKur(O);
@@ -34,103 +34,206 @@ export default function uzayKur(O) {
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
     return g;
   }
-  const mermiG = new THREE.SphereGeometry(0.22, 6, 5);
+  // Uçan daire düşman
+  function ufoYap() {
+    const g = new THREE.Group(), l = [], cam = [], isik = [];
+    l.push(p(kure(20), 0x9aa3b8, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
+    l.push(p(kure(16), 0x5d6680, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
+    cam.push(p(kure(16), 0x6fe3ff, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; kureL(isik, k % 2 ? 0xff5a7a : 0xffe14d, Math.cos(a) * 1.02, 0.02, Math.sin(a) * 1.02, 0.11, 0.09, 0.11, 8); }
+    g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak));
+    return g;
+  }
+  // Güç simgesi: yumuşak parıltılı yuvarlak + içinde işaret (CanvasTexture sprite)
+  const GUC = { ikili: { renk: "#4dd2ff" }, capraz: { renk: "#ffa53d" }, hizli: { renk: "#ffe14d" }, can: { renk: "#ff4d6d" } };
+  function gucDoku(tur) {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), r = GUC[tur].renk;
+    const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, r); gr.addColorStop(0.55, r + "cc"); gr.addColorStop(1, r + "00");
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "#fff"; x.strokeStyle = "#fff"; x.lineWidth = 9; x.lineCap = "round"; x.lineJoin = "round";
+    const ok = (x0, y0, x1, y1) => { x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); const a = Math.atan2(y1 - y0, x1 - x0); x.beginPath(); x.moveTo(x1 + Math.cos(a) * 8, y1 + Math.sin(a) * 8); x.lineTo(x1 + Math.cos(a + 2.4) * 16, y1 + Math.sin(a + 2.4) * 16); x.lineTo(x1 + Math.cos(a - 2.4) * 16, y1 + Math.sin(a - 2.4) * 16); x.fill(); };
+    if (tur === "ikili") { ok(50, 96, 50, 40); ok(78, 96, 78, 40); }
+    else if (tur === "capraz") { ok(64, 98, 64, 38); ok(60, 96, 34, 46); ok(68, 96, 94, 46); }
+    else if (tur === "hizli") { x.beginPath(); x.moveTo(72, 26); x.lineTo(42, 70); x.lineTo(62, 70); x.lineTo(54, 104); x.lineTo(88, 56); x.lineTo(67, 56); x.closePath(); x.fill(); }
+    else { x.beginPath(); x.moveTo(64, 100); x.bezierCurveTo(20, 70, 30, 30, 64, 52); x.bezierCurveTo(98, 30, 108, 70, 64, 100); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  let dokular = null;
+  const mermiG = new THREE.SphereGeometry(0.3, 8, 6);
+  const OYUNCU_RENK = [0xff6fa5, 0x6ad8ff];
 
   function oyun(iki) {
-    let grup, gemiler = [], kamB = [kamYeni(), kamYeni()], goktas = [], mermi = [], puan = [0, 0], can, sure, bitti, bitisT, bitirildi, bekleT;
+    const XL = iki ? 12 : 9, UST = 50, ALT = -12;      // yana sınır, düşmanın doğduğu ve kaybolduğu z
+    let grup, gemiler = [], dusman = [], mermi = [], dMermi = [], guc = [], yildiz, yildizP, enkaz = [], gecen, dogT, bitti, bitisT, bitirildi, mMermi = [];
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x151a3a, roughness: 1, transparent: true, opacity: 0.55 })); yer.rotation.x = -PI / 2; yer.position.y = -0.4; g.add(yer);
-      const gz = K.cevre.gezegen("halkali", 30);
-      gz.position.set(-110, 60, -150); g.add(gz);
-      const hl = new THREE.Mesh(new THREE.TorusGeometry(46, 2.2, 3, 40), new THREE.MeshBasicMaterial({ color: 0xffd29a, fog: false })); hl.rotation.set(1.2, 0.2, 0); hl.position.copy(gz.position); g.add(hl);
-      const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.28; kureL(o, i % 2 ? 0x6ad8ff : 0xff6fa5, Math.cos(a) * (SINIR + 3), 0.2, Math.sin(a) * (SINIR + 3), 0.35, 0.35, 0.35, 5); } g.add(ag(o, false, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
-      const ist = [], ikaz = [], x = 18, y = 7, z = 52;
-      silL(ist, 0xb1b5b2, x, y, z, 1.65, 12, 0, PI / 2, 24);
-      for (const dx of [-4.1, -1.9, 1.9, 4.1]) silL(ist, 0x697a80, x + dx, y, z, 1.73, 0.2, 0, PI / 2, 20);
-      silL(ist, 0x929c9e, x, y, z + 1.73, 1.04, 2.15, PI / 2, 0, 22);
-      silL(ist, 0x32404b, x, y, z + 2.85, 0.83, 0.12, PI / 2, 0, 18);
-      for (const yan of [-1, 1]) {
-        kutu(ist, 0x899498, x + yan * 8.3, y, z, 4.6, 0.16, 0.19);
-        for (let i = 0; i < 6; i++) kutu(ist, i % 2 ? 0x4d638c : 0x536b98, x + yan * (10.5 + i * 0.95), y + 0.08, z, 0.88, 0.12, 4.85, 0, 0.35);
-        kureL(ikaz, 0xa3dde1, x + yan * 4.8, y + 1.38, z + 0.88, 0.21, 0.17, 0.12, 8);
+      const n = 500, pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 90; pos[i * 3 + 1] = -4 - Math.random() * 30; pos[i * 3 + 2] = ALT - 10 + Math.random() * (UST - ALT + 40); }
+      yildizP = new THREE.BufferGeometry(); yildizP.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      yildiz = new THREE.Points(yildizP, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.9 }));
+      g.add(yildiz);
+      const gz = K.cevre.gezegen("halkali", 14); gz.position.set(-55, -70, 95); g.add(gz);
+      enkaz = [];
+      for (let i = 0; i < 16; i++) {
+        const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x2c2b3a, 0x262a3c, 0x33302e][i % 3], roughness: 1, flatShading: true }));      // arka plan enkazı: koyu, uzakta (düşmanla karışmasın)
+        const b = 1.2 + (i % 5) * 0.7; m.scale.set(b, b * 0.8, b * 1.2); m.position.set((i % 2 ? 1 : -1) * (XL + 10 + (i * 7) % 18), -26 - (i % 4) * 4, ALT + (i * 23) % (UST - ALT + 20));
+        m.userData.dn = 0.2 + (i % 3) * 0.15; g.add(m); enkaz.push(m);
       }
-      g.add(ag(ist, false, K.cevre.dogal), ag(ikaz, false, O.mParlak));
-      const enkaz = [];
-      for (let i = 0; i < 42; i++) {
-        const aci = i * 2.39996, r = SINIR + 22 + (i % 5) * 8, y = -10 - (i % 8) * 3.1;
-        const boy = 1.5 + i % 6 * 0.78;
-        enkaz.push(p(K.cevre.tasGeo, [0x827a73, 0x555669, 0x998370][i % 3], Math.cos(aci) * r, y, Math.sin(aci) * r, aci, i, 0.31, boy, boy * 0.81, boy * 1.4));
-      }
-      g.add(ag(enkaz, false, K.cevre.dogal));
-      ufukDekor(g, SINIR + 12, "uzay");
+      ufukDekor(g, 90, "uzay");
     }
-    function goktasKur(a, x, z, vx, vz, boy) { a.canli = true; a.x = x; a.z = z; a.vx = vx; a.vz = vz; a.boy = boy; a.r = boy === 2 ? 2.0 : 0.95; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.m.visible = true; a.dn = (Math.random() - 0.5) * 1.4; }
-    function dis() { const a = Math.random() * 6.28, x = Math.cos(a) * (SINIR + 5), z = Math.sin(a) * (SINIR + 5), hx = (Math.random() - 0.5) * 50, hz = (Math.random() - 0.5) * 50, d = Math.hypot(hx - x, hz - z), v = 3 + Math.random() * 3.2; const a2 = goktas.find(q => !q.canli); if (a2) goktasKur(a2, x, z, (hx - x) / d * v, (hz - z) / d * v, 2); }
-    function ates(s, i) { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.2; m.x = s.x + Math.sin(s.a) * 1.8; m.z = s.z + Math.cos(s.a) * 1.8; m.vx = Math.sin(s.a) * 26 + Math.sin(s.a) * Math.max(0, s.v) * 0.3; m.vz = Math.cos(s.a) * 26 + Math.cos(s.a) * Math.max(0, s.v) * 0.3; m.sahip = i; m.m.visible = true; m.m.material = i ? mBlue : mPink; O.cal("lazerAtes", 0.4, 0.95 + Math.random() * 0.15); }
-    let mPink, mBlue;
+    // Düşman: tur "tas" (küçük göktaşı, 1 vuruş), "buyuk" (büyük göktaşı, 3 vuruş), "ufo" (zikzak + ateş, 2 vuruş)
+    function dusmanAt() {
+      const d = dusman.find(q => !q.canli && q.tur !== "ufo"), u = dusman.find(q => !q.canli && q.tur === "ufo");
+      const zor = Math.min(1, gecen / 180), r = Math.random();
+      let a;
+      if (r < 0.12 + zor * 0.25 && u) a = u; else a = d; if (!a) return;
+      a.canli = true; a.z = UST; a.x = (Math.random() * 2 - 1) * (XL - 1); a.t = Math.random() * 6; a.ox = a.x;
+      if (a.tur === "ufo") { a.can = 2; a.r = 1.25; a.vz = -(4.5 + zor * 3); a.atesT = 1 + Math.random() * 1.5; a.puan = 50; }
+      else { const buyuk = Math.random() < 0.2 + zor * 0.2; a.boy = buyuk ? 2 : 1; a.can = buyuk ? 3 : 1; a.r = buyuk ? 1.7 : 0.95; a.vz = -(buyuk ? 4 : 6.5 + Math.random() * 2) - zor * 4; a.vx = (Math.random() - 0.5) * 1.6; a.puan = buyuk ? 30 : 10; a.m.scale.set(a.r * (0.9 + Math.random() * 0.3), a.r * (0.8 + Math.random() * 0.3), a.r); a.dn = (Math.random() - 0.5) * 3; }
+      a.m.visible = true; a.vur = 0;
+    }
+    function ates(s, i) {
+      const at = (dx, aci) => { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.6; m.x = s.x + dx; m.z = s.z + 1.9; m.vx = Math.sin(aci) * 30; m.vz = Math.cos(aci) * 30; m.sahip = i; m.m.material = mMermi[i]; m.m.rotation.y = aci; };
+      if (s.cift) { at(-0.6, 0); at(0.6, 0); } else at(0, 0);
+      if (s.capraz) { at(-0.3, -0.32); at(0.3, 0.32); }
+      O.cal("lazerAtes", 0.22, 1 + (Math.random() - 0.5) * 0.12);
+    }
+    function gucAt(x, z, oran) {
+      if (Math.random() > oran) return; const g = guc.find(q => !q.canli); if (!g) return;
+      const sec = Math.random(); let tur = sec < 0.33 ? "ikili" : sec < 0.62 ? "capraz" : sec < 0.82 ? "hizli" : "can";
+      if (tur === "can" && gemiler.every(s => s.can >= 5)) tur = "ikili";
+      g.canli = true; g.tur = tur; g.x = x; g.z = z; g.m.material.map = dokular[tur]; g.m.material.needsUpdate = true; g.m.visible = true;
+    }
+    function gucAl(s, i, tur) {
+      O.cal("bonus", 0.75); O.parAt(s.x, 0.8, s.z, 14, parseInt(GUC[tur].renk.slice(1), 16), 5, 0.12);
+      if (tur === "can") { s.can = Math.min(5, s.can + 1); yazi("❤️ " + T("+1 can!")); return; }
+      if (tur === "ikili") s.cift = true; else if (tur === "capraz") s.capraz = true; else s.hizliT = 12;
+      s.gucler = s.gucler.filter(q => q !== tur); if (tur !== "hizli") s.gucler.push(tur);
+      yazi(tur === "ikili" ? "2× " + T("İkili atış!") : tur === "capraz" ? "🔱 " + T("Çapraz atış!") : "⚡ " + T("Hızlı atış!"));
+    }
+    let yaziT = 0;
+    function yazi(y) { yaziT = 1.6; hud(y); }
+    function vuruldu(s, i) {
+      if (s.korT > 0 || s.can <= 0) return;
+      s.can--; s.korT = 2.2; O.cal("uzayHasar", 0.7); O.parAt(s.x, 0.8, s.z, 18, 0xff8a3d, 6, 0.14);
+      const son = s.gucler.pop(); if (son === "ikili") s.cift = false; else if (son === "capraz") s.capraz = false; s.hizliT = 0;      // vurulunca son alınan güç gider
+      if (s.can <= 0) { O.cal("patlama", 0.7); O.parAt(s.x, 0.8, s.z, 40, 0xffb13d, 9, 0.2); }
+    }
     function yaz() {
-      const sn = Math.max(0, Math.ceil(sure));
-      if (iki) { O.solYaz(AD[0] + " ☄️ " + puan[0]); O.sagYaz(AD[1] + " ☄️ " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   ☄️ " + puan[0] + "   " + "❤️".repeat(Math.max(0, can)));
+      if (yaziT > 0) return;
+      const g = s => (s.cift ? "2×" : "") + (s.capraz ? "🔱" : "") + (s.hizliT > 0 ? "⚡" : "");
+      if (iki) { O.solYaz(AD[0] + " ⭐ " + gemiler[0].puan + " " + "❤️".repeat(Math.max(0, gemiler[0].can))); O.sagYaz(AD[1] + " ⭐ " + gemiler[1].puan + " " + "❤️".repeat(Math.max(0, gemiler[1].can))); hud(g(gemiler[0]) + "  " + g(gemiler[1])); }
+      else hud("⭐ " + gemiler[0].puan + "   " + "❤️".repeat(Math.max(0, gemiler[0].can)) + "   " + g(gemiler[0]));
     }
     function sahne_(dt) {
-      const zm = O.zaman();
-      gemiler.forEach((s, i) => { s.g.position.set(s.x, 0.5 + Math.sin(zm * 2 + i) * 0.05, s.z); s.g.rotation.set(0, s.a, -s.dir * 0.4); s.g.visible = s.sersem <= 0 || Math.floor(zm * 12) % 2 === 0; const al = s.g.userData.alev; for (const a of al.children) a.scale.y = 0.55 + Math.abs(s.v) * 0.12 + Math.sin(zm * 40 + a.position.x) * 0.12; });
-      goktas.forEach(a => { if (!a.canli) { a.m.visible = false; return; } a.m.position.set(a.x, 0.6, a.z); a.m.rotation.y += a.dn * dt; a.m.rotation.x += a.dn * 0.5 * dt; });
+      const zm = O.zaman(), kay = 9;      // ileri uçuş hissi: yıldızlar ve enkaz aşağı akar
+      const pa = yildizP.attributes.position, ar = pa.array;
+      for (let i = 2; i < ar.length; i += 3) { ar[i] -= kay * 1.6 * dt; if (ar[i] < ALT - 10) ar[i] += UST - ALT + 40; }
+      pa.needsUpdate = true;
+      enkaz.forEach(m => { m.position.z -= kay * 0.7 * dt; if (m.position.z < ALT - 15) m.position.z += UST - ALT + 35; m.rotation.y += m.userData.dn * dt; });
+      gemiler.forEach((s, i) => {
+        s.g.visible = s.can > 0 && (s.korT <= 0 || Math.floor(zm * 12) % 2 === 0);
+        s.g.position.set(s.x, 0.5 + Math.sin(zm * 2 + i) * 0.08, s.z); s.g.rotation.set(0, 0, -s.vx * 0.045);      // kayarken o yana yatar
+        for (const a of s.g.userData.alev.children) a.scale.set(1, 0.85 + Math.sin(zm * 30 + i) * 0.15, 1);
+      });
+      dusman.forEach(a => { if (!a.canli) { a.m.visible = false; return; } a.m.position.set(a.x, 0.6, a.z); if (a.tur === "ufo") a.m.rotation.y += 2.5 * dt; else { a.m.rotation.y += a.dn * dt; a.m.rotation.x += a.dn * 0.5 * dt; } });
       mermi.forEach(m => { m.m.visible = m.t > 0; m.m.position.set(m.x, 0.7, m.z); });
-      const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, gemiler[i], i ? gemiler[i].D : O.D, gemiler[i].elH > 0.6 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], gemiler[0], 9, 8, 6, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { gemiler.forEach((s, i) => kamAyarla(kamB[i], s, 9, 8, 6, 0.4)); O.hPoz.set(0, 62, 46); O.hBak.set(0, 0, 0); O.ikiTakip({ x: gemiler[0].x, z: gemiler[0].z }, { x: gemiler[1].x, z: gemiler[1].z }, { y: 9, geri: 9, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
+      dMermi.forEach(m => { m.m.visible = m.t > 0; m.m.position.set(m.x, 0.7, m.z); });
+      guc.forEach(g => { g.m.visible = g.canli; if (g.canli) { g.m.position.set(g.x, 1.0 + Math.sin(zm * 4 + g.x) * 0.2, g.z); const sc = 1.7 + Math.sin(zm * 6) * 0.15; g.m.scale.set(sc, sc, 1); } });
+      const ox = iki ? 0 : gemiler[0].x * 0.45;
+      if (iki) { O.hPoz.set(0, 21, -15); O.hBak.set(0, 0, 15); }
+      else { O.hPoz.set(ox, 16, -11.5); O.hBak.set(ox, 0, 13); }
+    }
+    function bitis() {
+      bitti = true; bitisT = 0; O.sesDongu("uzayMotor", 0); O.cal("sureBitti", 0.8);
     }
     return {
-      id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi yukarıda tutup lazer ateşleyin. Göktaşlarını vurun: süre bitince çok puan alan kazanır" : "Dik dur: gemi gider, yumruklarınla dön. Ellerini yukarıda tut: lazer ateşlenir. Göktaşlarını vur, onlara çarpma",
+      id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true,
+      ipucu: iki ? "Gemileriniz kendi uçar ve kendi ateş eder. Yatarak sağa sola kayın, düşmanları vurun, güçleri toplayın. Canınız bitince oyun biter; çok puan alan kazanır" : "Gemi kendi uçar ve kendi ateş eder. Sağa yatınca sağa, sola yatınca sola kayar; ne kadar yatarsan o kadar hızlı. Düşmanları vur, çıkan güçleri topla: ikili atış, çapraz atış, hızlı atış ve can. Canın bitince oyun biter",
       ogretici: [
-        { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚀💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
-        { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Gemi sağa sola döner" },
-        { tr: "Ellerini yukarıda tut: lazer ateşle", a: PZ.yukari, b: PZ.yukari, efekt: "🔫💥", sonuc: "Büyük göktaşları ikiye bölünür" },
-        { tr: "Göktaşlarını vur", a: PZ.onde, b: PZ.onde, efekt: "☄️✨", sonuc: iki ? "Çok göktaşı vuran kazanır" : "Göktaşına çarpma" }
+        { tr: "Sağa yatınca gemi sağa kayar", a: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15 }, b: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15, egim: 0.3 }, efekt: "🚀➡️", sonuc: "Ne kadar yatarsan o kadar hızlı kayar" },
+        { tr: "Sola yatınca gemi sola kayar", a: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15 }, b: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15, egim: -0.3 }, efekt: "⬅️🚀", sonuc: "Dik durunca olduğu yerde kalır" },
+        { tr: "Gemi kendi ateş eder: düşmanları vur", a: PZ.duz, b: PZ.duz, efekt: "🔫💥", sonuc: "Düşman mermilerinden kaç" },
+        { tr: "Çıkan güçleri topla", a: PZ.duz, b: PZ.yukari, efekt: "⭐❤️", sonuc: iki ? "Çok puan alan kazanır" : "İkili atış, çapraz atış, hızlı atış ve can" }
       ],
       kur() {
-        mPink = new THREE.MeshBasicMaterial({ color: 0xff6fa5, fog: false }); mBlue = new THREE.MeshBasicMaterial({ color: 0x6ad8ff, fog: false });
+        if (!dokular) dokular = { ikili: gucDoku("ikili"), capraz: gucDoku("capraz"), hizli: gucDoku("hizli"), can: gucDoku("can") };
+        mMermi = OYUNCU_RENK.map(r => new THREE.MeshBasicMaterial({ color: r, fog: false }));
+        const mDm = new THREE.MeshBasicMaterial({ color: 0xff3b3b, fog: false });
         grup = grupYap(); dunya(grup); gemiler = []; const n = iki ? 2 : 1;
         for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(i ? R.mavi : R.kirmizi); grup.add(s.g); gemiler.push(s); }
-        goktas = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x8d8a86, 0x77736e, 0x9a8f84][i % 3], roughness: 1, flatShading: true })); m.castShadow = true; m.visible = false; grup.add(m); goktas.push({ m, canli: false, x: 0, z: 0, vx: 0, vz: 0, r: 1, boy: 2, dn: 0 }); }
-        mermi = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(mermiG, mPink); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
+        dusman = [];
+        for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x8d8a86, 0x77736e, 0x9a8f84][i % 3], roughness: 1, flatShading: true })); m.castShadow = true; m.visible = false; grup.add(m); dusman.push({ m, tur: "tas", canli: false }); }
+        for (let i = 0; i < 8; i++) { const m = ufoYap(); m.visible = false; grup.add(m); dusman.push({ m, tur: "ufo", canli: false }); }
+        mermi = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(mermiG, mMermi[0]); m.scale.set(1, 1, 3.2); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
+        dMermi = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(mermiG, mDm); m.scale.setScalar(1.3); m.visible = false; grup.add(m); dMermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0 }); }
+        guc = []; for (let i = 0; i < 6; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dokular.ikili, transparent: true, depthWrite: false, fog: false })); m.visible = false; grup.add(m); guc.push({ m, canli: false, x: 0, z: 0, tur: "ikili" }); }
       },
       ac() {
         grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla();
-        gemiler.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -8, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, atT: 0, en: { onc: null, e: 0 } }));
-        goktas.forEach(a => { a.canli = false; a.m.visible = false; }); mermi.forEach(m => { m.t = 0; }); for (let i = 0; i < (iki ? 9 : 7); i++) dis();
-        puan = [0, 0]; can = 3; const z = O.Z(); sure = iki ? 60 : (z.kolay ? 75 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; bekleT = 0; O.fov(66); sahne_(0.016); yaz();
+        gemiler.forEach((s, i) => Object.assign(s, { x: iki ? (i ? -5 : 5) : 0, z: 0, vx: 0, yatH: 0, kamT: 0, can: 3, korT: 1.5, atT: 0, puan: 0, cift: false, capraz: false, hizliT: 0, gucler: [], tusX: 0 }));
+        dusman.forEach(a => { a.canli = false; a.m.visible = false; }); mermi.forEach(m => { m.t = 0; }); dMermi.forEach(m => { m.t = 0; }); guc.forEach(g => { g.canli = false; });
+        gecen = 0; dogT = 1.2; bitti = false; bitirildi = false; bitisT = 0; yaziT = 0; O.fov(62); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("uzayMotor", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("uzayMotor", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "☄️ " + puan[0] + "  •  ☄️ " + puan[1] }); } else O.bitir(puan[0], { baslik: can <= 0 ? T("Gemi battı!") : T("Süre doldu!"), satir: "☄️ " + puan[0] }); }
+          if (bitisT > 1.8 && !bitirildi) {
+            bitirildi = true;
+            if (iki) { const p0 = gemiler[0].puan, p1 = gemiler[1].puan, k = p0 === p1 ? -1 : p0 > p1 ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⭐ " + p0 + "  •  ⭐ " + p1 }); }
+            else O.bitir(gemiler[0].puan, { baslik: T("Gemi battı!"), satir: "⭐ " + gemiler[0].puan });
+          }
           return 0;
         }
-        sure -= dt;
+        gecen += dt; if (yaziT > 0) yaziT -= dt;
+        const t = O.tus;
         gemiler.forEach((s, i) => {
-          s.sersem = Math.max(0, s.sersem - dt); s.atT -= dt;
-          surus(s, dt, { vmax: 9.0 * (s.sersem > 0 ? 0.5 : 1), don: 2.0 }, iki);
-          K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür, akıp gider
-          if (s.elH > 0.6 && s.atT <= 0 && s.sersem <= 0) { s.atT = 0.22; ates(s, i); }
+          if (s.can <= 0) return;
+          s.korT = Math.max(0, s.korT - dt); s.hizliT = Math.max(0, s.hizliT - dt); s.kamT -= dt;
+          const tusX = iki ? (i === 0 ? Number(!!t.d) - Number(!!t.a) : Number(!!t.ArrowRight) - Number(!!t.ArrowLeft)) : Number(!!(t.ArrowRight || t.d)) - Number(!!(t.ArrowLeft || t.a));
+          const yat = tusX || (O.kameraKontrol() && s.kamT > 0 ? s.yatH : 0);      // ekranda sağa yat = sağa kay (kamera geriden bakar: ekranın sağı -x)
+          s.vx += (-yat * 15 - s.vx) * us(dt, 7);
+          s.x = sinirla(s.x + s.vx * dt, -XL, XL); if (Math.abs(s.x) >= XL) s.vx *= 0.5;
+          s.atT -= dt; if (s.atT <= 0) { s.atT = s.hizliT > 0 ? 0.14 : 0.26; ates(s, i); }
         });
-        if (iki) { const a = gemiler[0], b = gemiler[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
-        mermi.forEach(m => { if (m.t <= 0) return; m.t -= dt; m.x += m.vx * dt; m.z += m.vz * dt;
-          for (const a of goktas) { if (!a.canli) continue; if ((m.x - a.x) ** 2 + (m.z - a.z) ** 2 < (a.r + 0.3) ** 2) { m.t = 0; a.canli = false; puan[m.sahip] += a.boy === 2 ? 10 : 5; O.cal("goktasiKir", 0.55, a.boy === 2 ? 0.92 : 1.15); O.parAt(a.x, 0.7, a.z, a.boy === 2 ? 12 : 6, 0xffb36b, 4, 0.12);
-            if (a.boy === 2) for (let k = 0; k < 2; k++) { const b = goktas.find(q => !q.canli); if (b) { const an = Math.atan2(a.vz, a.vx) + (k ? 1 : -1) * 0.9, v = 5 + Math.random() * 2; goktasKur(b, a.x, a.z, Math.cos(an) * v, Math.sin(an) * v, 1); } }
-            break; } } });
-        goktas.forEach(a => {
-          if (!a.canli) return; a.x += a.vx * dt; a.z += a.vz * dt; if (Math.hypot(a.x, a.z) > SINIR + 14) a.canli = false;
-          gemiler.forEach((s, i) => { if (a.canli && s.sersem <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 1.0) ** 2) { s.sersem = 1.5; s.v = 0; O.cal("uzayHasar", 0.65); O.parAt(s.x, 0.8, s.z, 10, 0xff8a3d, 4, 0.12); a.canli = false; if (iki) puan[i] = Math.max(0, puan[i] - 5); else { can--; if (can <= 0) { bitti = true; bitisT = 0; } } } });
+        if (iki && gemiler.every(s => s.can > 0)) { const a = gemiler[0], b = gemiler[1], d = b.x - a.x; if (Math.abs(d) < 2.6) { const it = (2.6 - Math.abs(d)) / 2 * (Math.sign(d) || 1); a.x -= it; b.x += it; } }
+        // düşman doğumu: zamanla sıklaşır
+        dogT -= dt; if (dogT <= 0) { dusmanAt(); if (iki && Math.random() < 0.5) dusmanAt(); dogT = Math.max(0.38, 1.25 - gecen * 0.006) * (0.75 + Math.random() * 0.5); }
+        mermi.forEach(m => {
+          if (m.t <= 0) return; m.t -= dt; m.x += m.vx * dt; m.z += m.vz * dt; if (m.z > UST + 4) { m.t = 0; return; }
+          for (const a of dusman) {
+            if (!a.canli || (m.x - a.x) ** 2 + (m.z - a.z) ** 2 > (a.r + 0.35) ** 2) continue;
+            m.t = 0; a.can--; a.vur = 0.08;
+            if (a.can <= 0) {
+              a.canli = false; gemiler[m.sahip].puan += a.puan;
+              O.cal(a.tur === "ufo" ? "patlama" : "goktasiKir", a.tur === "ufo" ? 0.45 : 0.55, a.boy === 2 ? 0.92 : 1.15);
+              O.parAt(a.x, 0.7, a.z, a.tur === "ufo" || a.boy === 2 ? 24 : 12, a.tur === "ufo" ? 0x8ff3ff : 0xc9b8a4, 6, 0.14);
+              gucAt(a.x, a.z, a.tur === "ufo" ? 0.35 : a.boy === 2 ? 0.3 : 0.08);
+            } else O.parAt(m.x, 0.7, m.z, 4, 0xffffff, 3, 0.08);
+            break;
+          }
         });
-        bekleT -= dt; if (bekleT <= 0) { if (goktas.filter(a => a.canli && a.boy === 2).length < (iki ? 9 : 7)) dis(); bekleT = 0.8; }
-        O.sesDongu("uzayMotor", 0.16, 0.85 + Math.abs(gemiler[0].v) * 0.045);
-        if (sure <= 0 && !bitti) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        dusman.forEach(a => {
+          if (!a.canli) return; a.t += dt;
+          if (a.tur === "ufo") {
+            a.z += a.vz * dt; a.x = sinirla(a.ox + Math.sin(a.t * 1.6) * 3.2, -XL, XL);
+            a.atesT -= dt; const hedef = gemiler.filter(s => s.can > 0).sort((p_, q) => Math.abs(p_.x - a.x) - Math.abs(q.x - a.x))[0];
+            if (a.atesT <= 0 && hedef && a.z > 6) { a.atesT = Math.max(1.1, 2.4 - gecen * 0.006); const m = dMermi.find(q => q.t <= 0); if (m) { const dx = hedef.x - a.x, dz = hedef.z - a.z, d = Math.hypot(dx, dz) || 1, v = 9 + Math.min(4, gecen * 0.02); m.t = 6; m.x = a.x; m.z = a.z - 1; m.vx = dx / d * v; m.vz = dz / d * v; } }
+          } else { a.z += a.vz * dt; a.x += a.vx * dt; if (Math.abs(a.x) > XL + 1) a.vx = -a.vx; }
+          if (a.z < ALT) { a.canli = false; return; }
+          gemiler.forEach((s, i) => { if (a.canli && s.can > 0 && s.korT <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 0.9) ** 2) { a.canli = false; O.parAt(a.x, 0.7, a.z, 14, 0xc9b8a4, 5, 0.12); vuruldu(s, i); } });
+        });
+        dMermi.forEach(m => {
+          if (m.t <= 0) return; m.t -= dt; m.x += m.vx * dt; m.z += m.vz * dt; if (m.z < ALT || Math.abs(m.x) > XL + 6) { m.t = 0; return; }
+          gemiler.forEach((s, i) => { if (m.t > 0 && s.can > 0 && s.korT <= 0 && (s.x - m.x) ** 2 + (s.z - m.z) ** 2 < 0.9) { m.t = 0; vuruldu(s, i); } });
+        });
+        guc.forEach(g => {
+          if (!g.canli) return; g.z -= 5 * dt; if (g.z < ALT) { g.canli = false; return; }
+          gemiler.forEach((s, i) => { if (g.canli && s.can > 0 && (s.x - g.x) ** 2 + (s.z - g.z) ** 2 < 2.0 ** 2) { g.canli = false; gucAl(s, i, g.tur); } });
+        });
+        O.sesDongu("uzayMotor", 0.12, 0.9 + Math.abs(gemiler[0].vx) * 0.02);
+        if (gemiler.every(s => s.can <= 0)) bitis();
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },
@@ -140,12 +243,14 @@ export default function uzayKur(O) {
         else girdiOku(gemiler[0], P, dt || 0.033);
       },
       onizle() {
-        this.ac(); const a = gemiler[0]; a.x = -3; a.z = -12; a.a = 0.2; a.v = 5; a.elH = 1;
-        goktas.forEach((q, i) => { if (q.canli && i < 7) { const an = i * 0.9; q.x = -3 + Math.sin(0.2 + (i - 3) * 0.28) * (12 + i * 2.5); q.z = -12 + Math.cos(0.2 + (i - 3) * 0.28) * (12 + i * 2.5); } });
-        mermi.slice(0, 3).forEach((m, i) => { m.t = 1; m.x = -3 + Math.sin(0.2) * (4 + i * 3); m.z = -12 + Math.cos(0.2) * (4 + i * 3); m.sahip = 0; });
-        if (iki) { const b = gemiler[1]; b.x = 6; b.z = -14; b.a = -0.2; }
-        puan = [40, iki ? 25 : 0]; sahne_(0.05); yaz();
-        if (iki) { O.hPoz.set(-0.9, 8.4, -32); O.hBak.set(1.4, 0.5, -8.8); }
+        this.ac(); const a = gemiler[0]; a.x = 1.5; a.cift = true; a.puan = 340;
+        const tas = dusman.filter(q => q.tur !== "ufo"), ufo = dusman.filter(q => q.tur === "ufo");
+        [[-4, 22], [3, 30], [7, 18], [-7, 34], [0, 40]].forEach(([x, z], k) => { const q = tas[k]; q.canli = true; q.x = x; q.z = z; q.r = k % 2 ? 1.7 : 0.95; q.boy = k % 2 ? 2 : 1; q.m.scale.setScalar(q.r); q.dn = 1; q.m.visible = true; });
+        [[-1, 26], [5, 36]].forEach(([x, z], k) => { const q = ufo[k]; q.canli = true; q.x = x; q.z = z; q.r = 1.25; q.m.visible = true; });
+        mermi.slice(0, 6).forEach((m, k) => { m.t = 1; m.x = 1.5 + (k % 2 ? 0.6 : -0.6); m.z = 4 + Math.floor(k / 2) * 5; m.vx = 0; m.vz = 30; m.sahip = 0; });
+        const g = guc[0]; g.canli = true; g.tur = "capraz"; g.x = -3; g.z = 12; g.m.material.map = dokular.capraz;
+        if (iki) { gemiler[1].x = -6; gemiler[1].puan = 210; }
+        sahne_(0.05); yaz();
       }
     };
   }

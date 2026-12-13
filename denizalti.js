@@ -33,8 +33,9 @@ export default function denizaltiKur(O) {
     }
     silL(kas, 0x596977, 0, 0, -2.44, 0.45, 0.46, PI / 2, 0, 18);
     kas.push(p(O.simit(0.45, 0.058, PI * 2, 24), 0xb1a578, 0, 0, -2.68));
-    for (let i = 0; i < 4; i++) kutu(kas, 0xc4b283, 0, 0, -2.67, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
-    g.add(K.cevre.kaportaAg(l), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak)); return g;
+    const kanat = []; for (let i = 0; i < 4; i++) kutu(kanat, 0xc4b283, 0, 0, 0, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
+    const perv = ag(kanat); perv.position.z = -2.67; g.userData.perv = perv;      // v5.154: pervane ayrı parça, hıza göre döner
+    g.add(K.cevre.kaportaAg(l), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), perv); return g;
   }
   function inciYap() { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xff9ad0, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.3 })); return m; }
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
@@ -104,7 +105,7 @@ export default function denizaltiKur(O) {
     function yaz() { const sn = Math.max(0, Math.ceil(sure)); if (iki) { O.solYaz(AD[0] + " 🦪 " + puan[0]); O.sagYaz(AD[1] + " 🦪 " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🦪 " + puan[0] + "   ⬇ " + Math.round(YMAX - subs[0].y) + " m"); }
     function sahne_(dt) {
       const zm = O.zaman();
-      subs.forEach((s, i) => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-s.vy * 0.05, s.a, s.sal * 0.2); });
+      subs.forEach((s, i) => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-s.vy * 0.05, s.a, s.sal * 0.2); s.g.userData.perv.rotation.z += (2.5 + Math.abs(s.v || 0) * 2.2) * Math.min(dt || 0.016, 0.05); });
       incis.forEach((c, i) => { c.m.visible = c.canli; c.m.position.y = c.y + Math.sin(zm * 2.5 + i) * 0.15; });
       mayin.forEach(m => { m.m.position.set(m.x, m.y + Math.sin(zm * 1.5 + m.ph) * 0.4, m.z); m.m.rotation.y = zm * 0.5; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, subs[i], i ? subs[i].D : O.D, subs[i].sersem > 0 ? 1 : 0));

@@ -141,7 +141,7 @@ export default function yilanKur(O) {
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); ks.forEach((s, i) => sifirla(s, i));
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].binek, 0, 0.05, 0, 0.36, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].binek, 0, 0.05, 0, 0.36, PI)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         yumurtalar.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yumurtaKoy(y); });
         const z = O.Z(); sure = iki ? 0 : (z.kolay ? 150 : z.zor ? 100 : 120); kaybeden = -1; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
       },

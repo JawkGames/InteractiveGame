@@ -124,18 +124,21 @@
   .oyunKart .kilitRozet { position: absolute; left: 8px; top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(60,36,90,.78);
     color: #fff; font-weight: 900; font-size: 14px; pointer-events: none; }
   .oyunKart.kilitli canvas { filter: saturate(.55) brightness(.92); }
-  #kilitPanel { position: fixed; left: 50%; bottom: calc(6px + var(--alt) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(98vw, 880px); z-index: 41; display: none; }
-  #kilitPanel .kutu { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; max-height: 44vh; overflow: auto; box-sizing: border-box; padding: 8px 14px; border-radius: 20px;
-    background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 4px 0 rgba(74,42,107,.22), 0 0 0 2px rgba(255,79,154,.35); }
-  #kilitPanel h2 { margin: 0; color: #ff4f9a; font-size: 18px; }
-  #kilitPanel p { margin: 0; font-weight: 800; font-size: 13px; }
+  /* v5.154: kilit paneli ekranın ortasında, kareye yakın büyük kart; reklam düğmesi kocaman ve nabız gibi atar */
+  #kilitPanel { position: fixed; inset: 0; z-index: 41; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.38); }
+  #kilitPanel .kutu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: min(88vw, 86vh, 460px); min-height: min(70vw, 60vh, 400px); max-height: 92vh; overflow: auto;
+    box-sizing: border-box; padding: 16px 18px; border-radius: 28px; background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 8px 0 rgba(74,42,107,.25), 0 0 0 4px #ff4f9a; }
+  #kilitPanel .kilitIkon { font-size: min(14vw, 10vh, 64px); line-height: 1; }
+  #kilitPanel h2 { margin: 0; color: #ff4f9a; font-size: min(7vw, 4.6vh, 28px); }
+  #kilitPanel p { margin: 0; font-weight: 800; font-size: min(4.4vw, 2.8vh, 17px); }
   #kilitPanel p:empty { display: none; }
-  #kilitPanel .kutu { width: 100%; }
-  #kilitPanel #kilitMesaj { min-height: 0; margin: 0; font-size: 12px; }
-  #kilitPanel .ana, #kilitPanel .ikinci { display: inline-block; width: auto; margin: 0; padding: 8px 14px; font-size: 15px; border-radius: 14px; }
-  #kilitPanel .ana { box-shadow: 0 3px 0 #c92f73; }
-  #kilitPanel .kucuk { font-size: 11px; opacity: .65; margin: 0; }
-  #kilitPanel .baglanti { margin: 0; padding: 4px 6px; background: none; border: 0; color: #4a2a6b; opacity: .7; font-weight: 800; text-decoration: underline; font-size: 12px; }
+  #kilitPanel #kilitMesaj { min-height: 0; margin: 0; font-size: 13px; }
+  #kilitPanel .ana, #kilitPanel .ikinci { display: block; width: 100%; margin: 0; padding: 12px 14px; font-size: min(5.4vw, 3.4vh, 22px); border-radius: 18px; }
+  #kilitPanel .ana { padding: 16px 14px; font-size: min(6.4vw, 4vh, 26px); box-shadow: 0 5px 0 #c92f73; animation: kpNabiz 1.2s ease-in-out infinite; }
+  @keyframes kpNabiz { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  #kilitPanel .kucuk { font-size: 12px; opacity: .7; margin: 0; }
+  #kilitPanel .baglanti { margin: 0; padding: 4px 6px; background: none; border: 0; color: #4a2a6b; opacity: .7; font-weight: 800; text-decoration: underline; font-size: 13px; }
+  #kilitPanel .baglantilar { display: flex; gap: 10px; justify-content: center; }
   #cikisPanel { position: fixed; inset: 0; z-index: 42; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.45); }
   #cikisPanel .kutu { width: min(86vw, 380px); box-sizing: border-box; padding: 16px 20px; border-radius: 24px; background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 10px 0 rgba(74,42,107,.18); }
   #cikisPanel h2 { margin: 0 0 8px; color: #ff4f9a; font-size: 24px; }
@@ -337,9 +340,9 @@
 <div id="yasPanel"><div class="kutu"><h2 id="yasBaslik"></h2><p id="yasYazi"></p><div id="yasYillar"></div><button id="yasTamam" disabled></button></div></div>
 <div id="bilgiPanel"><div class="kutu" id="bilgiKutu"></div></div>
 <div id="cikisPanel"><div class="kutu"><h2 id="ckBaslik"></h2><p id="ckEvet"></p><p id="ckHayir"></p><button id="ckEvetB"></button><button class="ikinci" id="ckHayirB"></button></div></div>
-<div id="kilitPanel"><div class="kutu"><h2 id="kpBaslik"></h2><p id="kpYazi"></p><p class="kucuk" id="kpJest"></p>
-  <button class="ana" id="kpReklam"></button><button class="ikinci" id="kpSatin"></button><p class="kucuk" id="kpNot"></p>
-  <p id="kilitMesaj"></p><button class="baglanti" id="kpGeri"></button><button class="baglanti" id="kpKapat"></button></div></div>
+<div id="kilitPanel"><div class="kutu"><div class="kilitIkon">🔒🎬</div><h2 id="kpBaslik"></h2><p id="kpYazi"></p>
+  <button class="ana" id="kpReklam"></button><p class="kucuk" id="kpJest"></p><button class="ikinci" id="kpSatin"></button><p class="kucuk" id="kpNot"></p>
+  <p id="kilitMesaj"></p><div class="baglantilar"><button class="baglanti" id="kpGeri"></button><button class="baglanti" id="kpKapat"></button></div></div></div>
 <div id="ogretici"><div class="kutu"><h2 id="ogBaslik"></h2><p id="ogAmac"></p><div id="ogKartlar"></div><div id="ogNokta"></div>
   <div class="dugmeler"><button class="ikinci" id="ogGeri">◀</button><button class="ana" id="ogTamam"></button><button class="ikinci" id="ogIleri">▶</button></div>
   <p class="kucuk" id="ogIpucu"></p></div></div>
@@ -426,7 +429,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.153";
+const SURUM = "5.154";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -736,7 +739,33 @@ const EN = {
   "🙌 İki kol yukarı: nasıl oynanır": "🙌 Both arms up: how to play",
   "Nasıl oynanır": "How to play",
   "Kuyruk koptu!": "Tail broke off!",
-  "çarptı!": "crashed!"
+  "çarptı!": "crashed!",
+  "Kısa bir reklam izle, bu oyun 12 saat açık kalsın!": "Watch a short ad and this game stays open for 12 hours!",
+  "🙌 Tek kişi kollarını kaldırırsa: 1 Player": "🙌 If one person raises their arms: 1 Player",
+  "🙌🙌 İki kişi kollarını kaldırırsa: 2 Player": "🙌🙌 If two people raise their arms: 2 Player",
+  "İkiniz de kepçe sürersiniz. Kepçeyi ortadaki kum tepesine daldırın: kum kendiliğinden alınır. Kendi köşenizin üstünden geçin: kum kendiliğinden dökülür. Ok gideceğiniz yeri gösterir. 2 dakikada çok kum taşıyan kazanır": "You both drive diggers. Dip your bucket into the sand hill in the middle: the sand is scooped up by itself. Drive over your own corner: the sand is dumped by itself. The arrow shows where to go. Whoever carries the most sand in 2 minutes wins",
+  "Ayaklarınla sür, yumruklarınla dön. Kepçeyi kuma daldır: kum kendiliğinden alınır. Kamyonun yanına git: kum kendiliğinden kasaya dökülür. Her bölümde bir kamyon daha doldur": "Drive with your feet, steer with your fists. Dip the bucket into the sand: it scoops by itself. Go next to the truck: the sand drops into it by itself. Fill one more truck each level",
+  "Kepçeyi kum tepesine daldır: kum alınır": "Dip the bucket into the sand hill: sand is scooped",
+  "Kendi köşenin üstünden geç: kum dökülür": "Drive over your own corner: sand is dumped",
+  "Kepçeyi kuma daldır: kum kendiliğinden alınır": "Dip the bucket into the sand: it scoops by itself",
+  "Kamyonun yanına git: kum kasaya dökülür": "Go next to the truck: sand drops into it",
+  "Gemileriniz kendi uçar ve kendi ateş eder. Yatarak sağa sola kayın, düşmanları vurun, güçleri toplayın. Canınız bitince oyun biter; çok puan alan kazanır": "Your ships fly and fire by themselves. Lean to slide left and right, shoot the enemies, collect power-ups. The game ends when your lives run out; whoever scores the most wins",
+  "Gemi kendi uçar ve kendi ateş eder. Sağa yatınca sağa, sola yatınca sola kayar; ne kadar yatarsan o kadar hızlı. Düşmanları vur, çıkan güçleri topla: ikili atış, çapraz atış, hızlı atış ve can. Canın bitince oyun biter": "The ship flies and fires by itself. Lean right to slide right, lean left to slide left; the more you lean, the faster. Shoot the enemies and collect the power-ups: double shot, diagonal shot, rapid fire and lives. The game ends when your lives run out",
+  "Sağa yatınca gemi sağa kayar": "Lean right: the ship slides right",
+  "Ne kadar yatarsan o kadar hızlı kayar": "The more you lean, the faster it slides",
+  "Sola yatınca gemi sola kayar": "Lean left: the ship slides left",
+  "Dik durunca olduğu yerde kalır": "Stand straight: it stays where it is",
+  "Gemi kendi ateş eder: düşmanları vur": "The ship fires by itself: shoot the enemies",
+  "Düşman mermilerinden kaç": "Dodge the enemy bullets",
+  "Çıkan güçleri topla": "Collect the power-ups",
+  "Çok puan alan kazanır": "Whoever scores the most wins",
+  "İkili atış, çapraz atış, hızlı atış ve can": "Double shot, diagonal shot, rapid fire and lives",
+  "Sağa sola yatarak gemini kaydır; gemi kendi ateş eder. Düşmanları vur, güçleri topla, canın bitmesin!": "Lean left and right to slide your ship; it fires by itself. Shoot enemies, collect power-ups, don't run out of lives!",
+  "Yatarak gemilerinizi kaydırın; gemiler kendi ateş eder. Düşmanları vurun: çok puan alan kazanır.": "Lean to slide your ships; they fire by themselves. Shoot the enemies: whoever scores the most wins.",
+  "+1 can!": "+1 life!",
+  "İkili atış!": "Double shot!",
+  "Çapraz atış!": "Diagonal shot!",
+  "Hızlı atış!": "Rapid fire!"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -2622,6 +2651,14 @@ function geriSayGuncelle(dt) {
   }
   if (!geriSayDevam) { if (aktif.yerlesik) bekleGuncelle(dt); else if (aktif.bekle) aktif.bekle(dt); }
 }
+// Oyun içi ara geri sayım (bölüm geçince): sn saniye kala 3-2-1, sonra BAŞLA. Oyun her karede kalan süreyi verir; null/≤-1 kapatır.
+let araSon = null;
+function araSayim(kalan) {
+  if (kalan == null) { if (araSon !== null) { araSon = null; geriSayYaz(""); } return; }
+  const n = Math.ceil(kalan); if (n === araSon) return; araSon = n;
+  if (n > 0 && n <= 3) { geriSayYaz(String(n)); cal("geriSayim", 0.9); }
+  else if (n <= 0) { geriSayYaz(t("BAŞLA!")); cal("dudukKisa", 0.8); setTimeout(() => { if (araSon !== null && araSon <= 0) { geriSayYaz(""); araSon = null; } }, 800); }
+}
 function dinoYakaladi() {
   durum = "bitti"; bittiSure = 0; zamanOlcek = 1; dino.isir = 0.001; dino.isirdi = false; dinoUyari = false;      // ısırma hareketi dinoGuncelle'de; ses çene kapanınca
   setTimeout(() => cal("kaybet", 0.9), 900);
@@ -2780,7 +2817,7 @@ function uyariKontrol(dt) {
   if (!kameraKontrol() || durum !== "oyun" || durdu() || !kameraVar) { for (const k in uyariSay) uyariSay[k] = 0; return; }
   const iki = aktif && aktif.ikiKisi;
   uyariSay.kalabalik = kalabalik && !iki ? uyariSay.kalabalik + dt : 0;
-  if (uyariSay.kalabalik > 2.5 || (!iki && atlamalar.length >= 2)) { atlamalar = []; uyariSay.kalabalik = 0; uyariGoster("kalabalik", "👥 Arkanda başka biri görünüyor; hareketler karışabilir. Kadrajda yalnız kalmaya çalış."); }
+  if (uyariSay.kalabalik > 2.5 || (!iki && atlamalar.length >= 2)) { atlamalar = []; uyariSay.kalabalik = 0; }      // v5.154: "arkanda biri var" uyarısı kaldırıldı (oyuncu en yakın kişiden izlenir)
   if (sonAna) {
     const g = Math.abs(sonAna[3] - sonAna[6]), mx = (sonAna[3] + sonAna[6]) / 2;
     uyariSay.yakin = g > 0.36 ? uyariSay.yakin + dt : 0;
@@ -3277,10 +3314,11 @@ function jestBak(v, oran, gen, govde) {
 // Kadrajdaki herkesin jesti (2 kişilikte: biri taç, çarpı ya da kollar yukarı yaparsa yeter)
 function kisiJestleri(ana, anaJ) {
   const l = [anaJ];
-  if (kisiListe.length > 1 && oyuncuModu === 2) {      // tek kişilikte arkadaki biri karışmasın
+  const ikiOyun = durum === "oyun" && aktif && aktif.ikiKisi;      // v5.154: iki kişilik oyunda (saklambaç) kadrajdaki herkesin çarpısı sayılır
+  if (kisiListe.length > 1 && (oyuncuModu === 2 || ikiOyun)) {      // tek kişilikte arkadaki biri karışmasın
     const g = Math.abs(ana[3] - ana[6]);
     for (const k of kisiListe) {
-      if (k === ana || Math.abs(k[3] - k[6]) < g * 0.45) continue;
+      if (k === ana || Math.abs(k[3] - k[6]) < g * (ikiOyun ? 0.25 : 0.45)) continue;
       const kg = Math.abs(k[3] - k[6]), kk = k[23] > 0.4 && k[26] > 0.4, kgov = kk ? Math.abs((k[22] + k[25]) / 2 - (k[4] + k[7]) / 2) : kg * (video.videoWidth / Math.max(1, video.videoHeight)) * 1.35;
       l.push(jestBak(k, video.videoWidth / Math.max(1, video.videoHeight), kg, kgov));
     }
@@ -3314,6 +3352,8 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
     else cikisGoster();      // oyun içinde: çıkış sorusu
     return;
   }
+  const sade = menuSade();
+  if (sade) { const KL = oyuncuModu === 2 ? kisilerSirali() : []; menuYonJest(KL.length ? KL.slice(0, 2).map(a => a.j) : [anaJ], dt); }      // menü: sağ / sol / satır (kişi başı, ayrı sayaç)
   jest.tacT = tac ? jest.tacT + dt : 0; jest.tamT = tam ? jest.tamT + dt : 0; jest.sagT = anaJ.sag ? jest.sagT + dt : 0; jest.solT = anaJ.sol ? jest.solT + dt : 0;
   jest.sagUT = anaJ.sagU ? (jest.sagUT || 0) + dt : 0; jest.solUT = anaJ.solU ? (jest.solUT || 0) + dt : 0;
   // Taç tutulmaya devam ederse sıradaki ekranın taç isteği de karşılanır (bozup yeniden yapmak gerekmez)
@@ -3324,10 +3364,28 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   }
   let tur = null;
   const tacEsik = ogAcik() ? 1.0 : $("kilitPanel").style.display === "flex" ? 0.5 : 0.35;      // öğretici 1 sn, reklam yarım sn tutunca
-  if (jest.tacT > tacEsik) tur = "tac"; else if (jest.tamT > 0.3) tur = "tam"; else if (jest.sagT > 0.2) tur = "sag"; else if (jest.solT > 0.2) tur = "sol";
+  if (jest.tacT > tacEsik) tur = "tac"; else if (jest.tamT > 0.3) tur = "tam"; else if (sade) tur = null; else if (jest.sagT > 0.2) tur = "sag"; else if (jest.solT > 0.2) tur = "sol";
   else if (jest.sagUT > 0.25) tur = "ust"; else if (jest.solUT > 0.25) tur = "alt";
   if (!tur) return;
   if (jestOlay(tur)) { jest.serbest = false; jest.tacTutT = 0; jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.sagUT = jest.solUT = 0; }
+}
+// v5.154: ana menüde (panel yokken) yön jestleri. 2 Player'da kadrajdaki iki kişinin her biri kendi sayacıyla: birinin yarım hareketi ötekine karışmaz,
+// herhangi biri sağ / sol / yukarı / aşağı yaparsa seçim değişir. Sağ el yukarı (sağ üst) = bir satır yukarı, sol el yukarı = aşağı;
+// 0.5 sn tutunca bir satır, tutmaya devam ettikçe her 0.5 sn'de bir satır daha.
+const menuSade = () => durum === "menu" && !cikisAcik() && !ogAcik() && !yasAcik() && !bilgiAcik() && $("ayarPanel").style.display !== "flex" && $("kilitPanel").style.display !== "flex";
+const menuKisi = [{}, {}];
+function menuYonJest(L, dt) {
+  for (let i = 0; i < 2; i++) {
+    const j = L[i], st = menuKisi[i];
+    if (!j) { st.sagT = st.solT = st.uT = st.aT = 0; continue; }
+    if (j.asagi) { st.indiT = (st.indiT || 0) + dt; if (st.indiT > 0.15) st.serbest = true; } else st.indiT = 0;
+    st.sagT = j.sag ? (st.sagT || 0) + dt : 0; st.solT = j.sol ? (st.solT || 0) + dt : 0;
+    st.uT = j.sagU ? (st.uT || 0) + dt : 0; st.aT = j.solU ? (st.aT || 0) + dt : 0;
+    if (st.serbest && st.sagT > 0.2) { st.serbest = false; secimKaydir(1); }
+    else if (st.serbest && st.solT > 0.2) { st.serbest = false; secimKaydir(-1); }
+    if (st.uT > 0.5) { st.uT -= 0.5; satirKaydir(-1); }      // tuttukça her 0.5 sn'de bir satır
+    if (st.aT > 0.5) { st.aT -= 0.5; satirKaydir(1); }
+  }
 }
 function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene kadar yeni olay yok)
   if (yasAcik()) return false;      // yaş sorusu sadece dokunarak cevaplanır
@@ -3395,9 +3453,9 @@ function modUygula() {
   document.querySelectorAll("#modSec [data-m]").forEach(b => b.classList.toggle("secili", +b.dataset.m === oyuncuModu));
   for (const o of OYUNLAR) if (o.kart) o.kart.style.display = gorunur(o) ? "" : "none";
   if (!gorunur(OYUNLAR[secIdx])) secIdx = OYUNLAR.indexOf(gorunenler()[0]);
-  secimYaz(false);
+  secimYaz(false); jestIpucuYaz();
 }
-function jestIpucuYaz() { const e = $("jestIpucu"); e.style.display = kameraKontrol() ? "block" : "none"; e.textContent = t("🙆 Taç pozu: seç  •  ✋ Kol yana: sağ / sol  •  ✋ El yukarı: satır") + "  •  " + t("❌ Çarpı: karakter seç"); }
+function jestIpucuYaz() { const e = $("jestIpucu"); e.style.display = kameraKontrol() ? "block" : "none"; e.textContent = t("🙆 Taç pozu: seç  •  ✋ Kol yana: sağ / sol  •  ✋ El yukarı: satır") + "  •  " + t("❌ Çarpı: karakter seç") + "  •  " + t(oyuncuModu === 2 ? "🙌 Tek kişi kollarını kaldırırsa: 1 Player" : "🙌🙌 İki kişi kollarını kaldırırsa: 2 Player"); }
 
 // =====================================================================================================
 //  ÖĞRETİCİ — solda "sen", sağda oyuncak: hangi hareket ne yapar, kısa animasyonla
@@ -3490,8 +3548,8 @@ const AMAC = {
   denizalti2: "Denizaltılarınızı sürün, yükselip dalın: çok inci toplayan kazanır.",
   sorf: "Tahta kendi gider: gövdeni yatırarak kay, zıplayarak engelleri aş, istiridyeleri topla.",
   sorf2: "Gövdenizi yatırarak kayın, zıplayarak engelleri aşın: süre bitince çok puan alan kazanır.",
-  uzay: "Gemini sür, ellerini yukarıda tutarak lazer ateşle; göktaşlarını vur, onlara çarpma.",
-  uzay2: "Gemilerinizi sürün, lazerle göktaşlarını vurun: süre bitince çok puan alan kazanır.",
+  uzay: "Sağa sola yatarak gemini kaydır; gemi kendi ateş eder. Düşmanları vur, güçleri topla, canın bitmesin!",
+  uzay2: "Yatarak gemilerinizi kaydırın; gemiler kendi ateş eder. Düşmanları vurun: çok puan alan kazanır.",
   tren: "Treni sür, yolcuları toplayıp vagonlarını uzat; kendi vagonuna çarpma.",
   tren2: "Trenlerinizi sürün, yolcu toplayıp vagon uzatın; lokomotifiyle rakibin vagonuna çarpan kaybeder.",
   yilan: "Kobrayı sür, yumurtaları topla, kuyruğun uzasın; kendi kuyruğuna çarpma.",
@@ -3646,7 +3704,7 @@ function menuGoster() {
   $("tehlike").style.opacity = "0";
   geriSayT = 0; geriSayYaz("");
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
-  modGec(KOSU); sureBar(null); durum = "menu"; durumYaz(""); jest.carpiKilit = true; jest.carpiT = 0; basladi = false; engel = false; elKilit.style.display = "none";
+  modGec(KOSU); sureBar(null); araSayim(null); durum = "menu"; durumYaz(""); jest.carpiKilit = true; jest.carpiT = 0; basladi = false; engel = false; elKilit.style.display = "none";
   panel.style.display = "none"; hub.style.display = "flex";
   elSkor.style.display = elElmas.style.display = "none"; $("ev").style.display = $("ayar").style.display = $("ayarCubuk").style.display = "none";
   for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
@@ -3813,7 +3871,7 @@ function oyunGuncelle(dt) {
   const zr = Z(), zorluk = Math.min(1, sure * zr.rampa / ZORLUK_SURE);
   const hizHedef = (HIZ_BAS + (HIZ_MAX - HIZ_BAS) * zorluk) * zr.hiz;
   if (!kameraKontrol()) kosuEn.e *= Math.exp(-dt * TUS_SONUM);      // tuşla koşu: basmayı bırakınca söner
-  if (kosuModu()) kosOran += ((kameraKontrol() ? Math.min(3, kosuEn.e) : Math.min(1, kosuEn.e / 2.5)) - kosOran) * (1 - Math.exp(-dt * 4));
+  if (kosuModu()) kosOran += ((kameraKontrol() ? Math.min(2.25, kosuEn.e) : Math.min(1, kosuEn.e / 2.5)) - kosOran) * (1 - Math.exp(-dt * 4));
   else kosOran = 1;
   hiz = hizHedef * kosOran;
   const adim = hiz * dtO;
@@ -4022,7 +4080,7 @@ const YILDIZ = { kosu: [300, 1000, 2500], araba: [200, 600, 1500], motor: [200, 
   kus: [200, 600, 1500], vurus: [120, 300, 550], duvar: [150, 500, 1200], kaleci: [100, 300, 700], davul: [200, 600, 1500], kayak: [200, 600, 1500],
   yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500],
   kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500], tank: [200, 600, 1500],
-  kepce: [150, 450, 900], gazete: [100, 300, 700], itfaiye: [200, 600, 1400], sumo: [300, 900, 2000], cim: [200, 400, 600], ucurtma: [100, 200, 300], hafiza: [30, 70, 120], park: [20, 50, 90], pence: [10, 20, 32], ziplama: [50, 120, 220], bowling: [25, 45, 65], tirmanis: [30, 80, 200], kule: [80, 180, 300], hokey: [60, 160, 300], isik: [40, 110, 200], tren: [60, 120, 200], yilan: [60, 120, 200], uzay: [100, 250, 450], sorf: [500, 900, 1400], denizalti: [150, 400, 800], taksi: [150, 350, 600], balon: [150, 400, 800], gokart: [300, 700, 1100], ay: [150, 400, 800], tekne: [150, 400, 800] };
+  kepce: [150, 450, 900], gazete: [100, 300, 700], itfaiye: [200, 600, 1400], sumo: [300, 900, 2000], cim: [200, 400, 600], ucurtma: [100, 200, 300], hafiza: [30, 70, 120], park: [20, 50, 90], pence: [10, 20, 32], ziplama: [50, 120, 220], bowling: [25, 45, 65], tirmanis: [30, 80, 200], kule: [80, 180, 300], hokey: [60, 160, 300], isik: [40, 110, 200], tren: [60, 120, 200], yilan: [60, 120, 200], uzay: [300, 800, 1600], sorf: [500, 900, 1400], denizalti: [150, 400, 800], taksi: [150, 350, 600], balon: [150, 400, 800], gokart: [300, 700, 1100], ay: [150, 400, 800], tekne: [150, 400, 800] };
 const yildizSay = (o, s) => (YILDIZ[o.id] || [200, 600, 1500]).filter(e => s >= e).length;
 const yildizYaz = n => "★".repeat(n) + "☆".repeat(3 - n);
 const rekorAl = o => { try { return parseInt(localStorage.getItem(rekorAnahtar(o))) || 0; } catch (e) { return 0; } };
@@ -4089,7 +4147,7 @@ function sorunBildir() {
 const rekorAnahtar = o => (o.yerlesik ? "kamKosuMax" : "ig_max_" + o.id) + (zorlukAd === "normal" ? "" : "_" + zorlukAd);
 function bitisGoster(skor, ek) {
   $("tehlike").style.opacity = "0";
-  durum = "bitti"; bittiSure = 0; durumYaz(""); sureBar(null);
+  durum = "bitti"; bittiSure = 0; durumYaz(""); sureBar(null); araSayim(null);
   if (aktif.ikiKisi) {      // 2 kişilik: kazanan ekranı, rekor / yıldız yok
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1>" + (ek && ek.satir ? "<p class='buyuk' style='font-size:30px'>" + ek.satir + "</p>" : "") +
       (kameraKontrol() ? "<p>" + t("🙆 Taç pozu: tekrar oyna") + "<br>" + t("🙌 İki kol yukarı: nasıl oynanır") + "<br>" + t("❌ Kollarını çaprazla: ana menü") + "</p>" : "") +
@@ -4126,7 +4184,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "yilan2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi && !o.gizli), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -4171,7 +4229,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
   karakterSifirla(); aktif = o; oyunSesleri(o); yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
-  hasYaz(); kamHizD = 4; sureBar(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
+  hasYaz(); kamHizD = 4; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
   O.cevre.salonGoster(o.id);
   O.cevre.odaGoster(o.id);
@@ -4625,7 +4683,7 @@ function kartKilitYaz(o) {
   const kalan = acikSure(o) - Date.now(), kilitli = !acikMi(o);
   o.kart.classList.toggle("kilitli", kilitli);
   o.kartKilit.style.display = o.yerlesik || o.esi === "kosu" || tumAcik ? "none" : "block";
-  o.kartKilit.textContent = kilitli ? "🔒" : "⏳ " + Math.max(1, Math.ceil(kalan / 3600000)) + " " + t("sa");
+  o.kartKilit.textContent = kilitli ? "🔒 🎬" : "⏳ " + Math.max(1, Math.ceil(kalan / 3600000)) + " " + t("sa");
 }
 function kilitMesaj(y) { $("kilitMesaj").textContent = $("ayMesaj").textContent = y ? t(y) : ""; }
 let kilitOyun = null;
@@ -4633,7 +4691,7 @@ let kilitOnay = false;
 function kilitGoster(o) {
   kilitOyun = o; kilitMesaj(""); kilitOnay = false; $("kpReklam").classList.remove("onay");
   $("kpJest").textContent = kameraKontrol() ? t("🙆 Taç pozu: onayla  •  ✋ El kaldır: kapat") : "";
-  $("kpBaslik").textContent = t(o.ad); $("kpYazi").textContent = t("Bu oyun kilitli");
+  $("kpBaslik").textContent = t(o.ad); $("kpYazi").textContent = t("Bu oyun kilitli") + ". " + t("Kısa bir reklam izle, bu oyun 12 saat açık kalsın!");
   $("kpReklam").textContent = t("🎬 Reklam izle, 12 saat aç");
   $("kpSatin").textContent = t("⭐ Tüm oyunları aç") + (fiyat ? " — " + fiyat : "");
   $("kpNot").textContent = t("Kalıcı açılır, reklamlar da kalkar");

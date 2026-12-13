@@ -3,7 +3,7 @@ export default function saklambac(O) {
   const SINIR = 64;
   const ayarlar = new URLSearchParams(location.search);
   const sureAyari = (ad, varsayilan) => sinirla(Math.round(Number(ayarlar.get(ad))) || varsayilan, 5, 600);
-  const SAKLANMA = sureAyari("saklanma", 30), ARAMA = sureAyari("arama", 120);
+  const SAKLANMA = sureAyari("saklanma", 60), ARAMA = sureAyari("arama", 120);
   const adlar = ["Ponçik", "Zıpır"];
   const T = y => O.t(y);      // ekrandaki yazılar oyunun diline çevrilir
   const oyuncular = [0, 1].map(i => ({ durus: i === 0 ? O.D : O.yeniDurus() }));
@@ -43,13 +43,13 @@ export default function saklambac(O) {
       ekleEngel(x + s * (w / 2 - T / 2), z, T, d, h);
       // Yan duvar pencereleri (çerçeve + cam)
       kutu(B.plastik, 0x5c4332, x + s * (w / 2 + 0.03), 1.85, z, 0.12, 1.15, 1.5, 0.03);
-      kutu(B.cam, 0x8be2ff, x + s * (w / 2 + 0.05), 1.85, z, 0.08, 0.96, 1.32, 0.02);
+      kutu(B.cam, 0x8be2ff, x + s * (w / 2 + 0.065), 1.85, z, 0.08, 0.96, 1.32, 0.02);
       // Ön duvarın sol ve sağ parçaları
       const ox = x + s * (kapiEn / 2 + onSolW / 2);
       kutu(B.plastik, duvarRenk, ox, h / 2, girisZ - T / 2, onSolW, h, T);
       ekleEngel(ox, girisZ - T / 2, onSolW, T, h);
       kutu(B.plastik, 0x5c4332, ox, 1.85, girisZ + 0.04, Math.min(1.25, onSolW - 0.35), 1.05, 0.12, 0.03);
-      kutu(B.cam, 0x8be2ff, ox, 1.85, girisZ + 0.06, Math.min(1.06, onSolW - 0.5), 0.86, 0.08, 0.02);
+      kutu(B.cam, 0x8be2ff, ox, 1.85, girisZ + 0.075, Math.min(1.06, onSolW - 0.5), 0.86, 0.08, 0.02);
       // pencere kayıtları (artı şeklinde) + altında çiçek kutusu
       const pw = Math.min(1.06, onSolW - 0.5);
       kutu(B.plastik, 0xfff6e6, ox, 1.85, girisZ + 0.11, 0.06, 0.86, 0.04, 0.01); kutu(B.plastik, 0xfff6e6, ox, 1.85, girisZ + 0.11, pw, 0.06, 0.04, 0.01);
@@ -752,7 +752,7 @@ export default function saklambac(O) {
   function hareket(s, i, dt) {
     const t = O.tus;
     const ileri = !!(t.ArrowUp || t.w), geri = !!(t.ArrowDown || t.s);
-    const gaz = ileri || geri ? Number(ileri) - Number(geri) : O.kameraKontrol() ? sinirla((s.adim - 0.04) / 1.6, 0, 1) : 0;      // normal yürüyüş yavaş, hızlı koşu hızlı
+    const gaz = ileri || geri ? Number(ileri) - Number(geri) : O.kameraKontrol() ? sinirla((s.adim - 0.04) / 1.07, 0, 1) : 0;      // v5.154: tepki 1.5 kat, en yüksek hız aynı. normal yürüyüş yavaş, hızlı koşu hızlı
     const yonTus = Number(!!(t.ArrowRight || t.d)) - Number(!!(t.ArrowLeft || t.a));
     const don = yonTus || (O.kameraKontrol() ? s.egim : 0);
     // Eğilme: klavyede Shift/Control basılı ya da C toggle; kamerada çömelme (poz() içinde s.egik güncellenir)
@@ -826,7 +826,7 @@ export default function saklambac(O) {
     s.caliIci = calida;
   }
 
-  function sahne(dt = 0) {
+  function sahne(dt = 0, hud = true) {
     const zm = O.zaman();
     if (degirmen) degirmen.rotation.z -= dt * 0.75;
     if (suYuzey) suYuzey.position.y = -4.18 + Math.sin(zm * 2.2) * 0.04;
@@ -875,7 +875,7 @@ export default function saklambac(O) {
     O.hPoz.y += grup.position.y; O.hBak.y += grup.position.y;
     O.solYaz(adlar[0] + "  " + skor[0]);
     O.sagYaz(adlar[1] + "  " + skor[1]);
-    if (evre !== "sonuc") {
+    if (hud && evre !== "sonuc") {
       const saniye = Math.ceil(sure);
       const egikYazi = oyuncular[etkin].egik ? " · " + T("Eğik") : "";
       if (ipucuT <= 0) O.durumYaz(adlar[etkin] + " · " + T(evre === "saklan" ? "Saklan" : "Ara") + " " + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + " · " + adlar[1 - etkin] + " " + T("ekrana bakmasın"));
@@ -947,7 +947,7 @@ export default function saklambac(O) {
       skor = [0, 0]; saklanan = 1; turBaslat(); sahne(0);
     },
     kapat() { grup.visible = false; O.zeminGoster(true); },
-    bekle(dt) { sahne(dt || 0); },
+    bekle(dt) { sahne(dt || 0, false); },      // ölçüm / geri sayım yazısını ezme
     tus(k) { if (k === "c" || k === "C") cToggle = !cToggle; },
     guncelle(dt) {
       const once = sure; sure -= dt;
@@ -1010,7 +1010,7 @@ export default function saklambac(O) {
         if (!h.var || h.kalcaG < 0.4) { s.once = null; s.adD = null; s.adim = s.egim = 0; s.tirman = false; return; }
         const boy = Math.max(0.05, h.tgovde || 0.25);
         const egim = (h.ox - h.kalcaX) * h.oran / boy * O.has();
-        s.egim = Math.sign(egim) * sinirla((Math.abs(egim) - 0.15) * 2.4, 0, 1);
+        s.egim = Math.sign(egim) * sinirla((Math.abs(egim) - 0.15) * 3.6, 0, 1);
         s.adim = O.adimHiz(s.adD || (s.adD = {}), h, dt || 0.033);      // ortak yürüme: ayak kaldır-indir
         s.tirman = [h.sol, h.sag].some(el => el.g > 0.4 && el.y < h.oy - boy * 0.2);
         // Çömelme / eğilme algılama: omuz yüksekliği referans dik duruşun altına inerse veya dizler kalçaya çok yaklaşırsa

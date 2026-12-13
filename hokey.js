@@ -79,7 +79,9 @@ export default function hokeyKur(O) {
       else { O.hPoz.set(12, 12, 0); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6.2, geri: 5, ileri: 4, hep: true, bol: true, kameralar: kamB }); }
     }
     function merkez(kim) {
-      disk.position.set(0, 0.01, kim === 0 ? -1.4 : kim === 1 ? 1.4 : 0); pv.x = 0; pv.z = 0;
+      // v5.154: her tur başında disk ortadan bir oyuncuya doğru atılır (gol yiyene; ilk turda rastgele)
+      const hedef = kim === 0 || kim === 1 ? kim : (Math.random() < 0.5 ? 0 : 1);
+      disk.position.set(0, 0.01, 0); pv.x = (Math.random() - 0.5) * 2.4; pv.z = yon(hedef) * -4.2;
       ks.forEach((s, i) => { s.x = 0; s.z = taban(i); s.vx = s.vz = 0; s.ileri = 0; });
       if (bot) { bot.x = 0; bot.z = taban(1); bot.vx = bot.vz = 0; }
     }
@@ -126,7 +128,7 @@ export default function hokeyKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => Object.assign(s, { x: 0, z: taban(i), a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, vx: 0, vz: 0, ileri: 0, yukari: 0, atHiz: 10, kalkHiz: 0, oncElH: 0, tusX: 0, tusYukari: false, en: { onc: null, e: 0 } }));
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kok, 0, 0, 0, 0.8, 0));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kok, 0, 0, 0, 0.8, 0)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         const z = O.Z(); sure = z.kolay ? 120 : z.zor ? 90 : 100; gol = [0, 0]; dur = 0; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; merkez(-1); O.fov(58); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },

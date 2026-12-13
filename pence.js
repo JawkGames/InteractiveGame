@@ -130,7 +130,7 @@ export default function penceKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
         ks.forEach((s, i) => { Object.assign(s, { sayi: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, px: 0, pz: 0, py: YUK, faz: "gez", ft: 0, puan: 0, tutulan: null, arm: true, acik: 1, rng: tohum(2468), sw: 0, en: { onc: null, e: 0 } }); s.ot.forEach(t => { t.a = false; t.m.visible = false; }); s.ot.forEach(t => yerles(s, t)); });
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kar, 0, YUK + 1.25, 0, 0.3, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kar, 0, YUK + 1.25, 0, 0.3, PI)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         tur = 1; turArasi = 0; ks.forEach(s => { s.tur = 0; }); turKur(); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
@@ -156,7 +156,7 @@ export default function penceKur(O) {
           else if (s.faz === "kapa") {
             if (s.ft >= 0.35 && s.ft - dt < 0.35) {
               let en = null, ed = 9; s.ot.forEach(t => { if (!t.a) return; const d = Math.hypot(t.x - s.px, t.z - s.pz); if (d < ed) { ed = d; en = t; } });
-              if (en && ed < 1.25 && Math.random() < 1.2 - ed * 0.35) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
+              if (en && ed < 0.63 && Math.random() < 1.2 - ed * 0.7) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
             }
             if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; O.cal("penceIn", 0.4, 1.18); }
           } else if (s.faz === "cik") { s.py = YDIP + (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = s.tutulan ? "tasi" : "don"; s.ft = 0; } }
