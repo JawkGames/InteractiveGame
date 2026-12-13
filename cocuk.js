@@ -74,9 +74,11 @@ export default function cocukKit(T) {
     ag([p(sil(14), R.ten, 0, 0.6, 0, 0, 0, 0, 0.068, 0.12, 0.066)], K.govde, M.ten);      // boyun
 
     // ---------- KAFA ----------
+    // Kafa ve çene küresi tek yüz gibi görünsün: ikisinde de sahte gölge (ao) yok, aynı sıklıkta; gölgeyi ışık verir
+    const yuz = (q) => { q.ao = 0; return q; };
     const yz = [
-      p(kure(30), R.ten, 0, 0, 0, 0, 0, 0, 0.3, 0.305, 0.285),
-      p(kure(18), R.ten, 0, -0.105, -0.045, 0, 0, 0, 0.235, 0.19, 0.225),       // yuvarlak çene / yanaklar
+      yuz(p(kure(30), R.ten, 0, 0, 0, 0, 0, 0, 0.3, 0.305, 0.285)),
+      yuz(p(kure(30), R.ten, 0, -0.105, -0.045, 0, 0, 0, 0.235, 0.19, 0.225)),       // yuvarlak çene / yanaklar
       p(kure(12), R.tenGolge, 0, -0.052, -0.288, -0.25, 0, 0, 0.03, 0.024, 0.024),  // burun
       p(kure(10), R.ten, 0, -0.047, -0.297, 0, 0, 0, 0.018, 0.014, 0.012)         // burun ucu
     ];
