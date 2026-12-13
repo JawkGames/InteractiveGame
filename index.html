@@ -421,7 +421,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.148";
+const SURUM = "5.149";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2471,7 +2471,6 @@ const DINO_BAS = 11, DINO_MAX = 13, DINO_GORUN = 7.5, DINO_ISIR = 1.1;
 const TUS_KOSU = 0.6, TUS_SONUM = 1.5;
 let tusKosu = false;
 const kosuModu = () => kameraKontrol() || tusKosu;
-const KOSU_TAM = 1.25;      // kamerayla koşu: bu adım hızında tam hız (v5.148: 2.5 → 1.25, aynı hareket 2 kat tepki)
 const kosuEn = { onc: null, e: 0 }; let kosOran = 1, dinoMes = DINO_BAS, dinoUyari = false, dinoX = 0;
 let zamanOlcek = 1, egilTutT = 0, egilHedef = null, egilOnce = false, elmasSeri = 0, elmasSeriT = 0;
 let sonSkorYazi = -1, sonElmasYazi = -1, sonDurumYazi = "", duraklat = false, sarsinti = 0, olcumDevam = false;
@@ -2497,7 +2496,7 @@ function sifirla() {
   for (const n of nesneler) engelBirak(n);
   nesneler = []; elmaslar = []; elmasAg.count = 0;
   hiz = HIZ_BAS; mesafe = 0; sonrakiSatir = 30; elmasSayi = 0; sure = 0;
-  kosuEn.onc = null; kosuEn.s = null; kosuEn.f = null; kosuEn.e = 0; tusKosu = false; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
+  kosuEn.onc = null; kosuEn.s = null; kosuEn.f = null; kosuEn.e = 0; kosuUzuvSifirla(); tusKosu = false; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
   serit = 1; girdi.serit = 1; girdi.zipla = false; girdi.egil = false;
   ox = 0; vxY = 0; py = 0; vy = 0; havada = false; egik = false; egikK = 0; havaK = 0; zamanOlcek = 1;
   egilHedef = null; egilTutT = 0; duraklat = false; sarsinti = 0; yildizlar.visible = false;
@@ -2888,6 +2887,43 @@ function adimHiz(d, H, dt) {
   if (d.e < 0.02) d.e = 0;
   return d.e;
 }
+// kosuUzuv(H, dt): OYUNCAK KOŞUSU hızı (v5.149). Her uzuv ayrı tam hız verir, toplanır (en çok 3 = eski en yüksek hızın 3 katı):
+//   sol bacak 0..1 + sağ bacak 0..1 (ayak bileği / diz hareket ettikçe: yerden kesilme, adım; dikey hareket tam, yana açma yarım sayılır)
+//   + kollar 0..1 YALNIZ sırayla sağa sola açılınca (ikisi birden açmak zıplamadır, hıza katılmaz). Dümdüz duran: 0.
+// Bacaklar kadrajda değilse omuzların koşu zıplaması iki bacak yerine sayılır.
+const KU_OLU = 0.35, KU_TAM = 1.6, KK_OLU = 0.8, KK_TAM = 3;      // bacak: gövde boyu / sn; kol: omuz genişliği / sn
+const kosuU = { L: null, R: null, kL: null, kR: null, om: null, eL: 0, eR: 0, eK: 0 };
+function kosuUzuvSifirla() { Object.assign(kosuU, { L: null, R: null, kL: null, kR: null, om: null, eL: 0, eR: 0, eK: 0 }); }
+function kosuUzuv(H, dt) {
+  dt = Math.max(dt || 0.033, 0.016);
+  const g = Math.max(H.tgovde || 0.25, 0.05), w = Math.max(H.tgen || 0.2, 0.03), oran = H.oran || 1, a = 1 - Math.exp(-dt * 12);
+  const kal = H.kalcaG > 0.4, mx = kal ? H.kalcaX : H.ox, my = kal ? H.kalcaY : H.oy;
+  const yaklas_ = (e, h) => e + (h - e) * (1 - Math.exp(-dt * (h > e ? 8 : 2))), hedef = (v, o, t) => sinirla((v - o) / (t - o), 0, 1);
+  // iz: yumuşatılmış konum ve hızı (titreme hız vermesin)
+  const izle = (eski, x, y) => { if (!eski) return { x, y, v: 0 }; const nx = eski.x + (x - eski.x) * a, ny = eski.y + (y - eski.y) * a; return { x: nx, y: ny, vx: (nx - eski.x) / dt, vy: (ny - eski.y) / dt, v: Math.hypot((nx - eski.x) * 0.5, ny - eski.y) / dt }; };
+  let bacakGor = 0;
+  for (const [ad, ayak, diz] of [["L", H.ayakSol, H.dizSol], ["R", H.ayakSag, H.dizSag]]) {
+    const n = ayak.g > 0.4 ? [ayak, 1] : diz.g > 0.4 ? [diz, 1.6] : null;      // diz daha az oynar: 1.6 kat
+    if (!n || (kosuU[ad] && kosuU[ad].c !== n[1])) { kosuU[ad] = null; if (!n) continue; }
+    bacakGor++;
+    const iz = izle(kosuU[ad], (n[0].x - mx) * oran / g * n[1], (n[0].y - my) / g * n[1]); iz.c = n[1]; kosuU[ad] = iz;
+    const e = ad === "L" ? "eL" : "eR"; kosuU[e] = yaklas_(kosuU[e], iz.v > 30 ? 0 : hedef(iz.v, KU_OLU, KU_TAM));
+  }
+  if (!bacakGor) {      // bacaklar görünmüyor: yerinde koşarken omuzlar zıplar
+    const iz = izle(kosuU.om, 0, (H.oy - H.ty) / g * 2.5); kosuU.om = iz; const h = iz.v > 30 ? 0 : hedef(iz.v, KU_OLU, KU_TAM);
+    kosuU.eL = yaklas_(kosuU.eL, h); kosuU.eR = yaklas_(kosuU.eR, h);
+  } else kosuU.om = null;
+  // kollar: bileğin omuzdan yana açıklığı; biri açılırken öbürü kapanıyorsa (sırayla) ekstra hız
+  const kv = [];
+  for (const [ad, h] of [["kL", H.sol], ["kR", H.sag]]) {
+    if (!(h.g > 0.4)) { kosuU[ad] = null; continue; }
+    const iz = izle(kosuU[ad], 0, Math.abs(h.x - h.sx) / w); kosuU[ad] = iz; kv.push(iz.vy || 0);
+  }
+  const sira = kv.length === 2 && kv[0] * kv[1] < 0 ? Math.min(Math.abs(kv[0]), Math.abs(kv[1])) : 0;
+  kosuU.eK = yaklas_(kosuU.eK, sira > 30 ? 0 : hedef(sira, KK_OLU, KK_TAM));
+  for (const k of ["eL", "eR", "eK"]) if (kosuU[k] < 0.02) kosuU[k] = 0;
+  return kosuU.eL + kosuU.eR + kosuU.eK;
+}
 // 2 kişilik oyunlar: kadrajdaki en büyük iki kişi oyuncudur (arkadan geçen küçük kişi yer kapamaz).
 // Her oyuncu kendi izini korur: önceki karedeki konumuna en yakın kişi odur (yan yana geçseler de kontroller yer değiştirmez).
 // Algılama bir iki kare kaçırırsa oyuncu kısa süre son haliyle tutulur (karakter takılıp durmaz).
@@ -3004,7 +3040,7 @@ function pozIsle(v, tSn) {
   if (!aktif.yerlesik) { aktif.poz(P, dtPoz); return; }
 
   // Yerinde koşma enerjisi; koşarken omuzlar zıpladığı için zıplama eşiği biraz yükselir ve "hızlı yükseliş" kısayolu kapanır
-  adimHiz(kosuEn, P, dtPoz); const kosuyor = kosuEn.e > KOSU_TAM * 0.48;
+  kosuEn.e = kosuUzuv(P, dtPoz); const kosuyor = kosuU.eL + kosuU.eR > 0.6;
   const sE = SERIT_ESIK / hasDeger, zE = ZIPLA_ESIK / hasDeger * (kosuyor ? 1.3 : 1), eE = EGIL_ESIK / hasDeger;      // hassasiyet arttıkça eşik küçülür
   // Şerit: ön kamera aynalı olduğu için yön ters çevrilir
   const kayma = -(fx - temel.x) / temel.gen;
@@ -3660,7 +3696,7 @@ function oyunGuncelle(dt) {
   const zr = Z(), zorluk = Math.min(1, sure * zr.rampa / ZORLUK_SURE);
   const hizHedef = (HIZ_BAS + (HIZ_MAX - HIZ_BAS) * zorluk) * zr.hiz;
   if (!kameraKontrol()) kosuEn.e *= Math.exp(-dt * TUS_SONUM);      // tuşla koşu: basmayı bırakınca söner
-  if (kosuModu()) kosOran += (Math.min(1, kosuEn.e / (kameraKontrol() ? KOSU_TAM : 2.5)) - kosOran) * (1 - Math.exp(-dt * 4));
+  if (kosuModu()) kosOran += ((kameraKontrol() ? Math.min(3, kosuEn.e) : Math.min(1, kosuEn.e / 2.5)) - kosOran) * (1 - Math.exp(-dt * 4));
   else kosOran = 1;
   hiz = hizHedef * kosOran;
   const adim = hiz * dtO;
