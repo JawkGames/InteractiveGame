@@ -101,7 +101,7 @@ export default function yilanKur(O) {
       return s;
     }
     function sifirla(s, i) {
-      Object.assign(s, { x: iki ? (i ? 7 : -7) : 0, z: 10, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, boy: BOY0, hedefBoy: BOY0, yem: 0, sersem: 0, en: { onc: null, e: 0 } });
+      Object.assign(s, { x: iki ? (i ? 7 : -7) : 0, z: 10, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, boy: BOY0, hedefBoy: BOY0, yem: 0, sersem: 0, tisT: 1.5 + i * 1.4, en: { onc: null, e: 0 } });
       izBaslat(s);
     }
     const rastgele = () => [(Math.random() - 0.5) * 2 * (YARI - 2), (Math.random() - 0.5) * 2 * (YARI - 2)];
@@ -164,20 +164,22 @@ export default function yilanKur(O) {
           K.alanKay(s, YARI - 1, YARI - 1, dt);      // kenarda takılmaz: burnu içeri bükülür
           izKaydet(s);
           s.boy += (s.hedefBoy - s.boy) * us(dt, 2.2);      // yavaş yavaş uzar
+          s.tisT = (s.tisT || 0) - dt;
+          if (s.tisT <= 0 && s.v > 1.2) { s.tisT = 3.6 + Math.random() * 2.4; O.cal("yilanTisla", 0.36, 0.94 + Math.random() * 0.16); }
         });
         ks.forEach((s, i) => {
           yumurtalar.forEach(y => {
             if (!y.canli || Math.hypot(s.x - y.x, s.z - y.z) > 1.05) return;
             y.canli = false; y.m.visible = false; s.yem++; s.hedefBoy = Math.min(MAXBOY, BOY0 + s.yem * BOY_YEM);
-            O.cal("vagonEkle", 0.6, 0.95 + Math.min(s.yem, 14) * 0.025); O.parAt(y.x, 0.6, y.z, 8, 0xffd23f, 3, 0.1);
+            O.cal("yilanYe", 0.7, 0.94 + Math.min(s.yem, 14) * 0.02); O.parAt(y.x, 0.6, y.z, 8, 0xffd23f, 3, 0.1);
           });
           if (s.sersem <= 0) {      // kendi kuyruğu: oradan kopar
             const d = degdi(1.8, s, s);
-            if (d > 0) { const yeni = Math.max(BOY0, d - 0.4), kayip = Math.round((s.hedefBoy - yeni) / BOY_YEM); s.hedefBoy = yeni; s.boy = Math.min(s.boy, yeni + 0.3); s.yem = Math.max(0, s.yem - kayip); s.sersem = 1.0; O.cal("vagonKop", 0.65); const P = izNokta(s, d, [0, 0]); O.parAt(P[0], 0.5, P[1], 12, 0x9be15d, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "✂️ " + T("Kuyruk koptu!"); mesajT = 1.2; }
+            if (d > 0) { const yeni = Math.max(BOY0, d - 0.4), kayip = Math.round((s.hedefBoy - yeni) / BOY_YEM); s.hedefBoy = yeni; s.boy = Math.min(s.boy, yeni + 0.3); s.yem = Math.max(0, s.yem - kayip); s.sersem = 1.0; O.cal("kuyrukKop", 0.7); const P = izNokta(s, d, [0, 0]); O.parAt(P[0], 0.5, P[1], 12, 0x9be15d, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "✂️ " + T("Kuyruk koptu!"); mesajT = 1.2; }
           }
           if (iki && !bitti) {      // kafası rakibin gövdesine çarpan kaybeder
             const o = ks[1 - i];
-            if (degdi(0.6, s, o) > 0) { kaybeden = i; bitti = true; bitisT = 0; s.v = 0; O.cal("kaybet", 0.7); O.cal("vagonKop", 0.7); O.parAt(s.x, 0.8, s.z, 18, 0xff5a3d, 5, 0.14); mesaj = "💥 " + AD[i] + " " + T("çarptı!"); mesajT = 3; }
+            if (degdi(0.6, s, o) > 0) { kaybeden = i; bitti = true; bitisT = 0; s.v = 0; O.cal("kaybet", 0.7); O.cal("kuyrukKop", 0.75); O.parAt(s.x, 0.8, s.z, 18, 0xff5a3d, 5, 0.14); mesaj = "💥 " + AD[i] + " " + T("çarptı!"); mesajT = 3; }
           }
         });
         if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 1.0) { const it = (1.0 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }      // kafa kafaya: itişir

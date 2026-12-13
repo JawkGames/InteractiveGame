@@ -124,13 +124,13 @@ export default function balonKur(O) {
           const hedefVy = (s.el - 0.38) * 11 * (s.el > 0.38 ? 0.9 : 0.7); s.vy += (hedefVy - s.vy) * us(dt, 2.6); s.y += s.vy * dt;
           s.sal += (s.dir - s.sal) * us(dt, 4);
           s.y = sinirla(s.y, 0, YMAX); if (s.y >= YMAX && s.vy > 0) s.vy = 0;
-          const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("kosuCarp", 0.6); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
+          const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("aracCarp", 0.6); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
           if (s.y < 1.6) { s.y = 1.6; s.vy = Math.max(0, s.vy); }
           K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür, akıp gider
           komboT[i] -= dt; if (komboT[i] <= 0) kombo[i] = 0;
           if (s.el > 0.55 && Math.random() < dt * 22) O.parAt(s.x, s.y + 2.4, s.z, 1, 0xffa23a, 1.5, 0.12);
         });
-        if (iki) { const a = balonlar[0], b = balonlar[1], dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, d = Math.hypot(dx, dz) || 1; if (d < 3 && Math.abs(dy) < 4) { const it = (3 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
+        if (iki) { const a = balonlar[0], b = balonlar[1], dx = b.x - a.x, dz = b.z - a.z, dy = b.y - a.y, d = Math.hypot(dx, dz) || 1; if (d < 3 && Math.abs(dy) < 4) { const it = (3 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; if (Math.abs(a.v) + Math.abs(b.v) > 2.5 && (!a.bcT || O.zaman() - a.bcT > 0.55)) { a.bcT = O.zaman(); O.cal("aracCarp", 0.5); } } }
         // geniş hitbox: sepetten zarf tepesine kadar balonun her yeri halkaya değince sayılır
         halkalar.forEach(h => {
           if (!h.canli) { h.bekle += dt; if (h.bekle > 1.2) halkaKoy(h); return; }

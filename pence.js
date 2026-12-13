@@ -156,7 +156,7 @@ export default function penceKur(O) {
           else if (s.faz === "kapa") {
             if (s.ft >= 0.35 && s.ft - dt < 0.35) {
               let en = null, ed = 9; s.ot.forEach(t => { if (!t.a) return; const d = Math.hypot(t.x - s.px, t.z - s.pz); if (d < ed) { ed = d; en = t; } });
-              if (en && ed < 0.63 && Math.random() < 1.2 - ed * 0.7) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
+              if (en && ed < 0.63 && Math.random() < 1.2 - ed * 0.7) { s.tutulan = en; en.a = false; O.cal(en.tip === 2 ? "penceTut" : "pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.98); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
             }
             if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; O.cal("penceIn", 0.4, 1.18); }
           } else if (s.faz === "cik") { s.py = YDIP + (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = s.tutulan ? "tasi" : "don"; s.ft = 0; } }
@@ -170,10 +170,10 @@ export default function penceKur(O) {
         if (!turArasi) {
           if (iki) {      // 2 kişi: turu hedefe ilk varan alır; 3 tur (2 alan kazanır)
             const k = ks.findIndex(s => s.sayi >= hedef);
-            if (k >= 0) { ks[k].tur++; O.cal("elmas", 0.8, 1.1); mesaj = "🏆 " + AD[k] + " " + T("turu aldı!"); mesajT = 2.2;
+            if (k >= 0) { ks[k].tur++; O.cal("penceTur", 0.8); mesaj = "🏆 " + AD[k] + " " + T("turu aldı!"); mesajT = 2.2;
               if (ks[k].tur >= 2 || tur >= 3) { bitti = true; bitisT = 0; } else { tur++; turArasi = 2.4; } }
           } else if (ks[0].sayi >= hedef) {      // 1 kişi: hedef tamam, sonraki tur (hedef artar, süre azalır)
-            tur++; O.cal("elmas", 0.8, 1.1); mesaj = "✅ " + T("Tur") + " " + (tur - 1) + " " + T("tamam!"); mesajT = 2.2; turArasi = 2.4;
+            tur++; O.cal("penceTur", 0.8); mesaj = "✅ " + T("Tur") + " " + (tur - 1) + " " + T("tamam!"); mesajT = 2.2; turArasi = 2.4;
           } else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         }
         sahne_(dt); yaz();

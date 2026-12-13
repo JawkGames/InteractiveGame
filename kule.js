@@ -75,7 +75,7 @@ export default function kuleKur(O) {
       if (ov <= 0.04) { s.bitti = true; s.bm.visible = false; dusur(s, s.bx, s.bw, y, s.renk, 0.5 * s.yon); O.cal("kuleYikil", 0.75); mesaj = (iki ? AD[i] + ": " : "") + T("Kule yıkıldı!"); mesajT = 1.6; return; }
       O.cal("blokKoy", 0.55, 0.94 + Math.min(s.n, 20) * 0.012);
       s.n++; let nx = s.bx, nw = s.bw;
-      if (Math.abs(s.bx - ust.x) < 0.13) { nx = ust.x; s.mukemmel++; s.seri++; nw = Math.min(W0, s.bw + (s.seri > 2 ? 0.25 : 0)); O.cal("elmas", 0.5, 0.9 + Math.min(s.seri, 8) * 0.06); O.parAt(s.cx + nx, y, 0, 10, 0xffd23f, 4, 0.12); mesaj = "⭐ " + T("Mükemmel!"); mesajT = 1.0; }
+      if (Math.abs(s.bx - ust.x) < 0.13) { nx = ust.x; s.mukemmel++; s.seri++; nw = Math.min(W0, s.bw + (s.seri > 2 ? 0.25 : 0)); O.cal("kuleMukemmel", 0.65, 0.94 + Math.min(s.seri, 8) * 0.05); O.parAt(s.cx + nx, y, 0, 10, 0xffd23f, 4, 0.12); mesaj = "⭐ " + T("Mükemmel!"); mesajT = 1.0; }
       else {
         s.seri = 0; nx = (l + r) / 2; nw = ov;
         const kes = s.bw - ov; if (kes > 0.05) { const sol = s.bx < ust.x; dusur(s, sol ? s.bx - s.bw / 2 + kes / 2 : s.bx + s.bw / 2 - kes / 2, kes, y, s.renk, sol ? -1.5 : 1.5); O.cal("blokKes", 0.4); }

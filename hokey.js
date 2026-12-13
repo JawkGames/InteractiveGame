@@ -103,7 +103,7 @@ export default function hokeyKur(O) {
       const yat = kam ? s.yatH : s.tusX || 0, hx = sinirla(-y * yat * 1.25, -1, 1) * (GX - SR - 0.05);      // ekranda sağa yatınca tokmak ekranın sağına
       s.x += (hx - s.x) * us(dt, 9);
       const yukari = kam ? (s.elH > 0.62 ? 1 : s.elH < 0.42 ? 0 : s.yukari || 0) : (s.tusYukari ? 1 : 0);
-      if (yukari && !s.yukari) { s.atHiz = kam ? sinirla(4 + (s.kalkHiz || 0) * 4.5, 5, 22) : 14; O.cal("buzKay", 0.35, 1.2); }      // kollar ne kadar hızlı kalktıysa o kadar hızlı atılır
+      if (yukari && !s.yukari) { s.atHiz = kam ? sinirla(4 + (s.kalkHiz || 0) * 4.5, 5, 22) : 14; O.cal("tokmakKay", 0.45, 0.95 + Math.min(0.25, s.atHiz / 60)); }      // kollar ne kadar hızlı kalktıysa o kadar hızlı atılır
       s.yukari = yukari;
       const hz = yukari ? taban(i) + y * ILERI : taban(i), sp = yukari ? s.atHiz : 5;
       const fark = hz - s.z; s.z += Math.sign(fark) * Math.min(Math.abs(fark), sp * dt);
@@ -164,7 +164,7 @@ export default function hokeyKur(O) {
           if (Math.abs(dz) > GZ - PR) {
             if (Math.abs(disk.position.x) < KALE - PR * 0.3) {
               if (Math.abs(dz) > GZ + PR) {
-                const sk = dz > 0 ? 0 : 1; gol[sk]++; gol.sonYiyen = 1 - sk; O.cal(!iki && sk === 1 ? "golYeme" : "gol", 0.8); O.parAt(disk.position.x, 0.6, dz, 24, sk ? R.mavi : R.kirmizi, 5, 0.14);
+                const sk = dz > 0 ? 0 : 1; gol[sk]++; gol.sonYiyen = 1 - sk; O.cal(!iki && sk === 1 ? "masaGolYeme" : "masaGol", 0.85); O.parAt(disk.position.x, 0.6, dz, 24, sk ? R.mavi : R.kirmizi, 5, 0.14);
                 mesaj = "🥅 " + (iki ? AD[sk] : (sk ? T("Robot") : T("Sen"))) + "!"; mesajT = 2; dur = 1.6; pv.x = pv.z = 0; if (gol[sk] >= HEDEF) { bitti = true; bitisT = 0; } break;
               }
             } else { disk.position.z = Math.sign(dz) * (GZ - PR); pv.z *= -0.94; O.cal("hokeyBant", 0.4, 1.1); }

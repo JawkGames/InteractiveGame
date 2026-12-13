@@ -148,7 +148,7 @@ export default function sorfKur(O) {
           yerles(s);
           s.slots.forEach(q => {
             if (q.tip < 0 || q.alinan) return; const dx = s.x - q.x, dz = s.z - q.z;
-            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("elmas", 0.55, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 1.2, q.z, 8, 0x8fe3ff, 3, 0.1); } }
+            if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("sorfTopla", 0.65, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 1.2, q.z, 8, 0x8fe3ff, 3, 0.1); } }
             else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("dalgaCarp", 0.65); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
           });
           if (Math.random() < dt * 20) O.parAt(s.x, 0.1, s.z - 1.2, 1, 0xffffff, 1, 0.1);

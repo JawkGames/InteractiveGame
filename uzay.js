@@ -112,7 +112,7 @@ export default function uzayKur(O) {
       g.canli = true; g.tur = tur; g.x = x; g.z = z; g.m.material.map = dokular[tur]; g.m.material.needsUpdate = true; g.m.visible = true;
     }
     function gucAl(s, i, tur) {
-      O.cal("bonus", 0.75); O.parAt(s.x, 0.8, s.z, 14, parseInt(GUC[tur].renk.slice(1), 16), 5, 0.12);
+      O.cal("uzayGuc", 0.75, tur === "can" ? 1.12 : 1.0); O.parAt(s.x, 0.8, s.z, 14, parseInt(GUC[tur].renk.slice(1), 16), 5, 0.12);
       if (tur === "can") { s.can = Math.min(5, s.can + 1); yazi("❤️ " + T("+1 can!")); return; }
       if (tur === "ikili") s.cift = true; else if (tur === "capraz") s.capraz = true; else s.hizliT = 12;
       s.gucler = s.gucler.filter(q => q !== tur); if (tur !== "hizli") s.gucler.push(tur);
@@ -152,7 +152,7 @@ export default function uzayKur(O) {
       else { O.hPoz.set(ox, 16, -11.5); O.hBak.set(ox, 0, 13); }
     }
     function bitis() {
-      bitti = true; bitisT = 0; O.sesDongu("uzayMotor", 0); O.cal("sureBitti", 0.8);
+      bitti = true; bitisT = 0; O.sesDongu("uzayMotor", 0); O.sesDongu("ufoSes", 0); O.cal("sureBitti", 0.8);
     }
     return {
       id: iki ? "uzay2" : "uzay", esi: iki ? "uzay" : undefined, ad: iki ? "Uzay Düellosu" : "Göktaşı Vur", ikiKisi: iki, elSerbest: true,
@@ -182,7 +182,7 @@ export default function uzayKur(O) {
         dusman.forEach(a => { a.canli = false; a.m.visible = false; }); mermi.forEach(m => { m.t = 0; }); dMermi.forEach(m => { m.t = 0; }); guc.forEach(g => { g.canli = false; });
         gecen = 0; dogT = 1.2; bitti = false; bitirildi = false; bitisT = 0; yaziT = 0; O.fov(62); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("uzayMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("uzayMotor", 0); O.sesDongu("ufoSes", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
@@ -227,7 +227,7 @@ export default function uzayKur(O) {
           if (a.tur === "ufo") {
             a.z += a.vz * dt; a.x = sinirla(a.ox + Math.sin(a.t * 1.6) * 3.2, -XL, XL);
             a.atesT -= dt; const hedef = gemiler.filter(s => s.can > 0).sort((p_, q) => Math.abs(p_.x - a.x) - Math.abs(q.x - a.x))[0];
-            if (a.atesT <= 0 && hedef && a.z > 6) { a.atesT = Math.max(1.1, 2.4 - gecen * 0.006); const m = dMermi.find(q => q.t <= 0); if (m) { const dx = hedef.x - a.x, dz = hedef.z - a.z, d = Math.hypot(dx, dz) || 1, v = 9 + Math.min(4, gecen * 0.02); m.t = 6; m.x = a.x; m.z = a.z - 1; m.vx = dx / d * v; m.vz = dz / d * v; } }
+            if (a.atesT <= 0 && hedef && a.z > 6) { a.atesT = Math.max(1.1, 2.4 - gecen * 0.006); const m = dMermi.find(q => q.t <= 0); if (m) { const dx = hedef.x - a.x, dz = hedef.z - a.z, d = Math.hypot(dx, dz) || 1, v = 9 + Math.min(4, gecen * 0.02); m.t = 6; m.x = a.x; m.z = a.z - 1; m.vx = dx / d * v; m.vz = dz / d * v; O.cal("ufoAtes", 0.55, 0.95 + Math.random() * 0.12); } }
           } else { a.z += a.vz * dt; a.x += a.vx * dt; if (Math.abs(a.x) > XL + 1) a.vx = -a.vx; }
           if (a.z < ALT) { a.canli = false; return; }
           gemiler.forEach((s, i) => { if (a.canli && s.can > 0 && s.korT <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 0.9) ** 2) { a.canli = false; O.parAt(a.x, 0.7, a.z, 14, 0xc9b8a4, 5, 0.12); vuruldu(s, i); } });
@@ -241,6 +241,7 @@ export default function uzayKur(O) {
           gemiler.forEach((s, i) => { if (g.canli && s.can > 0 && (s.x - g.x) ** 2 + (s.z - g.z) ** 2 < 2.0 ** 2) { g.canli = false; gucAl(s, i, g.tur); } });
         });
         O.sesDongu("uzayMotor", 0.12, 0.9 + Math.abs(gemiler[0].vx) * 0.02);
+        O.sesDongu("ufoSes", dusman.some(a => a.canli && a.tur === "ufo") ? 0.24 : 0, 1.0);
         if (gemiler.every(s => s.can <= 0)) bitis();
         sahne_(dt); if (!bitti) yaz();
         return 0;

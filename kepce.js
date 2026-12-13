@@ -268,14 +268,14 @@ export default function kepceKur(O) {
         const ha = Math.atan2(DOKUM.x - t.x, DOKUM.z - t.z); t.ga = ha; t.dx = DOKUM.x + Math.sin(ha) * 4.4; t.dz = DOKUM.z + Math.cos(ha) * 4.4;      // arkası alanın üstüne gelecek yer
         O.cal("kazan", 0.8); O.parAt(t.x, 3, t.z, 24, 0xffe066, 6, 0.14);
         if (bolumTes >= bolum) {      // bölüm tamam: sonraki bölümde bir kamyon daha, süre baştan
-          skorF += 100 * bolum + Math.round(sure); mesaj = "🏆 " + T("Bölüm") + " " + bolum + " " + T("tamam!"); mesajT = 3; bolum++; bolumTes = 0; sure = SURE1(); O.cal("elmas", 0.9, 1.1);
+          skorF += 100 * bolum + Math.round(sure); mesaj = "🏆 " + T("Bölüm") + " " + bolum + " " + T("tamam!"); mesajT = 3; bolum++; bolumTes = 0; sure = SURE1(); O.cal("bolumTamam", 0.85);
         }
       }
       if (t.durum === "gel") {
         const k = Math.min(1, t.t / t.gelSure), e = k * k * (3 - 2 * k), ma = Math.atan2(t.hx - t.sx, t.hz - t.sz);
         const nx = t.sx + (t.hx - t.sx) * e, nz = t.sz + (t.hz - t.sz) * e; t.v = Math.hypot(nx - t.x, nz - t.z) / Math.max(dt, 1e-3); t.x = nx; t.z = nz;
         t.a = aciYak(t.a, k > 0.7 ? t.ha : ma, us(dt, k > 0.7 ? 4 : 5));
-        if (k >= 1) { t.durum = "bekle"; t.v = 0; t.a = t.ha; O.cal("kapiKapa", 0.6); }
+        if (k >= 1) { t.durum = "bekle"; t.v = 0; t.a = t.ha; O.cal("kamyonFren", 0.6); }
       } else if (t.durum === "git") {      // döküm alanına sür
         t.a = aciYak(t.a, t.ga, us(dt, 2.5)); const dx = t.dx - t.x, dz = t.dz - t.z, d = Math.hypot(dx, dz);
         t.v = Math.min(9, t.v + dt * 6, d * 1.5 + 0.5); t.x += Math.sin(t.a) * t.v * dt; t.z += Math.cos(t.a) * t.v * dt;
@@ -326,7 +326,7 @@ export default function kepceKur(O) {
         if (bitti) { bitisT += dt; sahne_(dt); kameralar(); if (bitisT > 1.8) bitir_(); return 0; }
         sure -= dt; mesajT = Math.max(0, mesajT - dt);
         pl.forEach(s => { surus(s, dt, { vmax: VKEP, don: 1.6 }, iki); K.alanKay(s, YARI - 2.4, YARI - 2.4, dt); });
-        if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; } }
+        if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; if (Math.abs(pl[0].v) + Math.abs(pl[1].v) > 2.5 && (!pl[0].acT || O.zaman() - pl[0].acT > 0.5)) { pl[0].acT = O.zaman(); O.cal("aracCarp", 0.5); } } }
         else { const t = kamyon[0], L = pl[0], b = yatak(t), dx = L.x - b.x, dz = L.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < 3.1) { L.x = b.x + dx / d * 3.1; L.z = b.z + dz / d * 3.1; L.v *= 0.7; } }
         for (const y of yiginlar) { const sc = 0.4 + 0.6 * y.kum; y.m.scale.set(sc * y.b, (0.3 + 0.7 * sc) * y.b, sc * y.b); y.kum = Math.min(1, y.kum + dt * 0.03); }
         pl.forEach((s, i) => kepceGuncelle(s, i, dt));

@@ -148,15 +148,15 @@ export default function ayKur(O) {
           if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.cal("ayInis", 0.45); O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
           s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 5);
           // krater
-          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kayaCarp", 0.65); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
+          if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kraterSarsinti", 0.65); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
           if (!KRATER.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r)) s.krater = null;
           K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür, akıp gider
           if (Math.abs(s.v) > 1 && s.y < 0.05 && Math.random() < dt * 14) O.parAt(s.x - Math.sin(s.a) * 1.6, 0.1, s.z - Math.cos(s.a) * 1.6, 1, 0xc4c6ce, 1, 0.1);
         });
-        if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.6 && Math.abs(a.y - b.y) < 1) { const it = (2.6 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
+        if (iki) { const a = araclar[0], b = araclar[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.6 && Math.abs(a.y - b.y) < 1) { const it = (2.6 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; if (Math.abs(a.v) + Math.abs(b.v) > 3 && (!a.acT || O.zaman() - a.acT > 0.5)) { a.acT = O.zaman(); O.cal("aracCarp", 0.45); } } }
         kris.forEach(k => {
           if (!k.canli) { k.bekle += dt; if (k.bekle > 1.5) kristalKoy(k); return; }
-          araclar.forEach((s, i) => { if (k.canli && Math.hypot(s.x - k.x, s.z - k.z) < 2.0 && s.y < 1.4) { k.canli = false; k.bekle = 0; puan[i]++; O.cal("elmas", 0.5, 0.9 + Math.min(puan[i], 12) * 0.03); O.parAt(k.x, 0.8, k.z, 8, 0x7ff3ff, 3.5, 0.1); } });
+          araclar.forEach((s, i) => { if (k.canli && Math.hypot(s.x - k.x, s.z - k.z) < 2.0 && s.y < 1.4) { k.canli = false; k.bekle = 0; puan[i]++; O.cal("ayKristal", 0.6, 0.92 + Math.min(puan[i], 12) * 0.03); O.parAt(k.x, 0.8, k.z, 8, 0x7ff3ff, 3.5, 0.1); } });
         });
         metT -= dt; if (metT <= 0) { const m = met.find(q => q.t <= 0); if (m) { meteorKur(m); metT = (iki ? 2.2 : 2.6) * (O.Z().zor ? 0.7 : 1); } else metT = 0.5; }
         met.forEach(m => { if (m.t <= 0) return; m.t -= dt; if (m.t <= 0) { O.parAt(m.x, 0.4, m.z, 14, 0xff8a3d, 5, 0.14); O.sarsinti && O.sarsinti(0.25); O.cal("patlama", 0.4); araclar.forEach(s => { if (s.y < 0.5 && Math.hypot(s.x - m.x, s.z - m.z) < 3.0 && s.sersem <= 0) { s.sersem = 1.6; s.v = 0; } }); } });

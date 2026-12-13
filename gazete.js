@@ -335,7 +335,7 @@ export default function gazeteKur(O) {
           }
           if (e.z < s.z - 20) { grup.remove(e.m); engeller.splice(i, 1); continue; }
           if (!e.vuruldu && s.dok <= 0 && Math.abs(e.z - s.z) < e.bz + 0.6 && Math.abs(e.x - s.x) < e.bx + 0.45) {
-            e.vuruldu = true; s.dok = 1.3; s.v *= 0.25; kombo = 0; const kay = Math.min(kagit, 3); kagit -= kay; O.cal(e.t === "kopek" ? "kopekHav" : e.t === "kon" ? "kosuCarp" : "kaza", 0.8); O.sarsinti(0.3); O.parAt(s.x, 0.8, s.z + 0.8, 14, 0xffe066, 5, 0.13);
+            e.vuruldu = true; s.dok = 1.3; s.v *= 0.25; kombo = 0; const kay = Math.min(kagit, 3); kagit -= kay; O.cal(e.t === "kopek" ? "kopekHav" : e.t === "kon" ? "duvarCarp" : "aracCarp", 0.8); O.sarsinti(0.3); O.parAt(s.x, 0.8, s.z + 0.8, 14, 0xffe066, 5, 0.13);
             for (let q = 0; q < kay; q++) { const m = new THREE.Mesh(geo.eng.kagit, O.mPlastik); m.position.set(s.x + (Math.random() - 0.5) * 2, 0.1, s.z + 1 + Math.random() * 2); grup.add(m); engeller.push({ m, t: "yere", x: m.position.x, z: m.position.z, bx: 0, bz: 0, vx: 0, vuruldu: true }); }
             uyar("💥 " + T("Çarptın!") + (kay ? "  −" + kay + " 📰" : ""));
           }

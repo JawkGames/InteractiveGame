@@ -110,7 +110,7 @@ export default function parkKur(O) {
             if (!iki) { const z = O.Z(); sure = sureTam = Math.max(SURE_EN, SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0) - parkSay * SURE_AZ); }      // yeni yer: süre baştan (biraz daha az)
           }
         });
-        if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz) || 1; if (dd < 2.2) { const it = (2.2 - dd) / 2; a.x -= dx / dd * it; a.z -= dz / dd * it; b.x += dx / dd * it; b.z += dz / dd * it; if (Math.abs(a.v) + Math.abs(b.v) > 2.5 && (!a.arCarpT || O.zaman() - a.arCarpT > 0.5)) { a.arCarpT = O.zaman(); O.cal("kosuCarp", 0.45); } } }
+        if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz) || 1; if (dd < 2.2) { const it = (2.2 - dd) / 2; a.x -= dx / dd * it; a.z -= dz / dd * it; b.x += dx / dd * it; b.z += dz / dd * it; if (Math.abs(a.v) + Math.abs(b.v) > 2.5 && (!a.arCarpT || O.zaman() - a.arCarpT > 0.5)) { a.arCarpT = O.zaman(); O.cal("aracCarp", 0.55); } } }
         O.sesDongu("arabaMotor", 0.12, 0.45 + Math.abs(ks[0].v) * 0.08);
         if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
