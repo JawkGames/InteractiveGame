@@ -1,65 +1,49 @@
-// Interactive Game — TEST MODU (oyun değil): kameranın okuyabildiği her şey odadaki tek oyuncağa aynen yansır (ayna gibi, bize dönük).
-// Kollar, bacaklar, yana adım (vucut.js) + öne eğilme, yana yatma, gövde dönüşü, çömelme / oturma, zıplama, kafa sağ-sol / yukarı-aşağı.
+// Interactive Game — TEST MODU (oyun değil): arka planda kameranın gördüğü görüntü (ayna), oyuncak oyuncunun ÜSTÜNE oturur
+// ve kameranın okuduğu her şeyi taklit eder: kollar, bacaklar (vucut.js), yer / boy (kalça noktası ve gövde boyu), öne eğilme, yana yatma,
+// gövde dönüşü, baş sağ-sol / yukarı-aşağı. Üstünde ince beyaz iskelet çizgileri: kameranın o an neyi nerede gördüğü.
 // Amaç: neyin iyi okunduğunu görüp oyunlara ona göre hareket eklemek. İki eli başın üstüne kaldırıp indirmek yeniden ortalar (düz duruş tabanı).
 // Menüde görünmez (gizli: true), ana ekrandaki sağ üst 🧪 düğmesiyle açılır.
 import vucutKur from "./vucut.js";
 export default function testKur(O, Y) {
-  const { THREE, PI, p, kure, sil, koni, yKutu, sinirla } = O;
-  const { us, ag, grupYap } = Y;
+  const { THREE, PI, sinirla } = O;
+  const { us, grupYap } = Y;
   const V = vucutKur(O, Y);
-  const S = 1.55, X0 = 0;      // oyuncak ölçeği, odadaki yeri
-  let grup, o;
-  const st = {};      // ölçüm tabanları ve yumuşatılmış değerler
+  const KAM_Y = 1.5, KAM_Z = 8, PERDE_Z = -6;      // kamera dümdüz ileri bakar; video perdesi oyuncağın arkasında
+  const GOVDE = 0.47, KALCA_Y = 0.84;               // oyuncağın kalçadan omza boyu, kalça yüksekliği (cocuk.js)
+  let grup, o, perde, perdeMat, iskelet, ctx, ipucu, ipT = 0;
+  const st = {};
 
-  // ---------------------------------- ODA ----------------------------------
-  function odaKur() {
-    grup = grupYap();
-    const l = [], DZ = -3.6, YAN = 6.4, H = 6;
-    l.push(p(yKutu(YAN * 2, H, 0.3, 0.02), 0xbfd8f2, 0, H / 2, DZ));                                   // arka duvar
-    for (const s of [-1, 1]) l.push(p(yKutu(0.3, H, 10, 0.02), 0xa9c8ea, s * YAN, H / 2, DZ + 5));        // yan duvarlar
-    l.push(p(yKutu(YAN * 2, 0.35, 0.12, 0.03), 0xffffff, 0, 0.17, DZ + 0.2));                            // süpürgelik
-    for (const s of [-1, 1]) l.push(p(yKutu(0.12, 0.35, 10, 0.03), 0xffffff, s * (YAN - 0.2), 0.17, DZ + 5));
-    // pencere: gökyüzü, çerçeve, kayıt, perdeler
-    l.push(p(yKutu(2.6, 1.9, 0.06, 0.02), 0x9fdcff, -2.6, 3.4, DZ + 0.17), p(yKutu(2.8, 0.14, 0.12, 0.03), 0xffffff, -2.6, 4.4, DZ + 0.2), p(yKutu(2.8, 0.14, 0.12, 0.03), 0xffffff, -2.6, 2.4, DZ + 0.2),
-      p(yKutu(0.14, 2.1, 0.12, 0.03), 0xffffff, -3.95, 3.4, DZ + 0.2), p(yKutu(0.14, 2.1, 0.12, 0.03), 0xffffff, -1.25, 3.4, DZ + 0.2), p(yKutu(0.08, 1.9, 0.08, 0.02), 0xffffff, -2.6, 3.4, DZ + 0.21),
-      p(yKutu(2.6, 0.08, 0.08, 0.02), 0xffffff, -2.6, 3.4, DZ + 0.21), p(yKutu(3.2, 0.1, 0.25, 0.03), 0xffffff, -2.6, 2.3, DZ + 0.3));
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) l.push(p(sil(8), i % 2 ? 0xff8fa3 : 0xff7088, -2.6 + s * (1.55 + i * 0.09), 3.35, DZ + 0.32, 0, 0, 0, 0.07, 2.4, 0.07));
-    l.push(p(sil(8), 0xd9b48a, -2.6, 4.6, DZ + 0.32, 0, 0, PI / 2, 0.035, 3.9, 0.035));                   // perde çubuğu
-    l.push(p(kure(10), 0xffffff, -3.1, 3.9, DZ + 0.2, 0, 0, 0, 0.35, 0.18, 0.05), p(kure(10), 0xffffff, -2.8, 3.95, DZ + 0.2, 0, 0, 0, 0.28, 0.2, 0.05));      // pencereden bulut
-    // tablolar, saat
-    l.push(p(yKutu(1.3, 1.0, 0.08, 0.02), 0xf2c14e, 1.6, 3.9, DZ + 0.18), p(yKutu(1.1, 0.8, 0.06, 0.02), 0x7fd1a8, 1.6, 3.9, DZ + 0.22), p(koni(3), 0x4f9e6f, 1.4, 3.8, DZ + 0.26, 0, 0, 0, 0.3, 0.5, 0.02), p(kure(10), 0xffe066, 1.9, 4.1, DZ + 0.26, 0, 0, 0, 0.1, 0.1, 0.02));
-    l.push(p(sil(24), 0xffffff, 3.6, 4.3, DZ + 0.2, PI / 2, 0, 0, 0.42, 0.06, 0.42), p(sil(24), 0x5b6cff, 3.6, 4.3, DZ + 0.17, PI / 2, 0, 0, 0.47, 0.05, 0.47),
-      p(yKutu(0.04, 0.3, 0.02, 0.01), 0x222222, 3.6, 4.4, DZ + 0.25), p(yKutu(0.22, 0.04, 0.02, 0.01), 0x222222, 3.68, 4.3, DZ + 0.25));
-    // kitaplık: raflar, kitaplar, oyuncaklar
-    const KX = -4.9;
-    l.push(p(yKutu(1.6, 3.2, 0.7, 0.04), 0xc8915c, KX, 1.6, DZ + 0.55));
-    for (const y of [0.35, 1.15, 1.95, 2.75]) l.push(p(yKutu(1.45, 0.07, 0.6, 0.02), 0xe0aa72, KX, y, DZ + 0.62));
-    const KR = [0xff6b6b, 0x4dabf7, 0xffd43b, 0x69db7c, 0xb197fc, 0xff922b];
-    for (const [y, n] of [[1.45, 6], [2.25, 5]]) for (let i = 0; i < n; i++) l.push(p(yKutu(0.14, 0.5 + (i % 3) * 0.06, 0.42, 0.02), KR[(i + y * 10) % 6 | 0], KX - 0.55 + i * 0.18, y + 0.04, DZ + 0.62, 0, 0, i === n - 1 ? 0.25 : 0));
-    l.push(p(kure(12), 0xff6b6b, KX - 0.3, 0.62, DZ + 0.62, 0, 0, 0, 0.25), p(yKutu(0.4, 0.4, 0.4, 0.05), 0x4dabf7, KX + 0.35, 0.6, DZ + 0.62));
-    l.push(p(kure(10), 0xffd43b, KX + 0.2, 3.02, DZ + 0.62, 0, 0, 0, 0.2), p(koni(10), 0xff922b, KX - 0.35, 3.05, DZ + 0.62, 0, 0, 0, 0.18, 0.45, 0.18));
-    // lambader + saksı bitkisi
-    const LX = 4.8;
-    l.push(p(sil(16), 0x555a66, LX, 0.04, DZ + 1.0, 0, 0, 0, 0.35, 0.08, 0.35), p(sil(8), 0x555a66, LX, 1.6, DZ + 1.0, 0, 0, 0, 0.04, 3.1, 0.04),
-      p(sil(16), 0xfff1c9, LX, 3.25, DZ + 1.0, 0, 0, 0, 0.45, 0.6, 0.45));
-    l.push(p(sil(14), 0xd9734e, 3.6, 0.3, DZ + 1.0, 0, 0, 0, 0.32, 0.6, 0.32));
-    for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; l.push(p(kure(8), i % 2 ? 0x3fa34d : 0x58c467, 3.6 + Math.cos(a) * 0.25, 0.95 + (i % 3) * 0.15, DZ + 1.0 + Math.sin(a) * 0.25, 0, 0, 0, 0.22, 0.4, 0.22)); }
-    // halı (oyuncağın altında), puf
-    l.push(p(sil(40), 0xff9fb5, X0, 0.02, 0.2, 0, 0, 0, 2.3, 0.02, 1.6), p(sil(40), 0xffc8d4, X0, 0.03, 0.2, 0, 0, 0, 1.8, 0.02, 1.2), p(sil(40), 0xff9fb5, X0, 0.04, 0.2, 0, 0, 0, 1.2, 0.02, 0.8));
-    l.push(p(sil(20), 0x7c8cff, -3.4, 0.3, 1.2, 0, 0, 0, 0.55, 0.6, 0.55), p(sil(20), 0x93a1ff, -3.4, 0.62, 1.2, 0, 0, 0, 0.5, 0.06, 0.5));
-    grup.add(ag(l));
-    const isik = new THREE.PointLight(0xffe2b0, 0.8, 9); isik.position.set(LX, 3.1, DZ + 1.0); grup.add(isik);
+  // ---------------------------------- GÖRÜNTÜ ↔ DÜNYA ----------------------------------
+  // P koordinatı (u: 0..1 ayna, v: 0..1) → ekran (NDC) → oyuncağın durduğu z = 0 düzlemi. Video ekranı "kaplar" (taşan kısım kırpılır).
+  function kaplama() {
+    const vid = document.getElementById("video"), va = vid && vid.videoWidth ? vid.videoWidth / vid.videoHeight : 4 / 3, ea = O.kamera.aspect;
+    return va > ea ? { sx: va / ea, sy: 1 } : { sx: 1, sy: ea / va };      // video genişliğinin / yüksekliğinin ekrana oranı
+  }
+  function ndc(u, v, k) { return [(u - 0.5) * 2 * k.sx, -(v - 0.5) * 2 * k.sy]; }
+  function dunya(u, v, k) {
+    const yh = KAM_Z * Math.tan(O.kamera.fov * PI / 360), [x, y] = ndc(u, v, k);
+    return [x * yh * O.kamera.aspect, KAM_Y + y * yh];
+  }
+  function perdeYerlestir(k) {
+    const d = KAM_Z - PERDE_Z, yh = d * Math.tan(O.kamera.fov * PI / 360);
+    perde.scale.set(2 * yh * O.kamera.aspect * k.sx, 2 * yh * k.sy, 1); perde.position.set(0, KAM_Y, PERDE_Z);
   }
 
   // ---------------------------------- TABAN (düz duruş) ----------------------------------
-  // Her hareket, oyuncunun DÜZ DURUŞUNDA ölçülen tabana göre okunur (uzaklıktan bağımsız olsun diye omuz genişliğine oranla).
-  // Taban: açılışta ilk ~0.7 sn; iki el başın üstünde ~0.7 sn tutulup indirilince; kameraya yaklaşıp uzaklaşınca (omuz genişliği %28 değişip 1.2 sn öyle kalırsa).
+  // Eğilme / baş / bacak boyları oyuncunun DÜZ DURUŞUNDA ölçülen tabana göre okunur (omuz genişliğine oranla: uzaklıktan bağımsız).
+  // Taban: açılışta ilk ~0.7 sn; iki el başın üstünde tutulup indirilince; kameraya yaklaşıp uzaklaşınca (omuz genişliği %28 değişip 1.2 sn kalırsa).
   const TOP_KARE = 20;
-  let taban = null, top = null, yukT = 0, isaret = false, uzakT = 0, ipucu, ipT = 0;
+  let taban = null, top = null, yukT = 0, isaret = false, uzakT = 0;
+  function bacakBoy(H, diz, ayak, yon) {
+    if (!(H.kalcaG > 0.5 && diz.g > 0.5 && ayak.g > 0.5)) return null;
+    const w = 1 / (H.oran || 1), hx = H.kalcaX + yon * 0.28 * H.gen;
+    return [Math.hypot(diz.x - hx, (diz.y - H.kalcaY) * w), Math.hypot(ayak.x - diz.x, (ayak.y - diz.y) * w)];
+  }
   function olc(P) {
-    const g = P.gen || 0.2, m = { g, n: (P.bx - P.ox) / g, hb: (P.oy - P.by) / g, ox: P.ox };
+    const g = P.gen || 0.2, m = { g, n: (P.bx - P.ox) / g, hb: (P.oy - P.by) / g };
     if (P.kalcaG > 0.5) m.r = (P.kalcaY - P.oy) / g;
-    if (P.kalcaG > 0.5 && P.ayakSol.g > 0.5 && P.ayakSag.g > 0.5) { m.ay = (P.ayakSol.y + P.ayakSag.y) / 2; m.hh = (m.ay - P.kalcaY) / g; m.ayG = m.ay / g; }
+    const bl = bacakBoy(P, P.dizSol, P.ayakSol, -1), br = bacakBoy(P, P.dizSag, P.ayakSag, 1), b = bl && br ? [(bl[0] + br[0]) / 2, (bl[1] + br[1]) / 2] : bl || br;
+    if (b) { m.lu = b[0] / g; m.la = b[1] / g; }
     return m;
   }
   function topla(m) {
@@ -71,70 +55,88 @@ export default function testKur(O, Y) {
 
   // ---------------------------------- OKUMA ----------------------------------
   const yum = (k, v, dt, h = 10) => (st[k] = st[k] === undefined ? v : st[k] + (v - st[k]) * us(dt, h));
+  const olu = (v, e) => Math.abs(v) < e ? 0 : v - Math.sign(v) * e;
   function oku(P, dt) {
-    V.vucutOku(P, o);
+    st.P = P;
     const m = olc(P);
+    // bacak boyları tabandan (uzaklığa göre ölçeklenir): yakından / uzaktan bakınca bacaklar "kalkmış" sanılmaz (uçma bundan oluyordu)
+    if (taban && taban.lu) { o.refU = taban.lu * m.g; o.refA = taban.la * m.g; }
+    V.vucutOku(P, o);
     // iki el başın üstünde tutulup indirilince: yeniden ortala
     const yukari = P.sol.g > 0.5 && P.sag.g > 0.5 && P.sol.y < P.by && P.sag.y < P.by;
     yukT = yukari ? yukT + dt : 0; if (yukT > 0.7 && !isaret) { isaret = true; ipYaz("🙌 " + O.t("Ellerini indir, dik dur"), 0); }
     if (!yukari && isaret) { isaret = false; tabanBasla(); }
     if (!taban && !top) tabanBasla();
     if (top) { if (!yukari) topla(m); }
-    else if (taban) { uzakT = Math.abs(m.g / taban.g - 1) > 0.28 ? uzakT + dt : 0; if (uzakT > 1.2) tabanBasla(); }      // yaklaştı / uzaklaştı: yeniden tabanla
-    const T_ = taban || m;
-    // yana adım: tabandaki omuz ortasına göre (omuz genişliği cinsinden)
-    o.kayX = sinirla((m.ox - T_.ox) / m.g, -o.kayMax, o.kayMax);
+    else if (taban) { uzakT = Math.abs(m.g / taban.g - 1) > 0.28 ? uzakT + dt : 0; if (uzakT > 1.2) tabanBasla(); }
+    const T_ = taban || m, s = taban ? 1 : 0;
+    // yer ve boy: oyuncak kalça noktasına oturur, gövde boyu oyuncunun gövde boyu kadar (kalça görünmüyorsa tabandaki oranla omuzdan tahmin)
+    const k = kaplama(), r = m.r !== undefined ? m.r : (T_.r || 1.1);
+    const [ox, oyy] = dunya(P.ox, P.oy, k), [kx, ky] = dunya(P.kalcaG > 0.5 ? P.kalcaX : P.ox, P.oy + r * m.g, k);
+    const boy = (oyy - ky) / Math.cos(Math.min(1.2, st.egil || 0));      // eğilince görünen gövde kısalır: gerçek boy
+    yum("S", sinirla(boy / GOVDE, 0.3, 6), dt, 4); yum("x", kx * 0.6 + ox * 0.4, dt, 14); yum("y", ky, dt, 14);
     // öne eğilme: omuz-kalça dikey boyu tabana göre kısalır (kalça görünmüyorsa okunmaz)
     const egil = m.r !== undefined && T_.r ? Math.max(0, Math.acos(sinirla(m.r / T_.r, 0, 1)) - 0.18) : 0;
-    // çömelme / oturma: kalçanın ayaklardan yüksekliği küçülür; zıplama: ayaklar yer seviyesinden kalkar (ikisi de ayaklar net görünüyorsa)
-    const comel = m.hh !== undefined && T_.hh ? sinirla((1 - m.hh / T_.hh - 0.1) / 0.45, 0, 1) : 0;
-    const zipla = m.ayG !== undefined && T_.ayG ? sinirla((T_.ayG - m.ayG - 0.15) / 1.1, 0, 1) : 0;
-    // yana yatma: kalça ortasından omuz ortasına çizginin dikeyle açısı (kalça yoksa ortak yatış)
-    const yat = P.kalcaG > 0.5 ? Math.atan2((P.ox - P.kalcaX) * (P.oran || 1), Math.max(0.02, P.kalcaY - P.oy)) : O.yatis(P) * 0.45;
+    // yana yatma: kalça ortasından omuz ortasına çizginin dikeyle açısı
+    const yat = P.kalcaG > 0.5 ? Math.atan2((P.ox - P.kalcaX) * (P.oran || 1), Math.max(0.02, P.kalcaY - P.oy)) : 0;
     // gövde dönüşü: omuzların derinlik (z) farkı
     const don = (P.sol.sz || P.sag.sz) ? sinirla(Math.atan2(P.sag.sz - P.sol.sz, Math.max(0.02, (P.sag.sx - P.sol.sx) * (P.oran || 1))), -1.2, 1.2) : 0;
-    // baş: burnun omuz ortasına göre kayması (sağ-sol) ve yüksekliği (yukarı-aşağı), tabana göre
-    const basY = sinirla((m.n - T_.n) * 2.6, -1.2, 1.2), basX = sinirla((m.hb - T_.hb) * 2.2, -0.8, 0.8);
-    const s = taban ? 1 : 0;      // taban yokken (ilk an / yeniden ortalarken) oyuncak düz durur
-    yum("egil", egil * s, dt); yum("comel", comel * s, dt); yum("zipla", zipla * s, dt, 18); yum("yat", sinirla(yat, -0.7, 0.7), dt); yum("don", don * 0.8, dt, 8); yum("basY", basY * s, dt); yum("basX", basX * s, dt);
+    // baş: burnun omuz ortasına göre kayması / yüksekliği (tabana göre; kol kaldırırken omuz noktası oynadığı için ölü bölge geniş)
+    const basY = sinirla(olu(m.n - T_.n, 0.07) * 2.6, -1.2, 1.2), basX = sinirla(olu(m.hb - T_.hb, 0.06) * 2.2, -0.8, 0.8);
+    yum("egil", egil * s, dt); yum("yat", sinirla(yat, -0.7, 0.7), dt); yum("don", don * 0.8, dt, 8); yum("basY", basY * s, dt); yum("basX", basX * s, dt);
   }
-  // vucut.js duruşuna eklenenler: gövde eğilme / dönüş, baş, çömelme (bacaklar görünmüyorsa dizler de bükülür)
-  function durusEk(Dd, o_) {
-    Dd.govdeX = -(st.egil || 0) * 0.95; Dd.govdeY = st.don || 0; Dd.basY = st.basY || 0; Dd.basX = st.basX || 0;
-    const c = st.comel || 0; Dd.kalcaY = Dd.kalcaY - o_.cokY - c * 0.5;
-    if (!o_.bL.gor && !o_.bR.gor && c > 0.02) { Dd.lUst = Dd.rUst = c * 1.5; Dd.lAlt = Dd.rAlt = -c * 2.1; }
+  // vucut.js duruşuna eklenenler: gövde eğilme / dönüş, baş. Kalça yüksekliğini görüntü belirler (çömelme / zıplama kendiliğinden).
+  function durusEk(Dd) { Dd.govdeX = -(st.egil || 0) * 0.95; Dd.govdeY = st.don || 0; Dd.basY = st.basY || 0; Dd.basX = st.basX || 0; Dd.kalcaY = 0; }
+
+  // ---------------------------------- İSKELET ÇİZGİLERİ ----------------------------------
+  function iskeletCiz() {
+    const c = iskelet, w = c.clientWidth, h = c.clientHeight; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    ctx.clearRect(0, 0, w, h); const P = st.P; if (!P) return;
+    const k = kaplama(), ek = (u, v) => { const [x, y] = ndc(u, v, k); return [(x + 1) / 2 * w, (1 - y) / 2 * h]; };
+    const nokta = [], cizgi = (a, b) => { if (!a || !b) return; ctx.beginPath(); ctx.moveTo(...ek(a[0], a[1])); ctx.lineTo(...ek(b[0], b[1])); ctx.stroke(); };
+    const n = (x, y, g) => g === undefined || g > 0.5 ? (nokta.push([x, y]), [x, y]) : null;
+    const omL = n(P.sol.sx, P.sol.sy), omR = n(P.sag.sx, P.sag.sy), deL = n(P.sol.ex, P.sol.ey), deR = n(P.sag.ex, P.sag.ey), elL = n(P.sol.x, P.sol.y, P.sol.g), elR = n(P.sag.x, P.sag.y, P.sag.g);
+    const kal = P.kalcaG > 0.5, kaL = kal ? n(P.kalcaX - 0.14 * P.gen, P.kalcaY) : null, kaR = kal ? n(P.kalcaX + 0.14 * P.gen, P.kalcaY) : null;
+    const dzL = n(P.dizSol.x, P.dizSol.y, P.dizSol.g), dzR = n(P.dizSag.x, P.dizSag.y, P.dizSag.g), ayL = n(P.ayakSol.x, P.ayakSol.y, P.ayakSol.g), ayR = n(P.ayakSag.x, P.ayakSag.y, P.ayakSag.g), bas = n(P.bx, P.by);
+    ctx.lineWidth = Math.max(2, w / 400); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineCap = "round";
+    cizgi(omL, omR); cizgi(omL, deL); cizgi(deL, elL); cizgi(omR, deR); cizgi(deR, elR); cizgi(omL, kaL); cizgi(omR, kaR); cizgi(kaL, kaR);
+    cizgi(kaL, dzL); cizgi(dzL, ayL); cizgi(kaR, dzR); cizgi(dzR, ayR); cizgi(bas, omL && omR ? [(omL[0] + omR[0]) / 2, (omL[1] + omR[1]) / 2] : null);
+    ctx.fillStyle = "#ffd43b"; for (const q of nokta) { const [x, y] = ek(q[0], q[1]); ctx.beginPath(); ctx.arc(x, y, Math.max(3, w / 260), 0, PI * 2); ctx.fill(); }
   }
 
   // ---------------------------------- OYUN NESNESİ ----------------------------------
+  function sahne_(dt) {
+    V.oyuncuCiz(o, dt);
+    const kk = o.k.kok; kk.scale.setScalar(st.S || 1); kk.position.set(st.x || 0, (st.y ?? KALCA_Y) - KALCA_Y * (st.S || 1), 0);      // oyuncunun üstüne
+    o.k.govde.rotation.z = st.yat || 0;      // durusUygula z'yi sıfırlar: her kare sonradan yazılır
+    O.hPoz.set(0, KAM_Y, KAM_Z); O.hBak.set(0, KAM_Y, 0); perdeYerlestir(kaplama()); iskeletCiz();
+    if (ipT > 0) { ipT -= dt; if (ipT <= 0) ipT = 0; }
+    if (ipT <= 0 && !isaret && ipucu) ipucu.textContent = "🙌 " + O.t("İki elini kaldırıp indir: yeniden ortala");
+  }
   return [{
     id: "test", ad: "Test Modu", gizli: true, elSerbest: true, ipucu: "Kameranın okuduğu her şey oyuncağa yansır",
     kur() {
-      odaKur();
+      grup = grupYap();
+      perdeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false, depthWrite: false });
+      perde = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), perdeMat); perde.renderOrder = -10; grup.add(perde);
+      iskelet = document.createElement("canvas"); iskelet.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:calc(100vh - var(--alt));z-index:12;pointer-events:none;display:none"; document.body.appendChild(iskelet); ctx = iskelet.getContext("2d");
       ipucu = document.createElement("div"); ipucu.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;background:rgba(40,24,70,.7);color:#fff;font:700 15px system-ui,sans-serif;padding:8px 16px;border-radius:14px;display:none;pointer-events:none;white-space:nowrap";
       document.body.appendChild(ipucu);
     },
     ac() {
-      grup.visible = true; ipucu.style.display = "block"; taban = top = null; isaret = false; yukT = 0;
-      O.zeminHarita(O.dokuYap(512, 512, (c, w, h) => {      // ahşap parke
-        for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { c.fillStyle = ["#d9a86c", "#cf9b5f", "#e0b47a", "#c98f55"][(i + j * 3) % 4]; c.fillRect(i * 64, j * 128 + (i % 2) * 64, 64, 128); c.fillStyle = "rgba(90,55,25,.35)"; c.fillRect(i * 64, j * 128 + (i % 2) * 64, 2, 128); c.fillRect(i * 64, j * 128 + (i % 2) * 64, 64, 2); }
-      }, 6, 6), 0.75);
+      grup.visible = true; ipucu.style.display = iskelet.style.display = "block"; taban = top = null; isaret = false; yukT = 0;
       for (const k in st) delete st[k];
-      const k = O.karakter(); O.karakterTak(k, grup, X0, 0, 0, S, PI);
-      o = V.oyuncuYap(k, X0, S, { bize: true, kayMax: 2.4, kayOlcek: 0.7, xMax: 4.2, durus: durusEk });
-      O.fov(46); sahne_(0.001);
+      const vid = document.getElementById("video"); if (vid) vid.style.opacity = "0";      // küçük kamera önizlemesi gizli: görüntü zaten arkada
+      if (vid && !perdeMat.map) { const t = new THREE.VideoTexture(vid); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; perdeMat.map = t; perdeMat.needsUpdate = true; }      // ayna
+      O.zeminGoster(false);
+      const k = O.karakter(); O.karakterTak(k, grup, 0, 0, 0, 1, PI);
+      o = V.oyuncuYap(k, 0, 1, { bize: true, kayMax: 0, kayOlcek: 0, xMax: 99, durus: durusEk });
+      O.fov(50); sahne_(0.001);
     },
-    kapat() { grup.visible = false; ipucu.style.display = "none"; O.zeminHarita(null); const k = O.karakter(); V.sifirla(k); k.govde.rotation.z = 0; },
+    kapat() { const vid = document.getElementById("video"); if (vid) vid.style.opacity = ""; grup.visible = false; ipucu.style.display = iskelet.style.display = "none"; O.zeminGoster(true); const k = O.karakter(); V.sifirla(k); k.govde.rotation.z = 0; },
     bekle(dt) { sahne_(dt); },
     guncelle(dt) { sahne_(dt); return 0; },
     poz(P, dt) { oku(P, dt || 0.033); },
     tus() {}, dokun() {}
   }];
-  function sahne_(dt) {
-    o.ekY = (st.zipla || 0) * 1.4 * S;
-    V.oyuncuCiz(o, dt);
-    o.k.govde.rotation.z = st.yat || 0;      // durusUygula z'yi sıfırlar: her kare sonradan yazılır
-    O.hPoz.set(0, 2.3, 7.4); O.hBak.set(0, 1.55, 0);
-    if (ipT > 0) { ipT -= dt; if (ipT <= 0) ipT = 0; }
-    if (ipT <= 0 && !isaret && ipucu) ipucu.textContent = "🙌 " + O.t("İki elini kaldırıp indir: yeniden ortala");
-  }
 }
