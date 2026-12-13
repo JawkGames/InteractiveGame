@@ -10,7 +10,7 @@ export default function tirmanisKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 1.05, YAN = 1.25, KAYA = 4;
+  const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 1.05, ADIM_SURE = 0.25, YAN = 1.25, KAYA = 4;
   const kayaG = K.cevre.tasGeo.clone().scale(0.62,0.57,0.64);
   const BOY = 1.0;      // tırmanıcı ölçeği
 
@@ -29,7 +29,7 @@ export default function tirmanisKur(O) {
       if (y === "L") { D.lKolZ = o.a; D.lDirZ = sar(o.ab - o.a); D.lKolX = tut; } else { D.rKolZ = o.a; D.rDirZ = sar(o.ab - o.a); D.rKolX = tut; }
     }
     // bacaklar: her hamlede biri kalkıp basar, öbürü uzanır
-    s.bacF = (s.bacF || 0) + ((s.son === 1 ? 1 : 0) - (s.bacF || 0)) * us(dt || 0.016, 7);
+    s.bacF += (s.bacHedef - s.bacF) * us(dt || 0.016, 10);
     const f = s.bacF, kalk = Math.max(0, s.adimT) * 2;
     D.lUst = 0.25 + 0.95 * f + kalk * 0.15; D.lAlt = -0.35 - 1.25 * f; D.rUst = 0.25 + 0.95 * (1 - f) + kalk * 0.15; D.rAlt = -0.35 - 1.25 * (1 - f);
     D.govdeX = 0.12; D.basX = -0.35; D.govdeY = 0; D.kalcaY = 0;
@@ -163,8 +163,10 @@ export default function tirmanisKur(O) {
     function kanat(s, i, yon) {
       if (s.bitirdi || s.sersem > 0 || bitti) return;
       s.son = yon; s.kanatT = 0.35;
+      // Yönü el belirler. Aynı karede iki el inerse tek ayak değiştir.
+      if (s.adimT < ADIM_SURE) s.bacHedef = 1 - s.bacHedef;
       s.hy = Math.min(TEPE, s.hy + ADIM); s.hx = sinirla(s.hx + yon * YAN, -YAN_MAX, YAN_MAX);
-      O.cal("tirmanAdim", 0.42, 0.95 + (s.hy % 3) * 0.08); s.adimT = 0.25;
+      O.cal("tirmanAdim", 0.42, 0.95 + (s.hy % 3) * 0.08); s.adimT = ADIM_SURE;
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure)), h = k => Math.round(k.hy);
@@ -202,7 +204,7 @@ export default function tirmanisKur(O) {
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(tirmanisKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
+        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, bacHedef: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.62, BOY, 0));      // yüzü duvara dönük
         sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
@@ -262,7 +264,7 @@ export default function tirmanisKur(O) {
         };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H, i); }); } else oku(ks[0], P, 0);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.vy = s.vx = 0; s.son = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.vy = s.vx = 0; s.son = 1; s.bacHedef = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];
