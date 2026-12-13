@@ -1,49 +1,70 @@
 // Interactive Game — DAĞ TIRMANIŞI (1 kişi) ve TIRMANIŞ YARIŞI (2 kişi)
-// Ellerini sırayla yukarı kaldır (sol-sağ-sol-sağ): her hamlede bir basamak tırman. Kaya düşerken İKİ ELİNİ BİRDEN kaldır: sıkı tutun, kaya seker.
-// Yakalanırsan aşağı kayarsın. Zirveye önce ulaşan kazanır; süre bitince en yüksekte olan kazanır.
-// v5.151: tırmanıcı daha büyük, yüzü duvara dönük. Kolları oyuncunun kollarını aynen yapar (sağa uzat: sağa uzanır) ve omuzdan yukarı kalkan el
-// duvara yapışıp tutar. Ayaklar kendiliğinden çalışır: her hamlede bir bacak kalkıp tutamağa basar. Oyuncunun işi yalnız kollar.
+// v5.152: Elini kaldırıp KANAT GİBİ indir: tırmanıcı bir basamak yukarı ve o eli tarafına doğru biraz yana çıkar
+// (sağ el: sağa doğru yukarı, sol el: sola doğru yukarı). Duvar tek parça, tutamak yok.
+// Taş: tırmanıcının bulunduğu yerde düşeceği çizgi yumuşakça parlar, bir süre bekler (eskisinin 2 katı), sonra düşer: yana kaçmak gerekir.
+// Tırmanıcı büyük, yüzü duvara dönük; kolları oyuncunun kollarını aynen yapar, yukarı kalkan el duvarı tutar, bacaklar kendiliğinden basar.
+// Zirvede siyah-beyaz damalı bitiş şeridi ve bayrağı. Yakalanırsan aşağı kayarsın. Zirveye önce ulaşan kazanır; süre bitince en yüksekte olan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function tirmanisKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 0.95, KAYA = 5;
+  const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 1.05, YAN = 1.25, KAYA = 4;
   const kayaG = new THREE.DodecahedronGeometry(0.62, 0);
+  const BOY = 1.0;      // tırmanıcı ölçeği
 
   function sirtYap(renk) { const g = new THREE.Group(), l = []; kutu(l, renk, 0, 1.25, 0.92, 0.42, 0.42, 0.18); kutu(l, R.gri, 0, 2.9, 0.2, 0.05, 2.6, 0.05); g.add(ag(l)); return g; }      // çanta sırtta (kameraya bakan yüz)
   const kolAci = (h, oran) => ({ a: Math.atan2(h.ex - h.sx, (h.ey - h.sy) / oran), ab: Math.atan2(h.x - h.ex, (h.y - h.ey) / oran) });
   const sar = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const BOY = 1.0;      // tırmanıcı ölçeği (eskiden 0.34)
   // Tırmanıcı duruşu: kollar oyuncunun kolları (yukarı kalkan el duvara uzanıp tutar), bacaklar kendiliğinden adım atar
   function tirmanDurus(q, s, D, dt) {
     O.durusSifir(D); const yum = us(dt || 0.016, 12);
     for (const [y, k] of [["L", s.kolL], ["R", s.kolR]]) {
       let a, ab;
       if (k) { a = k.a; ab = k.ab; }
-      else { const ust = (y === "L") === (s.son === -1); a = ust ? (y === "L" ? -2.7 : 2.7) : (y === "L" ? -0.9 : 0.9); ab = a; }      // klavye: son hamlenin eli yukarıda
+      else { const ust = s.kanatT > 0 && (y === "L") === (s.son === -1); a = ust ? (y === "L" ? -2.7 : 2.7) : (y === "L" ? -0.9 : 0.9); ab = a; }      // klavye: kanat çırpan el
       const o = s["kz" + y] || (s["kz" + y] = { a, ab }); o.a += sar(a - o.a) * yum; o.ab += sar(ab - o.ab) * yum;
-      const yukari = Math.abs(o.a) > 1.3, tut = yukari ? 0.55 : 0.15;      // omuzdan yukarıda: duvara uzanıp tutar
+      const tut = Math.abs(o.a) > 1.3 ? 0.55 : 0.15;      // omuzdan yukarıda: duvara uzanıp tutar
       if (y === "L") { D.lKolZ = o.a; D.lDirZ = sar(o.ab - o.a); D.lKolX = tut; } else { D.rKolZ = o.a; D.rDirZ = sar(o.ab - o.a); D.rKolX = tut; }
     }
-    // bacaklar: her hamlede biri kalkıp üst tutamağa basar, öbürü uzanır
+    // bacaklar: her hamlede biri kalkıp basar, öbürü uzanır
     s.bacF = (s.bacF || 0) + ((s.son === 1 ? 1 : 0) - (s.bacF || 0)) * us(dt || 0.016, 7);
     const f = s.bacF, kalk = Math.max(0, s.adimT) * 2;
     D.lUst = 0.25 + 0.95 * f + kalk * 0.15; D.lAlt = -0.35 - 1.25 * f; D.rUst = 0.25 + 0.95 * (1 - f) + kalk * 0.15; D.rAlt = -0.35 - 1.25 * (1 - f);
-    D.govdeX = 0.12; D.basX = -0.35;      // hafif duvara eğik, başı yukarı bakar
+    D.govdeX = 0.12; D.basX = -0.35; D.govdeY = 0; D.kalcaY = 0;
     if (s.sersem > 0) D.basY = Math.sin(O.zaman() * 30) * 0.25;
     O.durusUygula(q, D);
   }
-  function tutamakYap(xs, zs0) {
-    const l = []; let n = 0;
-    for (let y = 1; y < TEPE + 22; y += 0.95) { const r = Math.sin(y * 12.9898 + zs0) * 43758.5453, f = r - Math.floor(r); for (let k = 0; k < 2; k++) { const q = Math.sin(y * 78.233 + k * 3.1 + zs0) * 12543.77, g = q - Math.floor(q); kureL(l, [R.kirmizi, R.sari, R.mavi, 0x7bd96b, 0xff9a4a][(n++) % 5], xs + (g - 0.5) * 6.4 + (k ? 0.8 : -0.8) * (f - 0.5) * 2, y + f * 0.4, 0.12, 0.26, 0.2, 0.2, 5); } }
-    return ag(l);
+  // ---------- görseller: yumuşak parıltı (düz yuvarlak / kare işaret yok) ----------
+  const tuvalDoku = (w, h, ciz) => { const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const parilti = tuvalDoku(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,236,200,1)"); g.addColorStop(0.25, "rgba(255,140,90,.75)"); g.addColorStop(0.6, "rgba(255,70,50,.25)"); g.addColorStop(1, "rgba(255,40,40,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const sutun = tuvalDoku(64, 256, (c, w, h) => {      // düşüş çizgisi: aşağıda parlak, yukarı doğru silinen, kenarları bulanık ışık sütunu
+    const d = c.createLinearGradient(0, h, 0, 0); d.addColorStop(0, "rgba(255,120,80,.85)"); d.addColorStop(0.5, "rgba(255,90,60,.35)"); d.addColorStop(1, "rgba(255,80,60,0)"); c.fillStyle = d; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = "destination-in"; const y = c.createLinearGradient(0, 0, w, 0); y.addColorStop(0, "rgba(0,0,0,0)"); y.addColorStop(0.5, "rgba(0,0,0,1)"); y.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = y; c.fillRect(0, 0, w, h);
+  });
+  const isikMat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
+  const dama = tuvalDoku(512, 64, (c, w, h) => { const n = 16, k = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? "#111" : "#fafafa"; c.fillRect(i * k, j * h / 2, k, h / 2); } });
+  const damaBayrak = tuvalDoku(256, 160, (c, w, h) => { const n = 8, k = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) { c.fillStyle = (i + j) % 2 ? "#111" : "#fafafa"; c.fillRect(i * k, j * h / 5, k, h / 5); } });
+  // zirve: siyah-beyaz damalı bitiş şeridi (iki direk arasında) + damalı bayrak
+  function zirveYap(en) {
+    const g = new THREE.Group(), l = [];
+    kutu(l, 0xd8d8d8, -en / 2, TEPE + 0.6, 0.35, 0.16, 3.2, 0.16); kutu(l, 0xd8d8d8, en / 2, TEPE + 0.6, 0.35, 0.16, 3.2, 0.16); kutu(l, 0xd8d8d8, en / 2 + 1.2, TEPE + 1.6, 0.35, 0.1, 5.2, 0.1);
+    g.add(ag(l));
+    const serit = new THREE.Mesh(new THREE.PlaneGeometry(en, 0.9), new THREE.MeshStandardMaterial({ map: dama, roughness: 0.7, side: THREE.DoubleSide })); serit.position.set(0, TEPE + 1.75, 0.38); g.add(serit);
+    const bg = new THREE.PlaneGeometry(1.9, 1.2, 12, 1); bg.translate(0.95, 0, 0);
+    const bayrak = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: damaBayrak, roughness: 0.7, side: THREE.DoubleSide })); bayrak.position.set(en / 2 + 1.2, TEPE + 3.55, 0.38); g.add(bayrak);
+    g.userData.bayrak = bayrak; return g;
   }
-  function zirveYap() { const l = []; kutu(l, R.sari, 0, TEPE + 1.2, 0.2, 9, 0.6, 1.2); kutu(l, R.gri, 0, TEPE + 3.2, 0.2, 0.15, 4, 0.15); kutu(l, R.kirmizi, 1.0, TEPE + 4.0, 0.2, 2, 1.1, 0.1); return ag(l); }
+  function bayrakDalgala(g, t) {
+    const b = g.userData.bayrak, pos = b.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, Math.sin(x * 3.2 - t * 6) * 0.12 * x / 1.9); }
+    pos.needsUpdate = true;
+  }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT;
+    const YAN_MAX = iki ? 3.6 : 4.6;      // bitiş şeridinin içinde kalır
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#8d7b6a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = Math.random() > 0.5 ? "rgba(60,45,35,.28)" : "rgba(190,170,150,.22)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 14, 0, 6.28); c.fill(); } });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(iki ? 5 : 3, 22);
@@ -77,13 +98,22 @@ export default function tirmanisKur(O) {
     }
     function tirmanisKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 5.5 : -5.5) : 0; s.g = sirtYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
-      s.th = tutamakYap(s.cx, i * 7.7); grup.add(s.th); const z = zirveYap(); z.position.x = s.cx; grup.add(z);
-      s.kayalar = []; for (let k = 0; k < KAYA; k++) { const m = new THREE.Mesh(kayaG, new THREE.MeshStandardMaterial({ color: 0x6f6a66, roughness: 0.9, flatShading: true })); m.visible = false; grup.add(m); const u = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 14), new THREE.MeshBasicMaterial({ color: 0xff3b3b, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })); u.visible = false; grup.add(u); s.kayalar.push({ m, u, y: 0, a: false }); }
+      const z = zirveYap(iki ? 9 : 10); z.position.x = s.cx; grup.add(z); s.zirve = z;
+      s.kayalar = [];
+      for (let k = 0; k < KAYA; k++) {
+        const m = new THREE.Mesh(kayaG, new THREE.MeshStandardMaterial({ color: 0x6f6a66, roughness: 0.9, flatShading: true })); m.visible = false; m.castShadow = true; grup.add(m);
+        const pr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), isikMat(parilti)); pr.visible = false; grup.add(pr);
+        const su = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 12), isikMat(sutun)); su.visible = false; grup.add(su);
+        s.kayalar.push({ m, pr, su, y: 0, x: 0, a: false, faz: "", t: 0 });
+      }
       return s;
     }
-    function adim(s, i) {
+    // kanat çırpma: bir basamak yukarı + o yana doğru biraz yana (yon: -1 sol, 1 sağ)
+    function kanat(s, i, yon) {
       if (s.bitirdi || s.sersem > 0 || bitti) return;
-      s.hy = Math.min(TEPE, s.hy + ADIM); O.cal("tirmanAdim", 0.42, 0.95 + (s.hy % 3) * 0.08); s.adimT = 0.25;
+      s.son = yon; s.kanatT = 0.35;
+      s.hy = Math.min(TEPE, s.hy + ADIM); s.hx = sinirla(s.hx + yon * YAN, -YAN_MAX, YAN_MAX);
+      O.cal("tirmanAdim", 0.42, 0.95 + (s.hy % 3) * 0.08); s.adimT = 0.25;
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure)), h = k => Math.round(k.hy);
@@ -92,27 +122,35 @@ export default function tirmanisKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       ks.forEach((s, i) => {
-        s.y += (s.hy - s.y) * Math.min(1, dt * 9);
-        s.g.position.set(s.cx + Math.sin(zm * 9) * 0.03 * (s.adimT > 0 ? 1 : 0), s.y + 0.8, 0.45); s.g.rotation.set(0, 0, s.son * -0.06);
-        s.kayalar.forEach(k => { if (!k.a) { k.m.visible = false; k.u.visible = false; return; } k.m.visible = true; k.m.position.set(s.cx + k.x, k.y, 0.5); k.m.rotation.x += dt * 5; k.m.rotation.z += dt * 3; const y2 = s.y + 4.5; k.u.visible = k.y - s.y < 9 && k.y > s.y + 1.2; k.u.position.set(s.cx + k.x, y2, 0.45); k.u.scale.setScalar(1 + Math.abs(Math.sin(zm * 10)) * 0.25); });
+        s.y += (s.hy - s.y) * Math.min(1, dt * 9); s.lx += (s.hx - s.lx) * Math.min(1, dt * 7);
+        s.g.position.set(s.cx + s.lx, s.y + 0.8, 0.45); s.g.rotation.set(0, 0, (s.hx - s.lx) * -0.25);
+        bayrakDalgala(s.zirve, zm + i);
+        s.kayalar.forEach(k => {
+          k.m.visible = k.a && k.faz === "dus"; k.pr.visible = k.su.visible = k.a;
+          if (!k.a) return;
+          const x = s.cx + k.x, yak = k.faz === "uyar" ? 1 - k.t / k.sure : 1, nabiz = 0.75 + 0.25 * Math.sin(zm * (6 + yak * 10));
+          k.pr.position.set(x, s.y + 1.7, 0.75); k.pr.scale.setScalar(0.8 + 0.5 * yak * nabiz); k.pr.material.opacity = 0.55 + 0.45 * nabiz;
+          k.su.position.set(x, s.y + 1.7 + 6, 0.7); k.su.material.opacity = (0.35 + 0.5 * yak) * nabiz;
+          if (k.faz === "dus") { k.m.position.set(x, k.y, 0.6); k.m.rotation.x += dt * 5; k.m.rotation.z += dt * 3; }
+        });
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => tirmanDurus(q, ks[i], i ? ks[i].D : O.D, dt));
-      if (!iki) { const s = ks[0]; kamB[0].poz.set(0, s.y + 2.4, 7.2); kamB[0].bak.set(0, s.y + 2.4, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx, s.y + 2.6, 9); kamB[i].bak.set(s.cx, s.y + 2.6, 0); }); const my = Math.max(ks[0].y, ks[1].y); O.hPoz.set(0, my + 5, 24); O.hBak.set(0, my + 3, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 5, geri: 12, ileri: 0, hep: true, kameralar: kamB }); }
+      if (!iki) { const s = ks[0]; kamB[0].poz.set(s.lx * 0.6, s.y + 2.4, 7.2); kamB[0].bak.set(s.lx * 0.6, s.y + 2.4, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.lx * 0.5, s.y + 2.6, 9); kamB[i].bak.set(s.cx + s.lx * 0.5, s.y + 2.6, 0); }); const my = Math.max(ks[0].y, ks[1].y); O.hPoz.set(0, my + 5, 24); O.hBak.set(0, my + 3, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 5, geri: 12, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "tirmanis2" : "tirmanis", esi: iki ? "tirmanis" : undefined, ad: iki ? "Tırmanış Yarışı" : "Dağa Tırman", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Ellerinizi sırayla yukarı kaldırın (sol, sağ, sol, sağ): her hamlede bir basamak çıkarsınız. Kaya düşerken iki elinizi birden kaldırıp sıkı tutun. Zirveye önce çıkan kazanır" : "Ellerini sırayla yukarı kaldır (sol, sağ, sol, sağ): her hamlede bir basamak çıkarsın. Kaya düşerken iki elini birden kaldırıp sıkı tut. Zirveye ulaş",
+      ipucu: iki ? "Elinizi kaldırıp kanat gibi indirin: o yana doğru yukarı çıkarsınız. Taşın düşeceği yer parlayınca oradan kaçın. Zirveye önce çıkan kazanır" : "Sağ elini kaldırıp kanat gibi indir: sağa doğru yukarı çıkarsın. Sol elinle sola doğru çıkarsın. Taşın düşeceği yer parlayınca oradan kaç. Zirveye ulaş",
       ogretici: [
-        { tr: "Ellerini sırayla yukarı kaldır", a: PZ.yukari, b: PZ.duz, efekt: "🧗⬆️", sonuc: "" },
-        { tr: "Sol, sağ, sol, sağ: tırman", a: PZ.duz, b: PZ.yukari, efekt: "🤚🖐️", sonuc: "Her hamlede bir basamak" },
-        { tr: "Kaya düşünce iki elini birden kaldır", a: PZ.yukari, b: PZ.yukari, efekt: "🪨🛡️", sonuc: "Sıkı tut, kaya seker" },
-        { tr: "Zirveye ulaş", a: PZ.duz, b: PZ.duz, efekt: "🏔️🏆", sonuc: iki ? "Önce çıkan kazanır" : "Yakalanırsan aşağı kayarsın" }
+        { tr: "Sağ elini kaldır, kanat gibi indir", a: { lu: -0.15, ll: -0.1, ru: 2.95, rl: 2.95 }, b: PZ.duz, efekt: "🧗↗️", sonuc: "Sağa doğru yukarı çıkarsın" },
+        { tr: "Sol elini kaldır, kanat gibi indir", a: { lu: -2.95, ll: -2.95, ru: 0.15, rl: 0.1 }, b: PZ.duz, efekt: "↖️🧗", sonuc: "Sola doğru yukarı çıkarsın" },
+        { tr: "Taşın düşeceği yer parlar: oradan kaç", a: PZ.duz, b: PZ.duz, efekt: "🪨✨↔️", sonuc: "Taş biraz bekleyip düşer" },
+        { tr: "Zirveye ulaş", a: PZ.duz, b: PZ.duz, efekt: "🏁🏆", sonuc: iki ? "Önce çıkan kazanır" : "Yakalanırsan aşağı kayarsın" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(tirmanisKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, ilkAdim: 0, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
+        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.62, BOY, 0));      // yüzü duvara dönük
         sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
@@ -128,36 +166,51 @@ export default function tirmanisKur(O) {
           }
           return 0;
         }
-        sure -= dt; mesajT = Math.max(0, mesajT - dt); const z = O.Z();
+        sure -= dt; mesajT = Math.max(0, mesajT - dt); const z = O.Z(), UYARI = z.kolay ? 3.4 : z.zor ? 2.4 : 2.9;      // uyarı süresi: eskisinin ~2 katı
         ks.forEach((s, i) => {
-          s.sersem = Math.max(0, s.sersem - dt); s.adimT = Math.max(0, s.adimT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0;
-          const sikiTut = s.elH > 0.78 && s.el > 0.55;
-          s.kayaT -= dt; if (s.kayaT <= 0 && !s.bitirdi) { s.kayaT = (z.kolay ? 4.2 : z.zor ? 2.2 : 3.2) + Math.random() * 1.6; const k = s.kayalar.find(q => !q.a); if (k) { k.a = true; k.x = (Math.random() - 0.5) * 0.5; k.y = s.y + 13; O.cal("kayaUyar", 0.5); } }
+          s.sersem = Math.max(0, s.sersem - dt); s.adimT = Math.max(0, s.adimT - dt); s.kanatT = Math.max(0, s.kanatT - dt);
+          s.kayaT -= dt;
+          if (s.kayaT <= 0 && !s.bitirdi) {      // tırmanıcının şu an olduğu yer parlar, taş beklemeden sonra oraya düşer
+            s.kayaT = (z.kolay ? 4.4 : z.zor ? 2.6 : 3.4) + Math.random() * 1.6;
+            const k = s.kayalar.find(q => !q.a); if (k) { Object.assign(k, { a: true, faz: "uyar", t: UYARI, sure: UYARI, x: s.hx }); O.cal("kayaUyar", 0.5); }
+          }
           s.kayalar.forEach(k => {
-            if (!k.a) return; k.y -= 8.2 * dt;
-            if (Math.abs(k.y - (s.y + 1.0)) < 0.95 && !s.bitirdi) {
-              k.a = false;
-              if (sikiTut) { O.cal("kayaSek", 0.65); O.parAt(s.cx, s.y + 1.6, 0.5, 10, 0xcfcfcf, 3, 0.1); mesaj = (iki ? AD[i] + ": " : "") + "🛡"; mesajT = 0.8; }
-              else { s.hy = Math.max(0, s.hy - 4); s.sersem = 0.9; O.cal("kayaCarp", 0.7); O.parAt(s.cx, s.y + 1.2, 0.5, 14, 0xff6a3d, 4, 0.14); mesaj = (iki ? AD[i] + ": " : "") + "🪨 " + T("Yakalandın!"); mesajT = 1.2; }
-            } else if (k.y < s.y - 6) k.a = false;
+            if (!k.a) return;
+            if (k.faz === "uyar") { k.t -= dt; if (k.t <= 0) { k.faz = "dus"; k.y = s.y + 11; } return; }
+            k.y -= 12 * dt;
+            if (k.y <= s.y + 1.7 && k.y > s.y + 0.6 && !s.bitirdi && !k.vurdu) {
+              k.vurdu = true;
+              if (Math.abs(k.x - s.lx) < 0.95) { s.hy = Math.max(0, s.hy - 4); s.sersem = 0.9; O.cal("kayaCarp", 0.7); O.parAt(s.cx + s.lx, s.y + 1.2, 0.5, 14, 0xff6a3d, 4, 0.14); mesaj = (iki ? AD[i] + ": " : "") + "🪨 " + T("Yakalandın!"); mesajT = 1.2; }
+              else O.cal("kayaSek", 0.4);
+            }
+            if (k.y < s.y - 6) { k.a = false; k.vurdu = false; }
           });
-          if (s.hy >= TEPE && !s.bitirdi) { s.bitirdi = true; O.cal("kazan", 0.8); O.parAt(s.cx, TEPE + 2, 0.5, 20, 0xffd23f, 6, 0.16); if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }
+          if (s.hy >= TEPE && !s.bitirdi) { s.bitirdi = true; O.cal("kazan", 0.8); O.parAt(s.cx + s.lx, TEPE + 2, 0.5, 20, 0xffd23f, 6, 0.16); if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }
         });
         if (!bitti && sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },
-      tus(k) { const t = String(k); const d = i => { const s = ks[i]; if (s) { s.son = -s.son || 1; adim(s, i); } }; if (iki) { if (t === "w" || t === " ") d(0); if (t === "ArrowUp" || t === "Enter") d(1); } else if (t === " " || t === "ArrowUp" || t === "w" || t === "Enter") d(0); },
-      dokun() { if (!iki && ks[0]) { ks[0].son = -ks[0].son || 1; adim(ks[0], 0); } },
+      tus(k) {
+        const t = String(k), d = (i, yon) => { const s = ks[i]; if (s) kanat(s, i, yon || (s.son === 1 ? -1 : 1)); };
+        if (iki) { if (t === "a") d(0, -1); else if (t === "d") d(0, 1); else if (t === "w" || t === " ") d(0); if (t === "ArrowLeft") d(1, -1); else if (t === "ArrowRight") d(1, 1); else if (t === "ArrowUp" || t === "Enter") d(1); }
+        else if (t === "ArrowLeft" || t === "a") d(0, -1); else if (t === "ArrowRight" || t === "d") d(0, 1); else if (t === " " || t === "ArrowUp" || t === "w" || t === "Enter") d(0);
+      },
+      dokun(x) { if (!iki && ks[0]) kanat(ks[0], 0, x < 0.5 ? -1 : 1); },
       poz(P, dt) {
         const oku = (s, H, i) => {
           girdiOku(s, H, dt || 0.033);
           const oran = H.oran || 1; s.kolL = H.sol.g > 0.4 ? kolAci(H.sol, oran) : null; s.kolR = H.sag.g > 0.4 ? kolAci(H.sag, oran) : null;      // kollar aynen
-          if (H.sol.g > 0.4 && H.sag.g > 0.4) { const w = Math.max(H.tgovde || 0.25, 0.05), d = (H.sag.y - H.sol.y) / w; if (d > 0.5 && s.son !== 1) { s.son = 1; adim(s, i); } else if (d < -0.5 && s.son !== -1) { s.son = -1; adim(s, i); } }
+          // kanat: el başın üstüne çıkıp omuz altına inince (ekranın sağındaki el sağa doğru çıkarır)
+          for (const [ad, w, yon] of [["sol", H.sol, -1], ["sag", H.sag, 1]]) {
+            if (!(w.g > 0.4)) continue;
+            if (w.y < H.by - (H.tgovde || 0.25) * 0.1) s.ust[ad] = true;
+            else if (s.ust[ad] && w.y > w.sy + (H.tgovde || 0.25) * 0.15) { s.ust[ad] = false; kanat(s, i, yon); }
+          }
         };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H, i); }); } else oku(ks[0], P, 0);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.son = 1; s.kayalar[0].a = true; s.kayalar[0].x = 0.2; s.kayalar[0].y = s.y + 7; }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.son = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];
