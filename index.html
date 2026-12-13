@@ -26,7 +26,8 @@
   #ortaCan { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); pointer-events: none; z-index: 29; display: none; }
   #sag { position: fixed; right: 12px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 30; }
   #elmas { pointer-events: none; }
-  #tamEkran, #ev, #ayar, #ogBtn, #sesBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
+  #testBtn { display: none; }
+  #tamEkran, #ev, #ayar, #ogBtn, #sesBtn, #testBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
     border: 2px solid rgba(255,255,255,.9); border-radius: 14px; padding: 0; display: none; }
   /* Büyük geri sayım (3-2-1-BAŞLA): ekranın ortasında, her rakamda büyüyüp oturur */
   #geriSay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
@@ -320,7 +321,7 @@
 <canvas id="oyun"></canvas>
 <video id="video" playsinline muted></video>
 <div class="rozet" id="skor">0</div><div class="rozet" id="ortaCan"></div><div id="artiPuan"></div>
-<div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button></div>
+<div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button><button id="testBtn" aria-label="Test">🧪</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
 <div id="durum"></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
 <div id="geriSay"><span></span></div>
@@ -420,7 +421,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.143";
+const SURUM = "5.144";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -3502,10 +3503,10 @@ function menuGoster() {
   dilUygula();
   kafalariYaz();
   if (SEC && SEC.acik) hub.style.display = "none";      // seçim ekranı açıkken menü altta kalır
-  secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
+  secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; $("testBtn").style.display = "block"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
 }
 async function baslaTiklandi() {
-  sonSecilen = aktif; $("ogBtn").style.display = $("sesBtn").style.display = "block";
+  if (!aktif.gizli) sonSecilen = aktif; $("ogBtn").style.display = $("sesBtn").style.display = "block"; $("testBtn").style.display = "none";
   hub.style.display = "none"; panel.style.display = "block"; elSkor.style.display = elElmas.style.display = ""; $("ev").style.display = $("ayar").style.display = "block";
   if (dokunmatik) tamEkranAc();                 // dokunma anında çağrılmalı
   basladi = true; engel = dokunmatik;           // telefonda yatay + tam ekran olana kadar ölçüm başlamaz
@@ -3971,7 +3972,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
-const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
+const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi && !o.gizli), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x.id === o.esi);
   o.ogretici = [{ tr: "İki kişi yan yana kameraya geçin", a: og("duz"), b: og("duz"), efekt: "🧍🧍", sonuc: "Soldaki kişi P1, sağdaki kişi P2" }, ...(o.ogretici || (e && e.ogretici) || [])]; }
@@ -4050,6 +4051,8 @@ function hubKur() {
     const b = document.createElement("button"); b.className = "kart"; b.dataset.d = k; b.textContent = ad; $("dilSecim").appendChild(b);
     b.addEventListener("click", async () => { dil = k; try { localStorage.setItem("igDil", dil); } catch (e) {} await dilYukle(dil); dilUygula(); });
   }
+  // Test modu: kameranın okuduğu her şey tek oyuncağa yansır (test.js)
+  $("testBtn").addEventListener("click", () => { const o = TUM_OYUNLAR.find(x => x.id === "test"); if (o) { modGec(o); baslaTiklandi(); } });
   $("ayar").addEventListener("click", () => { const c = $("ayarCubuk"); c.style.display = c.style.display !== "flex" ? "flex" : "none"; duraklatYaz(); });
   $("ckEvetB").addEventListener("click", () => cikisKapat(true)); $("ckHayirB").addEventListener("click", () => cikisKapat(false));
   $("ayarKaydir").addEventListener("input", e => { hasDeger = parseFloat(e.target.value) || 1; hasYaz(); try { localStorage.setItem("ig_has_" + aktif.id, String(hasDeger)); } catch (h) {} });
@@ -4404,7 +4407,7 @@ if (window.ikonCek && new URLSearchParams(location.search).get("ikonGoster")) se
   document.body.appendChild(kutu);
 }, 15000);
 if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)
-  const o = OYUNLAR.find(x => x.id === id); modGec(o); durum = "oyun";
+  const o = TUM_OYUNLAR.find(x => x.id === id); modGec(o); durum = "oyun";
   const nk = (x, y) => ({ x, y, g: 0.9, z: 0 }), kol = (s, i) => ({ sx: 0.5 + s * 0.08, sy: 0.4, sz: 0, ex: 0.5 + s * 0.2, ey: 0.42 + Math.sin(i * 0.2) * 0.05, x: 0.5 + s * 0.3, y: 0.35 - Math.max(0, Math.sin(i * 0.3)) * 0.1, z: 0, g: 0.9 });
   const sahteP = i => ({ oran: 1.33, gen: 0.16, govde: 0.25, ox: 0.5 + Math.sin(i * 0.02) * 0.1, oy: 0.4, tx: 0.5, ty: 0.4, tgen: 0.16, tgovde: 0.25, bx: 0.5, by: 0.3, sol: kol(-1, i), sag: kol(1, i + 3), kalcaX: 0.5, kalcaY: 0.65, kalcaG: 0.9,
     dizSol: nk(0.46, 0.8), dizSag: nk(0.54 + Math.sin(i * 0.1) * 0.05, 0.8), ayakSol: nk(0.46, 0.95), ayakSag: nk(0.56, 0.93 - Math.max(0, Math.sin(i * 0.1)) * 0.1) });
