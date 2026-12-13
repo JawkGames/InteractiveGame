@@ -1,14 +1,14 @@
 // Interactive Game — TEST MODU (oyun değil): kameranın okuyabildiği her şey odadaki tek oyuncağa aynen yansır (ayna gibi, bize dönük).
 // Kollar, bacaklar, yana adım (vucut.js) + öne eğilme, yana yatma, gövde dönüşü, çömelme / oturma, zıplama, kafa sağ-sol / yukarı-aşağı.
-// Solda canlı ölçüm paneli: hangi eklem ne kadar net görünüyor, her hareketin anlık değeri, parmaklar (el modeli). Amaç: neyin iyi okunduğunu görüp
-// oyunlara ona göre hareket eklemek. Menüde görünmez (gizli: true), ana ekrandaki sağ üst 🧪 düğmesiyle açılır.
+// Amaç: neyin iyi okunduğunu görüp oyunlara ona göre hareket eklemek. İki eli başın üstüne kaldırıp indirmek yeniden ortalar (düz duruş tabanı).
+// Menüde görünmez (gizli: true), ana ekrandaki sağ üst 🧪 düğmesiyle açılır.
 import vucutKur from "./vucut.js";
 export default function testKur(O, Y) {
   const { THREE, PI, p, kure, sil, koni, yKutu, sinirla } = O;
   const { us, ag, grupYap } = Y;
   const V = vucutKur(O, Y);
-  const S = 1.55, X0 = 1.0;      // oyuncak ölçeği, odadaki yeri (panel solda kalır)
-  let grup, o, panel, satir = {}, panelT = 0, ad = {};
+  const S = 1.55, X0 = 0;      // oyuncak ölçeği, odadaki yeri
+  let grup, o;
   const st = {};      // ölçüm tabanları ve yumuşatılmış değerler
 
   // ---------------------------------- ODA ----------------------------------
@@ -51,77 +51,52 @@ export default function testKur(O, Y) {
     const isik = new THREE.PointLight(0xffe2b0, 0.8, 9); isik.position.set(LX, 3.1, DZ + 1.0); grup.add(isik);
   }
 
-  // ---------------------------------- ÖLÇÜM PANELİ ----------------------------------
-  // [anahtar, başlık, tür] — tür: "g" görünürlük 0..1, "c" -1..1 (ortası 0), "a" 0..1
-  const SATIRLAR = [
-    ["#", "Görünürlük"], ["burun", "Baş", "g"], ["omuz", "Omuzlar", "g"], ["bilekL", "Sol el", "g"], ["bilekR", "Sağ el", "g"], ["kalca", "Kalça", "g"], ["dizL", "Sol diz", "g"], ["dizR", "Sağ diz", "g"], ["ayakL", "Sol ayak", "g"], ["ayakR", "Sağ ayak", "g"],
-    ["#", "Hareketler"], ["kolL", "Sol kol açısı", "c"], ["kolR", "Sağ kol açısı", "c"], ["bacakL", "Sol bacak kaldırma", "a"], ["bacakR", "Sağ bacak kaldırma", "a"], ["yanL", "Sol bacak yana", "c"], ["yanR", "Sağ bacak yana", "c"],
-    ["kay", "Yana adım", "c"], ["egil", "Öne eğilme", "a"], ["yat", "Yana yatma", "c"], ["don", "Gövde dönüşü", "c"], ["comel", "Çömelme / oturma", "a"], ["zipla", "Zıplama", "a"],
-    ["basY", "Baş sağa-sola", "c"], ["basX", "Baş yukarı-aşağı", "c"], ["adim", "Yerinde yürüme / koşma", "a"], ["dir", "Direksiyon (yumruklar)", "c"], ["elYuk", "Eller yukarıda", "a"],
-    ["#", "Parmaklar (el modeli)"], ["parmak", "Açık parmak", "t"]
-  ];
-  function panelKur() {
-    panel = document.createElement("div"); panel.id = "testPanel";
-    panel.style.cssText = "position:fixed;left:10px;top:10px;bottom:10px;width:min(300px,38vw);overflow:auto;z-index:25;background:rgba(30,20,50,.72);color:#fff;font:12px/1.25 system-ui,sans-serif;padding:8px 10px;border-radius:12px;display:none;pointer-events:none";
-    let h = "<div style='font-weight:800;font-size:15px;margin-bottom:4px'>🧪 " + O.t("Test Modu") + "</div>";
-    for (const [k, b, tur] of SATIRLAR) {
-      if (k === "#") { h += "<div style='margin:6px 0 2px;color:#ffd166;font-weight:700'>" + b + "</div>"; continue; }
-      h += "<div style='display:flex;align-items:center;gap:6px;margin:2px 0'><span style='flex:0 0 46%'>" + b + "</span>" +
-        (tur === "t" ? "" : "<span style='flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:4px;position:relative;overflow:hidden'>" + (tur === "c" ? "<i style='position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5)'></i>" : "") + "<b id='tp_" + k + "' style='position:absolute;top:0;bottom:0;left:0;width:0;border-radius:4px'></b></span>") +
-        "<span id='tv_" + k + "' style='flex:0 0 " + (tur === "t" ? "auto" : "34px") + ";text-align:right;font-variant-numeric:tabular-nums'></span></div>";
-    }
-    panel.innerHTML = h; document.body.appendChild(panel);
-    for (const [k, , tur] of SATIRLAR) if (k !== "#") satir[k] = { b: document.getElementById("tp_" + k), v: document.getElementById("tv_" + k), tur };
+  // ---------------------------------- TABAN (düz duruş) ----------------------------------
+  // Her hareket, oyuncunun DÜZ DURUŞUNDA ölçülen tabana göre okunur (uzaklıktan bağımsız olsun diye omuz genişliğine oranla).
+  // Taban: açılışta ilk ~0.7 sn; iki el başın üstünde ~0.7 sn tutulup indirilince; kameraya yaklaşıp uzaklaşınca (omuz genişliği %28 değişip 1.2 sn öyle kalırsa).
+  const TOP_KARE = 20;
+  let taban = null, top = null, yukT = 0, isaret = false, uzakT = 0, ipucu, ipT = 0;
+  function olc(P) {
+    const g = P.gen || 0.2, m = { g, n: (P.bx - P.ox) / g, hb: (P.oy - P.by) / g, ox: P.ox };
+    if (P.kalcaG > 0.5) m.r = (P.kalcaY - P.oy) / g;
+    if (P.kalcaG > 0.5 && P.ayakSol.g > 0.5 && P.ayakSag.g > 0.5) { m.ay = (P.ayakSol.y + P.ayakSag.y) / 2; m.hh = (m.ay - P.kalcaY) / g; m.ayG = m.ay / g; }
+    return m;
   }
-  function yaz(k, v) {
-    const s = satir[k]; if (!s) return;
-    if (s.tur === "t") { s.v.textContent = v; return; }
-    if (v === null || v === undefined || isNaN(v)) { s.b.style.width = "0"; s.v.textContent = "—"; return; }
-    if (s.tur === "c") { const x = sinirla(v, -1, 1); s.b.style.left = (x < 0 ? 50 + x * 50 : 50) + "%"; s.b.style.width = Math.abs(x) * 50 + "%"; s.b.style.background = "#4dabf7"; s.v.textContent = (x > 0 ? "+" : "") + x.toFixed(2); }
-    else { const x = sinirla(v, 0, 1); s.b.style.left = "0"; s.b.style.width = x * 100 + "%"; s.b.style.background = s.tur === "g" ? (x > 0.6 ? "#51cf66" : x > 0.3 ? "#ffd43b" : "#ff6b6b") : "#ff922b"; s.v.textContent = Math.round(x * 100) + "%"; }
+  function topla(m) {
+    for (const k in m) { top.t[k] = (top.t[k] || 0) + m[k]; top.n[k] = (top.n[k] || 0) + 1; }
+    if (++top.say >= TOP_KARE) { taban = {}; for (const k in top.t) if (top.n[k] >= TOP_KARE * 0.5) taban[k] = top.t[k] / top.n[k]; top = null; ipYaz(O.t("Ortalandı") + " ✓", 1.6); }
   }
+  function tabanBasla() { top = { t: {}, n: {}, say: 0 }; uzakT = 0; }
+  function ipYaz(y, sure) { if (!ipucu) return; ipucu.textContent = y; ipT = sure || 0; }
 
   // ---------------------------------- OKUMA ----------------------------------
   const yum = (k, v, dt, h = 10) => (st[k] = st[k] === undefined ? v : st[k] + (v - st[k]) * us(dt, h));
-  function parmakSay(e) {      // açık parmak: uç bileğe, orta eklemden belirgin uzaksa
-    const d = (i) => Math.hypot(e.x[i] - e.x[0], e.y[i] - e.y[0]);
-    let n = 0; for (const [u, m] of [[4, 2], [8, 6], [12, 10], [16, 14], [20, 18]]) if (d(u) > d(m) * 1.18) n++;
-    return n;
-  }
   function oku(P, dt) {
     V.vucutOku(P, o);
-    const g = P.gen || 0.2, kalcaVar = P.kalcaG > 0.4, ayakVar = P.ayakSol.g > 0.35 && P.ayakSag.g > 0.35;
-    ad.gor = { burun: 1, omuz: Math.min(P.sol.sx ? 1 : 0, P.sag.sx ? 1 : 0), bilekL: P.sol.g, bilekR: P.sag.g, kalca: P.kalcaG, dizL: P.dizSol.g, dizR: P.dizSag.g, ayakL: P.ayakSol.g, ayakR: P.ayakSag.g };
-    // öne eğilme: omuz-kalça dikey boyu / omuz genişliği (uzaklıktan bağımsız); dik duruştaki en yüksek oran taban
-    let egil;
-    if (kalcaVar) { const r = (P.kalcaY - P.oy) / g; st.r0 = Math.max((st.r0 || r) * 0.9993, r); egil = Math.max(0, Math.acos(sinirla(r / st.r0, 0, 1)) - 0.12); }
-    else egil = sinirla(((P.oy - P.ty) / (P.tgovde || 0.25)) * 1.2 - 0.1, 0, 1.3);
-    // çömelme / oturma: kalçanın ayaklardan yüksekliği küçülür (eğilmede değişmez)
-    let comel = 0, zipla = 0;
-    if (kalcaVar && ayakVar) {
-      const ay = (P.ayakSol.y + P.ayakSag.y) / 2, hh = (ay - P.kalcaY) / g; st.h0 = Math.max((st.h0 || hh) * 0.9994, hh);
-      comel = sinirla((1 - hh / st.h0 - 0.07) / 0.5, 0, 1);
-      st.ay0 = st.ay0 === undefined || ay > st.ay0 ? ay : st.ay0 + (ay - st.ay0) * 0.01;      // yer seviyesi: ayakların en alçak hali, yavaşça izler
-      zipla = sinirla(((st.ay0 - ay) / g - 0.1) / 1.2, 0, 1);
-    } else if (kalcaVar) {
-      st.k0 = st.k0 === undefined || P.kalcaY > st.k0 ? P.kalcaY : st.k0 + (P.kalcaY - st.k0) * 0.01;
-      zipla = sinirla(((st.k0 - P.kalcaY) / g - 0.12) / 1.2, 0, 1);
-    }
+    const m = olc(P);
+    // iki el başın üstünde tutulup indirilince: yeniden ortala
+    const yukari = P.sol.g > 0.5 && P.sag.g > 0.5 && P.sol.y < P.by && P.sag.y < P.by;
+    yukT = yukari ? yukT + dt : 0; if (yukT > 0.7 && !isaret) { isaret = true; ipYaz("🙌 " + O.t("Ellerini indir, dik dur"), 0); }
+    if (!yukari && isaret) { isaret = false; tabanBasla(); }
+    if (!taban && !top) tabanBasla();
+    if (top) { if (!yukari) topla(m); }
+    else if (taban) { uzakT = Math.abs(m.g / taban.g - 1) > 0.28 ? uzakT + dt : 0; if (uzakT > 1.2) tabanBasla(); }      // yaklaştı / uzaklaştı: yeniden tabanla
+    const T_ = taban || m;
+    // yana adım: tabandaki omuz ortasına göre (omuz genişliği cinsinden)
+    o.kayX = sinirla((m.ox - T_.ox) / m.g, -o.kayMax, o.kayMax);
+    // öne eğilme: omuz-kalça dikey boyu tabana göre kısalır (kalça görünmüyorsa okunmaz)
+    const egil = m.r !== undefined && T_.r ? Math.max(0, Math.acos(sinirla(m.r / T_.r, 0, 1)) - 0.18) : 0;
+    // çömelme / oturma: kalçanın ayaklardan yüksekliği küçülür; zıplama: ayaklar yer seviyesinden kalkar (ikisi de ayaklar net görünüyorsa)
+    const comel = m.hh !== undefined && T_.hh ? sinirla((1 - m.hh / T_.hh - 0.1) / 0.45, 0, 1) : 0;
+    const zipla = m.ayG !== undefined && T_.ayG ? sinirla((T_.ayG - m.ayG - 0.15) / 1.1, 0, 1) : 0;
     // yana yatma: kalça ortasından omuz ortasına çizginin dikeyle açısı (kalça yoksa ortak yatış)
-    const yat = kalcaVar ? Math.atan2((P.ox - P.kalcaX) * (P.oran || 1), Math.max(0.02, P.kalcaY - P.oy)) : O.yatis(P) * 0.45;
+    const yat = P.kalcaG > 0.5 ? Math.atan2((P.ox - P.kalcaX) * (P.oran || 1), Math.max(0.02, P.kalcaY - P.oy)) : O.yatis(P) * 0.45;
     // gövde dönüşü: omuzların derinlik (z) farkı
     const don = (P.sol.sz || P.sag.sz) ? sinirla(Math.atan2(P.sag.sz - P.sol.sz, Math.max(0.02, (P.sag.sx - P.sol.sx) * (P.oran || 1))), -1.2, 1.2) : 0;
-    // baş: burnun omuz ortasına göre kayması (sağ-sol) ve yüksekliği (yukarı-aşağı); taban yavaşça izlenir
-    const n = (P.bx - P.ox) / g, hb = (P.oy - P.by) / g;
-    st.n0 = st.n0 === undefined ? n : st.n0 + (n - st.n0) * 0.002; st.hb0 = st.hb0 === undefined ? hb : st.hb0 + (hb - st.hb0) * 0.002;
-    const basY = sinirla((n - st.n0) * 2.6, -1.2, 1.2), basX = sinirla((hb - st.hb0) * 2.2, -0.8, 0.8);
-    yum("egil", egil, dt); yum("comel", comel, dt); yum("zipla", zipla, dt, 18); yum("yat", sinirla(yat, -0.7, 0.7), dt); yum("don", don * 0.8, dt, 8); yum("basY", basY, dt); yum("basX", basX, dt);
-    ad.egil = st.egil; ad.comel = st.comel; ad.zipla = st.zipla; ad.yat = st.yat / 0.7; ad.don = st.don; ad.basY = st.basY / 1.2; ad.basX = st.basX / 0.8;
-    ad.kolL = o.hL.a / PI; ad.kolR = o.hR.a / PI; ad.bacakL = o.bL.gor ? o.bL.xa / 1.5 : null; ad.bacakR = o.bR.gor ? o.bR.xa / 1.5 : null;
-    ad.yanL = o.bL.gor ? o.bL.za / 1.2 : null; ad.yanR = o.bR.gor ? o.bR.za / 1.2 : null; ad.kay = o.kayX / o.kayMax;
-    ad.adim = Math.min(1, O.adimHiz(st.adD || (st.adD = {}), P, dt) / 2.4);
-    const dr = O.direksiyon(P); ad.dir = dr === null ? null : dr;
-    const a = O.elYuk(P, P.sol), b = O.elYuk(P, P.sag); ad.elYuk = a === null && b === null ? null : Math.max(a || 0, b || 0);
+    // baş: burnun omuz ortasına göre kayması (sağ-sol) ve yüksekliği (yukarı-aşağı), tabana göre
+    const basY = sinirla((m.n - T_.n) * 2.6, -1.2, 1.2), basX = sinirla((m.hb - T_.hb) * 2.2, -0.8, 0.8);
+    const s = taban ? 1 : 0;      // taban yokken (ilk an / yeniden ortalarken) oyuncak düz durur
+    yum("egil", egil * s, dt); yum("comel", comel * s, dt); yum("zipla", zipla * s, dt, 18); yum("yat", sinirla(yat, -0.7, 0.7), dt); yum("don", don * 0.8, dt, 8); yum("basY", basY * s, dt); yum("basX", basX * s, dt);
   }
   // vucut.js duruşuna eklenenler: gövde eğilme / dönüş, baş, çömelme (bacaklar görünmüyorsa dizler de bükülür)
   function durusEk(Dd, o_) {
@@ -132,10 +107,14 @@ export default function testKur(O, Y) {
 
   // ---------------------------------- OYUN NESNESİ ----------------------------------
   return [{
-    id: "test", ad: "Test Modu", gizli: true, elSerbest: true, elModeli: true, ipucu: "Kameranın okuduğu her şey oyuncağa yansır",
-    kur() { odaKur(); panelKur(); },
+    id: "test", ad: "Test Modu", gizli: true, elSerbest: true, ipucu: "Kameranın okuduğu her şey oyuncağa yansır",
+    kur() {
+      odaKur();
+      ipucu = document.createElement("div"); ipucu.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;background:rgba(40,24,70,.7);color:#fff;font:700 15px system-ui,sans-serif;padding:8px 16px;border-radius:14px;display:none;pointer-events:none;white-space:nowrap";
+      document.body.appendChild(ipucu);
+    },
     ac() {
-      grup.visible = true; panel.style.display = "block";
+      grup.visible = true; ipucu.style.display = "block"; taban = top = null; isaret = false; yukT = 0;
       O.zeminHarita(O.dokuYap(512, 512, (c, w, h) => {      // ahşap parke
         for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { c.fillStyle = ["#d9a86c", "#cf9b5f", "#e0b47a", "#c98f55"][(i + j * 3) % 4]; c.fillRect(i * 64, j * 128 + (i % 2) * 64, 64, 128); c.fillStyle = "rgba(90,55,25,.35)"; c.fillRect(i * 64, j * 128 + (i % 2) * 64, 2, 128); c.fillRect(i * 64, j * 128 + (i % 2) * 64, 64, 2); }
       }, 6, 6), 0.75);
@@ -144,7 +123,7 @@ export default function testKur(O, Y) {
       o = V.oyuncuYap(k, X0, S, { bize: true, kayMax: 2.4, kayOlcek: 0.7, xMax: 4.2, durus: durusEk });
       O.fov(46); sahne_(0.001);
     },
-    kapat() { grup.visible = false; panel.style.display = "none"; O.zeminHarita(null); const k = O.karakter(); V.sifirla(k); k.govde.rotation.z = 0; },
+    kapat() { grup.visible = false; ipucu.style.display = "none"; O.zeminHarita(null); const k = O.karakter(); V.sifirla(k); k.govde.rotation.z = 0; },
     bekle(dt) { sahne_(dt); },
     guncelle(dt) { sahne_(dt); return 0; },
     poz(P, dt) { oku(P, dt || 0.033); },
@@ -154,10 +133,8 @@ export default function testKur(O, Y) {
     o.ekY = (st.zipla || 0) * 1.4 * S;
     V.oyuncuCiz(o, dt);
     o.k.govde.rotation.z = st.yat || 0;      // durusUygula z'yi sıfırlar: her kare sonradan yazılır
-    O.hPoz.set(0.2, 2.3, 7.4); O.hBak.set(0.2, 1.55, 0);
-    panelT -= dt; if (panelT > 0 || !panel || panel.style.display === "none") return; panelT = 0.1;
-    for (const k in ad.gor || {}) yaz(k, ad.gor[k]);
-    for (const k of ["kolL", "kolR", "bacakL", "bacakR", "yanL", "yanR", "kay", "egil", "yat", "don", "comel", "zipla", "basY", "basX", "adim", "dir", "elYuk"]) yaz(k, ad[k]);
-    const el = O.eller(); yaz("parmak", el.length ? el.map((e, i) => (el.length > 1 ? (e.x[0] < 0.5 ? "Sol " : "Sağ ") : "") + parmakSay(e) + "/5").join("  •  ") : O.t("El görünmüyor"));
+    O.hPoz.set(0, 2.3, 7.4); O.hBak.set(0, 1.55, 0);
+    if (ipT > 0) { ipT -= dt; if (ipT <= 0) ipT = 0; }
+    if (ipT <= 0 && !isaret && ipucu) ipucu.textContent = "🙌 " + O.t("İki elini kaldırıp indir: yeniden ortala");
   }
 }
