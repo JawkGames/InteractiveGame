@@ -132,7 +132,7 @@ export default function ziplamaKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); if (!iki) { const s = ks[0]; O.hPoz.set(s.cx + s.x + 1.1, s.y + 1.9, 4.6); O.hBak.set(s.cx + s.x, s.y + 0.8, 0); } else { const a = ks[0], b = ks[1], mx = (a.cx + a.x + b.cx + b.x) / 2; O.hPoz.set(mx, a.y + 3, 13); O.hBak.set(mx, a.y + 0.8, 0); } }
     };
   }
   return [oyun(false), oyun(true)];

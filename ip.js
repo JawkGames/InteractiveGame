@@ -174,7 +174,7 @@ export default function ipKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.z = 14 + i * 4; s.th = 0.4 * (i ? -1 : 1); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.z = 14 + i * 4; s.th = 0.4 * (i ? -1 : 1); }); sahne_(0.05); yaz(); if (!iki) { const s = ks[0]; O.hPoz.set(s.cx + 1.4, 1.5, s.z - 3.4); O.hBak.set(s.cx, 0.3, s.z + 2); } }
     };
   }
   return [oyun(false), oyun(true)];

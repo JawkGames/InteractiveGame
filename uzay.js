@@ -9,28 +9,33 @@ export default function uzayKur(O) {
   const T = s => O.t(s);
   const SINIR = 46, AD = ["Ponçik", "Zıpır"];
 
+  // v5.155: daha ayrıntılı, doygun renkli gemi (burun +z)
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
-    l.push(p(kure(20), 0xe4e7e3, 0, 0.23, 0.12, 0, 0, 0, 0.69, 0.34, 1.92));
-    l.push(p(kure(18), renk, 0, 0.29, 0.89, 0, 0, 0, 0.48, 0.3, 1.28));
-    cam.push(p(kure(20), 0x214866, 0, 0.56, 0.51, 0, 0, 0, 0.48, 0.27, 0.76));
-    for (const s of [-1, 1]) {
-      kutu(l, renk, s * 0.88, 0.13, -0.21, 1.39, 0.11, 1.63, s * 0.52);
-      kureL(l, 0xd8dedc, s * 1.27, 0.17, -0.66, 0.28, 0.24, 0.96, 16);
-      silL(l, 0x5a646e, s * 1.27, 0.19, -1.52, 0.228, 0.49, PI / 2, 0, 20);
-      l.push(p(O.simit(0.225, 0.035, PI * 2, 20), 0x344755, s * 1.27, 0.19, -1.77));
-      for (let j = 0; j < 6; j++) kutu(l, 0x324350, s * 1.25, 0.389, -1.11 + j * 0.117, 0.24, 0.055, 0.044);
-      kutu(l, 0xe7c974, s * 0.64, 0.52, -0.82, 0.068, 0.72, 0.59, 0, 0, s * 0.19);
-      kureL(isik, s > 0 ? 0x83fbdd : 0xff5865, 1.58 * s, 0.25, 0.06, 0.08, 0.07, 0.14, 12);
-      const al = new THREE.Mesh(new THREE.ConeGeometry(0.19, 1.26, 18), new THREE.MeshBasicMaterial({ color: 0x7cddff, transparent: true, opacity: 0.76, depthWrite: false }));
-      al.position.set(s * 1.27, 0.19, -2.28); al.rotation.x = -PI / 2; tahrik.add(al);
+    const BEYAZ = 0xf4f6fb, LACI = 0x1b2550, KOYU = 0x2b3346, ALTIN = 0xffc23a;
+    l.push(p(kure(24), BEYAZ, 0, 0.3, 0.1, 0, 0, 0, 0.62, 0.42, 2.1));      // gövde
+    l.push(p(kure(20), renk, 0, 0.36, 0.55, 0, 0, 0, 0.5, 0.36, 1.55));      // renkli sırt
+    l.push(p(koni(20), renk, 0, 0.3, 2.35, PI / 2, 0, 0, 0.36, 0.9, 0.3));      // burun
+    l.push(p(kure(12), ALTIN, 0, 0.3, 2.82, 0, 0, 0, 0.09, 0.09, 0.12));
+    cam.push(p(kure(20), 0x1f7fd6, 0, 0.66, 0.75, 0, 0, 0, 0.34, 0.25, 0.72));      // kokpit camı
+    kutu(l, LACI, 0, 0.62, 0.05, 0.42, 0.06, 0.3);
+    for (const sn of [-1, 1]) {
+      kutu(l, renk, sn * 1.05, 0.22, -0.35, 1.7, 0.1, 1.5, sn * 0.38);      // ok kanat
+      kutu(l, BEYAZ, sn * 1.2, 0.28, -0.55, 1.2, 0.04, 0.35, sn * 0.38);      // kanat şeridi
+      kutu(l, LACI, sn * 1.25, 0.28, -0.15, 1.1, 0.04, 0.12, sn * 0.38);
+      kutu(l, BEYAZ, sn * 1.92, 0.24, -0.6, 0.16, 0.36, 0.9);      // kanat ucu
+      silL(l, KOYU, sn * 1.92, 0.3, 0.05, 0.06, 0.9, PI / 2, 0, 10);      // kanat topu
+      kureL(isik, sn > 0 ? 0x3dffa8 : 0xff3d5a, sn * 1.92, 0.48, -0.6, 0.08, 0.08, 0.12, 10);
+      kureL(l, BEYAZ, sn * 0.7, 0.24, -0.9, 0.3, 0.28, 0.95, 18);      // motor gövdesi
+      silL(l, KOYU, sn * 0.7, 0.24, -1.75, 0.26, 0.4, PI / 2, 0, 20);
+      l.push(p(O.simit(0.25, 0.05, PI * 2, 20), renk, sn * 0.7, 0.24, -1.95));
+      kureL(isik, 0x6ff0ff, sn * 0.7, 0.24, -1.96, 0.19, 0.19, 0.05, 14);      // parlayan meme
+      kutu(l, renk, sn * 0.42, 0.75, -1.25, 0.08, 0.6, 0.75, 0, 0, sn * 0.35);      // kuyruk kanadı
+      for (let k = 0; k < 3; k++) kutu(l, LACI, sn * 0.36, 0.44, 0.9 - k * 0.3, 0.06, 0.03, 0.18);      // panel çizgileri
+      const al = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.4, 18), new THREE.MeshBasicMaterial({ color: 0x8be9ff, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+      al.position.set(sn * 0.7, 0.24, -2.65); al.rotation.x = -PI / 2; tahrik.add(al);
     }
     g.userData.alev = tahrik;
-    for (const yan of [-1, 1]) {
-      kutu(l, 0x283e6d, yan * 0.72, 0.277, -0.49, 0.29, 0.12, 0.82, yan * 0.2);
-      for (let j = 0; j < 6; j++) kutu(l, 0x576e9d, yan * 0.72, 0.346, -0.795 + j * 0.119, 0.19, 0.027, 0.044, yan * 0.2);
-      for (let j = 0; j < 4; j++) kureL(isik, 0x28cffa, yan * 0.664, 0.276, -1.05 + 0.116 * j, 0.036, 0.032, 0.041, 8);
-    }
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
     return g;
   }
@@ -59,12 +64,15 @@ export default function uzayKur(O) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
   let dokular = null;
-  const mermiG = new THREE.SphereGeometry(0.3, 8, 6);
-  const OYUNCU_RENK = [0xff6fa5, 0x6ad8ff];
+  // v5.155 mermiler: bizimki sarımsı beyaz ince uzun lazer (çekirdek + yumuşak parıltı), düşmanınki kırmızı parlayan top
+  const lazerG = new THREE.CylinderGeometry(0.06, 0.06, 1.5, 8).rotateX(PI / 2), lazerPG = new THREE.CylinderGeometry(0.17, 0.17, 1.8, 10).rotateX(PI / 2);
+  const topG = new THREE.SphereGeometry(0.24, 14, 10);
+  let parDoku = null;
+  const parilti = () => { if (parDoku) return parDoku; const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); parDoku = new THREE.CanvasTexture(c); return parDoku; };
 
   function oyun(iki) {
     const XL = iki ? 12 : 9, UST = 50, ALT = -12;      // yana sınır, düşmanın doğduğu ve kaybolduğu z
-    let grup, gemiler = [], dusman = [], mermi = [], dMermi = [], guc = [], yildiz, yildizP, enkaz = [], gecen, dogT, bitti, bitisT, bitirildi, mMermi = [];
+    let grup, gemiler = [], dusman = [], mermi = [], dMermi = [], guc = [], yildiz, yildizP, enkaz = [], gecen, dogT, bitti, bitisT, bitirildi, mL = null;
     function dunya(g) {
       const n = 500, pos = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 90; pos[i * 3 + 1] = -4 - Math.random() * 30; pos[i * 3 + 2] = ALT - 10 + Math.random() * (UST - ALT + 40); }
@@ -92,7 +100,7 @@ export default function uzayKur(O) {
       a.m.visible = true; a.vur = 0;
     }
     function ates(s, i) {
-      const at = (dx, aci) => { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.6; m.x = s.x + dx; m.z = s.z + 1.9; m.vx = Math.sin(aci) * 30; m.vz = Math.cos(aci) * 30; m.sahip = i; m.m.material = mMermi[i]; m.m.rotation.y = aci; };
+      const at = (dx, aci) => { const m = mermi.find(q => q.t <= 0); if (!m) return; m.t = 1.6; m.x = s.x + dx; m.z = s.z + 1.9; m.vx = Math.sin(aci) * 30; m.vz = Math.cos(aci) * 30; m.sahip = i; m.m.rotation.y = aci; };
       if (s.cift) { at(-0.6, 0); at(0.6, 0); } else at(0, 0);
       if (s.capraz) { at(-0.3, -0.32); at(0.3, 0.32); }
       O.cal("lazerAtes", 0.22, 1 + (Math.random() - 0.5) * 0.12);
@@ -157,15 +165,15 @@ export default function uzayKur(O) {
       ],
       kur() {
         if (!dokular) dokular = { ikili: gucDoku("ikili"), capraz: gucDoku("capraz"), hizli: gucDoku("hizli"), can: gucDoku("can") };
-        mMermi = OYUNCU_RENK.map(r => new THREE.MeshBasicMaterial({ color: r, fog: false }));
-        const mDm = new THREE.MeshBasicMaterial({ color: 0xff3b3b, fog: false });
+        const mLc = new THREE.MeshBasicMaterial({ color: 0xfffbe6, fog: false }), mLp = new THREE.MeshBasicMaterial({ color: 0xffd25a, fog: false, transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending });
+        const mDm = new THREE.MeshBasicMaterial({ color: 0xff5040, fog: false }), mDp = new THREE.SpriteMaterial({ map: parilti(), color: 0xff3020, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
         grup = grupYap(); dunya(grup); gemiler = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(i ? R.mavi : R.kirmizi); grup.add(s.g); gemiler.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(i ? 0x1e7bff : 0xff2a6a); grup.add(s.g); gemiler.push(s); }
         dusman = [];
         for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x8d8a86, 0x77736e, 0x9a8f84][i % 3], roughness: 1, flatShading: true })); m.castShadow = true; m.visible = false; grup.add(m); dusman.push({ m, tur: "tas", canli: false }); }
         for (let i = 0; i < 8; i++) { const m = ufoYap(); m.visible = false; grup.add(m); dusman.push({ m, tur: "ufo", canli: false }); }
-        mermi = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(mermiG, mMermi[0]); m.scale.set(1, 1, 3.2); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
-        dMermi = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(mermiG, mDm); m.scale.setScalar(1.3); m.visible = false; grup.add(m); dMermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0 }); }
+        mermi = []; for (let i = 0; i < 90; i++) { const m = new THREE.Group(); m.add(new THREE.Mesh(lazerG, mLc), new THREE.Mesh(lazerPG, mLp)); m.visible = false; grup.add(m); mermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0, sahip: 0 }); }
+        dMermi = []; for (let i = 0; i < 30; i++) { const m = new THREE.Group(), sp = new THREE.Sprite(mDp); sp.scale.setScalar(1.3); m.add(new THREE.Mesh(topG, mDm), sp); m.visible = false; grup.add(m); dMermi.push({ m, t: 0, x: 0, z: 0, vx: 0, vz: 0 }); }
         guc = []; for (let i = 0; i < 6; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dokular.ikili, transparent: true, depthWrite: false, fog: false })); m.visible = false; grup.add(m); guc.push({ m, canli: false, x: 0, z: 0, tur: "ikili" }); }
       },
       ac() {
@@ -251,6 +259,7 @@ export default function uzayKur(O) {
         const g = guc[0]; g.canli = true; g.tur = "capraz"; g.x = -3; g.z = 12; g.m.material.map = dokular.capraz;
         if (iki) { gemiler[1].x = -6; gemiler[1].puan = 210; }
         sahne_(0.05); yaz();
+        if (!iki) { O.hPoz.set(1.5, 10, -5.5); O.hBak.set(1.5, 0, 9); } else { O.hPoz.set(0, 14, -9); O.hBak.set(0, 0, 10); }      // kart resmi: gemi yakın
       }
     };
   }

@@ -125,7 +125,7 @@ export default function ayKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -46, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, krater: null, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 1.15, -0.1, 0.5, PI));
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => { O.karakterTak(k, araclar[i].g, 0, 1.15, -0.1, 0.5, PI); k.kok.visible = false; });      // v5.155: yalnız araç görünür
         kris.forEach(kristalKoy); met.forEach(m => { m.t = 0; }); puan = [0, 0]; metT = 3;
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
       },

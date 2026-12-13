@@ -3,6 +3,7 @@
 Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Three.js, ES modülleri; ortak motor `O` (index.html).
 
 ## Çalışma kuralları
+- AAB / APK / iOS derlemesi (`mobil` / `ios` dalına gönderim) kullanıcıya sormadan yapılmaz.
 - Her zaman `main` dalında çalış. `ios` dalına dokunma; kullanıcı "iOS gönder" deyince `ios = main` yapılır.
 - Her değişiklikte `index.html` içindeki `const SURUM` artırılır.
 - Gönderimden sonra kullanıcıya commit'e sabit test linki verilir: `https://raw.githack.com/JawkGames/InteractiveGame/<commit>/index.html`
@@ -39,6 +40,8 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - v5.154: Göktaşı Vur (uzay.js) dikey nişancı: gemi kendi uçar + kendi ateş eder, yatış oranında yana kayar (dik = durur); düşman yukarıdan (göktaşı, büyük göktaşı, uçan daire); güçler: ikili, çapraz, hızlı atış, can (vurulunca son güç gider); can bitince biter, bölüm yok. 2P aynı ekran, çok puan kazanır.
 - v5.154: kilit paneli ekran ortasında kare kart (büyük nabızlı "reklam izle 12 saat" düğmesi). Menüde "arkanda biri var" uyarısı yok; menü jestleri kişi başı (2P'de iki kişinin jesti ayrı sayılır); sağ/sol üst tutunca 0.5 sn'de bir satır kayar. `O.araSayim(kalan)`: bölüm arası 3-2-1.
 - v5.154: İp cambazı bölüm arası 3-2-1, yatma %50 sık + bölümle artar. Hokey her tur diski bir oyuncuya atar. Yılan/kule/hokey/pençe/tren: çocuk gizli, yalnız araç. Denizaltı pervanesi döner. Yüzme parkuru 150 m, Dinozordan Kaç 360 m, hız tavanı %25 düşük; Kırmızı ışık tavanı 1.5. Kepçe: baş jesti yok (kuma daldır = al, hedefin yanından geç = dök), ok ucu sarı yatay. Saklambaç: saklanma 60 sn, tepki 1.5 kat, ölçüm yazısı ezilmez, 2P oyunda herkesin çarpısı sayılır, cam z-çakışması giderildi. Taksi yolcu alma 8.5, bırakma 9. Pençe tutma yarıçapı yarı. Bulut kamera yakın, bulut geniş.
+
+- v5.155: Test Modu (🧪, test.js) kaldırıldı. Ay Gezgini çocuk gizli. Uzay gemisi yeni model (doygun renk), bizim mermi sarı-beyaz ince lazer, düşman mermisi kırmızı parlayan top. Kart resimleri (`assets/ikon`) `?ikonCek` ile yeniden çekildi; kaleci / bulut / cambaz / uzay / kobra onizle kamerası kart için yakın. Karakter başına kart resmi yok (yalnız kız/erkek + 2P).
 
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.

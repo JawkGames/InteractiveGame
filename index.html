@@ -26,8 +26,7 @@
   #ortaCan { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); pointer-events: none; z-index: 29; display: none; }
   #sag { position: fixed; right: 12px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 30; }
   #elmas { pointer-events: none; }
-  #testBtn { display: none; }
-  #tamEkran, #ev, #ayar, #ogBtn, #sesBtn, #testBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
+  #tamEkran, #ev, #ayar, #ogBtn, #sesBtn { width: 46px; height: 46px; font-size: 24px; line-height: 1; color: #fff; background: rgba(60,36,90,.55);
     border: 2px solid rgba(255,255,255,.9); border-radius: 14px; padding: 0; display: none; }
   /* Büyük geri sayım (3-2-1-BAŞLA): ekranın ortasında, her rakamda büyüyüp oturur */
   #geriSay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
@@ -328,7 +327,7 @@
 <canvas id="oyun"></canvas>
 <video id="video" playsinline muted></video>
 <div class="rozet" id="skor">0</div><div class="rozet" id="ortaCan"></div><div id="artiPuan"></div>
-<div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button><button id="testBtn" aria-label="Test">🧪</button></div>
+<div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
 <div id="durum"></div><div id="sureBar"><i></i></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
 <div id="geriSay"><span></span></div>
@@ -429,7 +428,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.154";
+const SURUM = "5.155";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -3712,10 +3711,10 @@ function menuGoster() {
   dilUygula();
   kafalariYaz();
   if (SEC && SEC.acik) hub.style.display = "none";      // seçim ekranı açıkken menü altta kalır
-  secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; $("testBtn").style.display = "block"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
+  secIdx = Math.max(0, OYUNLAR.indexOf(sonSecilen)); secimYaz(false); jestIpucuYaz(); $("ogBtn").style.display = $("sesBtn").style.display = "none"; modUygula(); ilkIpucuYaz(); muzikGuncelle();
 }
 async function baslaTiklandi() {
-  if (!aktif.gizli) sonSecilen = aktif; $("ogBtn").style.display = $("sesBtn").style.display = "block"; $("testBtn").style.display = "none";
+  if (!aktif.gizli) sonSecilen = aktif; $("ogBtn").style.display = $("sesBtn").style.display = "block";
   hub.style.display = "none"; panel.style.display = "block"; elSkor.style.display = elElmas.style.display = ""; $("ev").style.display = $("ayar").style.display = "block";
   if (dokunmatik) tamEkranAc();                 // dokunma anında çağrılmalı
   basladi = true; engel = dokunmatik;           // telefonda yatay + tam ekran olana kadar ölçüm başlamaz
@@ -4266,8 +4265,6 @@ function hubKur() {
     const b = document.createElement("button"); b.className = "kart"; b.dataset.d = k; b.textContent = ad; $("dilSecim").appendChild(b);
     b.addEventListener("click", async () => { dil = k; try { localStorage.setItem("igDil", dil); } catch (e) {} await dilYukle(dil); dilUygula(); });
   }
-  // Test modu: kameranın okuduğu her şey tek oyuncağa yansır (test.js)
-  $("testBtn").addEventListener("click", () => { const o = TUM_OYUNLAR.find(x => x.id === "test"); if (o) { modGec(o); baslaTiklandi(); } });
   $("ayar").addEventListener("click", () => { const c = $("ayarCubuk"); c.style.display = c.style.display !== "flex" ? "flex" : "none"; duraklatYaz(); });
   $("ckEvetB").addEventListener("click", () => cikisKapat(true)); $("ckHayirB").addEventListener("click", () => cikisKapat(false));
   $("ayarKaydir").addEventListener("input", e => { hasDeger = parseFloat(e.target.value) || 1; hasYaz(); try { localStorage.setItem("ig_has_" + aktif.id, String(hasDeger)); } catch (h) {} });

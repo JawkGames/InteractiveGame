@@ -196,6 +196,7 @@ export default function yilanKur(O) {
         ks.forEach((s, i) => { s.yem = 6; s.boy = s.hedefBoy = BOY0 + 6 * BOY_YEM; s.x = (iki ? (i ? 5 : -5) : 2); s.z = 2; s.a = PI; izBaslat(s); for (let k = 0; k < 120; k++) { s.a += Math.sin(k * 0.05) * 0.03; s.x += Math.sin(s.a) * 0.1; s.z += Math.cos(s.a) * 0.1; izKaydet(s); } });
         yumurtalar.slice(0, 6).forEach((y, i) => { y.canli = true; y.m.visible = true; y.t = 1; y.x = -4 + i * 1.8; y.z = -6 + (i % 2) * 2; y.m.position.set(y.x, 0, y.z); });
         sahne_(0.05); yaz();
+        if (!iki) { const s = ks[0]; O.hPoz.set(s.x - Math.sin(s.a) * 5, 4.2, s.z - Math.cos(s.a) * 5); O.hBak.set(s.x + Math.sin(s.a) * 3, 0, s.z + Math.cos(s.a) * 3); } else { O.hPoz.set(0, 15, 13); O.hBak.set(0, 0, -1); }      // kart resmi: yakın
       }
     };
   }
