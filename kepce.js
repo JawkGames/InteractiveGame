@@ -1,6 +1,8 @@
 // Interactive Game — KEPÇE YÜKLEYİCİ (1 kişi) ve KEPÇE & KAMYON (2 kişi)
-// Şantiyede sarı oyuncak kepçe: dik durunca gider, yumruklar direksiyondur, ELLERİN kepçedir (eller aşağı: kepçe yerde, eller yukarı: kepçe kalkar).
-// Kum yığınının yanında kollarını kaldırıp kovayı doldur. Kollarını indirince kova boşalır.
+// Şantiyede sarı oyuncak kepçe: ayaklarla gider (bacak açma gazı), yumruklar direksiyondur, BAŞIN kepçedir (v5.151):
+// baş dik: kepçe havada • başını eğ: kepçe iner (kum yığınının yanında kum alır) • başını kaldır: kepçe kalkar, dolu kepçe hiçbir yere dökülmez.
+// Kamyonun yanında başını eğ: kepçe kamyona kilitlenir, kum topak topak (sümük gibi) kasaya akar. 3 kepçe dolunca kamyon gider.
+// Boş kepçenin ağzı kollarına bakar (eller yukarı: ağız yukarı); doluyken ağız kapalı tutulur.
 // 2 kişi: soldaki oyuncu kepçeyi, sağdaki kamyonu sürer. Kamyon dolunca boşaltma alanına gider, kollarını kaldırarak kasayı yatırır. Süre dolana kadar birlikte en çok yükü taşıyın!
 import ortakKur from "./yeniOrtak.js";
 export default function kepceKur(O) {
@@ -8,7 +10,7 @@ export default function kepceKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 32, KUM = 0xe4c27c, KAPASITE = 4, AD = ["Ponçik", "Zıpır"];
+  const YARI = 32, KUM = 0xe4c27c, KAPASITE = 3, AD = ["Ponçik", "Zıpır"];
   const YIGIN = [[-20, -14], [18, -16], [4, 22]];
 
   // ---------------- modeller ----------------
@@ -81,7 +83,19 @@ export default function kepceKur(O) {
     return { g, kasa, yukM: yuk };
   }
 
+  // Baş eğme: burnun omuz hizasına göre yüksekliği, dik duruştaki değerine göre (yavaşça öğrenilir). 0: dik, 1: iyice eğik.
+  function basOku(s, H) {
+    const g = Math.max(H.gen || 0.2, 0.03), hb = (H.oy - H.by) / g;
+    if (s.basTab === undefined || s.basTab === null) s.basTab = hb;
+    if (hb > s.basTab) s.basTab += (hb - s.basTab) * 0.25; else if (hb > s.basTab * 0.85) s.basTab += (hb - s.basTab) * 0.01;      // dik duruş: yukarı hızlı, aşağı çok yavaş
+    const e = sinirla((s.basTab - hb) / Math.max(0.2, s.basTab * 0.45), 0, 1);
+    s.basE = e; if (!s.basAsagi && e > 0.5) s.basAsagi = true; else if (s.basAsagi && e < 0.25) s.basAsagi = false;
+  }
+  // Sümük gibi akan kum topakları: kovadan kasaya düşer, düşerken uzar, inince yayılıp kasaya karışır
+  const blopMat = new THREE.MeshStandardMaterial({ color: KUM, roughness: 0.35, metalness: 0.05 });
+  const blopGeo = new THREE.SphereGeometry(0.42, 14, 10);
   function oyunYap(iki) {
+    const bloplar = [];
     let grup, ozel = [], pl, kep = [], kam = [], ky, yiginlar = [], kamyon = [], bitti, bitisT, sure, skor, yukSay, tamamKam, bitirildi, bolge, kamyonSira, kutlaT, skorF;
     const SLOT = [{ x: -12, z: 6, a: 0 }, { x: 14, z: 6, a: PI }, { x: 0, z: -6, a: PI / 2 }];
     function dunya(g) {
@@ -134,8 +148,10 @@ export default function kepceKur(O) {
       pl.forEach((s, i) => {
         const k = kep[i]; if (!k) return;
         k.g.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 22) * 0.012 : 0, s.z); k.g.rotation.y = s.a; K.cevre.tekerDondur(k.g, s.v * dt);
-        const th = 0.45 - 1.2 * s.el; k.kol.rotation.x = th; const dump = s.bosalt ? 1 : 0; s.dumpA = (s.dumpA || 0) + (dump - (s.dumpA || 0)) * us(dt || 0.016, 8);
-        k.kova.rotation.x = -th - 0.18 + s.dumpA * 1.15; k.kum.visible = s.dolu > 0.03; k.kum.scale.set(0.85, 0.12 + 0.5 * s.dolu, 0.5); k.kum.position.y = -0.38 + 0.14 * s.dolu;
+        const th = 0.45 - 1.2 * (s.kepY ?? 1); k.kol.rotation.x = th; const dump = s.bosalt ? 1 : 0; s.dumpA = (s.dumpA || 0) + (dump - (s.dumpA || 0)) * us(dt || 0.016, 8);
+        const agiz = s.dolu > 0.03 ? -0.3 : (s.el - 0.45) * -0.9;      // boşken ağız kollara bakar, doluyken kapalı (dökülmez)
+        s.agizA = (s.agizA || 0) + (agiz - (s.agizA || 0)) * us(dt || 0.016, 8);
+        k.kova.rotation.x = -th - 0.18 + s.agizA + s.dumpA * 1.15; k.kum.visible = s.dolu > 0.03; k.kum.scale.set(0.85, 0.12 + 0.5 * s.dolu, 0.5); k.kum.position.y = -0.38 + 0.14 * s.dolu;
         surucuDurus(iki ? O.oyuncular()[0] : O.karakter(), s, O.D);
       });
       if (iki) surucuDurus(O.oyuncular()[1], pl[1], pl[1].D);
@@ -145,6 +161,27 @@ export default function kepceKur(O) {
         t.kasa.rotation.x = -(t.kaldir || 0) * 0.95; t.yukM.visible = t.yuk_ > 0.03; t.yukM.scale.set(0.95, 0.12 + 0.62 * Math.min(1, t.yuk_ / KAPASITE), 1.6); t.yukM.position.y = -0.1 + 0.3 * Math.min(1, t.yuk_ / KAPASITE);
       }
       ozel.forEach(f => f(dt));
+      for (const b of bloplar) {
+        if (!b.a) { b.m.visible = false; continue; }
+        b.m.visible = true; b.m.position.set(b.x, b.y, b.z);
+        if (b.in > 0) { const k = b.in / 0.35; b.m.scale.set(b.s * (1 + 0.7 * k), b.s * (1 - 0.6 * k), b.s * (1 + 0.7 * k)); }      // yere yayılma
+        else { const uz = 1 + Math.min(1.4, b.vy * 0.09); b.m.scale.set(b.s / Math.sqrt(uz), b.s * uz, b.s / Math.sqrt(uz)); }      // düşerken uzar
+      }
+    }
+    // kovadan kasaya topaklar: her biri yükün bir parçasını taşır
+    function blopAt(x, y, z, hx, hy, hz, yuk, gecik) {
+      let b = bloplar.find(q => !q.a); if (!b) { b = { m: new THREE.Mesh(blopGeo, blopMat) }; b.m.castShadow = true; grup.add(b.m); bloplar.push(b); }
+      Object.assign(b, { a: true, x, y, z, ox: x, oz: z, hx, hy, hz, vy: 0, t: -gecik, in: 0, yuk, s: 0.55 + yuk * 0.9 }); b.m.visible = false;
+    }
+    function bloplarGuncelle(dt, t) {
+      for (const b of bloplar) {
+        if (!b.a) continue;
+        b.t += dt; if (b.t < 0) { b.m.visible = false; continue; }
+        if (b.in > 0) { b.in -= dt; if (b.in <= 0) { b.a = false; } continue; }
+        b.vy += 15 * dt; b.y -= b.vy * dt;
+        const k = Math.min(1, b.t / 0.55); b.x = b.ox + (b.hx - b.ox) * k; b.z = b.oz + (b.hz - b.oz) * k;
+        if (b.y <= b.hy) { b.y = b.hy; b.in = 0.35; t.yuk = Math.min(KAPASITE, t.yuk + b.yuk); t.yuk_ = t.yuk; O.cal("kumDok", 0.4, 0.75 + Math.random() * 0.2); O.parAt(b.x, b.y + 0.2, b.z, 3, KUM, 1.6, 0.09); }
+      }
     }
     function kameralar() {
       if (!iki) { kamAyarla(kam[0], pl[0], 9.5, 6.8, 6, 1.0); O.hPoz.copy(kam[0].poz); O.hBak.copy(kam[0].bak); return; }
@@ -164,18 +201,18 @@ export default function kepceKur(O) {
     }
     return {
       id: iki ? "kepce2" : "kepce", esi: iki ? "kepce" : undefined, ad: "Kepçe Operatörü", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer: dik durun, yumruklarla dönün. Kumun yanında kollarını kaldır, kasanın yanında indir; kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Dik dur: kepçe gider. Yumruklarınla dön, ellerin kepçedir: kaldırınca kum alır, indirince kamyonun yanında kasaya döker",
+      ipucu: iki ? "Soldaki kepçeyi, sağdaki kamyonu sürer. Kepçe: kumun yanında başını eğ, kum al; başını kaldır, kamyonun yanında yine eğ: kum kamyona dökülür. Kamyon yeşil alanda kollarını kaldırıp kasayı yatırır" : "Ayaklarınla sür, yumruklarınla dön. Kumun yanında başını eğ: kepçe kum alır. Başını kaldır: kepçe kalkar. Kamyonun yanında başını eğ: kum kamyona dökülür. 3 kepçede kamyon dolar",
       ogretici: iki ? [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚜↪️", sonuc: "" },
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
-        { tr: "Kepçe: kumun yanında kollarını kaldır, kamyon kasasının yanında indir", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️➡️🚛", sonuc: "" },
+        { tr: "Kepçe: kumun yanında başını eğ, kum al; kamyonun yanında yine eğ, dök", a: PZ.duz, b: PZ.duz, efekt: "🙇⛏️➡️🚛", sonuc: "" },
         { tr: "Kamyon: yeşil alanda kollarını kaldır, kasa yatar", a: PZ.onde, b: PZ.yukari, efekt: "🚛⬆️🟢", sonuc: "Birlikte en çok yükü taşıyın" }
       ] : [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
-        { tr: "Kumun yanında kollarını kaldır: kepçe dolar", a: PZ.onde, b: PZ.yukari, efekt: "⛏️🏖️", sonuc: "" },
-        { tr: "Kollarını indir: kasanın yanında kamyona, diğer yerlerde yere boşaltır", a: PZ.yukari, b: PZ.onde, efekt: "🙌🚛", sonuc: "Dolu kamyon gidince yeni gelir" }
+        { tr: "Kumun yanında başını eğ: kepçe iner, kum alır", a: PZ.duz, b: PZ.duz, efekt: "🙇⛏️🏖️", sonuc: "Başını kaldır: kepçe kalkar, kum dökülmez" },
+        { tr: "Kamyonun yanında başını eğ: kum kamyona dökülür", a: PZ.duz, b: PZ.duz, efekt: "🙇🚛", sonuc: "3 kepçede kamyon dolup gider" }
       ],
       kur() {
         grup = grupYap(); dunya(grup);
@@ -187,7 +224,8 @@ export default function kepceKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         const ks = O.oyuncular(), k0 = iki ? ks[0] : O.karakter();
-        pl.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 8 : -9) : 0, z: iki ? 12 : -14, a: iki ? (i ? PI * 0.9 : 0.2) : 0, v: 0, don: 0, el: 0, elH: 0, dolu: 0, yuksek: false, bosalt: false, dumpA: 0, kamT: 0, en: { onc: null, e: 0 } }));
+        pl.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 8 : -9) : 0, z: iki ? 12 : -14, a: iki ? (i ? PI * 0.9 : 0.2) : 0, v: 0, don: 0, el: 0, elH: 0, dolu: 0, yuksek: false, bosalt: false, dumpA: 0, kamT: 0, kepY: 1, basE: 0, basAsagi: false, basTab: null, agizA: 0, en: { onc: null, e: 0 } }));
+        for (const b of bloplar) b.a = false;
         yiginlar.forEach(y => { y.kum = 1; });
         O.karakterTak(k0, kep[0].g, 0, 1.0, -0.4, 0.55, PI);
         const t = kamyon[0]; kamyon.teslim = 0; t.yuk_ = 0; t.kaldir = 0; kamyonSira = 0;
@@ -211,39 +249,38 @@ export default function kepceKur(O) {
         // araçlar birbirinden geçmesin
         if (iki) { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; } t.x = P.x; t.z = P.z; }
         else if (t.durum === "bekle" || t.durum === "git" || t.durum === "gel") { const b = yatak(t), dx = L.x - b.x, dz = L.z - b.z, d = Math.hypot(dx, dz) || 1; if (d < 3.1) { L.x = b.x + dx / d * 3.1; L.z = b.z + dz / d * 3.1; L.v *= 0.7; } }
+        // kepçe yüksekliği başla: eğik = aşağı (klavyede ↓ / ↑ okları: el yüksekliği)
+        const asagi = O.kameraKontrol() ? L.basAsagi : L.el < 0.4;
+        L.kepY += ((asagi ? 0 : 1) - L.kepY) * us(dt, 3.2);
         const bx = L.x + Math.sin(L.a) * 3.0, bz = L.z + Math.cos(L.a) * 3.0;
-        // Histerezis kollar omuz hizasındayken kepçenin durumunu korur.
-        const kaldirildi = L.el >= 0.59 && !L.yuksek;
-        if (kaldirildi) { L.yuksek = true; L.bosalt = false; }
-        else if (L.el <= 0.32 && L.yuksek) { L.yuksek = false; L.bosalt = L.dolu > 0; }
+        const yt = iki || t.durum === "bekle" ? yatak(t) : null, kamyonYakin = yt && Math.hypot(bx - yt.x, bz - yt.z) < 4.2;
         for (const y of yiginlar) {
           const sc = 0.4 + 0.6 * y.kum;
           y.m.scale.set(sc, 0.3 + 0.7 * sc, sc);
           y.kum = Math.min(1, y.kum + dt * 0.03);
-          if (!L.yuksek || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
+          if (!asagi || L.kepY > 0.45 || L.bosalt || L.dolu >= 1 || Math.hypot(bx - y.x, bz - y.z) >= y.r * sc + 1.1 || y.kum <= 0.08) continue;
           const miktar = Math.min(1 - L.dolu, dt * 1.65);
           L.dolu += miktar; y.kum -= miktar * 0.25;
           L.kazT = (L.kazT || 0) - dt; if (L.kazT <= 0) { L.kazT = 0.26; O.cal("kumKaz", 0.45, 0.9 + Math.random() * 0.2); }
           if (L.dolu >= 1) O.cal("kepceDolu", 0.7);
           if (Math.random() < dt * 15) O.parAt(bx, 0.5, bz, 2, KUM, 2.6, 0.1);
         }
-        if (L.bosalt && L.dolu > 0) {
-          const yt = iki || t.durum === "bekle" ? yatak(t) : null;
-          const kasada = yt && Math.hypot(bx - yt.x, bz - yt.z) < 2.75;
-          const am = Math.min(L.dolu, dt * 2.25);
-          const alinan = kasada ? Math.min(am, Math.max(0, KAPASITE - t.yuk)) : 0;
-          L.dolu -= am;
-          if (L.dolu <= 0.001) { L.dolu = 0; L.bosalt = false; }
-          if (alinan > 0) {
-            t.yuk += alinan; t.yuk_ = t.yuk;
-            if (!iki) skorF += alinan * 15;
-          }
-          L.dokT = (L.dokT || 0) - dt; if (L.dokT <= 0) { L.dokT = 0.38; O.cal("kumDok", 0.45, 0.92 + Math.random() * 0.16); }
-          if (Math.random() < dt * 25) O.parAt(bx, 1.25, bz, 3, KUM, 1.25, 0.095);
-          if (kasada && t.yuk >= KAPASITE - 0.02 && !iki && t.durum === "bekle") {
-            t.durum = "git"; t.t = 0; kamyon.teslim++; yukSay += KAPASITE; skorF += 50; sure += 6;
-            O.cal("kazan", 0.8); O.parAt(t.x, 3, t.z, 24, 0xffe066, 6, 0.14);
-          }
+        // kamyonun yanında baş eğildi: kepçe kasaya kilitlenir ve topak topak döker (başka yerde dolu kepçe dökülmez)
+        if (!L.bosalt && L.dolu > 0.05 && asagi && kamyonYakin && t.yuk < KAPASITE - 0.02) {
+          L.bosalt = true; L.kilitT = 0.9;
+          const kv = kep[0].kova.getWorldPosition(new THREE.Vector3()), parca = Math.min(L.dolu, KAPASITE - t.yuk), n = 4;
+          for (let j = 0; j < n; j++) blopAt(kv.x, Math.max(kv.y, 2.4) + 0.3, kv.z, yt.x + (Math.random() - 0.5) * 0.6, 1.55, yt.z + (Math.random() - 0.5) * 1.2, parca / n, j * 0.16);
+          L.dolu = 0; O.cal("kumDok", 0.6, 0.8);
+        }
+        if (L.bosalt) {
+          L.kilitT -= dt;
+          if (yt) { const hx = yt.x - Math.sin(L.a) * 3.0, hz = yt.z - Math.cos(L.a) * 3.0, k = us(dt, 6); L.x += (hx - L.x) * k; L.z += (hz - L.z) * k; L.v *= 0.5; }      // kilit: kepçe kasanın üstüne oturur
+          if (L.kilitT <= 0) L.bosalt = false;
+        }
+        bloplarGuncelle(dt, t);
+        if (!iki && t.durum === "bekle" && t.yuk >= KAPASITE - 0.02 && !bloplar.some(q => q.a)) {
+          t.durum = "git"; t.t = 0; kamyon.teslim++; yukSay += KAPASITE; skorF += 50 + KAPASITE * 15; sure += 6;
+          O.cal("kazan", 0.8); O.parAt(t.x, 3, t.z, 24, 0xffe066, 6, 0.14);
         }
         if (!iki) {
           t.t += dt;
@@ -266,11 +303,11 @@ export default function kepceKur(O) {
       },
       tus() {}, dokun() {},
       poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(pl[i], H, dt || 0.033); }); }
-        else girdiOku(pl[0], P, dt || 0.033);
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) { girdiOku(pl[i], H, dt || 0.033); if (i === 0) basOku(pl[0], H); } }); }
+        else { girdiOku(pl[0], P, dt || 0.033); basOku(pl[0], P); }
       },
       onizle() {
-        this.ac(); const L = pl[0]; L.x = iki ? -4 : -3; L.z = 6; L.a = 0.5; L.el = L.elH = 0.85; L.dolu = 1;
+        this.ac(); const L = pl[0]; L.x = iki ? -4 : -3; L.z = 6; L.a = 0.5; L.el = L.elH = 0.85; L.dolu = 1; L.kepY = 1;
         if (!iki) { const t = kamyon[0]; Object.assign(t, { durum: "bekle", x: -12, z: 12, a: 0 + 0.0, yuk: 2, yuk_: 2 }); kamyon[0].g.visible = true; L.x = -6.4; L.z = 12; L.a = -PI / 2; L.el = L.elH = 0.9; }
         else { const t = kamyon[0], P = pl[1]; P.x = 3; P.z = 14; P.a = PI * 0.8; t.yuk = 3; t.yuk_ = 3; t.x = P.x; t.z = P.z; t.a = P.a; L.x = -2.5; L.z = 12; L.a = PI * 0.3; L.el = L.elH = 0.9; }
         for (let i = 0; i < 6; i++) sahne_(0.05); kameralar();

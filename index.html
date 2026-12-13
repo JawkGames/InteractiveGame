@@ -421,7 +421,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.150";
+const SURUM = "5.151";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -648,7 +648,8 @@ const EN = {
   "Hazır": "Ready",
   "Seç": "Select",
   "Test Modu": "Test Mode", "Ortalandı": "Centered", "İki elini kaldırıp indir: yeniden ortala": "Raise both hands, then lower: re-center", "Kameranın okuduğu her şey oyuncağa yansır": "Everything the camera sees is copied by the toy",
-  "Kamera": "Camera", "Beyaz oda": "White room", "Gövde": "Body", "Eğilme": "Bend", "Yatma": "Tilt", "Dönüş": "Turn", "Derinlik": "Depth", "Yumruk!": "Punch!"
+  "Kamera": "Camera", "Beyaz oda": "White room", "Gövde": "Body", "Eğilme": "Bend", "Yatma": "Tilt", "Dönüş": "Turn", "Derinlik": "Depth", "Yumruk!": "Punch!",
+  "Soldaki kepçeyi, sağdaki kamyonu sürer. Kepçe: kumun yanında başını eğ, kum al; başını kaldır, kamyonun yanında yine eğ: kum kamyona dökülür. Kamyon yeşil alanda kollarını kaldırıp kasayı yatırır": "The left player drives the loader, the right one drives the truck. Loader: bow your head by the sand to scoop; lift your head, then bow it again next to the truck: the sand pours into the truck. The truck tips its bed when you raise your arms in the green area", "Ayaklarınla sür, yumruklarınla dön. Kumun yanında başını eğ: kepçe kum alır. Başını kaldır: kepçe kalkar. Kamyonun yanında başını eğ: kum kamyona dökülür. 3 kepçede kamyon dolar": "Drive with your feet, steer with your fists. Bow your head by the sand: the loader scoops. Lift your head: the bucket rises. Bow your head next to the truck: the sand pours in. 3 scoops fill the truck", "Kepçe: kumun yanında başını eğ, kum al; kamyonun yanında yine eğ, dök": "Loader: bow your head by the sand to scoop; bow it again by the truck to pour", "Kumun yanında başını eğ: kepçe iner, kum alır": "Bow your head by the sand: the bucket lowers and scoops", "Başını kaldır: kepçe kalkar, kum dökülmez": "Lift your head: the bucket rises, no sand spills", "Kamyonun yanında başını eğ: kum kamyona dökülür": "Bow your head next to the truck: the sand pours into it", "3 kepçede kamyon dolup gider": "3 scoops fill the truck and it drives off"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
