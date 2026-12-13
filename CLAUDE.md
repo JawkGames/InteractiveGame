@@ -30,3 +30,5 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - `KARAKTER.kiz` yuvası = Player 1, `KARAKTER.erkek` yuvası = Player 2 (adlar eski koddan); `K.tip` çocuğun cinsiyeti. Seçim değişince aynı K `kit.giydir` ile yeniden giydirilir. Seçimler localStorage `ig_cocuk1` / `ig_cocuk2`.
 - Seçim ekranı (`secimAc`, `secimCiz`): açılışta, 2 Player'a geçince, hub'daki P1/P2 kafalarına dokununca ve menüde çarpı jestiyle açılır. Oda ayrı sahnedir (`secimOdaKur`).
 - Bekçi, robot ve boks rakibi hâlâ eski `karakterYap` ile çizilir.
+- Yükleme sırası (v5.140): modülün en başında sadece seçili P1/P2 çocuğunun dosyası beklenir (top-level await). Hiç seçim yapılmamışsa (`ig_cocuk1` yok) yükleme ekranı bütün çocuklar inip kopyaları derlenene kadar sürer, sonra seçim ekranı açılır; seçilmişse doğrudan oyunlar ekranı. Oyunlar ekranından 2 sn sonra `arkaYukle` oyunların `kur()`unu boş zamanda tek tek çalıştırır (reklamla açılmış oyunlar önce); eklenen parçalar gizlenir, `modGec` açarken geri getirir (`o.arkaGizli`). Kafa portreleri localStorage `ig_foto_<id>` (SURUM'a bağlı).
+- Açılış hata kutusu dosya adını ve satırı da yazar.
