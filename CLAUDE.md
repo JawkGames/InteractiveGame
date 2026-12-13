@@ -11,6 +11,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 ## Hareket kuralı (eforlu yarışlar)
 - `O.adimHiz`: dört uzvun (iki kol, iki bacak) her biri hıza kendi payını katar; yarı uzuv = yarı hız, en yüksek hız aşılmaz, titreme hız vermez.
+- Koşu oyunları (v5.148): Oyuncak Koşusu `KOSU_TAM = 1.25` (adım hızı bu değerde tam hız; eskiden 2.5), Dinozordan Kaç (kosu2) `e / 1.5` (eskiden 3): aynı hareket 2 kat tepki.
 - Kollar direksiyon / gidon tutan oyunlarda (`yurumeK: 0.5`, gazete) iki bacak tek başına tam hız verir.
 - Araç gazı bacak açmadır (`O.ayakGaz`, v5.135): ayaklar bitişik = durur, sağ ayağı sağa açtıkça ileri hızlanır, sol ayağı sola açınca geri gider (yavaş). Ayaklar kadrajda değilse araç durur ve "Ayaklarını göster" uyarısı çıkar (`O.ayakUyari`); eski yönteme düşülmez. Sonsuz yolda (itfaiye) geri gidilmez. v5.136: `BAC_TAM` 0.4 (aynı açıklık ≈ 2 kat hız). Direksiyon hassasiyeti `DIR_HAS = 0.5` ile yarıya indi (ayardaki 1 = eski 0.5).
 - Çarpma (v5.137, `yeniOrtak.js` `yolaCevir`): hiçbir araç oyununda kilitlenme yok (kürek oyunundaki gibi). `engelKay` (daire), `kutuKay` (bina/kutu), `alanKay` (dikdörtgen alan), `sinirKay` (daire alan), `duvarKay`: araç dışarı itilir, burnu engel boyunca yola bükülür, hız çok az düşer; kafa kafaya da bir yana açılır. Dönen `true` yalnız ses içindir, çağıran oyun hızı kesmez.

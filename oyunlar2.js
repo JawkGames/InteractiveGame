@@ -2036,7 +2036,7 @@ export default function oyunlar2Kur(O) {
     let grup, bitisG, ks, d = [0, 0], e = [0, 0], dRef, sure, kutlaT, kazanan;
     const D2 = O.yeniDurus(), en = [{ onc: null, e: 0 }, { onc: null, e: 0 }];
     function kos(k, Dx, en, faz, z, x, kazandi, kaybetti) {
-      const kosu = Math.min(1, en / 3);
+      const kosu = Math.min(1, en / 1.5);      // v5.148: 2 kat tepki
       k.kok.position.set(x, kazandi ? Math.abs(Math.sin(kutlaT * 9)) * 0.6 : 0, z);
       O.durusSifir(Dx);
       if (kazandi) { Dx.lKolZ = -2.7 + Math.sin(faz) * 0.3; Dx.rKolZ = 2.7 - Math.sin(faz) * 0.3; }
@@ -2082,7 +2082,7 @@ export default function oyunlar2Kur(O) {
         if (!O.kameraKontrol()) { e = e.map(x => x * Math.exp(-dt * 2.5)); }
         else { if (!L.var) e[0] *= Math.exp(-dt * 3); if (!Rr.var) e[1] *= Math.exp(-dt * 3); }
         const eski = dRef;
-        d[0] += Math.min(1, e[0] / 3) * 7 * dt; d[1] += Math.min(1, e[1] / 3) * 7 * dt; dRef = Math.min(d[0], d[1]);      // dünya geride kalana göre: yol geride bitmez
+        d[0] += Math.min(1, e[0] / 1.5) * 7 * dt; d[1] += Math.min(1, e[1] / 1.5) * 7 * dt; dRef = Math.min(d[0], d[1]);      // dünya geride kalana göre: yol geride bitmez
         O.solYaz(AD[0] + " " + Math.floor(d[0]) + " m"); O.sagYaz(AD[1] + " " + Math.floor(d[1]) + " m");
         if (d[0] >= BITIS || d[1] >= BITIS) {
           kazanan = d[0] >= d[1] ? 0 : 1; O.cal("kazan"); O.parAt(0, 2, -(BITIS - dRef), 40, 0xffe066, 8, 0.15); O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!"));

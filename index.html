@@ -421,7 +421,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.147";
+const SURUM = "5.148";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2471,6 +2471,7 @@ const DINO_BAS = 11, DINO_MAX = 13, DINO_GORUN = 7.5, DINO_ISIR = 1.1;
 const TUS_KOSU = 0.6, TUS_SONUM = 1.5;
 let tusKosu = false;
 const kosuModu = () => kameraKontrol() || tusKosu;
+const KOSU_TAM = 1.25;      // kamerayla koşu: bu adım hızında tam hız (v5.148: 2.5 → 1.25, aynı hareket 2 kat tepki)
 const kosuEn = { onc: null, e: 0 }; let kosOran = 1, dinoMes = DINO_BAS, dinoUyari = false, dinoX = 0;
 let zamanOlcek = 1, egilTutT = 0, egilHedef = null, egilOnce = false, elmasSeri = 0, elmasSeriT = 0;
 let sonSkorYazi = -1, sonElmasYazi = -1, sonDurumYazi = "", duraklat = false, sarsinti = 0, olcumDevam = false;
@@ -3003,7 +3004,7 @@ function pozIsle(v, tSn) {
   if (!aktif.yerlesik) { aktif.poz(P, dtPoz); return; }
 
   // Yerinde koşma enerjisi; koşarken omuzlar zıpladığı için zıplama eşiği biraz yükselir ve "hızlı yükseliş" kısayolu kapanır
-  adimHiz(kosuEn, P, dtPoz); const kosuyor = kosuEn.e > 1.2;
+  adimHiz(kosuEn, P, dtPoz); const kosuyor = kosuEn.e > KOSU_TAM * 0.48;
   const sE = SERIT_ESIK / hasDeger, zE = ZIPLA_ESIK / hasDeger * (kosuyor ? 1.3 : 1), eE = EGIL_ESIK / hasDeger;      // hassasiyet arttıkça eşik küçülür
   // Şerit: ön kamera aynalı olduğu için yön ters çevrilir
   const kayma = -(fx - temel.x) / temel.gen;
@@ -3659,7 +3660,7 @@ function oyunGuncelle(dt) {
   const zr = Z(), zorluk = Math.min(1, sure * zr.rampa / ZORLUK_SURE);
   const hizHedef = (HIZ_BAS + (HIZ_MAX - HIZ_BAS) * zorluk) * zr.hiz;
   if (!kameraKontrol()) kosuEn.e *= Math.exp(-dt * TUS_SONUM);      // tuşla koşu: basmayı bırakınca söner
-  if (kosuModu()) kosOran += (Math.min(1, kosuEn.e / 2.5) - kosOran) * (1 - Math.exp(-dt * 4));
+  if (kosuModu()) kosOran += (Math.min(1, kosuEn.e / (kameraKontrol() ? KOSU_TAM : 2.5)) - kosOran) * (1 - Math.exp(-dt * 4));
   else kosOran = 1;
   hiz = hizHedef * kosOran;
   const adim = hiz * dtO;
