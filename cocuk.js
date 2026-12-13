@@ -4,11 +4,48 @@
 // İskelet oyunlardaki eski Ponçik / Zıpır ile aynıdır (aynı eklem yerleri), böylece tüm oyunlar ve pozlar aynen çalışır.
 // Önü -z yönüdür. Ölçüler oyun birimiyle: boy ≈ 2.05, kalça yüksekliği KALCA_Y (0.84).
 
+// Kafa + yanak/çene tek yüzey: kafa elipsoidi ile çene elipsoidinin yumuşak birleşimi (tek parça, tek ışık / gölge; dikiş ya da "sakal" lekesi yok).
+// Merkezden her yöne iki yüzeyin uzaklığının yumuşak büyüğü alınır. Saf veri döner (THREE gerekmez), böylece test de edilebilir.
+export function kafaVerisi(nu = 56, nv = 40) {
+  const H = [0.3, 0.305, 0.285], C = [0, -0.105, -0.045], J = [0.235, 0.19, 0.225], k = 0.035;
+  const uzak = (dx, dy, dz) => {
+    const rh = 1 / Math.sqrt((dx / H[0]) ** 2 + (dy / H[1]) ** 2 + (dz / H[2]) ** 2);
+    const d = [dx, dy, dz]; let A = 0, B = 0, Cc = -1;
+    for (let i = 0; i < 3; i++) { A += (d[i] / J[i]) ** 2; B -= 2 * d[i] * C[i] / J[i] ** 2; Cc += (C[i] / J[i]) ** 2; }
+    const rj = (-B + Math.sqrt(Math.max(0, B * B - 4 * A * Cc))) / (2 * A);
+    const h = Math.max(k - Math.abs(rh - rj), 0) / k;
+    return Math.max(rh, rj) + h * h * k / 4;
+  };
+  const n = 2 + (nv - 1) * nu, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), idx = [];
+  const koy = (i, dx, dy, dz) => { const r = uzak(dx, dy, dz); pos[i * 3] = dx * r; pos[i * 3 + 1] = dy * r; pos[i * 3 + 2] = dz * r; };
+  koy(0, 0, 1, 0); koy(n - 1, 0, -1, 0);
+  const v = (r, u) => 1 + (r - 1) * nu + ((u % nu) + nu) % nu;      // halka r (1..nv-1), dilim u (dikişsiz sarar)
+  for (let r = 1; r < nv; r++) { const t = r / nv * Math.PI; for (let u = 0; u < nu; u++) { const f = u / nu * Math.PI * 2; koy(v(r, u), Math.sin(t) * Math.sin(f), Math.cos(t), Math.sin(t) * Math.cos(f)); } }
+  for (let u = 0; u < nu; u++) {
+    idx.push(0, v(1, u), v(1, u + 1));
+    for (let r = 1; r < nv - 1; r++) idx.push(v(r, u), v(r + 1, u), v(r + 1, u + 1), v(r, u), v(r + 1, u + 1), v(r, u + 1));
+    idx.push(v(nv - 1, u), n - 1, v(nv - 1, u + 1));
+  }
+  for (let i = 0; i < idx.length; i += 3) {      // yüz normalleri (alan ağırlıklı) köşelerde toplanır → yumuşak gölge
+    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2];
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    for (const q of [a, b, c]) { nor[q] += nx; nor[q + 1] += ny; nor[q + 2] += nz; }
+  }
+  for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= l; nor[i + 1] /= l; nor[i + 2] /= l; }
+  return { pos, nor, idx: new Uint16Array(idx) };
+}
+
 export default function cocukKit(T) {
   const { THREE, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, PI } = T;
   const M = { ten: T.mTen, dokuma: T.mDokuma, kumas: T.mKumas, goz: T.mGoz, plastik: T.mPlastik, metal: T.mMetal, parlak: T.mParlak || T.mGoz };
   const gc = {};
   const yarimKure = (seg = 22) => gc["y" + seg] || (gc["y" + seg] = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.5)), 0, PI * 2, 0, PI / 2));
+  const kafaGeo = () => gc.kafa || (gc.kafa = (() => {
+    const v = kafaVerisi(), g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(v.pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(v.nor, 3));
+    g.setIndex(new THREE.BufferAttribute(v.idx, 1)); return g;
+  })());
   const lathe = (noktalar, seg = 28) => new THREE.LatheGeometry(noktalar.map(a => new THREE.Vector2(a[0], a[1])), seg);
 
   // Eski karakterle aynı iskelet: kök → kalça → gövde → baş; omuz → dirsek; kalça üstü → diz
@@ -74,11 +111,10 @@ export default function cocukKit(T) {
     ag([p(sil(14), R.ten, 0, 0.6, 0, 0, 0, 0, 0.068, 0.12, 0.066)], K.govde, M.ten);      // boyun
 
     // ---------- KAFA ----------
-    // Kafa ve çene küresi tek yüz gibi görünsün: ikisinde de sahte gölge (ao) yok, aynı sıklıkta; gölgeyi ışık verir
-    const yuz = (q) => { q.ao = 0; return q; };
+    // Kafa ve tombul yanak/çene tek parça yüzey (kafaVerisi); sahte gölge yok, gölgeyi ışık verir
+    const kafa = p(kafaGeo(), R.ten); kafa.ao = 0;
     const yz = [
-      yuz(p(kure(30), R.ten, 0, 0, 0, 0, 0, 0, 0.3, 0.305, 0.285)),
-      yuz(p(kure(30), R.ten, 0, -0.105, -0.045, 0, 0, 0, 0.235, 0.19, 0.225)),       // yuvarlak çene / yanaklar
+      kafa,
       p(kure(12), R.tenGolge, 0, -0.052, -0.288, -0.25, 0, 0, 0.03, 0.024, 0.024),  // burun
       p(kure(10), R.ten, 0, -0.047, -0.297, 0, 0, 0, 0.018, 0.014, 0.012)         // burun ucu
     ];
