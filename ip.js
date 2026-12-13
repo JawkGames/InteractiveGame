@@ -1,5 +1,6 @@
 // Interactive Game — İP CAMBAZI (1 kişi) ve İP YARIŞI (2 kişi)
-// Yerinde yürü: cambaz ipte ilerler. Rüzgâr onu yana yatırır: yumruklarını yatış tarafına doğru çevirip dengeni koru.
+// Yerinde yürü: cambaz ipte ilerler. Rüzgâr onu yana yatırır: cambaz hangi yana düşüyorsa sen gövdeni TERS yana yatır.
+// v5.150: salınım yarı hızda (ağır çekim; kamera gecikmesine pay); ters yana yatınca cambaz hızla toparlanır, aynı yana yatmak yavaşça kötüleştirir.
 // Çok yatarsan düşersin, son kontrol noktasından devam edersin. Karşı kuleye ulaş. 2 kişi: iki ip yan yana, önce ulaşan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function ipKur(O) {
@@ -104,15 +105,17 @@ export default function ipKur(O) {
           if (bitisT > 1.8 && !bitirildi) { bitirildi = true; if (iki) { const a = ks[0], b = ks[1], k = sonuc !== null ? sonuc : Math.abs(a.z - b.z) < 0.5 ? -1 : a.z > b.z ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🎪 " + Math.round(a.z) + " m  •  🎪 " + Math.round(b.z) + " m" }); } else { const k = ks[0]; O.bitir(pu(k) + (k.bitirdi ? Math.round(sure * 3) : 0), { baslik: k.bitirdi ? T("Karşıya ulaştın!") : T("Süre doldu!"), satir: "🎪 " + Math.round(k.z) + " m" }); } }
           return 0;
         }
-        sure -= dt; mesajT = Math.max(0, mesajT - dt); t0 += dt; const dtc = Math.min(dt, 0.04);
+        sure -= dt; mesajT = Math.max(0, mesajT - dt); t0 += dt; const dtc = Math.min(dt, 0.04), dts = dtc * 0.5;      // dts: düşme salınımı yarı hızda
         ks.forEach((s, i) => {
-          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); s.dir = O.kameraKontrol() && s.kamT > 0 ? s.yatH : -s.dir; s.a = 0; s.x = s.cx;      // dört uzuv da hız katar (kollar sallanabilir, denge gövde yatışıyla) • düştüğü yönün tersine yatmak (ya da ters ok tuşu) dengeler
+          surus(s, dt, { vmax: 3.6, don: 0, yurume: true }, iki); const kamD = O.kameraKontrol() && s.kamT > 0; s.dir = kamD ? s.yatH : -s.dir; s.a = 0; s.x = s.cx;      // dört uzuv da hız katar (kollar sallanabilir, denge gövde yatışıyla) • düştüğü yönün tersine yatmak (ya da ters ok tuşu) dengeler
           if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0.05 * (i ? -1 : 1); s.om = 0; s.dus = null; s.v = 0; s.kor = 1.2; } return; }
           if (s.bitirdi) { s.v = 0; return; }
           s.kor = Math.max(0, s.kor - dt); s.z = Math.min(LEN, s.z + Math.max(0, s.v) * dt);
           if (s.v > 0.7) { s.adT = (s.adT || 0) - dt; if (s.adT <= 0) { s.adT = 0.36; O.cal("ipAdim", 0.38, 0.95 + Math.random() * 0.15); } }
-          const w = ruzgar(s.z, t0 + i * 0.0) * (0.6 + Math.max(0, s.v) * 0.12);
-          s.om += (2.6 * s.th + w - 8.5 * s.dir - 2.2 * s.om) * dtc; s.th += s.om * dtc; s.kp = Math.floor(s.z / KP);
+          const w = ruzgar(s.z, (t0 + i * 0.0) * 0.5) * (0.6 + Math.max(0, s.v) * 0.12);
+          // u > 0 cambazı ekranın soluna, u < 0 sağına iter. Kamera: oyuncu cambazın düştüğü yanın TERSİNE yatar (cambaz sağa düşüyorsa sola yat)
+          const u = kamD ? s.dir : -s.dir, duzelt = u * s.th < 0;      // düşüşe karşı mı?
+          s.om += (2.6 * s.th + w + 8.5 * u * (duzelt ? 3 : 1) - 2.2 * (duzelt ? 2 : 1) * s.om) * dts; s.th += s.om * dts;      // geç yakalansa da ters yatış hızla toplar s.kp = Math.floor(s.z / KP);
           if (Math.abs(s.th) > 1.0 && s.kor <= 0) { s.dus = { t: 0, yon: Math.sign(s.th), vx: Math.sign(s.th) * -1.5 }; O.cal("asagiDus", 0.6); O.parAt(s.cx, 0.2, s.z, 10, 0xffffff, 4, 0.1); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.4; }
           else if (Math.abs(s.th) > 1.0) s.th = Math.sign(s.th) * 1.0;
           if (s.z >= LEN && !s.bitirdi) { s.bitirdi = true; O.cal("kazan", 0.8); O.parAt(s.cx, 1.5, LEN, 20, 0xffd23f, 5, 0.15); if (!bitti) { bitti = true; bitisT = 0; sonuc = i; } }

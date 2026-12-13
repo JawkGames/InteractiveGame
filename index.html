@@ -421,7 +421,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.149";
+const SURUM = "5.150";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2496,7 +2496,7 @@ function sifirla() {
   for (const n of nesneler) engelBirak(n);
   nesneler = []; elmaslar = []; elmasAg.count = 0;
   hiz = HIZ_BAS; mesafe = 0; sonrakiSatir = 30; elmasSayi = 0; sure = 0;
-  kosuEn.onc = null; kosuEn.s = null; kosuEn.f = null; kosuEn.e = 0; kosuUzuvSifirla(); tusKosu = false; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
+  kosuEn.onc = null; kosuEn.s = null; kosuEn.f = null; kosuEn.e = 0; uzuvSifirla(kosuU); tusKosu = false; kosOran = kameraKontrol() ? 0 : 1; dinoMes = DINO_BAS; dinoUyari = false; dinoX = 0; dino.kok.visible = false; dino.isir = 0;
   serit = 1; girdi.serit = 1; girdi.zipla = false; girdi.egil = false;
   ox = 0; vxY = 0; py = 0; vy = 0; havada = false; egik = false; egikK = 0; havaK = 0; zamanOlcek = 1;
   egilHedef = null; egilTutT = 0; duraklat = false; sarsinti = 0; yildizlar.visible = false;
@@ -2887,43 +2887,54 @@ function adimHiz(d, H, dt) {
   if (d.e < 0.02) d.e = 0;
   return d.e;
 }
-// kosuUzuv(H, dt): OYUNCAK KOŞUSU hızı (v5.149). Her uzuv ayrı tam hız verir, toplanır (en çok 3 = eski en yüksek hızın 3 katı):
+// uzuvHiz(d, H, dt, kol): UZUV BAŞINA HIZ (v5.150; Oyuncak Koşusu, Dinozordan Kaç, Yüzme, Kırmızı Işık). Her uzuv ayrı tam hız verir, toplanır:
 //   sol bacak 0..1 + sağ bacak 0..1 (ayak bileği / diz hareket ettikçe: yerden kesilme, adım; dikey hareket tam, yana açma yarım sayılır)
-//   + kollar 0..1 YALNIZ sırayla sağa sola açılınca (ikisi birden açmak zıplamadır, hıza katılmaz). Dümdüz duran: 0.
-// Bacaklar kadrajda değilse omuzların koşu zıplaması iki bacak yerine sayılır.
-const KU_OLU = 0.35, KU_TAM = 1.6, KK_OLU = 0.8, KK_TAM = 3;      // bacak: gövde boyu / sn; kol: omuz genişliği / sn
-const kosuU = { L: null, R: null, kL: null, kR: null, om: null, eL: 0, eR: 0, eK: 0 };
-function kosuUzuvSifirla() { Object.assign(kosuU, { L: null, R: null, kL: null, kR: null, om: null, eL: 0, eR: 0, eK: 0 }); }
-function kosuUzuv(H, dt) {
+//   kol = "sira": kollar birlikte 0..1, YALNIZ sırayla sağa sola açılınca (ikisi birden açmak zıplamadır) → en çok 3
+//   kol = "hepsi": her kol ayrı 0..1, kolun her hareketi (yüzme kulaçları) → en çok 4
+// Dümdüz duran: 0 (ölü bölge: kamera titremesi hız vermez). Bacaklar kadrajda değilse omuzların koşu zıplaması iki bacak yerine sayılır.
+// d: oyuncunun durum nesnesi ({} ile başlar; sıfırlamak için uzuvSifirla(d)). d.eL, d.eR, d.eK (kollar toplamı) okunabilir.
+const KU_OLU = 0.35, KU_TAM = 1.6, KK_OLU = 0.8, KK_TAM = 3, KH_OLU = 0.6, KH_TAM = 3;      // bacak: gövde boyu / sn; kol: omuz genişliği / sn
+function uzuvSifirla(d) { Object.assign(d, { L: null, R: null, kL: null, kR: null, om: null, eL: 0, eR: 0, eK: 0, eKL: 0, eKR: 0 }); return d; }
+function uzuvHiz(d, H, dt, kol = "sira") {
+  if (d.eL === undefined) uzuvSifirla(d);
   dt = Math.max(dt || 0.033, 0.016);
   const g = Math.max(H.tgovde || 0.25, 0.05), w = Math.max(H.tgen || 0.2, 0.03), oran = H.oran || 1, a = 1 - Math.exp(-dt * 12);
   const kal = H.kalcaG > 0.4, mx = kal ? H.kalcaX : H.ox, my = kal ? H.kalcaY : H.oy;
-  const yaklas_ = (e, h) => e + (h - e) * (1 - Math.exp(-dt * (h > e ? 8 : 2))), hedef = (v, o, t) => sinirla((v - o) / (t - o), 0, 1);
+  const yaklas_ = (e, h) => e + (h - e) * (1 - Math.exp(-dt * (h > e ? 8 : 2))), hedef = (v, o, t) => v > 30 ? 0 : sinirla((v - o) / (t - o), 0, 1);      // > 30: takip sıçraması
   // iz: yumuşatılmış konum ve hızı (titreme hız vermesin)
-  const izle = (eski, x, y) => { if (!eski) return { x, y, v: 0 }; const nx = eski.x + (x - eski.x) * a, ny = eski.y + (y - eski.y) * a; return { x: nx, y: ny, vx: (nx - eski.x) / dt, vy: (ny - eski.y) / dt, v: Math.hypot((nx - eski.x) * 0.5, ny - eski.y) / dt }; };
+  const izle = (eski, x, y, yanK = 0.5) => { if (!eski) return { x, y, v: 0, vx: 0, vy: 0 }; const nx = eski.x + (x - eski.x) * a, ny = eski.y + (y - eski.y) * a; return { x: nx, y: ny, vx: (nx - eski.x) / dt, vy: (ny - eski.y) / dt, v: Math.hypot((nx - eski.x) * yanK, ny - eski.y) / dt }; };
   let bacakGor = 0;
   for (const [ad, ayak, diz] of [["L", H.ayakSol, H.dizSol], ["R", H.ayakSag, H.dizSag]]) {
     const n = ayak.g > 0.4 ? [ayak, 1] : diz.g > 0.4 ? [diz, 1.6] : null;      // diz daha az oynar: 1.6 kat
-    if (!n || (kosuU[ad] && kosuU[ad].c !== n[1])) { kosuU[ad] = null; if (!n) continue; }
+    if (!n || (d[ad] && d[ad].c !== n[1])) { d[ad] = null; if (!n) continue; }
     bacakGor++;
-    const iz = izle(kosuU[ad], (n[0].x - mx) * oran / g * n[1], (n[0].y - my) / g * n[1]); iz.c = n[1]; kosuU[ad] = iz;
-    const e = ad === "L" ? "eL" : "eR"; kosuU[e] = yaklas_(kosuU[e], iz.v > 30 ? 0 : hedef(iz.v, KU_OLU, KU_TAM));
+    const iz = izle(d[ad], (n[0].x - mx) * oran / g * n[1], (n[0].y - my) / g * n[1]); iz.c = n[1]; d[ad] = iz;
+    d["e" + ad] = yaklas_(d["e" + ad], hedef(iz.v, KU_OLU, KU_TAM));
   }
   if (!bacakGor) {      // bacaklar görünmüyor: yerinde koşarken omuzlar zıplar
-    const iz = izle(kosuU.om, 0, (H.oy - H.ty) / g * 2.5); kosuU.om = iz; const h = iz.v > 30 ? 0 : hedef(iz.v, KU_OLU, KU_TAM);
-    kosuU.eL = yaklas_(kosuU.eL, h); kosuU.eR = yaklas_(kosuU.eR, h);
-  } else kosuU.om = null;
-  // kollar: bileğin omuzdan yana açıklığı; biri açılırken öbürü kapanıyorsa (sırayla) ekstra hız
-  const kv = [];
-  for (const [ad, h] of [["kL", H.sol], ["kR", H.sag]]) {
-    if (!(h.g > 0.4)) { kosuU[ad] = null; continue; }
-    const iz = izle(kosuU[ad], 0, Math.abs(h.x - h.sx) / w); kosuU[ad] = iz; kv.push(iz.vy || 0);
+    const iz = izle(d.om, 0, (H.oy - (H.ty || H.oy)) / g * 2.5); d.om = iz; const h = hedef(iz.v, KU_OLU, KU_TAM);
+    d.eL = yaklas_(d.eL, h); d.eR = yaklas_(d.eR, h);
+  } else d.om = null;
+  if (kol === "hepsi") {      // her kol ayrı: bileğin omza göre her yöndeki hareketi
+    for (const [ad, h] of [["kL", H.sol], ["kR", H.sag]]) {
+      const e = ad === "kL" ? "eKL" : "eKR";
+      if (!(h.g > 0.4)) { d[ad] = null; d[e] = yaklas_(d[e], 0); continue; }
+      const iz = izle(d[ad], (h.x - h.sx) / w, (h.y - h.sy) * oran / w, 1); d[ad] = iz; d[e] = yaklas_(d[e], hedef(iz.v, KH_OLU, KH_TAM));
+    }
+    d.eK = d.eKL + d.eKR;
+  } else {      // sırayla açma: biri açılırken öbürü kapanıyorsa
+    const kv = [];
+    for (const [ad, h] of [["kL", H.sol], ["kR", H.sag]]) {
+      if (!(h.g > 0.4)) { d[ad] = null; continue; }
+      const iz = izle(d[ad], 0, Math.abs(h.x - h.sx) / w); d[ad] = iz; kv.push(iz.vy);
+    }
+    const sira = kv.length === 2 && kv[0] * kv[1] < 0 ? Math.min(Math.abs(kv[0]), Math.abs(kv[1])) : 0;
+    d.eK = yaklas_(d.eK, hedef(sira, KK_OLU, KK_TAM));
   }
-  const sira = kv.length === 2 && kv[0] * kv[1] < 0 ? Math.min(Math.abs(kv[0]), Math.abs(kv[1])) : 0;
-  kosuU.eK = yaklas_(kosuU.eK, sira > 30 ? 0 : hedef(sira, KK_OLU, KK_TAM));
-  for (const k of ["eL", "eR", "eK"]) if (kosuU[k] < 0.02) kosuU[k] = 0;
-  return kosuU.eL + kosuU.eR + kosuU.eK;
+  for (const k of ["eL", "eR", "eK", "eKL", "eKR"]) if (d[k] < 0.02) d[k] = 0;
+  return d.eL + d.eR + d.eK;
 }
+const kosuU = uzuvSifirla({});
 // 2 kişilik oyunlar: kadrajdaki en büyük iki kişi oyuncudur (arkadan geçen küçük kişi yer kapamaz).
 // Her oyuncu kendi izini korur: önceki karedeki konumuna en yakın kişi odur (yan yana geçseler de kontroller yer değiştirmez).
 // Algılama bir iki kare kaçırırsa oyuncu kısa süre son haliyle tutulur (karakter takılıp durmaz).
@@ -3040,7 +3051,7 @@ function pozIsle(v, tSn) {
   if (!aktif.yerlesik) { aktif.poz(P, dtPoz); return; }
 
   // Yerinde koşma enerjisi; koşarken omuzlar zıpladığı için zıplama eşiği biraz yükselir ve "hızlı yükseliş" kısayolu kapanır
-  kosuEn.e = kosuUzuv(P, dtPoz); const kosuyor = kosuU.eL + kosuU.eR > 0.6;
+  kosuEn.e = uzuvHiz(kosuU, P, dtPoz); const kosuyor = kosuU.eL + kosuU.eR > 0.6;
   const sE = SERIT_ESIK / hasDeger, zE = ZIPLA_ESIK / hasDeger * (kosuyor ? 1.3 : 1), eE = EGIL_ESIK / hasDeger;      // hassasiyet arttıkça eşik küçülür
   // Şerit: ön kamera aynalı olduğu için yön ters çevrilir
   const kayma = -(fx - temel.x) / temel.gen;
@@ -4008,7 +4019,7 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi && !o.gizli), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
@@ -4288,9 +4299,10 @@ function secimCiz(dt) {
       if (Math.abs(d) > menzil) continue;
       const K = secKopya(COCUKLAR[i].id); if (!K) continue;
       const yak = Math.max(0, 1 - Math.abs(d)), on = i === secSar(P.idx, N);
-      K.kok.visible = true; K.kok.position.set(d * SEC_ARA, on ? Math.abs(Math.sin(SEC.t * 2.2)) * 0.04 * yak : 0, -0.55 * yak);
+      K.kok.visible = true; K.kok.position.set(-d * SEC_ARA,      // kamera önden bakar: -x ekranın sağı → sıradaki çocuk sağda (sağ ok / sağ el / sağa dokunma onu ortaya getirir)
+         on ? Math.abs(Math.sin(SEC.t * 2.2)) * 0.04 * yak : 0, -0.55 * yak);
       K.kok.scale.setScalar(0.84 + 0.26 * yak);
-      K.kok.rotation.set(0, -d * 0.22 + (on ? Math.sin(SEC.t * 1.3) * 0.18 * yak : 0), 0);
+      K.kok.rotation.set(0, d * 0.22 + (on ? Math.sin(SEC.t * 1.3) * 0.18 * yak : 0), 0);
       K.bas.rotation.set(0, 0, on ? Math.sin(SEC.t * 1.7) * 0.07 : 0);
       K.solOmuz.rotation.set(0, 0, on && P.onay ? -2.5 + Math.sin(SEC.t * 9) * 0.25 : -0.08); K.sagOmuz.rotation.set(0, 0, 0.08);      // onaylanınca el sallar
     }
