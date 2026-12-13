@@ -32,19 +32,19 @@ export default {
     ];
     tut.forEach(([x, z, h, rx, rz], i) => {
       const y = ust(x, z) - 0.02;
-      s.push(p(koni(10), i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.22, z, rx - 0.15, 0, rz * 0.8, 0.068, h * 0.8, 0.056));
+      s.push(p(B.tutam, i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.22, z, rx - 0.15, 0, rz * 0.8, 0.068, h * 0.8, 0.056));
     });
     // ön perçem: alnın üstünde yukarı-öne kalkık kısa uçlar (alt ucu kaşların üstünde)
     for (let i = -3; i <= 3; i++) {
       const x = i * 0.055, y = 0.18 - Math.abs(i) * 0.008;
       const z = cz - sz * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((y - cy) / sy) ** 2)) - 0.005;
-      s.push(p(koni(8), i % 2 ? R.sacAcik : R.sac, x, y + 0.025, z, -0.95, 0, -i * 0.12, 0.045, 0.085, 0.032));
+      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, x, y + 0.025, z, -0.95, 0, -i * 0.12, 0.045, 0.085, 0.032));
     }
     // kısa yanlar ve favori
     for (const k of [-1, 1]) {
       s.push(p(kure(14), R.sacKoyu, k * 0.285, 0.08, -0.05, 0, k * 0.3, 0, 0.03, 0.06, 0.035));
-      s.push(p(koni(10), R.sac, k * 0.25, 0.2, -0.06, -0.3, 0, -k * 1.05, 0.055, 0.09, 0.045));     // şakakta dışa kalkık tutam
-      s.push(p(koni(10), R.sacAcik, k * 0.24, 0.21, 0.07, 0.3, 0, -k * 1.0, 0.055, 0.085, 0.045));
+      s.push(p(B.tutam, R.sac, k * 0.25, 0.2, -0.06, -0.3, 0, -k * 1.05, 0.055, 0.09, 0.045));     // şakakta dışa kalkık tutam
+      s.push(p(B.tutam, R.sacAcik, k * 0.24, 0.21, 0.07, 0.3, 0, -k * 1.0, 0.055, 0.085, 0.045));
     }
     B.ag(s, bas);
   },

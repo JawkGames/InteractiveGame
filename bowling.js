@@ -9,26 +9,89 @@ export default function bowlingKur(O) {
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], KARE = 5, Z0 = -4.2, ZP = 18, GENIS = 2.1, TR = 0.45;
 
+  // Profil boyunca kesintisiz lobut ve boyuna oturan iki kırmızı şerit.
+  let pinGeo;
   function pinYap() {
-    const l = [];
-    silL(l, R.beyaz, 0, 0.24, 0, 0.19, 0.48, 0, 0, 12); kureL(l, R.beyaz, 0, 0.48, 0, 0.27, 0.34, 0.27, 12);
-    silL(l, R.beyaz, 0, 0.76, 0, 0.12, 0.28, 0, 0, 10); kureL(l, R.kirmizi, 0, 0.67, 0, 0.155, 0.04, 0.155, 12); kureL(l, R.kirmizi, 0, 0.76, 0, 0.135, 0.035, 0.135, 12);
-    kureL(l, R.beyaz, 0, 0.98, 0, 0.17, 0.21, 0.17, 12);
-    return ag(l, true, O.mBoya);
+    if (!pinGeo) {
+      const profil = [[0,0],[0.15,0],[0.185,0.02],[0.208,0.11],[0.25,0.26],[0.256,0.37],
+        [0.237,0.47],[0.18,0.59],[0.134,0.68],[0.113,0.76],[0.112,0.84],[0.13,0.91],
+        [0.165,0.99],[0.169,1.06],[0.147,1.13],[0.095,1.174],[0,1.19]];
+      const forme = new THREE.LatheGeometry(profil.map(([x,y]) => new THREE.Vector2(x,y)),32);
+      const l = [p(forme,0xfff9ef)];
+      for (const [y,r] of [[0.722,0.126],[0.819,0.113]]) {
+        l.push(p(O.simit(r,0.013,PI*2,30),0xe01232,0,y,0,PI/2,0,0,1,1,2.35));
+      }
+      pinGeo = birlestir(l);
+    }
+    const pin = new THREE.Mesh(pinGeo,O.mBoya);
+    pin.castShadow = true;
+    return pin;
   }
+
   function topYap(renk) {
-    const l = [];
-    kureL(l, renk, 0, TR, 0, TR, TR, TR, 18);
-    kureL(l, R.beyaz, 0, TR, 0, TR * 1.005, 0.04, TR * 1.005, 16);
-    kureL(l, R.siyah, 0.12, TR + 0.35, 0.14, 0.075, 0.075, 0.075, 6); kureL(l, R.siyah, -0.1, TR + 0.35, 0.17, 0.075, 0.075, 0.075, 6); kureL(l, R.siyah, 0.0, TR + 0.4, 0.04, 0.075, 0.075, 0.075, 6);
-    return ag(l, true, O.mBoya);
+    const top = new THREE.Group(), yuzey = new THREE.SphereGeometry(TR,80,56);
+    const pos = yuzey.attributes.position, renkler = [], ton = new THREE.Color();
+    const baz = new THREE.Color(renk), mor = new THREE.Color(0x341587), acik = new THREE.Color(0x28deff);
+    const delikler = [[-0.11,0.30,-0.315],[0.11,0.30,-0.315],[0,0.13,-0.43]].map(a => new THREE.Vector3(...a).normalize());
+    const v = new THREE.Vector3();
+    for (let i=0; i<pos.count; i++) {
+      v.fromBufferAttribute(pos,i).normalize();
+      const t = Math.sin(11*v.y+6*v.x+3*Math.sin(4*v.z+v.y));
+      ton.copy(baz).lerp(mor,0.5+0.5*t).lerp(acik,Math.pow(Math.abs(t),10)*0.52);
+      for (const n of delikler) {
+        const d = n.distanceTo(v);
+        if (d<0.165) {
+          ton.set(0x080623);
+          v.multiplyScalar(TR*(0.83+d));
+          pos.setXYZ(i,v.x,v.y,v.z);
+          break;
+        }
+      }
+      ton.toArray(renkler,renkler.length);
+    }
+    yuzey.setAttribute("color", new THREE.Float32BufferAttribute(renkler,3));
+    yuzey.computeVertexNormals();
+    const m = new THREE.Mesh(yuzey,O.mBoya);
+    m.position.y = TR; m.castShadow = true; top.add(m);
+    const delik = new THREE.CircleGeometry(0.064,24);
+    const mat = new THREE.MeshBasicMaterial({ color:0x110c32 });
+    for (const n of delikler) {
+      const ic = new THREE.Mesh(delik,mat);
+      ic.position.copy(n).multiplyScalar(TR-0.003);
+      ic.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+      m.add(ic);
+    }
+    return top;
   }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], pinler = [], top, ok, faz, fazT, aktif, kare, atis, puan, mesaj, mesajT, bitti, bitisT, bitirildi, topS, yer, kalanOnce;
     function dunya(g) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
-      const doku = O.dokuYap(256, 1024, (c, w, h) => { c.fillStyle = "#e0b277"; c.fillRect(0, 0, w, h); for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? "rgba(150,100,50,.18)" : "rgba(255,230,180,.18)"; c.fillRect(i * w / 18, 0, w / 18, h); } c.fillStyle = "#7a4b20"; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(w / 2 + (i - 3) * 22, h * 0.62); c.lineTo(w / 2 + (i - 3) * 22 - 5, h * 0.62 + 24); c.lineTo(w / 2 + (i - 3) * 22 + 5, h * 0.62 + 24); c.fill(); } c.fillRect(0, h * 0.8, w, 5); });
+      const doku = O.dokuYap(512, 2048, (c,w,h) => {
+        c.fillStyle = "#774128"; c.fillRect(0,0,w,h);
+        for (let i=0;i<20;i++) {
+          const x = i*w/20;
+          for (let j=-1;j<6;j++) {
+            const y = j*370 + i*133%370;
+            c.fillStyle = ["#ca8345","#e7ae66","#d89b59","#efbb76"][(i*3+j+4)%4];
+            c.fillRect(x,y,w/20-0.65,369);
+            c.strokeStyle = "#72371527";
+            for (let k=1;k<10;k++) {
+              const u = x + k*2.5;
+              c.beginPath(); c.moveTo(u,y);
+              c.bezierCurveTo(u+5,y+90,u-6,y+220,u,y+370); c.stroke();
+            }
+          }
+        }
+        c.fillStyle = "#49243a";
+        for (let i=-3; i<=3; i++) {
+          const x=w/2+i*58,y=h*0.32-Math.abs(i)*33;
+          c.beginPath(); c.moveTo(x,y+34); c.lineTo(x-10,y); c.lineTo(x+10,y); c.fill();
+          c.beginPath(); c.arc(x,0.13*h,4,0,PI*2); c.fill();
+        }
+        c.fillRect(0,h*0.068,w,9);
+      });
       const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.22, metalness: 0.12 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); K.cevre.kaplama.uygula(pist.material, "tahta"); g.add(pist);
       const o = [], par = [];
       kutu(o, 0x1e1928, -GENIS - 0.5, 0.0, 10, 0.9, 0.2, 30); kutu(o, 0x1e1928, GENIS + 0.5, 0.0, 10, 0.9, 0.2, 30);
@@ -37,13 +100,46 @@ export default function bowlingKur(O) {
       kutu(o, 0x261d36, 0, 1.8, 26, 10.5, 3.6, 0.8); kutu(o, 0x3c2e54, 0, 3.85, 25.5, 9.6, 0.9, 0.5);
       kutu(par, 0xffd23f, 0, 3.85, 25.2, 8.6, 0.32, 0.12);
       kutu(o, R.kirmizi, -3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4); kutu(o, R.kirmizi, 3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4);
-      for (let i = 0; i < 6; i++) { const x = -9 + i * 3.6; kureL(par, i % 2 ? 0xffd23f : 0x57b7ff, x, 5.5, 18, 0.5, 0.5, 0.5, 10); kutu(o, R.gri, x, 6.6, 18, 0.07, 2, 0.07); }
+      // Sabit lobutları dört kulvar için tek seferde çiz.
+      const sabit = new THREE.InstancedMesh(pinYap().geometry, O.mBoya, 40);
+      const matris = new THREE.Matrix4();
+      let no = 0;
+      // Komşu kulvarlar, tavan kemerleri ve lobut makinesinin ışıklı alınlığı.
+      for (const yan of [-1,1]) {
+        const neon = yan<0 ? 0x22dfff : 0xff318e;
+        for (const dx of [10.2,16.7]) {
+          const komsu = pist.clone(); komsu.position.x = yan*dx; g.add(komsu);
+          for (const k of [-1,1]) {
+            kutu(o,0x162047,yan*dx+k*2.45,0.1,10,0.62,0.2,30);
+            kutu(par,neon,yan*dx+k*2.45,0.23,10,0.09,0.04,30);
+          }
+          for (const [x,z] of pinDiz()) {
+            sabit.setMatrixAt(no++,matris.makeTranslation(yan*dx+x,0,z));
+          }
+        }
+        for (let i=0;i<6;i++) {
+          const z = 1+i*4.6;
+          kutu(o,0x282058,yan*5.3,4.65,z,0.25,9.3,0.3);
+          kutu(par,neon,yan*5.13,4.2,z,0.09,8.4,0.14);
+          kutu(o,0x2f2660,yan*4.33,7.38,z,0.35,3.22,0.35,0,0,-yan*0.63);
+          kutu(par,neon,yan*4.28,7.35,z-0.19,0.13,3.22,0.1,0,0,-yan*0.63);
+          kutu(o,0x241840,yan*1.7,8.65,z,3.45,0.3,0.32);
+          kutu(par,0xffde89,yan*1.7,8.48,z,2.65,0.06,0.22);
+        }
+        for (let i=0;i<4;i++) {
+          const x = yan*(2.35+0.6*i);
+          for (const k of [-1,1]) kutu(par,neon,x,2.3+k*0.26,25.4,0.16,0.74,0.08,0,0,yan*k*0.7);
+        }
+        for (let i=0;i<26;i++) kutu(par,neon,yan*3.25,0.42,-4+i*1.1,0.46,0.09,0.59);
+      }
+      for (let j=-1;j<=1;j++) K.cevre.yildizL(par,0xffc32d,j*1.12,2.48,25.32,j?0.51:0.81);
+      g.add(sabit);
       // Parke yanındaki top rafları ve pin makinesinin havalandırma panelleri.
       for (const yan of [-1, 1]) {
         const x = yan * (GENIS + 4.3);
         for (const y of [0.33, 0.83]) {
           kutu(o, 0x586076, x, y, 6.6, 1.18, 0.12, 3.7);
-          for (let i = 0; i < 5; i++) kureL(o, [0x556f91, 0xad665d, 0x9d8151, 0x647b71, 0x887395][i],
+          for (let i = 0; i < 5; i++) kureL(o, [0x107fef, 0xe92753, 0xffb516, 0x09b586, 0x9825df][i],
             x, y + 0.33, 5.15 + i * 0.69, 0.28, 0.28, 0.28, 12);
         }
         for (const z of [4.77, 8.42]) kutu(o, 0x3c4254, x, 0.64, z, 1.2, 1.28, 0.11);
@@ -65,10 +161,16 @@ export default function bowlingKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       ks.forEach((s, i) => { const on = i === aktif && !bitti; s.g.position.set(on ? s.aim : (i ? 4.6 : -4.6), 0, on ? Z0 - 1.3 : Z0 - 1.5); s.g.rotation.y = 0; });
-      top.visible = true; if (faz === "hazir") top.position.set(ks[aktif].aim, 0, Z0); ok.visible = faz === "hazir"; ok.position.x = ks[aktif].aim;
+      top.visible = true;
+      if (faz === "hazir") {
+        top.position.set(ks[aktif].aim, 0, Z0);
+        top.children[0].rotation.x = 0;
+      }
+      ok.visible = faz === "hazir";
+      ok.position.x = ks[aktif].aim;
       pinler.forEach(pn => { if (pn.dusT > 0) { pn.dusT -= dt; const t = 1 - Math.max(0, pn.dusT) / 0.6; pn.g.rotation.set(pn.dz * PI / 2 * t, 0, -pn.dx * PI / 2 * t); pn.g.position.x += pn.dx * dt * 1.4; pn.g.position.z += pn.dz * dt * 1.4; pn.g.position.y = Math.sin(t * PI) * 0.35; } });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, i === aktif && faz === "hazir" ? 0 : 1));
-      const a = ks[aktif].aim * 0.6; kamB[0].poz.set(a, 3.2, Z0 - 8); kamB[0].bak.set(0, 0.6, 12); kamB[1].poz.copy(kamB[0].poz); kamB[1].bak.copy(kamB[0].bak);
+      const a = ks[aktif].aim * 0.6; kamB[0].poz.set(a + 1.45, 2.9, Z0 - 6.35); kamB[0].bak.set(0, 0.6, 12); kamB[1].poz.copy(kamB[0].poz); kamB[1].bak.copy(kamB[0].bak);
       if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); O.ikiTakip({ x: ks[0].aim, z: Z0 }, { x: ks[1].aim, z: Z0 }, { y: 3.2, geri: 8, ileri: 16, hep: true, kameralar: kamB }); }
     }
     function at() {
@@ -77,7 +179,7 @@ export default function bowlingKur(O) {
     }
     function dusur(pn, dx, dz) { if (!pn.ayakta) return; pn.ayakta = false; const l = Math.hypot(dx, dz) || 1; pn.dx = dx / l; pn.dz = dz / l; pn.dusT = 0.6; }
     function topAdim(dt) {
-      yer.t += dt; yer.z += yer.v * dt; const u = Math.max(0, (yer.z - Z0) / (ZP - Z0)); yer.x = yer.ilk + yer.hook * u * u; top.position.set(yer.x, 0, yer.z); top.children.forEach(c => { c.rotation.x += dt * 8; });
+      yer.t += dt; yer.z += yer.v * dt; const u = Math.max(0, (yer.z - Z0) / (ZP - Z0)); yer.x = yer.ilk + yer.hook * u * u; top.position.set(yer.x, 0, yer.z); top.children.forEach(c => { c.rotation.x += dt * yer.v / TR; });
       if (Math.abs(yer.x) > GENIS - 0.1 && yer.z < ZP - 1) { yer.x = Math.sign(yer.x) * (GENIS + 0.3); top.position.x = yer.x; yer.hook = 0; yer.ilk = yer.x; if (!yer.oluk) { yer.oluk = true; O.cal("duvarCarp", 0.4, 0.7); } }
       if (!yer.oluk) pinler.forEach(pn => {
         if (!pn.ayakta) return; const dx = pn.x - yer.x, dz = pn.z - yer.z;
@@ -101,7 +203,7 @@ export default function bowlingKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, aim: 0, arm: true, en: { onc: null, e: 0 } }));
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0, 0, 0.5, 0));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0, 0, 0.68, PI));
         aktif = 0; kare = 0; atis = 0; puan = [0, 0]; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; faz = "hazir"; fazT = 1.0; topS = 0; yer = { x: 0, z: Z0, hook: 0, v: 0, ilk: 0, t: 0 }; kalanOnce = 10;
         pinSifirla(true); top.visible = true; O.fov(60); sahne_(0.016); yaz();
       },
@@ -139,7 +241,7 @@ export default function bowlingKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); ks[0].aim = 0.5; pinler.forEach((pn, i) => { if (i === 0 || i === 2 || i === 5) dusur(pn, i % 2 ? 1 : -1, 1); }); faz = "hazir"; sahne_(0.3); pinler.forEach(pn => { pn.dusT = 0.2; }); sahne_(0.1); yaz(); }
+      onizle() { this.ac(); ks[0].aim = 0.5; pinler.forEach((pn, i) => { if (i === 0 || i === 2 || i === 5) dusur(pn, i % 2 ? 1 : -1, 1); }); faz = "hazir"; sahne_(0.3); pinler.forEach(pn => { pn.dusT = 0.2; }); sahne_(0.1); yaz(); O.hPoz.set(iki ? -0.56 : 1.1,1.62,12.8); O.hBak.set(0,0.8,18.2); top.position.set(iki ? 0.52 : 0.02,0,15.48); ok.visible = false; }
     };
   }
   return [oyun(false), oyun(true)];

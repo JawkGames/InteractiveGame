@@ -428,7 +428,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.156";
+const SURUM = "5.157";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2461,6 +2461,7 @@ const D = { kalcaY: 0, govdeX: 0, govdeY: 0, basX: 0, basY: 0, basZ: 0, lUst: 0,
   lKolX: 0, lKolZ: 0, lDirX: 0, lDirZ: 0, rKolX: 0, rKolZ: 0, rDirX: 0, rDirZ: 0 };
 function durusUygula(k, d) { durusYaz(k || K, d || D); }
 function durusYaz(K, D) {
+  kit.gozKirp(K, zaman);
   K.kalca.position.y = KALCA_Y + D.kalcaY;
   K.govde.rotation.set(D.govdeX, D.govdeY, 0); K.bas.rotation.set(D.basX, D.basY, D.basZ);
   K.solKalca.rotation.x = D.lUst; K.solDiz.rotation.x = D.lAlt; K.sagKalca.rotation.x = D.rUst; K.sagDiz.rotation.x = D.rAlt;
@@ -4478,6 +4479,7 @@ function secimCiz(dt) {
          on ? Math.abs(Math.sin(SEC.t * 2.2)) * 0.04 * yak : 0, -0.55 * yak);
       K.kok.scale.setScalar(0.84 + 0.26 * yak);
       K.kok.rotation.set(0, d * 0.22 + (on ? Math.sin(SEC.t * 1.3) * 0.18 * yak : 0), 0);
+      kit.gozKirp(K, SEC.t);
       K.bas.rotation.set(0, 0, on ? Math.sin(SEC.t * 1.7) * 0.07 : 0);
       K.solOmuz.rotation.set(0, 0, on && P.onay ? -2.5 + Math.sin(SEC.t * 9) * 0.25 : -0.08); K.sagOmuz.rotation.set(0, 0, 0.08);      // onaylanınca el sallar
     }
@@ -4504,6 +4506,7 @@ function kafaFoto(id, ciz = true) {
   cizer.getSize(_secB); const pr = cizer.getPixelRatio(), b = Math.min(160, _secB.x, _secB.y), bp = Math.floor(b * pr);
   const gizli = [];
   for (const k in SEC.kopya) if (SEC.kopya[k] !== K) { if (SEC.kopya[k].kok.visible) gizli.push(SEC.kopya[k]); SEC.kopya[k].kok.visible = false; }
+  kit.gozKirp(K, 0);
   K.kok.visible = true; K.kok.position.set(0, 0, 0); K.kok.scale.setScalar(1); K.kok.rotation.set(0, 0, 0); K.bas.rotation.set(0, 0, 0);
   K.solOmuz.rotation.set(0, 0, -0.08); K.sagOmuz.rotation.set(0, 0, 0.08);
   const kam = new THREE.PerspectiveCamera(30, 1, 0.1, 40); kam.position.set(0.25, 1.82, -1.75); kam.lookAt(0, 1.66, 0);

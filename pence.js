@@ -17,13 +17,32 @@ export default function penceKur(O) {
       kureL(l, 0xb87b4a, 0, 0.82, 0, 0.27, 0.27, 0.26, 12); kureL(l, 0xb87b4a, -0.21, 1.03, 0, 0.1, 0.1, 0.08, 8); kureL(l, 0xb87b4a, 0.21, 1.03, 0, 0.1, 0.1, 0.08, 8);
       kureL(l, 0xe9c9a0, 0, 0.78, 0.21, 0.12, 0.09, 0.07, 8); kureL(l, R.siyah, 0, 0.81, 0.27, 0.04, 0.03, 0.03, 6);
       kureL(l, R.siyah, -0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6); kureL(l, R.siyah, 0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6);
-      kutu(l, R.kirmizi, 0, 0.6, 0.25, 0.22, 0.08, 0.06);
+      for (const yan of [-1,1]) {
+        kureL(l,0xffad87,yan*0.21,1.035,0.056,0.065,0.067,0.04);
+        kureL(l,0x9f5428,yan*0.31,0.39,0.07,0.104,0.176,0.114);
+        kureL(l,0xb76c32,yan*0.22,0.145,0.18,0.155,0.148,0.16);
+        kureL(l,0xf7c285,yan*0.22,0.145,0.301,0.09,0.086,0.054);
+        kureL(l,0xff2452,yan*0.096,0.58,0.274,0.095,0.079,0.043);
+        kureL(l,0xffffff,yan*0.09+0.012,0.913,0.248,0.012,0.012,0.011,8);
+      }
+      kureL(l,0xffbd28,0,0.58,0.32,0.051,0.055,0.035);
     } else if (tip === 1) {
       kureL(l, R.sari, 0, 0.3, 0, 0.33, 0.27, 0.39, 12); kureL(l, 0xf2c12e, -0.28, 0.34, 0, 0.09, 0.16, 0.22, 8); kureL(l, 0xf2c12e, 0.28, 0.34, 0, 0.09, 0.16, 0.22, 8);
-      kureL(l, R.sari, 0, 0.72, 0.15, 0.21, 0.21, 0.2, 12); koniL(l, 0xff7b29, 0, 0.7, 0.4, 0.09, 0.22, 6);
+      kureL(l, R.sari, 0, 0.72, 0.15, 0.21, 0.21, 0.2, 12); kureL(l,0xf86a14,0,0.684,0.384,0.125,0.047,0.115);
+      kureL(l,0xff9625,0,0.715,0.386,0.124,0.044,0.115);
+      for (const yan of [-1,1]) {
+        kureL(l,0xff8424,yan*0.146,0.07,0.109,0.123,0.054,0.18);
+        kureL(l,0xff9974,yan*0.14,0.721,0.287,0.039,0.023,0.028);
+      }
+      silL(l,0x1263c2,0,0.898,0.133,0.186,0.051);
+      kureL(l,0x159dff,0,0.932,0.114,0.149,0.095,0.139);
+      kureL(l,0xff4054,0,1.028,0.114,0.042,0.04,0.042);
       kureL(l, R.siyah, -0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6); kureL(l, R.siyah, 0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6);
     } else {
-      kureL(l, 0x57b7ff, 0, 0.31, 0, 0.31, 0.31, 0.31, 14); kureL(l, R.beyaz, 0, 0.31, 0, 0.32, 0.07, 0.32, 14); kureL(l, R.sari, 0, 0.31, 0, 0.07, 0.32, 0.32, 12);
+      kureL(l, 0x156cd8, 0, 0.31, 0, 0.31, 0.31, 0.31, 14); kureL(l, R.beyaz, 0, 0.31, 0, 0.32, 0.07, 0.32, 14); kureL(l, R.sari, 0, 0.31, 0, 0.07, 0.32, 0.32, 12);
+    }
+    if (tip===2) {
+      for (const yan of [-1,1]) K.cevre.yildizL(l,0xff4c62,yan*0.141,0.447,0.247,0.098);
     }
     return O.birlestir(l);
   }
@@ -51,22 +70,59 @@ export default function penceKur(O) {
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
     }
     function makineKur(i) {
-      const s = oyuncuYeni(i); s.cx = iki ? (i ? 7.2 : -7.2) : 0;
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? 8.2 : -8.2) : 0;
       const l = [], par = [], cam = [];
       kutu(l, i ? 0x076bdc : 0xe52265, s.cx, 0.35, 0, BX * 2 + 1.6, 0.72, BZ * 2 + 1.6); kutu(l, i ? 0x1558ad : 0xa92379, s.cx, 0.72, 0, BX * 2, 0.06, BZ * 2);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { kutu(l, i ? 0x13add2 : 0xe64b92, s.cx + sx * (BX + 0.7), YUK / 2 + 0.7, sz * (BZ + 0.7), 0.28, YUK + 1.4, 0.28); kutu(par, 0xffd23f, s.cx + sx * (BX + 0.7), YUK + 1.5, sz * (BZ + 0.7), 0.34, 0.34, 0.34); }
       kutu(l, i ? 0x076bdc : 0xe52265, s.cx, YUK + 1.5, 0, BX * 2 + 1.6, 0.4, BZ * 2 + 1.6);
       kutu(par, i ? 0x6ce5ff : 0xffd23f, s.cx, YUK + 1.5, BZ + 0.84, BX * 2 + 0.8, 0.18, 0.08);
-      kutu(cam, 0xdff6ff, s.cx, YUK / 2 + 0.7, -BZ - 0.7, BX * 2 + 1.1, YUK + 0.9, 0.06);
+      kutu(cam, i ? 0x30548e : 0x722556, s.cx, YUK / 2 + 0.7, -BZ - 0.7, BX * 2 + 1.1, YUK + 0.9, 0.06);
       for (let col = 0; col < 12; col++) for (let row = 0; row < 9; row++) {
         const a = i ? [0x1558ad, 0x2779cf] : [0xa92379, 0xd23c8d];
         kutu(l, a[(row + col) % 2], s.cx + ((col + 0.5) / 12 - 0.5) * BX * 2, 0.752,
           ((row + 0.5) / 9 - 0.5) * BZ * 2, BX / 6 - 0.009, 0.019, BZ * 2 / 9 - 0.009);
       }
       kutu(l, R.siyah, s.cx + CX, 0.8, CZ, 1.9, 0.3, 1.9); kutu(l, 0xffd23f, s.cx + CX, 0.82, CZ, 1.5, 0.32, 1.5);
-      grup.add(ag(l, true, O.mBoya)); grup.add(ag(par, false, O.mParlak)); grup.add(ag(cam, false, O.mCam));
+      const ton = i ? 0x0abfff : 0xff246e, gece = i ? 0x12307a : 0x741451;
+      const kasa = (renk,x,y,z,w,h,d,r) => l.push(p(O.yKutu(w,h,d,r),renk,s.cx+x,y,z));
+      // Önde kavisli ışık panosu ve kontrol konsolu, arkada aydınlatmalı vitrin.
+      kasa(gece,0,YUK+1.46,BZ+0.8,9.64,0.89,0.47,0.2);
+      kasa(ton,0,YUK+1.46,BZ+1.02,9.34,0.69,0.18,0.08);
+      kasa(gece,0,0.38,BZ+0.84,9.5,0.73,0.34,0.16);
+      kasa(ton,0,0.61,BZ+1.09,5.1,0.31,0.73,0.12);
+      for (let j=-2;j<=2;j++) K.cevre.yildizL(par, j%2 ? 0xffffff : 0xffd83d,s.cx+j*0.68,YUK+1.49,BZ+1.14,j?0.25:0.39,j*0.18);
+      for (const z of [-2.68,2.68]) kutu(l,0x657999,s.cx,YUK+0.8,z,8.98,0.12,0.13);
+      for (const yan of [-1,1]) {
+        for (let j=0;j<7;j++) {
+          const dx=yan*(2.12+j*0.37);
+          kureL(par,j%2 ? 0xffd94c : 0xffffe2,s.cx+dx,YUK+1.47,BZ+1.131,0.096,0.097,0.061);
+          kureL(par,0xffdc60,s.cx+dx,0.34,BZ+1.024,0.064,0.063,0.048);
+        }
+        kasa(gece,yan*4.59,3.43,BZ+0.76,0.42,5.85,0.32,0.11);
+        kutu(par,i ? 0x57ffef : 0xffb3db,s.cx+yan*4.59,3.48,BZ+0.935,0.081,5.61,0.05);
+        for (let j=0;j<4;j++) {
+          const dx=yan*(0.69+j*0.94);
+          K.cevre.yildizL(l, i ? 0x7be5ff : 0xffac72,s.cx+dx,2.62+(j%2)*1.36,-3.49,0.37,j);
+        }
+      }
+      kasa(gece,0,0.79,BZ+1.16,1.48,0.064,0.42,0.023);
+      for (let j=0;j<3;j++) silL(l,[0x1fc9df,0xffbf00,0xee2746][j],s.cx+0.92+j*0.47,0.84,BZ+1.12,0.158,0.14);
+      silL(l,0x162556,s.cx-1.52,0.79,BZ+1.1,0.24,0.086);
+      silL(l,0x9cb5ca,s.cx-1.52,0.96,BZ+1.1,0.061,0.34);
+      kureL(l,0xff2449,s.cx-1.52,1.13,BZ+1.1,0.178,0.178,0.178,16);
+      for (const yan of [-1,1]) {
+        kutu(par,0xffe66a,s.cx+CX+yan*0.86,1,CZ,0.08,0.08,1.8);
+        kutu(par,0xffe66a,s.cx+CX,1,CZ+yan*0.86,1.8,0.08,0.08);
+      }
+      grup.add(K.cevre.kaportaAg(l)); grup.add(ag(par, false, O.mParlak)); grup.add(ag(cam, false, O.mKumas));
       s.cam = new THREE.Group(); grup.add(s.cam); const tl = []; kutu(tl, 0x9aa5b1, 0, YUK + 1.0, 0, 0.95, 0.36, 0.95); s.kar = ag(tl, true, O.mBoya); s.kar.position.set(0, 0, 0); s.cam.add(s.kar);
       const kl = []; silL(kl, 0x193777, 0, 0, 0, 0.29, 0.40, 0, 0, 16);
+      for (const y of [-0.184,0.082,0.191]) silL(kl,0xf9b728,0,y,0,0.327,0.05,0,0,24);
+      silL(kl,0x39567b,0,0.258,0,0.169,0.136);
+      for (let j=0;j<10;j++) {
+        const a = j*PI/5;
+        kureL(kl,0xbcffff,0.29*Math.sin(a),-0.042,0.29*Math.cos(a),0.037,0.067,0.037);
+      }
       s.kl = ag(kl, true, O.mBoya); s.cam.add(s.kl);
       s.tel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5), new THREE.MeshBasicMaterial({ color: 0x152649 }));
       s.cam.add(s.tel);
@@ -74,6 +130,7 @@ export default function penceKur(O) {
       kutu(parmak, 0xffb72b, 0.03, -0.19, 0, 0.14, 0.43, 0.14, 0, 0, -0.14);
       kutu(parmak, 0x84a9e5, 0.012, -0.44, 0, 0.12, 0.33, 0.14, 0, 0, 0.28);
       kureL(parmak, 0xef496e, -0.041, -0.59, 0, 0.074, 0.068, 0.072);
+      for (const y of [-0.05,-0.349]) silL(parmak,0x172b59,0.046,y,0,0.109,0.185,PI/2);
       const geo = O.birlestir(parmak); s.parmaklar = [];
       for (let j = 0; j < 3; j++) {
         const a = j * PI * 2 / 3, g = new THREE.Group(), m = new THREE.Mesh(geo, O.mBoya);
@@ -93,7 +150,7 @@ export default function penceKur(O) {
       for (let d = 0; d < 12; d++) {
         const yan = s.rng() < 0.5 ? -1 : 1; t.x = yan * (0.9 + s.rng() * (BX - 1.5)); t.z = (s.rng() - 0.5) * 1.6;
         if (Math.hypot(t.x - CX, t.z - CZ) > 1.6 && !s.ot.some(q => q !== t && q.a && Math.hypot(q.x - t.x, q.z - t.z) < 0.75)) break;
-      } t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.geometry = oyuncaklar[t.tip]; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = s.rng() * 6.28; }
+      } t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.geometry = oyuncaklar[t.tip]; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = (s.rng() - 0.5) * 1.25; }
     // tur: 1 kişide hedef her tur +1, süre -5 sn (en az 35); 2 kişide her tur 3 oyuncak, süre yok
     function turKur() {
       const z = O.Z(); hedef = iki ? 3 : Math.min(9, 3 + tur - 1); sure = iki ? 0 : Math.max(35, (z.kolay ? 75 : z.zor ? 55 : 65) - (tur - 1) * 5);
@@ -114,8 +171,10 @@ export default function penceKur(O) {
         if (s.tutulan) { s.tutulan.m.position.set(s.cx + s.px, s.py - 0.35, s.pz); s.tutulan.m.rotation.y += dt * 2; }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, 0));
-      ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.px * 0.2, 8.4, 12.5); kamB[i].bak.set(s.cx, 2.0, 0.2); });
-      if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.set(0, 12, 22); O.hBak.set(0, 2, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 8.4, geri: 12.5, ileri: 0, hep: true, kameralar: kamB }); }
+      // İki yarım ekranda da en yakın köşeler, pençe uca gittiğinde bile kadrajda kalsın.
+      const geri = iki ? sinirla(4.65 + 18 / O.kamera.aspect, 12.75, 20) : 11.95;
+      ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.px * 0.2, 6.75, geri); kamB[i].bak.set(s.cx, 2.67, 0.2); });
+      if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.set(0, 9, 28.7); O.hBak.set(0, 3.2, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 8.4, geri: 12.5, ileri: 0, bol: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Pençe Makinesi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,

@@ -8,9 +8,28 @@ export default function kuleKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
-  const kutuG = O.yKutu(1, 1, 1, 0.045);
+  const kasa = [p(O.yKutu(1,1,1,0.065),0xffffff)];
+  for (const yan of [-1,1]) {
+    kutu(kasa,0x888da6,0,-0.34,yan*0.497,0.896,0.052,0.009);
+    for (const x of [-0.411,0.411]) {
+      kutu(kasa,0xbcc9ec,x,0.015,yan*0.494,0.036,0.659,0.027);
+      for (const y of [-0.231,0.26]) kureL(kasa,0x424969,x,y,yan*0.507,0.012,0.052,0.009,8);
+    }
+  }
+  const kutuG = birlestir(kasa);
 
-  function vincYap() { const l = []; kutu(l, R.sari, 0, 0.12, 0, 1.2, 0.24, 1.0); kutu(l, R.gri, 0, 1.1, 0, 0.12, 2.0, 0.12); kutu(l, R.gri, 0, 0.55, 0, 1.0, 0.1, 0.9); return ag(l); }
+  function vincYap() {
+    const l = [];
+    l.push(p(O.yKutu(1.39,0.34,1.13,0.08),0xffac10,0,0.128,0));
+    for (const yan of [-1,1]) {
+      K.cevre.boruL(l,0x283557,yan*0.53,0.26,0,yan*0.11,1.14,0,0.037);
+      K.cevre.boruL(l,0x2f3b54,yan*0.11,1.16,0,yan*0.11,3.1,0,0.032);
+      for (let j=-2;j<=2;j++) kutu(l,0x2d2840,j*0.25,0.134,yan*0.568,0.095,0.266,0.018,0,0,-0.45);
+      silL(l,0xf8a622,0,1.16,yan*0.06,0.215,0.085,PI/2);
+      silL(l,0x323860,0,1.16,yan*0.121,0.097,0.06,PI/2);
+    }
+    return K.cevre.kaportaAg(l);
+  }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
@@ -43,8 +62,8 @@ export default function kuleKur(O) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7 : -7) : 0; s.g = vincYap(); grup.add(s.g);
       const zem = []; kutu(zem, 0x264175, 0, 0.2, 0, W0 + 2, 0.4, BD + 1.5);
       for (const yan of [-1, 1]) kutu(zem, 0xffa614, 0, 0.26, yan * (BD / 2 + 0.76), W0 + 2, 0.12, 0.064); s.zem = ag(zem); s.zem.position.set(s.cx, 0, 0); grup.add(s.zem);
-      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32 })); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
-      s.dus = []; for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); m.visible = false; grup.add(m); s.dus.push({ m, vy: 0, vx: 0 }); }
+      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.32 })); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
+      s.dus = []; for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5 })); m.visible = false; grup.add(m); s.dus.push({ m, vy: 0, vx: 0 }); }
       return s;
     }
     function blokKoy(s, x, w, y, renk) { const m = s.havuz[s.n % HAVUZ]; m.visible = true; m.position.set(s.cx + x, y, 0); m.scale.set(w, BY, BD); m.material.color.copy(renk); return m; }

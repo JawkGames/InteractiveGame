@@ -107,7 +107,6 @@ export default function trenKur(O) {
       m.position.set(x, 0, z); m.rotation.y = a;
     });
   }
-  function yolcuYap(renk) { const l = []; silL(l, renk, 0, 0.5, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.05, 0, 0.23, 0.23, 0.23, 8); kutu(l, R.beyaz, 0, 1.3, 0, 0.5, 0.06, 0.5); return ag(l); }
 
   function oyun(iki) {
     let grup, trenler = [], kamB = [kamYeni(), kamYeni()], yolcular = [], sure, bitti, bitisT, bitirildi, kaybeden = -1;
@@ -119,11 +118,21 @@ export default function trenKur(O) {
       for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = SINIR + 4 + (i % 3) * 3; agacL(o, Math.cos(a) * r, Math.sin(a) * r, 1.2 + (i % 4) * 0.2); if (i % 4 === 0) caliL(o, Math.cos(a + 0.08) * (SINIR + 2.5), Math.sin(a + 0.08) * (SINIR + 2.5), 1.1); }
       for (let i = 0; i < 52; i++) { const a = i / 52 * 6.28; kutu(o, i % 2 ? R.beyaz : R.kirmizi, Math.cos(a) * (SINIR + 1), 0.5, Math.sin(a) * (SINIR + 1), 0.25, 1.0, 0.25); }
       // Hem yaklaşma yönünden hem üstten okunabilen istasyon ve eski servis hattı.
-      K.cevre.evL(o, 0, -34, 9, 3.2, 4, 0xc7ae91, 0x96624a);
+      K.cevre.evL(o, 0, -34, 9, 3.2, 4, 0xffbc54, 0xb92736);
       kutu(o, 0x948a78, 0, 0.08, -29.8, 13.2, 0.16, 3.7);
       kutu(o, 0xe0c38a, 0, 0.17, -28.08, 13.2, 0.019, 0.16);
-      kutu(o, 0x62736c, 0, 3.08, -30.7, 10.4, 0.16, 2.3);
+      kutu(o, 0x176097, 0, 3.08, -30.7, 10.4, 0.16, 2.3);
       for (const x of [-4.6, -2.6, 2.6, 4.6]) kutu(o, 0x657065, x, 1.6, -29.64, 0.14, 3, 0.14);
+      // İstasyon saati ve peron tentesi.
+      for (let j=-12;j<=12;j++) kutu(o,j%2 ? 0xf42a49 : 0xfff4ce,j*0.412,2.973,-29.52,0.408,0.24,0.12);
+      silL(o,0x1a3057,0,3.91,-31.64,0.78,0.28,PI/2,0,32);
+      silL(o,0xffedbe,0,3.91,-31.48,0.67,0.066,PI/2,0,32);
+      for (let j=0;j<12;j++) {
+        const a=j*PI/6;
+        kutu(o,0x192650,Math.sin(a)*0.551,3.91+Math.cos(a)*0.551,-31.433,0.048,0.123,0.04,0,0,-a);
+      }
+      K.cevre.boruL(o,0x172954,0,3.91,-31.4,0.38,4.15,-31.4,0.047);
+      K.cevre.boruL(o,0x172954,0,3.91,-31.4,-0.225,4.067,-31.4,0.056);
       K.cevre.bankL(o, -3.1, -31, 0); K.cevre.bankL(o, 3.1, -31, 0);
       lambaL(o, -6.3, -29.6, 4.2); lambaL(o, 6.3, -29.6, 4.2);
       kutu(o, 0x82766a, 0, 0.018, -25.2, 62, 0.035, 3);
@@ -144,7 +153,7 @@ export default function trenKur(O) {
       izBaslat(t);
       t.vag.forEach(m => { m.visible = false; m.userData.yerlesmis = false; });
     }
-    function yolcuKoy(y, x, z) { const r = x === undefined ? rastgele() : [x, z]; y.x = r[0]; y.z = r[1]; y.canli = true; y.m.visible = true; y.m.position.set(y.x, 0, y.z); y.hz = 0; }
+    function yolcuKoy(y, x, z) { const r = x === undefined ? rastgele() : [x, z]; y.x = r[0]; y.z = r[1]; y.canli = true; y.m.visible = true; y.m.position.set(y.x, 0, y.z); y.m.rotation.y = Math.atan2(-y.x,-y.z); y.hz = 0; }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
       if (iki) { O.solYaz(AD[0] + " 🚃 " + trenler[0].nv); O.sagYaz(AD[1] + " 🚃 " + trenler[1].nv); hud(""); } else hud("⏱ " + sn + "   🚃 " + trenler[0].nv + (trenler[0].duduk > 0 ? "   📯" : ""));
@@ -173,7 +182,7 @@ export default function trenKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); trenler = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) trenler.push(trenKur(i));
-        yolcular = []; for (let i = 0; i < 40; i++) { const m = yolcuYap(VR[i % VR.length]); m.visible = false; grup.add(m); yolcular.push({ m, x: 0, z: 0, canli: false, hz: 0 }); }
+        yolcular = []; for (let i = 0; i < 40; i++) { const m = K.cevre.yolcuYap(VR[i % VR.length]); m.visible = false; grup.add(m); yolcular.push({ m, x: 0, z: 0, canli: false, hz: 0 }); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); trenler.forEach((t, i) => trenSifirla(t, i));
@@ -201,7 +210,7 @@ export default function trenKur(O) {
           // yolcu
           yolcular.forEach(y => {
             if (!y.canli) return; const dx = t.x - y.x, dz = t.z - y.z, d = Math.hypot(dx, dz);
-            if (t.duduk > 0 && d > 0.001 && d < 9) { y.x += dx / d * 6 * dt; y.z += dz / d * 6 * dt; y.m.position.x = y.x; y.m.position.z = y.z; }
+            if (t.duduk > 0 && d > 0.001 && d < 9) { y.x += dx / d * 6 * dt; y.z += dz / d * 6 * dt; y.m.rotation.y = Math.atan2(dx,dz); y.m.position.x = y.x; y.m.position.z = y.z; }
             if (d < 2.0 && t.nv < MAXV) { y.canli = false; y.m.visible = false; t.nv++; O.cal("vagonEkle", 0.65, 0.92 + Math.min(t.nv, 14) * 0.025); O.parAt(y.x, 0.8, y.z, 6, 0xffd23f, 3, 0.1); }
           });
           // vagon çarpışmaları
@@ -229,7 +238,8 @@ export default function trenKur(O) {
         yolcular.slice(0, 8).forEach((y, i) => yolcuKoy(y, t.x - 8 + (i % 4) * 3.5, t.z - 9 + Math.floor(i / 4) * 5));
         if (iki) { const b = trenler[1]; b.nv = 4; b.x = -6; b.z = -4; b.a = 0; izBaslat(b); }
         sahne_(0.05); yaz();
-        if (iki) { O.hPoz.set(6, 13.4, 17); O.hBak.set(0, 0.2, -2); }
+        if (iki) { O.hPoz.set(10, 18, 22); O.hBak.set(0, 0.2, 2); }
+        else { O.hPoz.set(13,6.5,-5); O.hBak.set(4,0.62,4.3); }
       }
     };
   }

@@ -300,16 +300,20 @@ export default function cevreKur(O) {
       for (const yon of [-1, 1]) {
         for (let i = 0; i < sutun; i++) {
           const px = ((i + 0.5) / sutun - 0.5) * w;
-          ekle((i + kat) % 6 ? 0x718d96 : 0xb4a68d, px, y, yon * (d / 2 + 0.025), 1.02, 1.27, 0.065);
+          ekle((i + kat) % 6 ? 0x356b91 : 0xffbf5a, px, y, yon * (d / 2 + 0.025), 1.02, 1.27, 0.065);
           ekle(0xaaa696, px, y - 0.66, yon * (d / 2 + 0.055), 1.19, 0.11, 0.21);
         }
         for (let i = 0; i < derin; i++) {
           const pz = ((i + 0.5) / derin - 0.5) * d;
-          ekle((i + kat) % 5 ? 0x728b94 : 0xb2a88e, yon * (w / 2 + 0.027), y, pz, 0.068, 1.27, 1.02);
+          ekle((i + kat) % 5 ? 0x36668d : 0xfbd071, yon * (w / 2 + 0.027), y, pz, 0.068, 1.27, 1.02);
         }
       }
     }
     ekle(0x24365c, 0, 1.05, d / 2 + 0.04, Math.min(w * 0.28, 1.5), 2.1, 0.12);
+    for (const yan of [-1,1]) {
+      ekle(0x304c6d,0,h-0.18,yan*(d/2+0.061),w+0.08,0.21,0.14);
+      ekle(0x344562,yan*(w/2-0.16),h*0.5,d/2+0.061,0.14,h,0.12);
+    }
     if (!cepheDetayi) return;
 
     const sove = new THREE.Color(renk).multiplyScalar(0.73).getHex();
@@ -402,6 +406,50 @@ export default function cevreKur(O) {
       kutu(l, 0xbeb29b, x, y + 0.58 * s, z + dir * r, 0.2 * s, 0.27 * s, 0.025 * s);
       kutu(l, 0x807259, x, y + 0.66 * s, z + dir * (r + 0.017), 0.15 * s, 0.042 * s, 0.026 * s);
     }
+  }
+
+  // Küçük yolcuların aynı renkte olanları geometri paylaşır.
+  const yolcuModelleri = new Map();
+  function yolcuYap(renk) {
+    if (!yolcuModelleri.has(renk)) {
+      const l = [], ten = [0xfac190,0xbb7047,0xe89a63][renk%3], lacivert = 0x173258;
+      kureL(l,renk,0,0.635,0,0.264,0.326,0.193,14);
+      kureL(l,ten,0,1.067,0,0.259,0.257,0.243,16);
+      kureL(l,0x462236,0,1.165,-0.048,0.267,0.202,0.235);
+      kureL(l,renk,0,1.254,0,0.287,0.166,0.264,14);
+      kureL(l,0xffce42,0,1.234,0.174,0.274,0.028,0.201);
+      l.push(p(yKutu(0.37,0.39,0.18,0.07),0xed8733,0,0.658,-0.192));
+      for (const yan of [-1,1]) {
+        kureL(l,0x291733,yan*0.093,1.066,0.224,0.031,0.044,0.021,10);
+        kureL(l,0xffffff,yan*0.093,1.084,0.243,0.011,0.011,0.009,8);
+        kureL(l,lacivert,yan*0.11,0.275,0,0.085,0.228,0.099);
+        kureL(l,0xf6f3e7,yan*0.11,0.085,0.05,0.095,0.08,0.147);
+        const y = yan>0 ? 1.108 : 0.46;
+        boruL(l,renk,yan*0.20,0.776,0,yan*0.36,y,0.048,0.077);
+        kureL(l,ten,yan*0.36,y,0.048,0.087,0.096,0.089);
+        boruL(l,0xffc13d,yan*0.15,0.822,0.097,yan*0.14,0.641,0.171,0.026);
+      }
+      l.push(p(simit(0.061,0.011,PI,12),0x843426,0,0.993,0.235,0.41,0,PI,1,0.62,1));
+      yolcuModelleri.set(renk,birlestir(l));
+    }
+    const yolcu = new THREE.Mesh(yolcuModelleri.get(renk),O.mKumas);
+    yolcu.castShadow = yolcu.receiveShadow = true;
+    return yolcu;
+  }
+
+  let yildizGeo;
+  function yildizL(l, renk, x, y, z, boy, aci = 0) {
+    if (!yildizGeo) {
+      const sekil = new THREE.Shape();
+      for (let j = 0; j < 10; j++) {
+        const a = j * PI / 5, r = j % 2 ? 0.53 : 1;
+        if (j === 0) sekil.moveTo(0, 1);
+        else sekil.lineTo(r * Math.sin(a), r * Math.cos(a));
+      }
+      sekil.closePath();
+      yildizGeo = new THREE.ExtrudeGeometry(sekil, { depth: 0.1, bevelSize: 0.028, bevelThickness: 0.03, bevelSegments: 2 });
+    }
+    l.push(p(yildizGeo, renk, x, y, z, 0, 0, aci, boy));
   }
 
   let kaporta;
@@ -1082,5 +1130,5 @@ export default function cevreKur(O) {
     if (parlak.length) grup.add(new THREE.Mesh(birlestir(parlak), mParlak));
   }
 
-  return { kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  return { yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
 }

@@ -9,9 +9,9 @@ export default function yilanKur(O) {
   const { THREE, R, PI, sinirla } = O;
   const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 18, AD = ["Ponçik", "Zıpır"], ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 10;
+  const YARI = 18, AD = ["Ponçik", "Zıpır"], ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 16;
   const BOY0 = 2.6, BOY_YEM = 1.1;      // başlangıç boyu, yumurta başına uzama (metre)
-  const RENK = [{ sirt: 0x4d8f2f, bant: 0x2c5a1c, karin: 0xe6d98a, kaput: 0x3b7426, ic: 0xf0d77a }, { sirt: 0x2f7fc0, bant: 0x1b4f80, karin: 0xcfe8ff, kaput: 0x2566a3, ic: 0xbfe0ff }];
+  const RENK = [{ sirt: 0x08a279, bant: 0x064744, karin: 0xe6d98a, kaput: 0x04745e, ic: 0xf0d77a }, { sirt: 0x187ce4, bant: 0x382389, karin: 0xcfe8ff, kaput: 0x2566a3, ic: 0xbfe0ff }];
 
   // ---------- gövde: tek parça boru, her karede izden yeniden kurulur ----------
   function govdeYap(renk) {
@@ -19,7 +19,22 @@ export default function yilanKur(O) {
     for (let r = 0; r < NR - 1; r++) for (let j = 0; j < M; j++) { const a = r * M + j, b = r * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(poz, 3)); g.setAttribute("color", new THREE.BufferAttribute(rnk, 3)); g.setIndex(idx);
     g.attributes.position.setUsage(THREE.DynamicDrawUsage);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.05 })); m.castShadow = true; m.frustumCulled = false;
+    const uv = new Float32Array(n*2);
+    for (let r=0;r<NR;r++) for (let j=0;j<M;j++) {
+      const i = (r*M+j)*2;
+      uv[i] = Math.min(j,M-j)*0.125;
+      uv[i+1] = r*0.25;
+    }
+    g.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+    const pul = O.dokuYap(128,128,(c,w,h) => {
+      c.fillStyle="#fbffff"; c.fillRect(0,0,w,h);
+      for (let i=-1;i<=4;i++) for (let j=-1;j<=4;j++) {
+        const x = i*32+(j%2)*16, y = j*32;
+        c.strokeStyle="#abc6d4"; c.lineWidth=3;
+        c.beginPath(); c.moveTo(x-16,y); c.quadraticCurveTo(x,y+34,x+16,y); c.stroke();
+      }
+    });
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map:pul, bumpMap:pul, bumpScale:0.04, roughness:0.32 })); m.castShadow = true; m.frustumCulled = false;
     m.userData.renk = { sirt: new THREE.Color(renk.sirt), bant: new THREE.Color(renk.bant), karin: new THREE.Color(renk.karin) };
     return m;
   }
@@ -27,19 +42,37 @@ export default function yilanKur(O) {
     const g = new THREE.Group(), l = [];
     kureL(l, renk.sirt, 0, 0, 0.12, 0.27, 0.17, 0.36, 14); kureL(l, renk.karin, 0, -0.06, 0.14, 0.22, 0.1, 0.3, 12);      // baş (küçük)
     for (const sx of [-1, 1]) { kureL(l, 0xffd23f, sx * 0.17, 0.07, 0.26, 0.07, 0.07, 0.06, 10); kureL(l, R.siyah, sx * 0.2, 0.08, 0.29, 0.02, 0.055, 0.03, 6); kureL(l, R.siyah, sx * 0.07, 0.02, 0.46, 0.02, 0.02, 0.02, 6); }
-    g.add(ag(l));
+    for (const yan of [-1,1]) {
+      kureL(l,0xfffcdf,yan*0.19,0.11,0.297,0.022,0.022,0.019);
+      for (let j=0;j<3;j++) kureL(l,renk.bant,yan*0.115,0.146,0.04+j*0.062,0.044,0.028,0.027,10);
+    }
+    g.add(ag(l,true,O.mBoya));
     // kobra kaputu: başın arkasında yassı, geniş, gözlük desenli
     const k = []; kureL(k, renk.kaput, 0, -0.12, -0.2, 0.62, 0.5, 0.1, 16); kureL(k, renk.ic, 0, -0.14, -0.14, 0.4, 0.36, 0.06, 14);
     for (const sx of [-1, 1]) { kureL(k, R.siyah, sx * 0.16, -0.06, -0.09, 0.08, 0.08, 0.03, 10); kureL(k, R.beyaz, sx * 0.16, -0.06, -0.075, 0.035, 0.035, 0.02, 8); }
+    // Sürüş yönünden görünen gözlük deseni, altın kenar ve boyun pulları.
+    for (const yan of [-1,1]) {
+      const x=yan*0.313;
+      kureL(k,renk.bant,x,-0.095,-0.263,0.196,0.244,0.053,20);
+      kureL(k,0xffc12a,x,-0.082,-0.29,0.155,0.18,0.047,18);
+      kureL(k,0x142546,x,-0.073,-0.32,0.098,0.12,0.029,18);
+      kureL(k,0xfff5c2,x+yan*0.031,-0.042,-0.346,0.032,0.042,0.014);
+      for (let j=0;j<7;j++) {
+        const a=j*0.34-0.93;
+        kureL(k,renk.ic,yan*0.549*Math.cos(a),-0.12+0.427*Math.sin(a),-0.24,0.044,0.048,0.027,10);
+      }
+    }
+    for (let j=0;j<4;j++) kureL(k,renk.ic,0,-0.24-j*0.081,-0.286,0.18-j*0.015,0.033,0.024,12);
     const kaput = ag(k); kaput.rotation.x = -0.25; g.add(kaput);
     const dil = []; kutu(dil, 0xe0283c, 0, -0.04, 0.6, 0.03, 0.015, 0.22); kutu(dil, 0xe0283c, -0.03, -0.04, 0.72, 0.02, 0.015, 0.08, 0.5); kutu(dil, 0xe0283c, 0.03, -0.04, 0.72, 0.02, 0.015, 0.08, -0.5);
     const d = ag(dil, false); g.add(d); g.userData.dil = d; g.userData.kaput = kaput;
     return g;
   }
   function yumurtaYap() {
-    const l = []; kureL(l, 0xfff6e6, 0, 0.32, 0, 0.24, 0.32, 0.24, 12);
-    for (let i = 0; i < 6; i++) { const a = i * 1.05, y = 0.22 + (i % 3) * 0.14; kureL(l, [0xff8fb5, 0x7cc8ff, 0xffd23f][i % 3], Math.cos(a) * 0.22, y, Math.sin(a) * 0.22, 0.06, 0.06, 0.03, 6); }
-    return ag(l);
+    const l = []; kureL(l, 0xffe19b, 0, 0.32, 0, 0.26, 0.34, 0.26, 22);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, y = 0.22 + (i % 3) * 0.14; kureL(l, [0xed2955, 0x158bf2, 0xff7715][i % 3], Math.cos(a) * 0.22, y, Math.sin(a) * 0.22, 0.06, 0.06, 0.03, 6); }
+    for (const y of [0.238,0.405]) l.push(O.p(O.simit(0.253,0.017,PI*2,20),0xd4740a,0,y,0,PI/2));
+    return ag(l,true,O.mBoya);
   }
   // iz: kafanın geçtiği noktalar (ADIM aralıklı); 0 = kafa
   function izBaslat(s) { s.iz = Array.from({ length: IZ }, (_, k) => [s.x - Math.sin(s.a) * k * ADIM, s.z - Math.cos(s.a) * k * ADIM]); }
@@ -63,11 +96,13 @@ export default function yilanKur(O) {
       if (r * SP + 0.05 > boy) rad = 0.015;
       const kal = Math.sin(d * 2.2 - zm * 7) * 0.08 * (1 - f) * (d > 0.8 ? 1 : 0);      // yılan kıvrılması
       const y = rad + kalkik(d), cx = P[0] + rx * kal, cz = P[1] + rz * kal;
-      const bant = 0.5 + 0.5 * Math.sin(d * 5.2);
+      const bant = d * 4.2;
       for (let j = 0; j < M; j++) {
         const th = j / M * PI * 2, cs = Math.cos(th), sn = Math.sin(th), i = (r * M + j) * 3;
         pa[i] = cx + rx * cs * rad; pa[i + 1] = y + sn * rad * 0.82; pa[i + 2] = cz + rz * cs * rad;
-        if (sn < -0.25) c.copy(rn.karin); else c.copy(rn.sirt).lerp(rn.bant, bant * bant * 0.85);
+        const desen = Math.cos(bant + Math.abs(cs)*1.92);
+        if (sn < -0.25 || Math.abs(desen-0.58)<0.16) c.copy(rn.karin);
+        else c.copy(rn.sirt).lerp(rn.bant, sinirla((desen+0.13)*1.8,0,1));
         ca[i] = c.r; ca[i + 1] = c.g; ca[i + 2] = c.b;
       }
     }
@@ -85,11 +120,29 @@ export default function yilanKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], yumurtalar = [], sure, bitti, bitisT, bitirildi, kaybeden = -1, mesaj = "", mesajT = 0;
     function dunya(g) {
-      const cim = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0x7fa45a)); cim.rotation.x = -PI / 2; cim.position.y = 0.02; cim.receiveShadow = true; g.add(cim);
+      const cim = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0xccdd93)); cim.rotation.x = -PI / 2; cim.position.y = 0.02; cim.receiveShadow = true; g.add(cim);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = [];
       for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 3, 1.4], [0, 1, YARI * 2 + 3, 1.4], [-1, 0, 1.4, YARI * 2 + 3], [1, 0, 1.4, YARI * 2 + 3]]) kutu(c, 0xd8cdb7, ax * (YARI + 0.75), 0.06, az * (YARI + 0.75), w, 0.12, d);
       for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) { kutu(c, 0x2f8f43, ax * (YARI + 2), 0.7, az * (YARI + 2), w, 1.4, d); for (let i = 0; i < 18; i++) { const t = -YARI - 2 + i * 2.4; kureL(c, i % 2 ? 0x3da251 : 0x2b8a40, ax ? ax * (YARI + 2) : t, 1.45, az ? az * (YARI + 2) : t, 0.85, 0.5, 0.85, 8); } }
+      // Çiçekli çit ve taş bordür oyun alanının dışında.
+      for (const yan of [-1,1]) for (const dikey of [true,false]) {
+        for (let j=0;j<24;j++) {
+          const t = -YARI+0.75+j*1.5;
+          const x=dikey?yan*(YARI+1.43):t, z=dikey?t:yan*(YARI+1.43);
+          kutu(c,j%2?0xbb8856:0xd09861,dikey?yan*(YARI+0.72):t,0.137,dikey?t:yan*(YARI+0.72),dikey?1.24:1.46,0.106,dikey?1.46:1.24);
+          if (j%3===1) {
+            kutu(c,0x74391e,x,1,z,0.26,2,0.26);
+            kureL(c,0xffc23c,x,2.02,z,0.216,0.226,0.216);
+          } else {
+            for (let k=0;k<5;k++) {
+              const a=k*PI*0.4, u=0.135*Math.sin(a);
+              kureL(c,[0xff5b54,0xffb916,0xf95997][j%3],x+(dikey?0:u),1.46+0.135*Math.cos(a),z+(dikey?u:0),0.104,0.108,0.11,8);
+            }
+            kureL(c,0xffed77,x-(dikey?yan*0.09:0),1.46,z-(dikey?0:yan*0.09),0.112,0.112,0.114,8);
+          }
+        }
+      }
       g.add(ag(c, false));
       const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
       ufukDekor(g, YARI + 12, "park");
@@ -118,8 +171,8 @@ export default function yilanKur(O) {
       ks.forEach(s => govdeKur(s, zm));
       yumurtalar.forEach((y, i) => { if (y.canli) { y.t += dt; y.m.position.y = Math.abs(Math.sin(zm * 2.4 + i)) * 0.12; y.m.rotation.y += dt; y.m.scale.setScalar(Math.min(1, y.t * 3)); } });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], ks[0], 8.5, 7.2, 6, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 8.5, 7.4, 5, 0.6)); O.hPoz.set(0, 34, 26); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 8, geri: 8.5, ileri: 5, hep: true, bol: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], ks[0], 6.6, 5.6, 4.2, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 6.9, 6.1, 4.2, 0.6)); O.hPoz.set(0, 34, 26); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 8, geri: 8.5, ileri: 5, hep: true, bol: true, kameralar: kamB }); }
     }
     // kafa bir gövdeye değdi mi? (bas: kontrolün başladığı uzaklık; kendi gövdesinde boyun hariç)
     function degdi(bas, s, govdeSahibi) {
@@ -137,7 +190,8 @@ export default function yilanKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(yilanKurIc(i));
-        yumurtalar = []; for (let i = 0; i < 22; i++) { const m = yumurtaYap(); m.visible = false; grup.add(m); yumurtalar.push({ m, x: 0, z: 0, canli: false, t: 0 }); }
+        const yumurta = yumurtaYap();
+        yumurtalar = []; for (let i = 0; i < 22; i++) { const m = yumurta.clone(); m.visible = false; grup.add(m); yumurtalar.push({ m, x: 0, z: 0, canli: false, t: 0 }); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); ks.forEach((s, i) => sifirla(s, i));
@@ -195,10 +249,17 @@ export default function yilanKur(O) {
       },
       onizle() {
         this.ac();
-        ks.forEach((s, i) => { s.yem = 6; s.boy = s.hedefBoy = BOY0 + 6 * BOY_YEM; s.x = (iki ? (i ? 5 : -5) : 2); s.z = 2; s.a = PI; izBaslat(s); for (let k = 0; k < 120; k++) { s.a += Math.sin(k * 0.05) * 0.03; s.x += Math.sin(s.a) * 0.1; s.z += Math.cos(s.a) * 0.1; izKaydet(s); } });
+        ks.forEach((s, i) => { s.yem = 6; s.boy = s.hedefBoy = BOY0 + 6 * BOY_YEM; s.x = (iki ? (i ? 3.4 : -3.4) : 2); s.z = 2; s.a = PI; izBaslat(s); for (let k = 0; k < 120; k++) { s.a += Math.sin(k * 0.05) * 0.03; s.x += Math.sin(s.a) * 0.1; s.z += Math.cos(s.a) * 0.1; izKaydet(s); } });
         yumurtalar.slice(0, 6).forEach((y, i) => { y.canli = true; y.m.visible = true; y.t = 1; y.x = -4 + i * 1.8; y.z = -6 + (i % 2) * 2; y.m.position.set(y.x, 0, y.z); });
         sahne_(0.05); yaz();
-        if (!iki) { const s = ks[0]; O.hPoz.set(s.x - Math.sin(s.a) * 5, 4.2, s.z - Math.cos(s.a) * 5); O.hBak.set(s.x + Math.sin(s.a) * 3, 0, s.z + Math.cos(s.a) * 3); } else { O.hPoz.set(0, 15, 13); O.hBak.set(0, 0, -1); }      // kart resmi: yakın
+        const bas = ks[0].kafa.position;
+        if (!iki) {
+          O.hPoz.set(bas.x+3.36,2.21,bas.z-2.47);
+          O.hBak.set(bas.x-0.18,0.76,bas.z+0.52);
+        } else {
+          O.hPoz.set(bas.x+5.84,10.6,bas.z+10.5);
+          O.hBak.set(bas.x+5.84,0.45,bas.z+2.35);
+        }
       }
     };
   }

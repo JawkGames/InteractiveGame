@@ -7,7 +7,7 @@
 // Kafa + yanak/çene tek yüzey: kafa elipsoidi ile çene elipsoidinin yumuşak birleşimi (tek parça, tek ışık / gölge; dikiş ya da "sakal" lekesi yok).
 // Merkezden her yöne iki yüzeyin uzaklığının yumuşak büyüğü alınır. Saf veri döner (THREE gerekmez), böylece test de edilebilir.
 export function kafaVerisi(nu = 56, nv = 40) {
-  const H = [0.3, 0.305, 0.285], C = [0, -0.105, -0.045], J = [0.235, 0.19, 0.225], k = 0.035;
+  const H = [0.3, 0.305, 0.285], C = [0, -0.105, -0.045], J = [0.237, 0.202, 0.224], k = 0.035;
   const uzak = (dx, dy, dz) => {
     const rh = 1 / Math.sqrt((dx / H[0]) ** 2 + (dy / H[1]) ** 2 + (dz / H[2]) ** 2);
     const d = [dx, dy, dz]; let A = 0, B = 0, Cc = -1;
@@ -41,12 +41,45 @@ export default function cocukKit(T) {
   const M = { ten: T.mTen, dokuma: T.mDokuma, kumas: T.mKumas, goz: T.mGoz, plastik: T.mPlastik, metal: T.mMetal, parlak: T.mParlak || T.mGoz };
   const gc = {};
   const yarimKure = (seg = 22) => gc["y" + seg] || (gc["y" + seg] = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.5)), 0, PI * 2, 0, PI / 2));
+  const nokta = (x, y) => Math.exp(-x * x - y * y);
+  const yanakPayi = (x,y) => nokta((x - 0.162) / 0.068, (y + 0.092) / 0.045);
   const kafaGeo = () => gc.kafa || (gc.kafa = (() => {
-    const v = kafaVerisi(), g = new THREE.BufferGeometry();
+    const v = kafaVerisi(64, 48), g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(v.pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(v.nor, 3));
-    g.setIndex(new THREE.BufferAttribute(v.idx, 1)); return g;
+    g.setIndex(new THREE.BufferAttribute(v.idx, 1));
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = Math.abs(pos.getX(i)), y = pos.getY(i), z = pos.getZ(i);
+      if (z > -0.1) continue;
+      const burun = nokta(x / 0.033, (y + 0.06) / 0.028);
+      pos.setZ(i, z - 0.009 * yanakPayi(x,y) - 0.029 * burun - 0.013 * nokta(x / 0.027, y / 0.069));
+    }
+    g.computeVertexNormals();
+    return g;
   })());
+  // Yüz hattını izleyen, uçları incelen kaş ve göz kapağı çizgileri.
+  function yay(noktalar, kalinlik) {
+    const yol = new THREE.CatmullRomCurve3(noktalar.map(a => new THREE.Vector3(...a)));
+    const geo = new THREE.TubeGeometry(yol, 14, kalinlik, 6);
+    const pos = geo.attributes.position, merkez = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.floor(i / 7) / 14;
+      yol.getPointAt(t, merkez);
+      v.fromBufferAttribute(pos, i).lerp(merkez, 0.8 * Math.pow(2 * t - 1, 4));
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    return geo;
+  }
   const lathe = (noktalar, seg = 28) => new THREE.LatheGeometry(noktalar.map(a => new THREE.Vector2(a[0], a[1])), seg);
+
+  const tutam = lathe([[0,-0.5],[0.67,-0.45],[0.93,-0.27],[1,-0.08],[0.8,0.19],[0.42,0.39],[0,0.5]],12);
+
+  function gozKirp(K, t) {
+    if (!K.gozler) return;
+    const faz = (t + K.kirpFaz) % 3.85;
+    const aciklik = Math.min(1,0.075 + Math.abs(faz-0.098)*10.2);
+    for (const goz of K.gozler) goz.scale.y = aciklik;
+  }
 
   // Eski karakterle aynı iskelet: kök → kalça → gövde → baş; omuz → dirsek; kalça üstü → diz
   function iskelet(tip) {
@@ -83,7 +116,7 @@ export default function cocukKit(T) {
       const a = new THREE.Mesh(birlestir(parcalar, m === M.dokuma), m); a.castShadow = true; a.userData.cocuk = true; ebeveyn.add(a); return a;
     };
     const grup = (ebeveyn, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.userData.cocuk = true; ebeveyn.add(g); return g; };
-    const B = { p, kure, sil, koni, kapsul, simit, yKutu, yarimKure, lathe, PI, M, R, K, ag, grup, kiz,
+    const B = { tutam, p, kure, sil, koni, kapsul, simit, yKutu, yarimKure, lathe, PI, M, R, K, ag, grup, kiz,
       bas: K.bas, govde: K.govde, kalca: K.kalca,
       orguEkle: g => { K.orguler.push(g); return g; },           // sallanan saç parçası (at kuyruğu, örgü): koşarken sallanır
       kepEkle: m => { if (m) (K.kep || (K.kep = [])).push(m); return m; } };   // şapka: Kovboy oyununda çıkarılıp yerine kovboy şapkası takılır
@@ -94,8 +127,8 @@ export default function cocukKit(T) {
 
     // ---------- GÖVDE ----------
     const g = [
-      p(kure(24), R.ust, 0, 0.31, 0, 0, 0, 0, 0.255, 0.255, 0.185),        // göğüs
-      p(kure(20), R.ust, 0, 0.455, 0, 0, 0, 0, 0.275, 0.115, 0.175),            // omuz hattı
+      p(kure(24), R.ust, 0, 0.31, 0, 0, 0, 0, 0.255, 0.26, 0.185),        // göğüs
+      p(kure(20), R.ust, 0, 0.455, 0, 0, 0, 0, 0.279, 0.109, 0.171),            // omuz hattı
       p(simit(0.08, 0.021, PI * 2, 20), R.yaka, 0, 0.55, 0, PI / 2, 0, 0) // yaka
     ];
     if (ust === "kapusonlu") g.push(p(simit(0.13, 0.05, PI * 2, 20), R.ust2, 0, 0.53, 0.04, PI / 2 + 0.35, 0, 0, 1, 1.15, 1));      // arkada kapüşon
@@ -107,48 +140,79 @@ export default function cocukKit(T) {
       if (R.etekSus) g.push(p(simit(0.355, 0.018, PI * 2, 30), R.etekSus, 0, -0.19, 0, PI / 2, 0, 0));
       if (!elbise) g.push(p(simit(0.24, 0.02, PI * 2, 24), R.kemer, 0, 0.14, 0, PI / 2, 0, 0, 1, 0.8, 1));
     }
+    // Yumuşak yan dikişler, sırt ve omuzlardan bele kesintisiz kumaş.
+    const govdeProfil = lathe([[0.19,0.09],[0.226,0.14],[0.24,0.22],[0.252,0.34],[0.26,0.45],[0.215,0.516],[0.09,0.552]]);
+    g.push(p(govdeProfil, R.ust, 0, 0, 0, 0, 0, 0, 1, 1, 0.625));
+    for (const yan of [-1,1]) {
+      g.push(p(kapsul(0.011,0.114), R.yaka, yan*0.186,0.529,0.002,0,0,PI/2-yan*0.24));
+    }
     ag(g, K.govde);
     ag([p(sil(14), R.ten, 0, 0.6, 0, 0, 0, 0, 0.068, 0.12, 0.066)], K.govde, M.ten);      // boyun
 
     // ---------- KAFA ----------
-    // Kafa ve tombul yanak/çene tek parça yüzey (kafaVerisi); sahte gölge yok, gölgeyi ışık verir
     const kafa = p(kafaGeo(), R.ten); kafa.ao = 0;
-    const yz = [
-      kafa,
-      p(kure(12), R.tenGolge, 0, -0.052, -0.288, -0.25, 0, 0, 0.03, 0.024, 0.024),  // burun
-      p(kure(10), R.ten, 0, -0.047, -0.297, 0, 0, 0, 0.018, 0.014, 0.012)         // burun ucu
-    ];
+    const yz = [kafa];
     for (const s of [-1, 1]) yz.push(
-      p(kure(12), R.ten, s * 0.293, -0.02, 0.01, 0, -s * 0.2, 0, 0.042, 0.068, 0.04),     // kulak
-      p(kure(10), R.tenGolge, s * 0.302, -0.02, 0.0, 0, 0, 0, 0.022, 0.04, 0.022)
+      p(kure(16), R.ten, s * 0.291, -0.027, 0, 0, -s * 0.2, 0, 0.048, 0.069, 0.039),
+      p(kure(14), R.tenGolge, s * 0.306, -0.027, -0.022, 0, 0, 0, 0.022, 0.041, 0.019)
     );
-    ag(yz, K.bas, M.ten);
-    // Yanak pembeliği + ağız
-    const yanak = [];
-    for (const s of [-1, 1]) yanak.push(p(kure(12), R.yanak, s * 0.165, -0.095, -0.232, 0, -s * 0.62, 0, 0.052, 0.032, 0.014));
-    ag(yanak, K.bas, M.ten);
-    const agiz = [
-      p(simit(0.048, 0.011, PI, 14), R.dudak, 0, -0.142, -0.258, 0.42, 0, PI),       // gülümseme
-      p(kure(10), R.agizIc, 0, -0.163, -0.247, 0.42, 0, 0, 0.034, 0.018, 0.01),       // açık ağız içi
-      p(kure(8), 0xffffff, 0, -0.153, -0.253, 0.42, 0, 0, 0.026, 0.008, 0.008)        // üst dişler
-    ];
-    ag(agiz, K.bas, M.goz);
-    // Gözler: büyük, parlak, çizgi film gözleri
-    const goz = [];
-    for (const s of [-1, 1]) {
-      const x = s * 0.103, y = -0.005;
-      goz.push(
-        p(kure(18), 0xffffff, x, y, -0.252, 0, 0, 0, 0.062, 0.074, 0.04),
-        p(kure(16), R.goz, x, y - 0.006, -0.282, 0, 0, 0, 0.043, 0.05, 0.016),
-        p(kure(12), 0x14101a, x, y - 0.006, -0.292, 0, 0, 0, 0.024, 0.028, 0.01),
-        p(kure(8), 0xffffff, x + 0.016, y + 0.018, -0.3, 0, 0, 0, 0.013),
-        p(kure(6), 0xffffff, x - 0.014, y - 0.02, -0.298, 0, 0, 0, 0.0065),
-        p(simit(0.062, 0.009, PI * 0.82, 14), R.kirpik, x, y + 0.004, -0.262, -0.3, 0, PI * 0.09)      // üst göz kapağı çizgisi
-      );
-      if (kiz) for (let i = 0; i < 3; i++) goz.push(p(kapsul(0.0055, 0.024), R.kirpik, x + s * (0.052 + i * 0.006), y + 0.05 - i * 0.02, -0.262, 0, 0, s * (-0.55 - i * 0.35)));
-      goz.push(p(kapsul(kiz ? 0.009 : 0.012, 0.06), R.kas, x + s * 0.004, y + 0.1, -0.272, -0.3, 0, PI / 2 - s * 0.14));      // kaş
+    // Yumuşak allık ve göz çevresi gölgesi doğrudan yüzde, başla birlikte döner.
+    const yuz = ag(yz, K.bas, M.ten).geometry.attributes;
+    const ten = new THREE.Color(R.ten), allik = new THREE.Color(R.yanak), boya = new THREE.Color();
+    const sicak = new THREE.Color(R.tenGolge);
+    for (let i = 0; i < yuz.position.count; i++) {
+      const x = Math.abs(yuz.position.getX(i)), y = yuz.position.getY(i), z = yuz.position.getZ(i);
+      if (z > -0.1) continue;
+      const yanak = yanakPayi(x, y);
+      const gozAlti = nokta((x - 0.104) / 0.073, (y - 0.021) / 0.058);
+      const burun = nokta(x / 0.033, (y + 0.06) / 0.028);
+      boya.copy(ten).lerp(allik, yanak * 0.52).lerp(sicak, 0.46 * gozAlti + 0.38 * burun);
+      boya.multiplyScalar(1 - 0.12 * gozAlti - 0.16 * nokta(x / 0.04, (y + 0.081) / 0.011));
+      yuz.color.setXYZ(i, boya.r, boya.g, boya.b);
     }
-    ag(goz, K.bas, M.goz);
+    // Kaş yayı ve gülüş genişliği çocuğa özgü.
+    const [ifade, en] = {
+      poncik: [0.003,0.069], zipir: [-0.007,0.073], elif: [0,0.056], can: [0.008,0.068],
+      defne: [-0.003,0.062], mert: [0,0.059], zeynep: [0.004,0.061], emir: [-0.005,0.072],
+      ada: [0,0.063], kerem: [0.008,0.071], lina: [-0.003,0.057], ali: [0.004,0.067]
+    }[tanim.id] || [0,0.062];
+    const agiz = [];
+    for (const [r, y, z, kalinlik] of [[R.dudak,-0.157,-0.258,0.012],[R.agizIc,-0.146,-0.265,0.016],[0xfff8ea,-0.137,-0.275,0.006]]) {
+      const yol = [];
+      for (let i = -4; i <= 4; i++) {
+        const t = i / 4;
+        yol.push([t * en, y + (-0.112 - y) * t * t, z + (-0.267 - z) * t * t]);
+      }
+      agiz.push(p(yay(yol, kalinlik), r));
+    }
+    ag(agiz, K.bas, M.ten);
+    K.gozler = [];
+    K.kirpFaz = 0.45 + (tanim.id.charCodeAt(0) % 12) * 0.25;
+    const kas = [];
+    for (const s of [-1, 1]) {
+      const x = s * 0.105, y = -0.009 + ifade * 0.4;
+      const pivot = grup(K.bas, x, y, -0.265);
+      K.gozler.push(pivot);
+      pivot.rotation.y = -s * 0.29;
+      const iris = new THREE.Color(R.goz);
+      const lens = [
+        p(kure(26), 0xfff9f4, 0, 0, 0, 0,0,0, 0.065, 0.055, 0.024),
+        p(kure(22), 0x2b2333, -s*0.006, 0, -0.017, 0,0,0, 0.042, 0.047, 0.014),
+        p(kure(22), R.goz, -s*0.006, -0.002, -0.022, 0,0,0, 0.038, 0.041, 0.012),
+        p(kure(18), iris.multiplyScalar(1.6), -s*0.006, -0.014, -0.027, 0,0,0, 0.031, 0.027, 0.008),
+        p(kure(20), 0x191427, -s*0.006, 0.003, -0.03, 0,0,0, 0.026, 0.031, 0.009),
+        p(kure(10), 0xffffff, -s*0.006+0.012, 0.019, -0.039, 0,0,0, 0.010),
+        p(kure(8), 0xffffff, -s*0.006-0.013, -0.014, -0.038, 0,0,0, 0.0045),
+        p(yay([[-s*0.06,0.01,-0.009],[-s*0.032,0.043,-0.012],[s*0.019,0.052,-0.01],[s*0.067,0.015,-0.005]],kiz?0.007:0.005), R.kirpik)
+      ];
+      if (kiz) for (const t of [0, 1]) {
+        lens.push(p(kapsul(0.003,0.018),R.kirpik,s*(0.052+0.008*t),0.041-0.009*t,-0.009,0,0,-s*(0.75+0.25*t)));
+      }
+      ag(lens, pivot, M.goz);
+      const h = 0.081 + s * ifade;
+      kas.push(p(yay([[s*0.052,h-0.011,-0.275],[s*0.103,h,-0.259],[s*0.139,h-0.003,-0.24],[s*0.174,h-0.024,-0.226]],kiz?0.009:0.012), R.kas));
+    }
+    ag(kas, K.bas, M.kumas);
     if (tanim.cil) {      // çiller
       const c = [];
       for (const s of [-1, 1]) for (const [fx, fy] of [[0.13, -0.05], [0.155, -0.066], [0.118, -0.075], [0.172, -0.045]]) c.push(p(kure(6), R.cil, s * fx, fy, -0.262 + Math.abs(fx - 0.13) * 0.5, 0, 0, 0, 0.0075));
@@ -158,7 +222,7 @@ export default function cocukKit(T) {
     // ---------- KOLLAR ----------
     for (const s of [-1, 1]) {
       const omuz = s < 0 ? K.solOmuz : K.sagOmuz, dirsek = s < 0 ? K.solDirsek : K.sagDirsek;
-      const kol = [p(kure(16), R.ust, 0, -0.025, 0, 0, 0, 0, 0.1, 0.1, 0.098)];
+      const kol = [p(kure(16), R.ust, 0, -0.025, 0, 0, 0, 0, 0.09, 0.086, 0.09)];
       if (uzunKol) kol.push(p(kapsul(0.066, 0.2), R.ust, 0, -0.16, 0));
       else if (!tanim.kolsuz) kol.push(p(kapsul(0.07, 0.07), R.ust, 0, -0.085, 0), p(simit(0.068, 0.012, PI * 2, 16), R.yaka, 0, -0.15, 0, PI / 2, 0, 0));
       ag(kol, omuz);
@@ -199,7 +263,11 @@ export default function cocukKit(T) {
         p(kure(12), R.taban, 0, -0.405, -0.178, 0, 0, 0, 0.082, 0.026, 0.06),
         p(simit(0.066, 0.014, PI * 2, 16), R.taban, 0, -0.33, 0.02, PI / 2, 0, 0, 1, 1.12, 1)
       ];
-      for (let i = 0; i < 3; i++) ay.push(p(kapsul(0.007, 0.06), R.bagcik, 0, -0.33 + i * 0.006 - i * 0.012, -0.08 - i * 0.028, 0.55, 0, PI / 2));
+      ay.push(p(yKutu(0.134,0.029,0.03,0.009), R.yaka, 0,-0.364,0.086));
+      for (let i = 0; i < 3; i++) for (const yan of [-1,1]) {
+        ay.push(p(kapsul(0.0055,0.073),R.bagcik,0,-0.312-i*0.004,-0.064-i*0.029,0,yan*0.31,PI/2));
+        ay.push(p(kure(8),R.taban,yan*0.041,-0.32-i*0.004,-0.064-i*0.029,0,0,0,0.008));
+      }
       ag(ay, diz, M.goz);
     }
 
@@ -218,7 +286,7 @@ export default function cocukKit(T) {
   }
 
   const cocukYap = tanim => { const K = iskelet(tanim.cinsiyet); giydir(K, tanim); return K; };
-  return { iskelet, giydir, cocukYap, soy };
+  return { gozKirp, iskelet, giydir, cocukYap, soy };
 }
 
 // Tanım vermezse kullanılan renkler

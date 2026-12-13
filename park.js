@@ -21,7 +21,17 @@ export default function parkKur(O) {
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 4);
       const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; K.cevre.kaplama.uygula(asf.material, "asfalt"); g.add(asf);
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), K.cevre.yuzey("cim", 240, 240, 0xb2be9b)); cim.rotation.x = -PI / 2; cim.position.y = -0.03; g.add(cim);
-      const o = []; for (let i = 0; i < 26; i++) { const t = i / 26 * 4; const q = t | 0, f = t - q, e = SINIR + 1.2; const pts = [[-e + f * 2 * e, -e], [e, -e + f * 2 * e], [e - f * 2 * e, e], [-e, e - f * 2 * e]][q]; kutu(o, i % 2 ? R.beyaz : R.kirmizi, pts[0], 0.45, pts[1], 1.5, 0.9, 0.5); }
+      const o = [];
+      for (const yan of [-1,1]) for (const dikey of [true,false]) {
+        for (let i=0;i<16;i++) {
+          const t = (i-7.5)*2, e = yan*(SINIR+1.23);
+          const x = dikey?e:t, z = dikey?t:e;
+          const aci = dikey?PI/2:0;
+          o.push(p(O.yKutu(1.96,0.61,0.52,0.085), i%2 ? 0xff2949 : 0xfff5db,x,0.316,z,0,aci));
+          kutu(o,0x313651,x,0.095,z,1.99,0.19,0.62,aci);
+          kutu(o,0xffc42a,x,0.635,z,0.47,0.021,0.132,aci);
+        }
+      }
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; agacL(o, Math.cos(a) * (SINIR + 7), Math.sin(a) * (SINIR + 7), 1.3); if (i % 2 === 0) caliL(o, Math.cos(a + 0.15) * (SINIR + 4.5), Math.sin(a + 0.15) * (SINIR + 4.5), 1.1); }
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) lambaL(o, sx * (SINIR + 2.2), sz * (SINIR + 2.2), 4.6);
       // Park alanı sınırında kaldırım ve giriş kulübesi.
@@ -29,11 +39,17 @@ export default function parkKur(O) {
         kutu(o, 0xaaa69a, i * 3.55, 0.08, yan * 17.5, 3.52, 0.16, 1.55);
         kutu(o, 0xc3ba9d, yan * 17.5, 0.08, i * 3.55, 1.55, 0.16, 3.52);
       }
-      K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xd6c4a7, 0x7c8071);
+      K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xfcb633, 0x225b97);
       for (const x of [-9, 1, 10]) K.cevre.bankL(o, x, -18.15, 0, 0.88);
       for (let i = 0; i < 16; i++) K.cevre.cayirL(o, (i % 2 ? -1 : 1) * (18.8 + i % 3 * 0.3), -13 + i * 1.8, 0.73);
       g.add(ag(o)); ufukDekor(g, SINIR + 8, "park");
-      bayrak = new THREE.Group(); const b = []; kutu(b, R.beyaz, 0, 0.03, 0, SW * 2, 0.04, SL * 2); const bm = ag(b, false, O.mParlak); bayrak.add(bm); const cc = []; kutu(cc, 0xffd23f, 0, 3.0, 0, 0.1, 6, 0.1); kureL(cc, 0x2bdc6a, 0, 6.2, 0, 0.5, 0.5, 0.5, 8); bayrak.add(ag(cc)); bayrak.add(new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshBasicMaterial({ color: 0x2bdc6a, transparent: true, opacity: 0.42 }))); bayrak.children[2].rotation.x = -PI / 2; bayrak.children[2].position.y = 0.05; g.add(bayrak);
+      bayrak = new THREE.Group(); const b = []; kutu(b, R.beyaz, 0, 0.03, 0, SW * 2, 0.04, SL * 2); const bm = ag(b, false, O.mParlak); bayrak.add(bm); const cc = []; kutu(cc, 0xffd23f, 0, 3.0, 0, 0.1, 6, 0.1); kureL(cc, 0x2bdc6a, 0, 6.2, 0, 0.5, 0.5, 0.5, 8); bayrak.add(ag(cc)); bayrak.add(new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshBasicMaterial({ color: 0x2bdc6a, transparent: true, opacity: 0.42 }))); bayrak.children[2].rotation.x = -PI / 2; bayrak.children[2].position.y = 0.057;
+      const cerceve = [];
+      for (const yan of [-1,1]) {
+        kutu(cerceve,0x00cc69,yan*SW,0.068,0,0.12,0.026,SL*2);
+        for (const u of [-1,1]) kutu(cerceve,0x00cc69,yan*(SW-0.37),0.068,u*SL,0.86,0.026,0.13);
+      }
+      bayrak.add(ag(cerceve,false,O.mParlak)); g.add(bayrak);
     }
     function yeniYer(ilk) {
       let tr = 0; do { yer = { x: (rng() - 0.5) * 2 * (SINIR - 5), z: (rng() - 0.5) * 2 * (SINIR - 5), th: Math.floor(rng() * 4) * PI / 2 + (rng() - 0.5) * 0.5 }; tr++; } while (tr < 20 && ks.some(s => Math.hypot(s.x - yer.x, s.z - yer.z) < 7));

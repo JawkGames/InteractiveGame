@@ -59,28 +59,28 @@ export default {
     const on = [[-0.17, 0.17, -0.55, 0.085, 0], [-0.105, 0.168, -0.2, 0.07, 1], [-0.035, 0.17, 0.3, 0.075, 0], [0.035, 0.168, -0.35, 0.068, 1], [0.1, 0.17, 0.15, 0.078, 0], [0.17, 0.175, 0.6, 0.075, 1]];
     for (const [x, y, rz, boy, c] of on) {
       const q = yuzey(KAFA, x, y, 0.018);
-      s.push(p(B.koni(10), c ? R.sacAcik : R.sac, q.x, q.y, q.z, q.rx * 0.6, q.ry, PI + rz, 0.042, boy, 0.024));
+      s.push(p(B.tutam, c ? R.sacAcik : R.sac, q.x, q.y, q.z, q.rx * 0.6, q.ry, PI + rz, 0.042, boy, 0.024));
     }
     // Şakaklarda ve kulak önünde aşağı inen sivri tutamlar
     for (const k of [-1, 1]) {
       const q = yuzey(KAFA, k * 0.238, 0.105, 0.014);
-      s.push(p(B.koni(10), R.sac, q.x, q.y, q.z, 0.1, q.ry, PI - k * 0.3, 0.04, 0.12, 0.022));
+      s.push(p(B.tutam, R.sac, q.x, q.y, q.z, 0.1, q.ry, PI - k * 0.3, 0.04, 0.12, 0.022));
       const q2 = yuzey(KAFA, k * 0.27, 0.06, 0.01);
-      s.push(p(B.koni(10), R.sacKoyu, q2.x, q2.y, q2.z, 0, q2.ry, PI - k * 0.1, 0.03, 0.09, 0.02));
+      s.push(p(B.tutam, R.sacKoyu, q2.x, q2.y, q2.z, 0, q2.ry, PI - k * 0.1, 0.03, 0.09, 0.02));
       // Kulak arkasında dışa kıvrılan tutamlar
-      s.push(p(B.koni(10), R.sac, k * 0.285, 0.0, 0.11, 0.3, 0, PI - k * 0.5, 0.05, 0.13, 0.035));
-      s.push(p(B.koni(10), R.sacAcik, k * 0.26, -0.06, 0.17, 0.4, 0, PI - k * 0.8, 0.045, 0.12, 0.03));
+      s.push(p(B.tutam, R.sac, k * 0.285, 0.0, 0.11, 0.3, 0, PI - k * 0.5, 0.05, 0.13, 0.035));
+      s.push(p(B.tutam, R.sacAcik, k * 0.26, -0.06, 0.17, 0.4, 0, PI - k * 0.8, 0.045, 0.12, 0.03));
     }
     // Başın arkası ve ense: saç kabuğunu aşağı uzatan dolgu
     s.push(p(kure(18), R.sac, 0, -0.08, 0.06, 0, 0, 0, 0.285, 0.2, 0.27));
     // Ensede ve başın arkasında iki sıra sivri tutam
     for (let i = -3; i <= 3; i++) {
       const a = i * 0.32, x = Math.sin(a) * 0.27, z = Math.cos(a) * 0.29 + 0.04;
-      s.push(p(B.koni(10), i % 2 ? R.sacAcik : R.sac, x, -0.04, z + 0.015, -0.3 * Math.cos(a), 0, PI + i * 0.12, 0.07, 0.15, 0.04));
+      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, x, -0.04, z + 0.015, -0.3 * Math.cos(a), 0, PI + i * 0.12, 0.07, 0.15, 0.04));
     }
     for (let i = -2; i <= 2; i++) {
       const a = i * 0.36 + 0.16, x = Math.sin(a) * 0.2, z = Math.cos(a) * 0.235 + 0.06;
-      s.push(p(B.koni(10), i % 2 ? R.sac : R.sacKoyu, x, -0.19, z, -0.5, 0, PI - i * 0.15, 0.065, 0.12, 0.035));
+      s.push(p(B.tutam, i % 2 ? R.sac : R.sacKoyu, x, -0.19, z, -0.5, 0, PI - i * 0.15, 0.065, 0.12, 0.035));
     }
     B.ag(s, bas);
 

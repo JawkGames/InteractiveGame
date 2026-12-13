@@ -33,19 +33,19 @@ export default {
     // Alnın üstünde, siperliğin altından taşan kakül tutamları (alt uç y ≥ 0.13)
     for (let i = -3; i <= 3; i++) {
       const a = Math.abs(i);
-      s.push(p(koni(10), i % 2 ? R.sacAcik : R.sac, i * 0.058, 0.17 - a * 0.006, -0.262 + a * 0.024, -2.6, 0, i * 0.3 + 0.15, 0.05, 0.085, 0.04));
+      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, i * 0.058, 0.17 - a * 0.006, -0.262 + a * 0.024, -2.6, 0, i * 0.3 + 0.15, 0.05, 0.085, 0.04));
     }
     // Favoriler ve kulak üstü tutamlar
     for (const k of [-1, 1]) {
       s.push(
         p(kure(10), R.sac, k * 0.286, 0.06, -0.06, 0, 0, k * 0.2, 0.05, 0.1, 0.06),
-        p(koni(8), R.sacAcik, k * 0.284, -0.01, -0.09, 2.9, 0, -k * 0.3, 0.032, 0.07, 0.03),
-        p(koni(8), R.sac, k * 0.3, 0.1, 0.06, 0.3, 0, -k * 2.1, 0.04, 0.08, 0.04)
+        p(B.tutam, R.sacAcik, k * 0.284, -0.01, -0.09, 2.9, 0, -k * 0.3, 0.032, 0.07, 0.03),
+        p(B.tutam, R.sac, k * 0.3, 0.1, 0.06, 0.3, 0, -k * 2.1, 0.04, 0.08, 0.04)
       );
     }
     // Ensede, şapkanın arkasından taşan tutamlar
     for (let i = -2; i <= 2; i++) {
-      s.push(p(koni(10), i % 2 ? R.sacAcik : R.sac, i * 0.07, 0.0, 0.29 - Math.abs(i) * 0.03, -2.5, i * 0.2, i * 0.25, 0.05, 0.1, 0.045));
+      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, i * 0.07, 0.0, 0.29 - Math.abs(i) * 0.03, -2.5, i * 0.2, i * 0.25, 0.05, 0.1, 0.045));
     }
     B.ag(s, bas);
 

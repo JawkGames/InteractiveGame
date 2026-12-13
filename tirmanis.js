@@ -11,7 +11,7 @@ export default function tirmanisKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 1.05, YAN = 1.25, KAYA = 4;
-  const kayaG = new THREE.DodecahedronGeometry(0.62, 0);
+  const kayaG = K.cevre.tasGeo.clone().scale(0.62,0.57,0.64);
   const BOY = 1.0;      // tırmanıcı ölçeği
 
   function sirtYap() { return new THREE.Group(); }      // tırmanıcının taşıyıcısı (çanta ve üstteki çubuk yok)
@@ -66,15 +66,39 @@ export default function tirmanisKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT;
     const YAN_MAX = iki ? 3.6 : 4.6;      // bitiş şeridinin içinde kalır
     function dunya(g) {
-      const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#8d7b6a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = Math.random() * w, y = Math.random() * h; c.fillStyle = Math.random() > 0.5 ? "rgba(60,45,35,.28)" : "rgba(190,170,150,.22)"; c.beginPath(); c.arc(x, y, 3 + Math.random() * 14, 0, 6.28); c.fill(); } });
-      doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(iki ? 5 : 3, 22);
-      const duvarGeo = new THREE.PlaneGeometry(iki ? 30 : 18, 90, iki ? 38 : 24, 90);
+      // Katmanlı kumtaşı. Aynı yatay damar iki kenarda birleşir.
+      const doku = O.dokuYap(1024,1024,(c,w,h) => {
+        c.fillStyle="#8d7b6a"; c.fillRect(0,0,w,h);
+        const dalga = (x,j) => {
+          const a = x * 2 * PI / w;
+          return 23*Math.sin(a+j) + 9*Math.cos(a*3+j*2) + 4*Math.sin(a*9+j) + 2*Math.cos(a*29+j);
+        };
+        for (let j=0;j<8;j++) {
+          const y = j*128+62;
+          for (const [dy,en,renk] of [[0,23,"#4739314a"],[-11,7,"#e0c09766"],[3,3,"#392e2a8a"],[24,5,"#d3b89033"]]) {
+            c.strokeStyle=renk; c.lineWidth=en; c.beginPath();
+            for (let x=0;x<=w;x+=4) c.lineTo(x,y+dy+dalga(x,j));
+            c.stroke();
+          }
+          for (let i=0;i<3;i++) {
+            const x=64+(i*303+j*181)%880;
+            c.strokeStyle="#392e2a88"; c.lineWidth=3; c.beginPath();
+            c.moveTo(x,y+dalga(x,j)); c.lineTo(x-14,y+39); c.lineTo(x-5,y+69);
+            c.lineTo(x-35,y+128+dalga(x-35,j+1)); c.stroke();
+          }
+        }
+        for (let j=0;j<14000;j++) {
+          c.fillStyle=j%2 ? "#ead6b533" : "#41312e38";
+          c.fillRect(Math.random()*w,Math.random()*h,Math.random()*9,Math.random()*3);
+        }
+      },iki ? 2.5 : 1.5,8);
+      const duvarGeo = new THREE.PlaneGeometry(iki ? 30 : 18, 90, iki ? 102 : 64, 260);
       const pos = duvarGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i);
         const damar = 0.22 + 0.18 * Math.sin(y * 1.2 + Math.sin(x * 1.6)) + 0.11 * Math.cos(x * 2.3 + y * 0.69);
         const s = Math.sin(y * 1.16 + x * 0.28 + Math.cos(x * 0.67) * 0.66);
-        pos.setZ(i, -Math.max(0.02, damar + s * 0.14));
+        pos.setZ(i, -Math.max(0.02, damar + s * 0.14 + 0.29 * Math.pow(Math.abs(Math.sin(y * 1.9 + 0.26 * x + s * 0.4)), 3)));
       }
       duvarGeo.computeVertexNormals();
       const duvar = new THREE.Mesh(duvarGeo,
@@ -94,6 +118,33 @@ export default function tirmanisKur(O) {
         }
         K.cevre.evL(dk, yan * (kenar + 5), 7.6, 4.7, 2.5, 3.3, 0xc1a588, 0x8c6352);
       }
+      // Kayaya gömülü çıkıntılar ve çatlak kökleri tırmanış yüzeyinin gerisinde kalır.
+      const bitki = [];
+      for (const merkez of iki ? [-5.5,5.5] : [0]) for (const yan of [-1,1]) {
+        for (let j=0;j<20;j++) {
+          const y = 1.1 + j*2.57 + yan*0.66;
+          const x = merkez + yan*((iki ? 4.6 : 4.04) + 0.53*Math.sin(j*34+yan));
+          const en = 1.1 + 0.51*Math.sin(j*5);
+          for (let k=0;k<3;k++) {
+            dk.push(p(K.cevre.tasGeo,[0x796957,0x958575,0x615b55][k],x+yan*k*0.43,y-k*0.35,-0.36,
+              0.08,k*0.18,0.12*Math.sin(j),en-k*0.21,0.32+k*0.14,0.36));
+          }
+          if (j%3===2) continue;
+          const xi=x-yan*0.36;
+          for (let k=0;k<8;k++) {
+            const px=xi+Math.sin(k)*0.085, py=y+0.29-k*0.137;
+            K.cevre.boruL(bitki,0x345628,px,py,0.03,xi+Math.sin(k+1)*0.085,py-0.137,0.03,0.015);
+            bitki.push(p(kure(8),[0x628b21,0x9bb72e,0x417634][k%3],px+(k%2?0.067:-0.067),py,0.053,
+              0,0,k%2?0.85:-0.85,0.066,0.142,0.036));
+          }
+          for (let k=0;k<6;k++) {
+            const a=k*PI/3;
+            kureL(bitki,j%2?0xfcc62e:0xff5861,xi+Math.sin(a)*0.077,y+0.43+Math.cos(a)*0.077,0.067,0.058,0.055,0.045,8);
+          }
+          kureL(bitki,0xffdf6a,xi,y+0.43,0.11,0.056,0.056,0.04,8);
+        }
+      }
+      g.add(ag(bitki,false));
       g.add(ag(dk, false));
     }
     function tirmanisKur(i) {
@@ -137,7 +188,7 @@ export default function tirmanisKur(O) {
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => tirmanDurus(q, ks[i], i ? ks[i].D : O.D, dt));
       if (!iki) { const s = ks[0]; kamB[0].poz.set(s.lx * 0.6, s.y + 2.4, 7.2); kamB[0].bak.set(s.lx * 0.6, s.y + 2.4, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.lx * 0.5, s.y + 2.6, 9); kamB[i].bak.set(s.cx + s.lx * 0.5, s.y + 2.6, 0); }); const my = Math.max(ks[0].y, ks[1].y); O.hPoz.set(0, my + 5, 24); O.hBak.set(0, my + 3, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 5, geri: 12, ileri: 0, hep: true, kameralar: kamB }); }
+      else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.lx * 0.5, s.y + 2.6, 9); kamB[i].bak.set(s.cx + s.lx * 0.5, s.y + 2.6, 0); }); const my = Math.max(ks[0].y, ks[1].y); O.hPoz.set(0, my + 4, 16); O.hBak.set(0, my + 3, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 5, geri: 12, ileri: 0, hep: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "tirmanis2" : "tirmanis", esi: iki ? "tirmanis" : undefined, ad: iki ? "Tırmanış Yarışı" : "Dağa Tırman", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,

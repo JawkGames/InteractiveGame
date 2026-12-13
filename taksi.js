@@ -15,7 +15,6 @@ export default function taksiKur(O) {
 
   function arabaYap(renk, taksi) { const g = K.cevre.arabaYap(renk, taksi ? "taksi" : "ralli"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }
   function okYap() { const l = []; kutu(l, 0xffd23f, 0, 0, 0, 0.35, 0.18, 1.0); l.push(p(koni(3), 0xffd23f, 0, 0, 0.9, PI / 2, 0, 0, 0.55, 0.7, 0.55)); const m = ag(l, false); return m; }
-  function insanYap(renk) { const l = []; silL(l, renk, 0, 0.55, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.15, 0, 0.24, 0.24, 0.24, 8); kureL(l, R.siyah, 0, 1.28, 0, 0.26, 0.14, 0.26, 8); return ag(l); }
   function isaretYap(renk) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.position.y = 7; return m; }
 
   // Bölümler: her adım "aN" = N yolcu al (aynı durakta), "bN" = N yolcu bırak. Taksiye en çok 4 kişi biner. Tablo bitince son bölümler
@@ -48,8 +47,23 @@ export default function taksiKur(O) {
       }
       if (k % 4 === 1) { agacL(o, bx - 9.5, bz + 9.5, 1.0); agacL(o, bx + 9.5, bz - 9.5, 1.0); }
     });
-    // ışıklar
-    for (const cx of YOLLAR.slice(1, 5)) for (const cz of YOLLAR.slice(1, 5)) { silL(o, R.gri, cx + 5.4, 2.0, cz + 5.4, 0.1, 4, 0, 0, 5); kureL(o, 0x4aff6a, cx + 5.4, 4.1, cz + 5.4, 0.25, 0.25, 0.25, 6); }
+    for (const cx of YOLLAR.slice(1,5)) for (const cz of YOLLAR.slice(1,5)) {
+      const x = cx+5.4, z = cz+5.4;
+      silL(o,0x27364d,x,2,z,0.105,4);
+      silL(o,0xefad1b,x,0.49,z,0.158,0.69);
+      kutu(o,0x152039,x,4.01,z,0.57,1.44,0.48);
+      for (const yan of [-1,1]) {
+        for (let j=0;j<3;j++) {
+          const y=4.46-j*0.45;
+          silL(o,[0x7c2735,0x855a1b,0x0ce47a][j],x,y,z+yan*0.248,0.16,0.104,PI/2);
+          kutu(o,0x232538,x,y+0.182,z+yan*0.29,0.41,0.045,0.24);
+        }
+        for (let j=-4;j<=4;j++) {
+          kutu(o,0xe4e4d8,cx+j*0.9,0.026,cz+yan*6.1,0.48,0.025,1.85);
+          kutu(o,0xe4e4d8,cx+yan*6.1,0.026,cz+j*0.9,1.85,0.025,0.48);
+        }
+      }
+    }
     g.add(ag(o)); ufukDekor(g, KENAR + 12, "sehir");
   }
   function mesaj(y) { sonYaz = y; mesajT = 1.3; }
@@ -123,7 +137,7 @@ export default function taksiKur(O) {
     kur() {
       grup = grupYap(); dunya(grup); taksi = arabaYap(0xffc61a, true); grup.add(taksi); s = oyuncuYeni(0);
       ok = okYap(); grup.add(ok); isaretY = isaretYap(0x4aa8ff); isaretM = isaretYap(0x4aff6a); grup.add(isaretY, isaretM);
-      insanlar = [R.mavi, 0xd9534f, 0x6bbf59, 0xb07cd8].map(r => { const m = insanYap(r); m.visible = false; grup.add(m); return m; }); insan = insanlar[0]; const bl = []; silL(bl, R.gri, 0, 2, 0, 0.06, 4, 0, 0, 5); kutu(bl, 0x4aff6a, 0.6, 3.6, 0, 1.2, 0.8, 0.05); bayrak = ag(bl, false); grup.add(bayrak);
+      insanlar = [R.mavi, 0xd9534f, 0x6bbf59, 0xb07cd8].map(r => { const m = K.cevre.yolcuYap(r); m.visible = false; grup.add(m); return m; }); insan = insanlar[0]; const bl = []; silL(bl, R.gri, 0, 2, 0, 0.06, 4, 0, 0, 5); kutu(bl, 0x4aff6a, 0.6, 3.6, 0, 1.2, 0.8, 0.05); bayrak = ag(bl, false); grup.add(bayrak);
       trafik = []; for (let i = 0; i < 12; i++) { const g = arabaYap(RENK[i % RENK.length], false); grup.add(g); trafik.push({ g, x: 0, z: 0, ry: 0, eks: true, yon: 1, hiz: 6, dur: 0 }); }
     },
     ac() {
