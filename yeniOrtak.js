@@ -19,10 +19,17 @@ export default function ortakKur(O) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(boyut, boyut), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.95 }));
     m.rotation.x = -PI / 2; m.receiveShadow = true; return m;
   }
+  // kolAci(H): kolun dümdüz aşağıdan ne kadar açıldığı (derece); iki koldan küçüğü. Kol görünmezse 0.
+  //  saat 6 = 0, saat 4 / 8 = 60, yana düz (3 / 9) = 90, yukarı = 180
+  function kolAci(H) {
+    const o = H.oran || 1.78, a = h => h && h.g > 0.4 ? Math.atan2(Math.abs(h.x - h.sx) * o, h.y - h.sy) * 180 / PI : 0;
+    return Math.min(a(H.sol), a(H.sag));
+  }
   // oyuncu durumu + giriş
   const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, adD: {}, ad: 0, ag: 1, yatH: 0, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
   function girdiOku(s, H, dt) {
     s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.ayakGaz(s.agD || (s.agD = {}), H, dt); s.yatH = O.yatis(H); s.kamT = 0.6;
+    s.kolA = kolAci(H);      // iki kolun aşağıdan açısı (derece, küçük olan): 60 = saat 4 / 8 hizası
     s.kayH = O.yanKayma(H); s.elL = O.elYuk(H, H.sol); s.elR = O.elYuk(H, H.sag); s.salla = Math.max(s.salla || 0, O.altSalla(s.salD || (s.salD = {}), H, dt));      // yana adım, tek tek el yüksekliği, aşağıdan savurma (oyun okuyunca sıfırlar)
     const dr = O.direksiyon(H);
     if (dr !== null) {
@@ -61,6 +68,7 @@ export default function ortakKur(O) {
     O.durusUygula(k, D);
   }
   const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direL: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direR: { lu: -1.05, ll: 1.75, ru: 0.92, rl: -1.14, dk: -0.55 } };
+  PZ.yana = { lu: -1.05, ll: -1.05, ru: 1.05, rl: 1.05 };      // kollar yana, saat 4 - 8 hizası
   PZ.bacKapa = Object.assign({}, PZ.onde, { al: -0.08, ar: -0.08 }); PZ.bacSag = Object.assign({}, PZ.onde, { al: -0.08, ar: 0.42 }); PZ.bacSol = Object.assign({}, PZ.onde, { al: 0.42, ar: -0.08 });      // bacak açma gazı: ayaklar bitişik / sağ ayak sağa / sol ayak sola      // direksiyon: iki yumruk göğüs önünde, direksiyon (dk) bir yana / öbür yana döner
   // ÇARPMA (ortak, bütün araç oyunları; kürek oyunundaki gibi): hiçbir engelde / duvarda / kenarda kilitlenme yok.
   // Araç dışarı itilir, burnu engelin yanına (yola) doğru bükülür, hız çok az düşer ve akıp gider. Kafa kafaya bindirmede de
@@ -108,5 +116,5 @@ export default function ortakKur(O) {
   }
   // sinirKay(s, R, dt): daire biçimli oyun alanının kenarı
   function sinirKay(s, R_, dt) { const d = Math.hypot(s.x, s.z); if (d <= R_) return false; s.x *= R_ / d; s.z *= R_ / d; return duvarKay(s, s.x / R_, s.z / R_, dt); }
-  return { engelKay, duvarKay, kutuKay, alanKay, sinirKay, yolaCevir, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
+  return { engelKay, duvarKay, kutuKay, alanKay, sinirKay, yolaCevir, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, kolAci, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
 }

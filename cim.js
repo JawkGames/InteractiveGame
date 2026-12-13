@@ -11,7 +11,7 @@ export default function cimKur(O) {
   const BICILI = [0x97b34b, 0x41b595];
   const UZUN = [0x60763b, 0x84964b, 0x728941, 0x4c6634, 0x71834d];
   const ENGEL = [[-12, -11, 1.5, "agac"], [12, -11, 1.5, "agac"], [-12, 10, 1.5, "agac"], [12, 10, 1.5, "agac"], [0, 0, 2.0, "havuz"], [-6, -14, 1.5, "cicek"], [6, -14, 1.5, "cicek"], [-6, 14, 1.5, "cicek"], [6, 14, 1.5, "cicek"],
-    [-5, 4.5, 0.7, "cuce"], [5, 4.5, 0.7, "cuce"], [-5, -4.5, 0.7, "cuce"], [5, -4.5, 0.7, "cuce"], [-15.5, 0, 1.0, "bank"], [15.5, 0, 1.0, "bank"]];
+    [-5, 4.5, 0.7, "cuce"], [5, 4.5, 0.7, "cuce"], [-5, -4.5, 0.7, "cuce"], [5, -4.5, 0.7, "cuce"]];      // v5.153: banklar kalktı (arkasından geçilemiyordu)
 
   function traktorYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
@@ -171,7 +171,7 @@ export default function cimKur(O) {
         cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true;
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 0.95, -0.7, 0.5, PI));
-        const z = O.Z(); sure = iki ? 75 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      // v5.153: süre 2 katı bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },

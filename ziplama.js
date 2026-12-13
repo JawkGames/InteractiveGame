@@ -7,7 +7,7 @@ export default function ziplamaKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
+  const AD = ["Ponçik", "Zıpır"], YAVAS = 0.55, YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function bulutYap(renk) { const l = []; kureL(l, renk, 0, 0.15, 0, 1.1, 0.32, 0.7, 10); kureL(l, renk, -0.7, 0.25, 0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.7, 0.25, -0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.0, 0.42, 0.1, 0.55, 0.3, 0.45, 8); return l; }
@@ -75,7 +75,7 @@ export default function ziplamaKur(O) {
       ks.forEach((s, i) => {
         const hedef = Math.max(s.camY, s.enY + 2.5); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
         s.g.position.set(s.cx + s.x, s.y, 0.2); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
-        s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if (q.y < s.camY - 11 || q.g.position.y < s.camY - 11) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
+        s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if (q.y < s.camY - 11 || q.g.position.y < s.camY - 11) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].vy > 5 ? 1 : 0));
       if (!iki) { const s = ks[0]; kamB[0].poz.set(0, s.camY + 1.5, 17); kamB[0].bak.set(0, s.camY + 1.8, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
@@ -95,7 +95,7 @@ export default function ziplamaKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, y: 1.0, vy: V0, enY: 0, camY: 4, oldu: false, px: 0, superT: 0, arm: true, ny: 1.5, rng: tohum(4242), en: { onc: null, e: 0 } }); s.pl.forEach(q => { q.a = false; q.g.visible = false; q.kirik = false; q.kt = 0; }); s.pl[0].a = true; const q0 = s.pl[0]; q0.t = 0; q0.y = 0.2; q0.x = 0; q0.hx = 0; q0.mov = false; q0.w = 2.6; q0.g.visible = true; q0.g.userData.ms.forEach((m, k) => { m.visible = k === 0; }); uret(s); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.5, 0, 0.36, PI));
-        sure = 90; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
+        sure = 120; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
@@ -105,10 +105,10 @@ export default function ziplamaKur(O) {
           if (bitisT > 1.8 && !bitirildi) { bitirildi = true; const a = ks[0].enY, b = ks[iki ? 1 : 0].enY; if (iki) { const k = Math.abs(a - b) < 0.5 ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⬆ " + Math.round(a) + " m  •  ⬆ " + Math.round(b) + " m" }); } else O.bitir(Math.round(a), { baslik: ks[0].oldu ? T("Düştün!") : T("Süre doldu!"), satir: "⬆ " + Math.round(a) + " m" }); }
           return 0;
         }
-        sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04);
+        sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04) * YAVAS;      // ağır çekim: zıplama yüksekliği aynı, süzülerek (yön verecek vakit olur)
         ks.forEach((s, i) => {
-          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.dir = s.yatH; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön s.x = 0; s.z = 0;
-          s.px = (s.px || 0) + s.dir * 7.4 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
+          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.yonY = (s.yonY || 0) + (s.yatH - (s.yonY || 0)) * us(dt, 5), s.dir = s.yonY; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön
+          s.px = (s.px || 0) + s.dir * 9.5 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
           if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
           if (s.vy < 0) s.pl.forEach(q => {
@@ -118,7 +118,7 @@ export default function ziplamaKur(O) {
               s.y = top; if (q.t === 2) { q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
             }
           });
-          s.pl.forEach(q => { if (q.kirik) q.kt += dt; });
+          s.pl.forEach(q => { if (q.kirik) q.kt += dtc; });
           if (s.y > s.enY) s.enY = s.y; uret(s);
           if (s.y < s.camY - 7.5) { s.oldu = true; O.cal("asagiDus", 0.65); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.6; }
         });

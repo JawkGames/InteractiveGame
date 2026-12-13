@@ -86,8 +86,9 @@ bak("Hızlanınca hız artar (yavaş < normal < hızlı)", +(yavas < normal && n
 const gaz = s => olc(s, A.ayakGaz, 6, 4).ort;
 bak("Ayaklar bitişik (hazır ol): durur", Math.abs(gaz({ dar: 0.02 })), 0, 0.05);
 bak("Normal duruş: yavaş", gaz({}), 0, 0.35);
-bak("Sağ ayağı biraz sağa açtı: orta hız ileri", gaz({ acR: 0.012 }), 0.25, 0.8);
-bak("Sağ ayağı yarım adım sağa açtı: tam hız ileri", gaz({ acR: 0.035 }), 0.9, 1);
+bak("Sağ ayağı biraz sağa açtı: yavaş (v5.153 kademeli)", gaz({ acR: 0.012 }), 0.03, 0.3);
+bak("Sağ ayağı yarım adım sağa açtı: orta hız (v5.153 yarı tepki)", gaz({ acR: 0.035 }), 0.3, 0.7);
+bak("Sağ ayağı bir adım sağa açtı: tam hız ileri", gaz({ acR: 0.07 }), 0.9, 1);
 bak("Sol ayağı sola açtı: geri gider", gaz({ acL: 0.07 }), -0.56, -0.4);
 bak("İki ayak birden açık: ileri", gaz({ acL: 0.04, acR: 0.04 }), 0.6, 1);
 bak("Ayaklar kadrajda değil: durur", gaz({ ayakYok: true, acR: 0.07 }), 0, 0.01);

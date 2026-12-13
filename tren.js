@@ -1,6 +1,7 @@
 // Interactive Game — OYUNCAK TREN (1 kişi) ve TREN DÜELLOSU (2 kişi)
 // Oyuncak trenle çimenlikte bekleyen yolcuları topla, vagonların uzasın. Dik dur: tren gider. Yumruklar yönü çevirir.
-// Ellerini kaldır: düdük çal, yolcular sana koşar. Kendi vagonuna çarparsan vagonların kopar! 2 kişi: rakibin vagonuna çarparsan onun vagonlarını koparırsın.
+// Ellerini kaldır: düdük çal, yolcular sana koşar. Kendi vagonuna çarparsan vagonların kopar!
+// 2 kişi (v5.153): süre yok, topladıkça uzarsınız; lokomotifi (kafası) rakibin vagonuna çarpan kaybeder.
 import ortakKur from "./yeniOrtak.js";
 export default function trenKur(O) {
   const K = ortakKur(O);
@@ -109,7 +110,7 @@ export default function trenKur(O) {
   function yolcuYap(renk) { const l = []; silL(l, renk, 0, 0.5, 0, 0.26, 0.7, 0, 0, 8); kureL(l, 0xf2c9a0, 0, 1.05, 0, 0.23, 0.23, 0.23, 8); kutu(l, R.beyaz, 0, 1.3, 0, 0.5, 0.06, 0.5); return ag(l); }
 
   function oyun(iki) {
-    let grup, trenler = [], kamB = [kamYeni(), kamYeni()], yolcular = [], sure, bitti, bitisT, bitirildi;
+    let grup, trenler = [], kamB = [kamYeni(), kamYeni()], yolcular = [], sure, bitti, bitisT, bitirildi, kaybeden = -1;
     const rastgele = () => { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * (SINIR - 5); return [Math.cos(a) * r, Math.sin(a) * r]; };
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b));
@@ -146,7 +147,7 @@ export default function trenKur(O) {
     function yolcuKoy(y, x, z) { const r = x === undefined ? rastgele() : [x, z]; y.x = r[0]; y.z = r[1]; y.canli = true; y.m.visible = true; y.m.position.set(y.x, 0, y.z); y.hz = 0; }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
-      if (iki) { O.solYaz(AD[0] + " 🚃 " + trenler[0].nv); O.sagYaz(AD[1] + " 🚃 " + trenler[1].nv); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🚃 " + trenler[0].nv + (trenler[0].duduk > 0 ? "   📯" : ""));
+      if (iki) { O.solYaz(AD[0] + " 🚃 " + trenler[0].nv); O.sagYaz(AD[1] + " 🚃 " + trenler[1].nv); hud(""); } else hud("⏱ " + sn + "   🚃 " + trenler[0].nv + (trenler[0].duduk > 0 ? "   📯" : ""));
     }
     function sahne_(dt) {
       const zm = O.zaman();
@@ -162,13 +163,13 @@ export default function trenKur(O) {
     }
     return {
       id: iki ? "tren2" : "tren", esi: iki ? "tren" : undefined, ad: iki ? "Tren Düellosu" : "Yolcu Treni", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp düdük çalın. Yolcu toplayıp vagonlarınızı uzatın; rakibin vagonuna çarparsanız onun vagonlarını koparırsınız" : "Dik dur: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
+      ipucu: iki ? "Ayağınızı açarak gidin, yumruklarla dönün. Yolcu toplayıp vagonlarınızı uzatın. Lokomotifiyle rakibin vagonuna çarpan kaybeder" : "Dik dur: tren gider, yumruklarınla dön. Ellerini kaldır: düdük, yolcular sana koşar. Yolcu topla, vagonların uzasın; kendi vagonuna çarpma",
       ogretici: [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚂💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Tren sağa sola döner" },
         { tr: "Ellerini kaldır: düdük çal", a: PZ.yukari, b: PZ.duz, efekt: "📯🧍", sonuc: "Yakındaki yolcular sana koşar" },
-        { tr: "Yolcu topla, vagonların uzasın", a: PZ.onde, b: PZ.onde, efekt: "🧍➡️🚃", sonuc: iki ? "Rakibin vagonuna çarpıp onu kopar" : "Kendi vagonuna çarpma" }
+        { tr: "Yolcu topla, vagonların uzasın", a: PZ.onde, b: PZ.onde, efekt: "🧍➡️🚃", sonuc: iki ? "Rakibin vagonuna çarpan kaybeder" : "Kendi vagonuna çarpma" }
       ],
       kur() {
         grup = grupYap(); dunya(grup); trenler = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) trenler.push(trenKur(i));
@@ -178,17 +179,17 @@ export default function trenKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); trenler.forEach((t, i) => trenSifirla(t, i));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, trenler[i].g, 0, 1.75, -0.85, 0.36, PI));
         yolcular.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yolcuKoy(y); });
-        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
+        kaybeden = -1; const z = O.Z(); sure = iki ? 0 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("trenCuf", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("trenCuf", 0); const n = trenler.map(t => t.nv); if (iki) { const k = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🚃 " + n[0] + "  •  🚃 " + n[1] }); } else O.bitir(n[0] * 10, { baslik: T("Süre doldu!"), satir: "🚃 " + n[0] }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("trenCuf", 0); const n = trenler.map(t => t.nv); if (iki) { const k = kaybeden >= 0 ? 1 - kaybeden : n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: (kaybeden >= 0 ? "💥 " + AD[kaybeden] + " " + T("çarptı!") + "   " : "") + "🚃 " + n[0] + "  •  🚃 " + n[1] }); } else O.bitir(n[0] * 10, { baslik: T("Süre doldu!"), satir: "🚃 " + n[0] }); }
           return 0;
         }
-        sure -= dt;
+        if (!iki) sure -= dt;
         trenler.forEach((t, i) => {
           t.sersem = Math.max(0, t.sersem - dt); t.duduk = Math.max(0, t.duduk - dt); t.dudukSoguk -= dt;
           surus(t, dt, { vmax: (iki ? 7.6 : 8.2) * (t.sersem > 0 ? 0.4 : 1), don: 1.9 }, iki);
@@ -207,13 +208,13 @@ export default function trenKur(O) {
           const kes = (hedef, bas) => { const dusen = hedef.nv - bas; if (dusen <= 0) return; for (let k = bas; k < hedef.nv; k++) { const q = hedef.vag[k].position, y = yolcular.find(z => !z.canli); if (y && k % 2 === 0) yolcuKoy(y, q.x + (Math.random() - 0.5) * 3, q.z + (Math.random() - 0.5) * 3); O.parAt(q.x, 0.8, q.z, 3, 0xffffff, 3, 0.1); } hedef.nv = bas; O.cal("vagonKop", 0.7); };
           if (t.sersem <= 0) {
             for (let k = 3; k < t.nv && t.vag[k].visible; k++) { const q = t.vag[k].position; if ((t.x - q.x) ** 2 + (t.z - q.z) ** 2 < 1.05 * 1.05) { kes(t, Math.floor(k / 2)); t.sersem = 1.2; break; } }
-            if (iki) { const o = trenler[1 - i]; for (let k = 0; k < o.nv && o.vag[k].visible; k++) { const q = o.vag[k].position; if ((t.x - q.x) ** 2 + (t.z - q.z) ** 2 < 1.2 * 1.2) { kes(o, k); t.v *= 0.5; break; } } }
+            if (iki && !bitti) { const o = trenler[1 - i]; for (let k = 0; k < o.nv && o.vag[k].visible; k++) { const q = o.vag[k].position; if ((t.x - q.x) ** 2 + (t.z - q.z) ** 2 < 1.2 * 1.2) { kaybeden = i; bitti = true; bitisT = 0; t.v = 0; O.cal("vagonKop", 0.8); O.cal("kaybet", 0.7); O.parAt(t.x, 1, t.z, 18, 0xff5a3d, 5, 0.14); hud("💥 " + AD[i] + " " + T("çarptı!")); break; } } }      // kafası rakibin vagonuna çarpan kaybeder
           }
         });
         if (iki) { const a = trenler[0], b = trenler[1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; if (d < 2.4) { const it = (2.4 - d) / 2; a.x -= dx / d * it; a.z -= dz / d * it; b.x += dx / d * it; b.z += dz / d * it; } }
         const say = yolcular.filter(y => y.canli).length; if (say < (iki ? 16 : 12)) { const y = yolcular.find(q => !q.canli); if (y && Math.random() < dt * 1.5) yolcuKoy(y); }
         O.sesDongu("trenCuf", Math.abs(trenler[0].v) > 0.35 ? 0.22 : 0.06, 0.75 + Math.abs(trenler[0].v) * 0.06);
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
+        if (!iki && sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
       },

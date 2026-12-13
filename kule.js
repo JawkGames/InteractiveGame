@@ -84,10 +84,10 @@ export default function kuleKur(O) {
     }
     return {
       id: iki ? "kule2" : "kule", esi: iki ? "kule" : undefined, ad: iki ? "Kule Düellosu" : "Kule Yap", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Blok sağa sola kayar: ellerinizi kaldırınca düşer. Kulenin tam üstüne oturtun, taşan kısım kesilir. Kulesi daha yüksek olan kazanır" : "Blok sağa sola kayar: ellerini kaldırınca düşer. Kulenin tam üstüne oturt, taşan kısım kesilir. Mükemmel oturtursan blok büyür",
+      ipucu: iki ? "Blok sağa sola kayar: kollarınızı yana açınca düşer. Kulenin tam üstüne oturtun, taşan kısım kesilir. Kulesi daha yüksek olan kazanır" : "Blok sağa sola kayar: kollarını yana açınca düşer. Kulenin tam üstüne oturt, taşan kısım kesilir. Mükemmel oturtursan blok büyür",
       ogretici: [
         { tr: "Blok sağa sola kayar", a: PZ.duz, b: PZ.duz, efekt: "↔️🧱", sonuc: "" },
-        { tr: "Ellerini kaldır: blok düşer", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🧱", sonuc: "Tam üstüne oturt" },
+        { tr: "Kollarını yana aç: blok düşer", a: PZ.yana, b: PZ.duz, efekt: "⬆️🧱", sonuc: "Tam üstüne oturt" },
         { tr: "Taşan kısım kesilir", a: PZ.duz, b: PZ.duz, efekt: "✂️🧱", sonuc: "Mükemmel oturtursan blok büyür" },
         { tr: "Kuleyi olabildiğince yükselt", a: PZ.duz, b: PZ.duz, efekt: "🏗️🏆", sonuc: iki ? "Daha yüksek kule kazanır" : "Blok kaçarsa kule biter" }
       ],
@@ -119,8 +119,10 @@ export default function kuleKur(O) {
           s.dusT = Math.max(0, s.dusT - dt); s.soguk -= dt; surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0;
           if (s.bitti) return;
           const hiz = Math.min(9, s.hiz0 + s.n * 0.17); s.bx += s.yon * hiz * dt; if (s.bx > YAYIL) { s.bx = YAYIL; s.yon = -1; } else if (s.bx < -YAYIL) { s.bx = -YAYIL; s.yon = 1; }
-          if (s.elH < 0.5) s.arm = true;
-          if (s.arm && s.soguk <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.soguk = 0.35; birak(s, i); }
+          // kolları yana saat 4 - 8 hizasına açmak yeter (yukarı kaldırmak da olur); indirince yeniden hazır
+          const kam = O.kameraKontrol() && s.kamT > 0, acik = kam ? (s.kolA || 0) > 48 : s.elH > 0.78 && s.el > 0.55;
+          if (kam ? (s.kolA || 0) < 28 : s.elH < 0.5) s.arm = true;
+          if (s.arm && s.soguk <= 0 && acik) { s.arm = false; s.soguk = 0.35; birak(s, i); }
         });
         if (iki ? ks.every(s => s.bitti) : ks[0].bitti) { bitti = true; bitisT = 0; }
         else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }

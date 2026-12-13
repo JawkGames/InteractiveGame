@@ -14,7 +14,7 @@ export default function tirmanisKur(O) {
   const kayaG = new THREE.DodecahedronGeometry(0.62, 0);
   const BOY = 1.0;      // tırmanıcı ölçeği
 
-  function sirtYap(renk) { const g = new THREE.Group(), l = []; kutu(l, renk, 0, 1.25, 0.92, 0.42, 0.42, 0.18); kutu(l, R.gri, 0, 2.9, 0.2, 0.05, 2.6, 0.05); g.add(ag(l)); return g; }      // çanta sırtta (kameraya bakan yüz)
+  function sirtYap() { return new THREE.Group(); }      // tırmanıcının taşıyıcısı (çanta ve üstteki çubuk yok)
   const kolAci = (h, oran) => ({ a: Math.atan2(h.ex - h.sx, (h.ey - h.sy) / oran), ab: Math.atan2(h.x - h.ex, (h.y - h.ey) / oran) });
   const sar = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Tırmanıcı duruşu: kollar oyuncunun kolları (yukarı kalkan el duvara uzanıp tutar), bacaklar kendiliğinden adım atar
@@ -97,7 +97,7 @@ export default function tirmanisKur(O) {
       g.add(ag(dk, false));
     }
     function tirmanisKur(i) {
-      const s = oyuncuYeni(i); s.cx = iki ? (i ? 5.5 : -5.5) : 0; s.g = sirtYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? 5.5 : -5.5) : 0; s.g = sirtYap(); grup.add(s.g);
       const z = zirveYap(iki ? 9 : 10); z.position.x = s.cx; grup.add(z); s.zirve = z;
       s.kayalar = [];
       for (let k = 0; k < KAYA; k++) {
@@ -122,7 +122,8 @@ export default function tirmanisKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       ks.forEach((s, i) => {
-        s.y += (s.hy - s.y) * Math.min(1, dt * 9); s.lx += (s.hx - s.lx) * Math.min(1, dt * 7);
+        // yumuşak geçiş (yay): hamle başında yavaş kalkar, ortada hızlanır, yerine yavaşça oturur (~0.5 sn)
+        const h = Math.min(dt, 0.05); s.vy += (38 * (s.hy - s.y) - 12.3 * s.vy) * h; s.y += s.vy * h; s.vx += (38 * (s.hx - s.lx) - 12.3 * s.vx) * h; s.lx += s.vx * h;
         s.g.position.set(s.cx + s.lx, s.y + 0.8, 0.45); s.g.rotation.set(0, 0, (s.hx - s.lx) * -0.25);
         bayrakDalgala(s.zirve, zm + i);
         s.kayalar.forEach(k => {
@@ -150,7 +151,7 @@ export default function tirmanisKur(O) {
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(tirmanisKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
+        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.62, BOY, 0));      // yüzü duvara dönük
         sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
@@ -210,7 +211,7 @@ export default function tirmanisKur(O) {
         };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H, i); }); } else oku(ks[0], P, 0);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.son = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.vy = s.vx = 0; s.son = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];

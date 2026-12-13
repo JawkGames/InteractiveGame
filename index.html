@@ -42,6 +42,10 @@
   .oyuncuYazi { position: fixed; top: 42%; transform: translate(-50%, -50%) scale(.6); max-width: 44vw; padding: 10px 22px; border-radius: 18px; background: rgba(20,24,40,.72); color: #fff; font: 800 34px/1.15 system-ui, sans-serif; text-align: center; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 30; }
   #oyuncuYazi0 { left: 25%; } #oyuncuYazi1 { left: 75%; }
   .oyuncuYazi.goster { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #sureBar { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); width: min(46vw, 420px); height: 16px; border-radius: 10px;
+    background: rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.8); overflow: hidden; display: none; z-index: 6; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  #sureBar i { display: block; height: 100%; width: 100%; border-radius: 8px; background: linear-gradient(90deg, #2bdc6a, #9be15d); transition: width .2s linear; }
+  #sureBar.az i { background: linear-gradient(90deg, #ff4b3a, #ffa23a); }
   #durum.buyuk { font-size: 54px; padding: 10px 38px; top: 52px; }
   #panel { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(94vw, 520px);
     max-height: 46vh; overflow: auto; box-sizing: border-box; padding: 8px 16px 10px; border-radius: 20px; text-align: center;
@@ -323,7 +327,7 @@
 <div class="rozet" id="skor">0</div><div class="rozet" id="ortaCan"></div><div id="artiPuan"></div>
 <div id="sag"><div class="rozet" id="elmas">💎 0</div><button id="tamEkran" aria-label="Tam ekran">⛶</button><button id="ev" aria-label="Oyunlar">🏠</button><button id="ayar" aria-label="Hassasiyet">⚙️</button><button id="ogBtn" aria-label="Öğretici">❓</button><button id="sesBtn" aria-label="Ses">🔊</button><button id="testBtn" aria-label="Test">🧪</button></div>
 <div id="ayarCubuk"><span id="ayarYazi"></span><input id="ayarKaydir" type="range" min="0.4" max="2" step="0.1" value="1"></div>
-<div id="durum"></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
+<div id="durum"></div><div id="sureBar"><i></i></div><div class="oyuncuYazi" id="oyuncuYazi0"></div><div class="oyuncuYazi" id="oyuncuYazi1"></div>
 <div id="geriSay"><span></span></div>
 <div id="flas"></div>
 <div id="bolucu"></div>
@@ -383,6 +387,7 @@ import tirmanis from "./tirmanis.js";
 import kule from "./kule.js";
 import hokey from "./hokey.js";
 import tren from "./tren.js";
+import yilan from "./yilan.js";
 import uzay from "./uzay.js";
 import sorf from "./sorf.js";
 import denizalti from "./denizalti.js";
@@ -421,7 +426,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.152";
+const SURUM = "5.153";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -650,7 +655,88 @@ const EN = {
   "Test Modu": "Test Mode", "Ortalandı": "Centered", "İki elini kaldırıp indir: yeniden ortala": "Raise both hands, then lower: re-center", "Kameranın okuduğu her şey oyuncağa yansır": "Everything the camera sees is copied by the toy",
   "Kamera": "Camera", "Beyaz oda": "White room", "Gövde": "Body", "Eğilme": "Bend", "Yatma": "Tilt", "Dönüş": "Turn", "Derinlik": "Depth", "Yumruk!": "Punch!",
   "Soldaki kepçeyi, sağdaki kamyonu sürer. Kepçe: kumun yanında başını eğ, kum al; başını kaldır, kamyonun yanında yine eğ: kum kamyona dökülür. Kamyon yeşil alanda kollarını kaldırıp kasayı yatırır": "The left player drives the loader, the right one drives the truck. Loader: bow your head by the sand to scoop; lift your head, then bow it again next to the truck: the sand pours into the truck. The truck tips its bed when you raise your arms in the green area", "Ayaklarınla sür, yumruklarınla dön. Kumun yanında başını eğ: kepçe kum alır. Başını kaldır: kepçe kalkar. Kamyonun yanında başını eğ: kum kamyona dökülür. 3 kepçede kamyon dolar": "Drive with your feet, steer with your fists. Bow your head by the sand: the loader scoops. Lift your head: the bucket rises. Bow your head next to the truck: the sand pours in. 3 scoops fill the truck", "Kepçe: kumun yanında başını eğ, kum al; kamyonun yanında yine eğ, dök": "Loader: bow your head by the sand to scoop; bow it again by the truck to pour", "Kumun yanında başını eğ: kepçe iner, kum alır": "Bow your head by the sand: the bucket lowers and scoops", "Başını kaldır: kepçe kalkar, kum dökülmez": "Lift your head: the bucket rises, no sand spills", "Kamyonun yanında başını eğ: kum kamyona dökülür": "Bow your head next to the truck: the sand pours into it", "3 kepçede kamyon dolup gider": "3 scoops fill the truck and it drives off",
-  "Elinizi kaldırıp kanat gibi indirin: o yana doğru yukarı çıkarsınız. Taşın düşeceği yer parlayınca oradan kaçın. Zirveye önce çıkan kazanır": "Raise a hand and flap it down like a wing: you climb up toward that side. When the spot where a rock will fall glows, get away from it. First to the top wins", "Sağ elini kaldırıp kanat gibi indir: sağa doğru yukarı çıkarsın. Sol elinle sola doğru çıkarsın. Taşın düşeceği yer parlayınca oradan kaç. Zirveye ulaş": "Raise your right hand and flap it down like a wing: you climb up to the right. With your left hand you climb to the left. When the spot where a rock will fall glows, get away from it. Reach the top", "Sağ elini kaldır, kanat gibi indir": "Raise your right hand, flap it down like a wing", "Sağa doğru yukarı çıkarsın": "You climb up to the right", "Sol elini kaldır, kanat gibi indir": "Raise your left hand, flap it down like a wing", "Sola doğru yukarı çıkarsın": "You climb up to the left", "Taşın düşeceği yer parlar: oradan kaç": "The spot where the rock will fall glows: get away", "Taş biraz bekleyip düşer": "The rock waits a bit, then falls"
+  "Elinizi kaldırıp kanat gibi indirin: o yana doğru yukarı çıkarsınız. Taşın düşeceği yer parlayınca oradan kaçın. Zirveye önce çıkan kazanır": "Raise a hand and flap it down like a wing: you climb up toward that side. When the spot where a rock will fall glows, get away from it. First to the top wins", "Sağ elini kaldırıp kanat gibi indir: sağa doğru yukarı çıkarsın. Sol elinle sola doğru çıkarsın. Taşın düşeceği yer parlayınca oradan kaç. Zirveye ulaş": "Raise your right hand and flap it down like a wing: you climb up to the right. With your left hand you climb to the left. When the spot where a rock will fall glows, get away from it. Reach the top", "Sağ elini kaldır, kanat gibi indir": "Raise your right hand, flap it down like a wing", "Sağa doğru yukarı çıkarsın": "You climb up to the right", "Sol elini kaldır, kanat gibi indir": "Raise your left hand, flap it down like a wing", "Sola doğru yukarı çıkarsın": "You climb up to the left", "Taşın düşeceği yer parlar: oradan kaç": "The spot where the rock will fall glows: get away", "Taş biraz bekleyip düşer": "The rock waits a bit, then falls",
+  "Şimdi ayaklar da var!": "Now the legs too!",
+  "Maymun Hafızası": "Monkey Memory",
+  "Maymunun yaptığı hareketleri sırayla aklınızda tutun, sonra aynı sırayla yapın: sol kol, sağ kol, sonra ayaklar da. Yanlış yapan elenir; daha çok tur geçen kazanır": "Remember the monkey's moves in order, then do them in the same order: left arm, right arm, then legs too. A mistake knocks you out; whoever passes more rounds wins",
+  "Maymunun yaptığı hareketleri sırayla aklında tut, sonra aynı sırayla yap. Önce kollar, sonra ayaklar da gelir. Süre yok: yanlış yaparsan biter": "Remember the monkey's moves in order, then do them in the same order. Arms first, then legs too. No timer: a mistake ends the game",
+  "Maymunu izle: hangi kolu kaldırıyor?": "Watch the monkey: which arm is it raising?",
+  "Her harekette o yanda ışık yanar": "A light flashes on that side with each move",
+  "Aynı sırayla sen de yap": "Do it in the same order",
+  "Kolu kaldır, indir, sonrakine geç": "Raise the arm, lower it, go to the next",
+  "Sonra ayaklar da gelir: ayağını yana aç": "Then the legs come too: open your leg to the side",
+  "Her turda bir hareket eklenir": "Each round adds one move",
+  "Süre yok: yanlış yaparsan biter": "No timer: a mistake ends the game",
+  "Masa Hokeyi": "Table Hockey",
+  "Gövdenizi sağa sola yatırarak tokmağı götürün. Kollarınızı yukarı kaldırınca tokmak ileri atılır: ne kadar hızlı kaldırırsanız o kadar sert vurur. Diski rakibin kalesine sokun, 5 golü ilk atan kazanır": "Lean your body left and right to move the mallet. Raise your arms and the mallet shoots forward: the faster you raise them, the harder it hits. Get the puck into the other goal; first to 5 goals wins",
+  "Gövdeni sağa sola yatırarak tokmağı götür. Kollarını yukarı kaldır: tokmak ileri atılır, ne kadar hızlı kaldırırsan o kadar sert vurur. Diski robotun kalesine sok": "Lean your body left and right to move the mallet. Raise your arms: the mallet shoots forward, and the faster you raise them, the harder it hits. Get the puck into the robot's goal",
+  "Gövdeni sağa sola yatır: tokmak o yana gider": "Lean your body left and right: the mallet goes that way",
+  "Kollarını yukarı kaldır: tokmak ileri atılır": "Raise your arms: the mallet shoots forward",
+  "Hızlı kaldırırsan sert vurur": "Raise them fast for a hard hit",
+  "Kollar havada: tokmak ileride bekler": "Arms up: the mallet waits in front",
+  "İndirince geri gelir": "Lower them and it comes back",
+  "Kenarından vurursan o yana gider. 5 gol atan kazanır": "Hit it with the edge and it goes that way. First to 5 goals wins",
+  "Bölüm": "Level",
+  "Cambazlar kendiliğinden yürür. Rüzgâr cambazı bir yana yatırınca gövdenizi ters yana yatırın: ortaya döner. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır": "The tightrope walkers walk by themselves. When the wind tilts the walker to one side, lean your body the other way: it comes back to the middle. If you fall, you continue from the last checkpoint. First to reach the other side wins",
+  "Cambaz kendiliğinden yürür. Rüzgâr onu bir yana yatırınca gövdeni ters yana yatır: ortaya döner. Sonra dik dur. Her bölümde ip uzar": "The tightrope walker walks by itself. When the wind tilts it to one side, lean your body the other way: it comes back to the middle. Then stand straight. The rope gets longer each level",
+  "Cambaz kendiliğinden yürür": "The tightrope walker walks by itself",
+  "Rüzgâr onu yavaşça bir yana yatırır": "The wind slowly tilts it to one side",
+  "Gövdeni ters yana yatır: ortaya döner": "Lean the other way: it comes back to the middle",
+  "Sonra dik dur": "Then stand straight",
+  "Her bölümde ip uzar": "The rope gets longer each level",
+  "Kepçe Yarışı": "Loader Race",
+  "İkiniz de kepçe sürersiniz. Ortadaki kum tepesinin yanında başınızı eğip kum alın, kendi köşenize götürüp orada başınızı eğerek dökün. Ok gideceğiniz yeri gösterir. 2 dakikada çok kum taşıyan kazanır": "You both drive a loader. Bow your head next to the sand hill in the middle to scoop sand, take it to your own corner and bow your head there to dump it. The arrow shows where to go. Whoever carries the most sand in 2 minutes wins",
+  "Ayaklarınla sür, yumruklarınla dön. Kumun yanında başını eğ: kepçe kum alır. Başını kaldır: kepçe kalkar. Kamyonun yanında başını eğ: kum kamyona dökülür. Her bölümde bir kamyon daha doldur": "Drive with your feet, turn with your fists. Bow your head next to the sand: the loader scoops sand. Lift your head: the loader rises. Bow your head next to the truck: the sand pours into the truck. Fill one more truck each level",
+  "Kum tepesinin yanında başını eğ: kum al": "Bow your head next to the sand hill: scoop sand",
+  "Ok gideceğin yeri gösterir": "The arrow shows where to go",
+  "Kendi köşende başını eğ: kumu dök": "Bow your head in your own corner: dump the sand",
+  "2 dakikada çok kum taşıyan kazanır": "Whoever carries the most sand in 2 minutes wins",
+  "3 kepçede kamyon dolup döküm alanına gider": "After 3 scoops the truck is full and drives to the dump",
+  "1. bölüm 1 kamyon, 2. bölüm 2 kamyon…": "Level 1: 1 truck, level 2: 2 trucks…",
+  "Her bölümde süre baştan başlar": "The timer restarts each level",
+  "Blok sağa sola kayar: kollarınızı yana açınca düşer. Kulenin tam üstüne oturtun, taşan kısım kesilir. Kulesi daha yüksek olan kazanır": "The block slides left and right: open your arms to the side and it drops. Put it right on top of the tower; the overhang is cut off. The taller tower wins",
+  "Blok sağa sola kayar: kollarını yana açınca düşer. Kulenin tam üstüne oturt, taşan kısım kesilir. Mükemmel oturtursan blok büyür": "The block slides left and right: open your arms to the side and it drops. Put it right on top of the tower; the overhang is cut off. A perfect fit makes the block grow",
+  "Kollarını yana aç: blok düşer": "Open your arms to the side: the block drops",
+  "Arabanın çoğu içindeyse olur": "It counts if most of the car is inside",
+  "Her park yerinde süre baştan başlar, gittikçe azalır": "The timer restarts at each parking spot and gets shorter",
+  "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarınızı yana açın: pençe iner ve tutar. Turda 3 oyuncağı ilk toplayan turu alır, 3 tur": "Step left and right to move the claw (it moves back and forth by itself). When it is right above a toy, open your arms to the side: the claw drops and grabs. First to collect 3 toys wins the round, 3 rounds",
+  "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarını yana aç: pençe iner ve tutar. Her turda istenen sayıda oyuncağı süre bitmeden topla": "Step left and right to move the claw (it moves back and forth by itself). When it is right above a toy, open your arms to the side: the claw drops and grabs. Collect the toys each round asks for before time runs out",
+  "Oyuncağın üstündeyken kollarını yana aç": "Above a toy, open your arms to the side",
+  "Turda 3 oyuncağı ilk toplayan turu alır": "First to collect 3 toys wins the round",
+  "Turdaki oyuncakları süre bitmeden topla": "Collect the round's toys before time runs out",
+  "2 tur alan kazanır": "Win 2 rounds to win",
+  "Her turda oyuncak artar, süre azalır": "Each round has more toys and less time",
+  "Ayağınızı açarak gidin, yumruklarla dönün. Yolcu toplayıp vagonlarınızı uzatın. Lokomotifiyle rakibin vagonuna çarpan kaybeder": "Open your feet to go, turn with your fists. Pick up passengers to make your train longer. Whoever hits the other's wagon with their engine loses",
+  "Rakibin vagonuna çarpan kaybeder": "Whoever hits the other's wagon loses",
+  "Kobra Düellosu": "Cobra Duel",
+  "Kobra": "Cobra",
+  "Ayağınızı açarak gidin, yumruklarla dönün. Yumurtaları toplayıp kuyruğunuzu uzatın. Kafasıyla rakibin gövdesine çarpan kaybeder": "Open your feet to go, turn with your fists. Collect eggs to make your tail longer. Whoever hits the other's body with their head loses",
+  "Ayağını açarak git, yumruklarınla dön. Yumurtaları topla, kobranın kuyruğu uzasın. Kendi kuyruğuna çarparsan kuyruk oradan kopar": "Open your feet to go, turn with your fists. Collect eggs to make the cobra's tail longer. If you hit your own tail, it breaks off there",
+  "Sağ ayağını sağa aç: kobra ileri gider": "Open your right foot to the right: the cobra moves forward",
+  "Kobra sağa sola döner": "The cobra turns left and right",
+  "Yumurtaları topla: kuyruğun uzar": "Collect eggs: your tail grows",
+  "Rakibin gövdesine çarpma": "Don't hit the other's body",
+  "Kendi kuyruğuna çarpma": "Don't hit your own tail",
+  "Kafası rakibin gövdesine çarpan kaybeder": "Whoever's head hits the other's body loses",
+  "Çarparsan kuyruk oradan kopar": "If you hit it, the tail breaks off there",
+  "Kepçeyi sür, kumu kepçeyle alıp kamyonun kasasına boşalt. Her bölümde bir kamyon daha doldur.": "Drive the loader, scoop sand and dump it into the truck. Fill one more truck each level.",
+  "İkiniz de kepçe sürersiniz: ortadaki kum tepesinden kum alıp kendi köşenize taşıyın. Çok taşıyan kazanır.": "You both drive a loader: take sand from the hill in the middle to your own corner. Whoever carries more wins.",
+  "Trenlerinizi sürün, yolcu toplayıp vagon uzatın; lokomotifiyle rakibin vagonuna çarpan kaybeder.": "Drive your trains, pick up passengers to grow longer; whoever hits the other's wagon with their engine loses.",
+  "Kobrayı sür, yumurtaları topla, kuyruğun uzasın; kendi kuyruğuna çarpma.": "Drive the cobra, collect eggs, grow your tail; don't hit your own tail.",
+  "Kobralarınızı sürün, yumurta toplayıp uzayın; kafasıyla rakibin gövdesine çarpan kaybeder.": "Drive your cobras, collect eggs and grow; whoever hits the other's body with their head loses.",
+  "Gövdeni yatırarak tokmağı sağa sola götür, kollarını kaldırıp vur: diski robotun kalesine sok.": "Lean your body to move the mallet left and right, raise your arms to hit: get the puck into the robot's goal.",
+  "Gövdenizi yatırarak tokmağı götürün, kollarınızı kaldırıp vurun: 5 golü ilk atan kazanır.": "Lean your bodies to move the mallets, raise your arms to hit: first to 5 goals wins.",
+  "Yana adım atarak pençeyi oyuncağın üstüne getir, kollarını yana açıp yakala; her turdaki oyuncakları süre bitmeden topla.": "Step sideways to bring the claw above a toy, open your arms to grab it; collect each round's toys before time runs out.",
+  "Pençeyi oyuncakların üstüne getirip yakalayın: turdaki oyuncakları ilk toplayan turu alır.": "Bring the claw above the toys and grab them: first to collect the round's toys wins the round.",
+  "Maymunun yaptığı hareketleri aklında tut, sonra aynı sırayla kolların ve ayaklarınla yap.": "Remember the monkey's moves, then do them in the same order with your arms and legs.",
+  "Maymunun hareketlerini aklınızda tutup aynı sırayla yapın: yanlış yapan elenir.": "Remember the monkey's moves and do them in the same order: whoever makes a mistake is out.",
+  "Cambaz kendiliğinden yürür: rüzgâr yatırınca gövdeni ters yana yatırıp onu ortala.": "The tightrope walker walks by itself: when the wind tilts it, lean the other way to center it.",
+  "Cambazlar kendiliğinden yürür: rüzgâra karşı ters yana yatıp dengede kalın, karşıya önce ulaşan kazanır.": "The tightrope walkers walk by themselves: lean against the wind to stay balanced; first to reach the other side wins.",
+  "🙆 Taç pozu: tekrar oyna": "🙆 Crown pose: play again",
+  "🙌 İki kol yukarı: nasıl oynanır": "🙌 Both arms up: how to play",
+  "Nasıl oynanır": "How to play",
+  "Kuyruk koptu!": "Tail broke off!",
+  "çarptı!": "crashed!"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -887,7 +973,7 @@ const MUZIK = {
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
   kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", ipcambazi: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4", kepce: "cocuk2", gazete: "cocuk6", itfaiye: "komik", sumo: "komedi2", cim: "esinti", kepce2: "cocuk2", sumo2: "komedi2", cim2: "esinti", tekne: "cocuk5", ay: "komedi1", ay2: "komedi1", gokart: "komik", gokart2: "komik", balon: "esinti", balon2: "esinti", taksi: "komik", denizalti: "cocuk5", denizalti2: "cocuk5", sorf: "cocuk6", sorf2: "cocuk6", uzay: "komedi1", uzay2: "komedi1", tren: "komedi1", tren2: "komedi1", hokey: "komedi1", hokey2: "komedi1", kule: "komedi1", kule2: "komedi1", tirmanis: "komedi1", tirmanis2: "komedi1", bowling: "komedi1", bowling2: "komedi1", ziplama: "komedi1", ziplama2: "komedi1", pence: "komedi1", pence2: "komedi1", park: "komedi1", park2: "komedi1", hafiza: "komedi1", hafiza2: "komedi1", ip2: "komedi1", ucurtma: "komedi1", ucurtma2: "komedi1"
+  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", ipcambazi: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4", kepce: "cocuk2", gazete: "cocuk6", itfaiye: "komik", sumo: "komedi2", cim: "esinti", kepce2: "cocuk2", sumo2: "komedi2", cim2: "esinti", tekne: "cocuk5", ay: "komedi1", ay2: "komedi1", gokart: "komik", gokart2: "komik", balon: "esinti", balon2: "esinti", taksi: "komik", denizalti: "cocuk5", denizalti2: "cocuk5", sorf: "cocuk6", sorf2: "cocuk6", uzay: "komedi1", uzay2: "komedi1", tren: "komedi1", tren2: "komedi1", yilan: "komedi1", yilan2: "komedi1", hokey: "komedi1", hokey2: "komedi1", kule: "komedi1", kule2: "komedi1", tirmanis: "komedi1", tirmanis2: "komedi1", bowling: "komedi1", bowling2: "komedi1", ziplama: "komedi1", ziplama2: "komedi1", pence: "komedi1", pence2: "komedi1", park: "komedi1", park2: "komedi1", hafiza: "komedi1", hafiza2: "komedi1", ip2: "komedi1", ucurtma: "komedi1", ucurtma2: "komedi1"
 };
 const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
 let menuSira = 0;
@@ -2489,6 +2575,13 @@ function oyuncuYaz(i, yazi, sure = 1.4) {
   el.textContent = t(yazi); el.classList.add("goster"); clearTimeout(oyuncuYaziT[i]);
   oyuncuYaziT[i] = setTimeout(() => el.classList.remove("goster"), sure * 1000);
 }
+// sureBar(oran): üstte azalan süre çubuğu (0…1); null gizler. Çeyreğin altında kırmızı.
+let sonBar = -1;
+function sureBar(oran) {
+  const e = $("sureBar"); if (oran === null || oran === undefined) { if (sonBar !== -1) { e.style.display = "none"; sonBar = -1; } return; }
+  oran = sinirla(oran, 0, 1); if (Math.abs(oran - sonBar) < 0.002) return; sonBar = oran;
+  e.style.display = "block"; e.firstChild.style.width = (oran * 100).toFixed(1) + "%"; e.classList.toggle("az", oran < 0.25);
+}
 function durumYaz(yazi, buyuk) {      // buyuk: önemli komut (ör. Dur-Kalk'ta DUR / KOŞ) iri yazılır
   yazi = t(yazi); elDurum.classList.toggle("buyuk", !!buyuk);
   if (yazi === sonDurumYazi) return;
@@ -2808,7 +2901,8 @@ function egilmeGaz(H) {
 // Sağ ayak sağa açılırsa ileri (1'e kadar), sol ayak sola açılırsa geri (en çok -BAC_GERI); ayırt edilemezse (iki ayak birden) ileri.
 // Ölçü omuz genişliğine oranlı; bitişik duruş (taban) en dar açıklıktan öğrenilir, ölü bölge + yumuşatma titremeyi yutar.
 // Ayaklar kadrajda değilse gaz 0 ve d.yok = true (araç durur, "Ayaklarını göster" uyarısı: ayakUyari). Eski "ayak kaldırma" yöntemi yok.
-const BAC_OLU = 0.1, BAC_TAM = 0.4, BAC_GERI = 0.55,      // v5.136: aynı açıklık ≈ 2 kat hız, tam hız az açıklıkla
+const BAC_OLU = 0.1, BAC_TAM = 0.7, BAC_EGRI = 1.7, BAC_GERI = 0.55,      // v5.153: tepki yarıya indi (tam hız iki kat açıklıkta), eğri kademeli
+           // v5.136: aynı açıklık ≈ 2 kat hız, tam hız az açıklıkla
       BAC_KAPALI = [0.15, 0.45];
 function ayakGaz(d, H, dt) {
   dt = Math.max(dt || 0.033, 0.016); if (d.g === undefined) { d.g = 0; d.taban = null; d.yon = 1; d.yokT = 9; d.yok = true; }
@@ -2818,7 +2912,7 @@ function ayakGaz(d, H, dt) {
     const ac = (b.x - a.x) / w * hasDeger;      // sağ ayak ekranda sağda (ayna)
     if (d.taban === null || ac < d.taban) d.taban = ac; else d.taban += (ac - d.taban) * Math.min(1, dt * 0.02);
     const kap = sinirla(d.taban, BAC_KAPALI[0], BAC_KAPALI[1]), acik = Math.max(0, ac - kap);
-    const guc = sinirla((acik - BAC_OLU) / (BAC_TAM - BAC_OLU), 0, 1);
+    const guc = Math.pow(sinirla((acik - BAC_OLU) / (BAC_TAM - BAC_OLU), 0, 1), BAC_EGRI);      // kademeli: ilk açıklık yavaş, sonra hızlı artar
     if (guc > 0) {      // hangi ayak açıldı
       const mx = H.kalcaG > 0.4 ? H.kalcaX : H.ox;
       let asim = ((b.x - mx) - (mx - a.x)) / w;
@@ -3202,9 +3296,10 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
   const tam = ikiSon ? hepsi.some(j => j.tam) : anaJ.tam;      // 2 kişilikte de birinin kollarını kaldırması yeter
   // Yeni hareket için iki kol da gerçekten aşağı inmeli (yarı kalkık kol tekrar tetiklemez)
   if (anaJ.asagi) { jest.indiT += dt; if (jest.indiT > 0.15) jest.serbest = true; } else jest.indiT = 0;
-  jest.carpiT = capraz ? (jest.carpiT || 0) + dt : 0;
-  if (jest.carpiT > 0.5 && durum === "menu" && !cikisAcik() && !ogAcik() && !yasAcik() && !bilgiAcik() && $("ayarPanel").style.display !== "flex" && $("kilitPanel").style.display !== "flex") {
-    jest.carpiT = 0; jest.serbest = false; jest.tacT = jest.tamT = 0;      // ana menüde çarpı: karakter seçimi (2 Player'da çarpıyı yapanın paneli)
+  if (!capraz) jest.carpiKilit = false;      // ekran değişince süren çarpı yeni ekranda sayılmaz: önce kollar açılmalı
+  jest.carpiT = capraz && !jest.carpiKilit ? (jest.carpiT || 0) + dt : 0;
+  if (jest.carpiT > 1.0 && durum === "menu" && !cikisAcik() && !ogAcik() && !yasAcik() && !bilgiAcik() && $("ayarPanel").style.display !== "flex" && $("kilitPanel").style.display !== "flex") {
+    jest.carpiT = 0; jest.carpiKilit = true; jest.serbest = false; jest.tacT = jest.tamT = 0;      // ana menüde çarpı (1 sn tutunca): karakter seçimi (2 Player'da çarpıyı yapanın paneli)
     let o = 0;
     if (oyuncuModu === 2) {
       const L = kisilerSirali(), c = L.filter(a => a.j.capraz), x = 1 - (v[3] + v[6]) / 2;
@@ -3213,8 +3308,8 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
     }
     kafaTiklandi(o); return;
   }
-  if (jest.carpiT > 0.5 && durum !== "menu" && !cikisAcik() && !ogAcik()) {
-    jest.carpiT = 0; jest.serbest = true; jest.tacT = jest.tamT = 0;
+  if (jest.carpiT > (durum === "bitti" ? 0.5 : 1.0) && durum !== "menu" && !cikisAcik() && !ogAcik()) {
+    jest.carpiT = 0; jest.carpiKilit = true; jest.serbest = true; jest.tacT = jest.tamT = 0;
     if (durum === "bitti") { if (bittiSure > 1.0) menuGoster(); }      // oyun sonu: çarpı = ana menü
     else cikisGoster();      // oyun içinde: çıkış sorusu
     return;
@@ -3228,7 +3323,8 @@ function jestGuncelle(v, oran, gen, govde, bilekGor, dt) {
     return;
   }
   let tur = null;
-  if (jest.tacT > 0.35) tur = "tac"; else if (jest.tamT > 0.3) tur = "tam"; else if (jest.sagT > 0.2) tur = "sag"; else if (jest.solT > 0.2) tur = "sol";
+  const tacEsik = ogAcik() ? 1.0 : $("kilitPanel").style.display === "flex" ? 0.5 : 0.35;      // öğretici 1 sn, reklam yarım sn tutunca
+  if (jest.tacT > tacEsik) tur = "tac"; else if (jest.tamT > 0.3) tur = "tam"; else if (jest.sagT > 0.2) tur = "sag"; else if (jest.solT > 0.2) tur = "sol";
   else if (jest.sagUT > 0.25) tur = "ust"; else if (jest.solUT > 0.25) tur = "alt";
   if (!tur) return;
   if (jestOlay(tur)) { jest.serbest = false; jest.tacTutT = 0; jest.tacT = jest.tamT = jest.sagT = jest.solT = jest.sagUT = jest.solUT = 0; }
@@ -3268,7 +3364,8 @@ function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene ka
     return false;
   }
   if (durum === "bitti" && bittiSure > 1.0) {
-    if (tur === "tam") { olcumeGec(); return true; }
+    if (tur === "tac") { olcumeGec(); return true; }      // taç: tekrar oyna
+    if (tur === "tam") { bitisOgretici(); return true; }      // kollar yukarı: nasıl oynanır
   }
   return false;
 }
@@ -3373,8 +3470,8 @@ const AMAC = {
   okcu: "Kuleni koru: bir kolunla yayı tut, öbür elinle kirişi çekip bırak, gelen düşmanları vur.",
   kungfu: "Ninjalar geliyor: işaretine göre yumruk ya da tekme at, uçan yıldızdan eğilerek kaç.",
   tank: "Tank kendi gider: direksiyonla yön ver, tekmeyle top at; askerleri ve robotları ez, dev robotu yık.",
-  kepce: "Kepçeyi sür, kumu kepçeyle alıp kamyonun kasasına boşalt.",
-  kepce2: "Biriniz kepçeyi, biriniz kamyonu sürer: kumu birlikte taşıyıp en çok yükü boşaltın.",
+  kepce: "Kepçeyi sür, kumu kepçeyle alıp kamyonun kasasına boşalt. Her bölümde bir kamyon daha doldur.",
+  kepce2: "İkiniz de kepçe sürersiniz: ortadaki kum tepesinden kum alıp kendi köşenize taşıyın. Çok taşıyan kazanır.",
   gazete: "Yerinde yürüyerek pedal çevir, sarı halkalı evlere gazete fırlat; camları kırma.",
   itfaiye: "İtfaiyeyi yanan binaya sür, elinle nişan alıp alevleri söndür; her bina bir öncekinden büyük.",
   sumo: "Dozerinle robot rakipleri sahneden it; sen düşmeden tur tur ilerle.",
@@ -3396,9 +3493,11 @@ const AMAC = {
   uzay: "Gemini sür, ellerini yukarıda tutarak lazer ateşle; göktaşlarını vur, onlara çarpma.",
   uzay2: "Gemilerinizi sürün, lazerle göktaşlarını vurun: süre bitince çok puan alan kazanır.",
   tren: "Treni sür, yolcuları toplayıp vagonlarını uzat; kendi vagonuna çarpma.",
-  tren2: "Trenlerinizi sürün, yolcu toplayıp vagon uzatın; rakibin vagonuna çarparak onu koparın.",
-  hokey: "Yerinde yürüyerek buzda ilerle, yumruklarınla yön ver: diski robotun kalesine sok.",
-  hokey2: "Yerinde yürüyüp yumruklarınızla yön verin: 5 golü ilk atan kazanır.",
+  tren2: "Trenlerinizi sürün, yolcu toplayıp vagon uzatın; lokomotifiyle rakibin vagonuna çarpan kaybeder.",
+  yilan: "Kobrayı sür, yumurtaları topla, kuyruğun uzasın; kendi kuyruğuna çarpma.",
+  yilan2: "Kobralarınızı sürün, yumurta toplayıp uzayın; kafasıyla rakibin gövdesine çarpan kaybeder.",
+  hokey: "Gövdeni yatırarak tokmağı sağa sola götür, kollarını kaldırıp vur: diski robotun kalesine sok.",
+  hokey2: "Gövdenizi yatırarak tokmağı götürün, kollarınızı kaldırıp vurun: 5 golü ilk atan kazanır.",
   kule: "Kayan bloğu ellerini kaldırarak tam zamanında bırak, kuleyi olabildiğince yükselt.",
   kule2: "Bloğu tam zamanında bırakın: kulesi daha yüksek olan kazanır.",
   tirmanis: "Ellerini sırayla kaldırarak dağa tırman; kaya düşerken iki elinle sıkı tutun.",
@@ -3407,14 +3506,14 @@ const AMAC = {
   bowling2: "Sırayla nişan alıp topu fırlatın: 5 turun toplamı yüksek olan kazanır.",
   ziplama: "Bulutlara basarak zıpla, gövdeni yatırarak yönlendir ve olabildiğince yükseğe çık.",
   ziplama2: "Bulutlarda zıplayarak yükselin: düşmeyip daha yükseğe çıkan kazanır.",
-  pence: "Yana adım atarak pençeyi oyuncağın üstüne getir, kollarını kaldırıp yakala, kovaya bırak.",
-  pence2: "Pençeyi oyuncakların üstüne getirip yakalayın: çok puan toplayan kazanır.",
+  pence: "Yana adım atarak pençeyi oyuncağın üstüne getir, kollarını yana açıp yakala; her turdaki oyuncakları süre bitmeden topla.",
+  pence2: "Pençeyi oyuncakların üstüne getirip yakalayın: turdaki oyuncakları ilk toplayan turu alır.",
   park: "Arabayı sür, yeşil park yerine düzgün hizalayıp dur; konilere çarpma.",
   park2: "Arabanızı yeşil park yerine düzgün park edin: ilk park eden puanı alır.",
-  hafiza: "Yanan düğmelerin sırasını aklında tut, sonra kollarınla aynı sırayı tekrarla.",
-  hafiza2: "Sırayı aklınızda tutup kollarınızla tekrarlayın: yanlış yapan elenir.",
-  ipcambazi: "İpte yürüyerek karşı kuleye ulaş; rüzgâra karşı gövdeni yatırarak dengeni koru.",
-  ip2: "İpte yürüyüp rüzgâra karşı dengenizi koruyun: karşıya önce ulaşan kazanır.",
+  hafiza: "Maymunun yaptığı hareketleri aklında tut, sonra aynı sırayla kolların ve ayaklarınla yap.",
+  hafiza2: "Maymunun hareketlerini aklınızda tutup aynı sırayla yapın: yanlış yapan elenir.",
+  ipcambazi: "Cambaz kendiliğinden yürür: rüzgâr yatırınca gövdeni ters yana yatırıp onu ortala.",
+  ip2: "Cambazlar kendiliğinden yürür: rüzgâra karşı ters yana yatıp dengede kalın, karşıya önce ulaşan kazanır.",
   ucurtma: "Yerinde yürüyerek uçurtmayı uçur, yumruklarınla yönlendir, ellerinle yüksel; halkalardan geç.",
   ucurtma2: "Uçurtmalarınızı uçurup halkalardan geçin: çok halka toplayan kazanır.",
   saklambac: "Biriniz saklanır, biriniz arar: yerinde yürüyün, eğilerek dönün, çömelerek saklanın."
@@ -3547,7 +3646,7 @@ function menuGoster() {
   $("tehlike").style.opacity = "0";
   geriSayT = 0; geriSayYaz("");
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
-  modGec(KOSU); durum = "menu"; durumYaz(""); basladi = false; engel = false; elKilit.style.display = "none";
+  modGec(KOSU); sureBar(null); durum = "menu"; durumYaz(""); jest.carpiKilit = true; jest.carpiT = 0; basladi = false; engel = false; elKilit.style.display = "none";
   panel.style.display = "none"; hub.style.display = "flex";
   elSkor.style.display = elElmas.style.display = "none"; $("ev").style.display = $("ayar").style.display = $("ayarCubuk").style.display = "none";
   for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
@@ -3583,6 +3682,11 @@ async function baslaTiklandi() {
   panel.style.display = "none"; olcumDevam = false; durum = "olcum";
   if (dokunmatik) { engel = true; engelKontrol(); }
   if (!engel) olcumeGec();
+}
+async function bitisOgretici() {      // oyun sonunda "nasıl oynanır": öğretici, Başla deyince yeniden
+  if (!aktif.ogretici) { olcumeGec(); return; }
+  panel.style.display = "none"; durum = "hazirlik";
+  if (await ogreticiGoster(t(aktif.ad), aktif.ogretici, { amac: aktif.amac, iki: aktif.ikiKisi, basla: true })) olcumeGec(); else menuGoster();
 }
 function olcumeGec(devam) {
   olcumDevam = devam === true;
@@ -3918,7 +4022,7 @@ const YILDIZ = { kosu: [300, 1000, 2500], araba: [200, 600, 1500], motor: [200, 
   kus: [200, 600, 1500], vurus: [120, 300, 550], duvar: [150, 500, 1200], kaleci: [100, 300, 700], davul: [200, 600, 1500], kayak: [200, 600, 1500],
   yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500],
   kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500], tank: [200, 600, 1500],
-  kepce: [150, 450, 900], gazete: [100, 300, 700], itfaiye: [200, 600, 1400], sumo: [300, 900, 2000], cim: [200, 400, 600], ucurtma: [100, 200, 300], hafiza: [30, 70, 120], park: [20, 50, 90], pence: [10, 20, 32], ziplama: [50, 120, 220], bowling: [25, 45, 65], tirmanis: [30, 80, 200], kule: [80, 180, 300], hokey: [60, 160, 300], isik: [40, 110, 200], tren: [60, 120, 200], uzay: [100, 250, 450], sorf: [500, 900, 1400], denizalti: [150, 400, 800], taksi: [150, 350, 600], balon: [150, 400, 800], gokart: [300, 700, 1100], ay: [150, 400, 800], tekne: [150, 400, 800] };
+  kepce: [150, 450, 900], gazete: [100, 300, 700], itfaiye: [200, 600, 1400], sumo: [300, 900, 2000], cim: [200, 400, 600], ucurtma: [100, 200, 300], hafiza: [30, 70, 120], park: [20, 50, 90], pence: [10, 20, 32], ziplama: [50, 120, 220], bowling: [25, 45, 65], tirmanis: [30, 80, 200], kule: [80, 180, 300], hokey: [60, 160, 300], isik: [40, 110, 200], tren: [60, 120, 200], yilan: [60, 120, 200], uzay: [100, 250, 450], sorf: [500, 900, 1400], denizalti: [150, 400, 800], taksi: [150, 350, 600], balon: [150, 400, 800], gokart: [300, 700, 1100], ay: [150, 400, 800], tekne: [150, 400, 800] };
 const yildizSay = (o, s) => (YILDIZ[o.id] || [200, 600, 1500]).filter(e => s >= e).length;
 const yildizYaz = n => "★".repeat(n) + "☆".repeat(3 - n);
 const rekorAl = o => { try { return parseInt(localStorage.getItem(rekorAnahtar(o))) || 0; } catch (e) { return 0; } };
@@ -3985,12 +4089,12 @@ function sorunBildir() {
 const rekorAnahtar = o => (o.yerlesik ? "kamKosuMax" : "ig_max_" + o.id) + (zorlukAd === "normal" ? "" : "_" + zorlukAd);
 function bitisGoster(skor, ek) {
   $("tehlike").style.opacity = "0";
-  durum = "bitti"; bittiSure = 0; durumYaz("");
+  durum = "bitti"; bittiSure = 0; durumYaz(""); sureBar(null);
   if (aktif.ikiKisi) {      // 2 kişilik: kazanan ekranı, rekor / yıldız yok
     panel.innerHTML = "<h1>" + t((ek && ek.baslik) || "Oyun bitti") + "</h1>" + (ek && ek.satir ? "<p class='buyuk' style='font-size:30px'>" + ek.satir + "</p>" : "") +
-      (kameraKontrol() ? "<p>" + t("🙌 Kollarını tam yukarı uzat: tekrar oyna") + "<br>" + t("❌ Kollarını çaprazla: ana menü") + "</p>" : "") +
-      "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button>";
-    panel.classList.add("bitis"); panel.style.display = "block"; $("tekrar").addEventListener("click", () => olcumeGec()); $("oyunlarD").addEventListener("click", menuGoster); return;
+      (kameraKontrol() ? "<p>" + t("🙆 Taç pozu: tekrar oyna") + "<br>" + t("🙌 İki kol yukarı: nasıl oynanır") + "<br>" + t("❌ Kollarını çaprazla: ana menü") + "</p>" : "") +
+      "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='nasilD'>❓ " + t("Nasıl oynanır") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button>";
+    panel.classList.add("bitis"); panel.style.display = "block"; $("tekrar").addEventListener("click", () => olcumeGec()); $("nasilD").addEventListener("click", bitisOgretici); $("oyunlarD").addEventListener("click", menuGoster); return;
   }
   const anahtar = rekorAnahtar(aktif); let en = 0;
   try { en = parseInt(localStorage.getItem(anahtar)) || 0; } catch (e) {}
@@ -4001,12 +4105,13 @@ function bitisGoster(skor, ek) {
   const yildizHtml = "<p class='yildizlar'>" + yildizYaz(yeniY) + "</p>" + (yeniY > eskiY ? "<p><b>⭐ " + t("Yeni yıldız!") + "</b></p>" : "") + gorevYazi;
   panel.innerHTML = "<h1>" + t(rekor ? "Yeni rekor!" : (ek && ek.baslik) || "Oyun bitti") + "</h1><p>" + t("Skor") + " " + Z().ikon + "</p><p class='buyuk'>" + skor + "</p>" + yildizHtml +
     "<p>" + (ek && ek.satir ? ek.satir + " &nbsp;•&nbsp; " : "") + t("En yüksek") + ": <b>" + en + "</b></p>" +
-    (kameraKontrol() ? "<p>" + t("🙌 Kollarını tam yukarı uzat: tekrar oyna") + "<br>" + t("❌ Kollarını çaprazla: ana menü") + "</p>" : "") +
-    "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button><button class='ikinci' id='paylasD'>📤 " + t("Paylaş") + "</button>";
+    (kameraKontrol() ? "<p>" + t("🙆 Taç pozu: tekrar oyna") + "<br>" + t("🙌 İki kol yukarı: nasıl oynanır") + "<br>" + t("❌ Kollarını çaprazla: ana menü") + "</p>" : "") +
+    "<button class='ana' id='tekrar'>" + t("Tekrar") + "</button><button class='ikinci' id='nasilD'>❓ " + t("Nasıl oynanır") + "</button><button class='ikinci' id='oyunlarD'>" + t("Oyunlar") + "</button><button class='ikinci' id='paylasD'>📤 " + t("Paylaş") + "</button>";
   panel.classList.add("bitis"); panel.style.display = "block";
   $("paylasD").addEventListener("click", () => skorPaylas(skor));
   puanIste();
   $("tekrar").addEventListener("click", () => olcumeGec());
+  $("nasilD").addEventListener("click", bitisOgretici);
   $("oyunlarD").addEventListener("click", menuGoster);
 }
 const KOSU = { id: "kosu", ad: "Dinozordan Kaç", yerlesik: true, ipucu: "Yerinde koş! Durursan dinozor yakalar. Sağa-sola adım at, zıpla, eğil",
@@ -4021,9 +4126,9 @@ const O = { t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, k
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
-const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
+const IKI_SIRA = ["kosu2", "araba2", "motor2", "dans2", "kayak2", "yuzme2", "durkalk2", "kano2", "dusman2", "saklambac", "kepce2", "sumo2", "cim2", "ay2", "gokart2", "balon2", "denizalti2", "sorf2", "uzay2", "tren2", "yilan2", "hokey2", "kule2", "tirmanis2", "bowling2", "ziplama2", "pence2", "park2", "hafiza2", "ip2", "ucurtma2"];      // 2 Player sekmesindeki sıra
 const OYUNLAR = [...TUM_OYUNLAR.filter(o => !o.ikiKisi && !o.gizli), ...IKI_SIRA.map(id => TUM_OYUNLAR.find(o => o.id === id)).filter(Boolean)];
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x.id === o.esi);
@@ -4066,7 +4171,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
   karakterSifirla(); aktif = o; oyunSesleri(o); yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
-  hasYaz(); kamHizD = 4; $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
+  hasYaz(); kamHizD = 4; sureBar(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
   O.cevre.salonGoster(o.id);
   O.cevre.odaGoster(o.id);

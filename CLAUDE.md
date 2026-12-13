@@ -24,12 +24,24 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Taksi (v5.137): bölüm sistemi `BOLUM` tablosu (`aN` al / `bN` bırak, en çok 4 yolcu); 1. bölüm 1 yolcu 2-3 sokak öteye. Yolcu sabırsızlanıp gitmez; süre 180/150/120, teslimde +10, bölümde +15 sn.
 - Balık avı (v5.138, tekne.js): ağ hep açık, tekne sabit hızda kendi gider (`surus` `sabit: 1`, ayak gerekmez), yalnız direksiyon. Bölüm: `TUR_HEDEF` (6, +3) balığı `TUR_SURE` içinde topla; hız çok az artar (`TUR_HIZ`).
 
+- v5.153: Araç gazı `BAC_TAM` 0.7 + `BAC_EGRI` 1.7 (tepki yarıya indi, önce yavaş artar). Kepçe araçları %25 yavaş (`VKEP`).
+- Jestler (v5.153): çarpı menüde/oyunda 1 sn, bitiş ekranında 0.5 sn tutulmalı; oyundan çarpıyla çıkınca `jest.carpiKilit` kollar açılana kadar yeni çarpıyı yok sayar. Öğretici 1 sn, reklam 0.5 sn. Bitiş ekranı: taç = tekrar, iki kol yukarı = öğretici (`bitisOgretici`), çarpı = menü.
+- Kollar yana (v5.153, `kolAci`/`s.kolA`, `PZ.yana`): saat 4-8 yeterli (> 48°). Kule ve pençe bunu kullanır.
+- Süre çubuğu (v5.153): `O.sureBar(oran)` (null gizler). Park: her park yerinde süre baştan (120 − 10×park, en az 60), %80 içeride + az eğik kabul.
+- Kepçe (v5.153): 1P bölüm N = N kamyon; dolu kamyon döküm alanına gidip döker. 2P "Kepçe Yarışı": iki kepçe, ortada kum tepesi, köşelerde bölgeler, ok yol gösterir, 2 dk.
+- Hafıza (v5.153, "Maymun Hafızası"): maymun hareket yapar (sol/sağ kol, 4. turdan sonra sol/sağ ayak), yanında ışık + nota; süre yok, hata = bitiş.
+- İp cambazı (v5.153): kendiliğinden yürür; rüzgâr yavaş yatırır, ters yatış ortalar (öbür yana geçmez), oyuncu dik durunca sıradaki; aynı yana peş peşe yok; ip her bölüm uzar; tahta sopa + metal boncuk.
+- Pençe (v5.153): oyuncaklar sağa sola yayılır; 1P tur hedefi + süre (hedef artar, süre azalır); 2P 3 tur, süresiz.
+- Tren 2P (v5.153): süresiz; lokomotifi rakibin vagonuna çarpan kaybeder. Yılan (v5.153, yilan.js "Kobra"/"Kobra Düellosu"): çim haritası boş, sürekli tüp gövde; 2P tren mantığı.
+- Hokey (v5.153, "Masa Hokeyi"): masa hokeyi; tokmak yalnız yatışla sağa sola, kollar yukarı = ileri atılır (kalkış hızı = vuruş gücü), kollar havada = ileride bekler; disk değme noktasına göre seker; 2P bölünmüş ekran.
+- Çim (v5.153): bank kalktı, süre 2 kat. Bulut zıplama (v5.153): `YAVAS` 0.55 zaman ölçeği. Tırmanış (v5.153): sırt çantası yok, yay hareketiyle yumuşak geçiş.
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 
 ## Çeviri kuralı (AAB öncesi)
 - **AAB'den önce kullanıcının onayladığı Türkçe anlatımlar diğer dillere çevrilmeden AAB alınmaz.** Kullanıcının bir Türkçe anlatımı onayladığını görünce "diğer dillere çevireyim mi?" diye sor.
-- Çeviri bekleyen yazı yok (v5.129: anlatım yazıları 14 dile çevrildi). Yeni Türkçe anlatım eklenince EN sözlüğünün sonuna ve tüm `dil/*.js` dizilerinin sonuna aynı sırayla eklenir.
+- Çeviri bekleyen yazı yok (v5.153: yeni yazılar 14 dile çevrildi). Yeni Türkçe anlatım eklenince EN sözlüğünün sonuna ve tüm `dil/*.js` dizilerinin sonuna aynı sırayla eklenir.
 
 ## Oyuncu çocuklar ve seçim ekranı (v5.139)
 - Oyuncular `cocuk.js` (ortak gövde, yüz, kıyafet) + `karakterler/<id>.js` tanımlarıyla çizilen 12 çocuktur; liste `karakterler/hepsi.js`. Kurallar ve ölçüler `karakterler/STIL.md`.

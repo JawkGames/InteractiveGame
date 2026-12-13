@@ -7,13 +7,14 @@ export default function parkKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9;
+  const AD = ["Ponçik", "Zıpır"], SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9, AW = 0.78, AL = 1.45;      // AW / AL: arabanın yarı eni / yarı boyu
+  const SURE0 = 120, SURE_AZ = 10, SURE_EN = 60;      // 1 kişi: her park yeri için süre 120 sn'den başlar, her parkta 10 sn azalır (en az 60)
 
   function arabaYap(renk) { const g = K.cevre.arabaYap(renk, "kulup"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }
   function koniYap() { const l = []; konL(l, 0, 0); return ag(l); }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], konilar = [], yer, sure, bitti, bitisT, bitirildi, mesaj, mesajT, rng, bayrak, parkSay;
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], konilar = [], yer, sure, sureTam = 1, bitti, bitisT, bitirildi, mesaj, mesajT, rng, bayrak, parkSay;
     const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#4b5360"; c.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); } c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([22, 18]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
@@ -44,9 +45,18 @@ export default function parkKur(O) {
       // yaklaşma koridoru için park yerinin iki yanına bariyer
       for (let q = 0; q < 2; q++) { const k = konilar[q], sg = q ? 1 : -1, c = Math.cos(yer.th), sn = Math.sin(yer.th); k.x = yer.x + c * (SW + 0.9) * sg; k.z = yer.z - sn * (SW + 0.9) * sg; k.g.position.set(k.x, 0, k.z); }
     }
-    function yaz() {
-      const sn = Math.max(0, Math.ceil(sure));
-      if (iki) { O.solYaz(AD[0] + " 🅿 " + ks[0].puan); O.sagYaz(AD[1] + " 🅿 " + ks[1].puan); hud("⏱ " + sn + (mesajT > 0 ? "   " + mesaj : "")); } else hud("⏱ " + sn + "   🅿 " + ks[0].puan + (mesajT > 0 ? "   " + mesaj : ""));
+    // arabanın park yerinin içinde kalan payı (0…1): araba tabanından 5×7 nokta
+    function icOran(s) {
+      const ca = Math.cos(s.a), sa = Math.sin(s.a), c = Math.cos(yer.th), sn = Math.sin(yer.th); let n = 0;
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) {
+        const u = (i / 4 - 0.5) * 2 * AW, w = (j / 6 - 0.5) * 2 * AL, dx = s.x + u * ca + w * sa - yer.x, dz = s.z - u * sa + w * ca - yer.z;
+        if (Math.abs(dx * c - dz * sn) <= SW && Math.abs(dx * sn + dz * c) <= SL) n++;
+      }
+      return n / 35;
+    }
+    function yaz() {      // süre sayı değil, üstte azalan çubuk
+      O.sureBar(sure / sureTam);
+      if (iki) { O.solYaz(AD[0] + " 🅿 " + ks[0].puan); O.sagYaz(AD[1] + " 🅿 " + ks[1].puan); hud(mesajT > 0 ? mesaj : ""); } else hud("🅿 " + ks[0].puan + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function sahne_(dt) {
       const zm = O.zaman();
@@ -63,8 +73,8 @@ export default function parkKur(O) {
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚗💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Yeşil alana yönel" },
-        { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Tam yerinde durunca puanı alırsın" },
-        { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Süre bitmeden çok park et" }
+        { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Arabanın çoğu içindeyse olur" },
+        { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Her park yerinde süre baştan başlar, gittikçe azalır" }
       ],
       kur() {
         grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = arabaYap(i ? R.mavi : R.kirmizi); grup.add(s.g); ks.push(s); }
@@ -74,7 +84,7 @@ export default function parkKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z(); rng = tohum(1357);
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 4 : -4) : 0, z: -SINIR + 4, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, puan: 0, dur: 0, carp: 0, carpSoguk: 0, en: { onc: null, e: 0 } }));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 1.15, -0.1, 0.36, PI));
-        yeniYer(true); sure = iki ? 70 : (z.kolay ? 75 : z.zor ? 50 : 60); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; parkSay = 0; O.fov(66); sahne_(0.016); yaz();
+        yeniYer(true); sure = sureTam = iki ? 90 : SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; parkSay = 0; O.fov(66); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -92,10 +102,12 @@ export default function parkKur(O) {
             if (K.engelKay(s, k.x, k.z, 0.3, dt, 0.95)) { if (s.carpSoguk <= 0) { s.carpSoguk = 0.6; s.carp = 0.4; s.puan = Math.max(0, s.puan - 1); O.cal("duvarCarp", 0.4, 1.2); O.parAt(k.x, 0.6, k.z, 5, 0xff7a1a, 3, 0.1); mesaj = "🔶 -1"; mesajT = 0.7; } }
           });
           const dx = s.x - yer.x, dz = s.z - yer.z, c = Math.cos(yer.th), sn = Math.sin(yer.th), yx = dx * c - dz * sn, yz = dx * sn + dz * c;
-          let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < 0.38, ic = Math.abs(yx) < SW * 0.55 && Math.abs(yz) < SL * 0.5;
-          if (ic && hiza && Math.abs(s.v) < 1.0) s.dur += dt; else s.dur = 0;
+          // %80'i park yerinin içindeyse ve az eğikse kabul (tam ortalamak gerekmez)
+          let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < 0.55, ic = Math.abs(yx) < SW + AW && Math.abs(yz) < SL + AL && icOran(s) >= 0.8;
+          if (ic && hiza && Math.abs(s.v) < 1.2) s.dur += dt; else s.dur = 0;
           if (s.dur > 0.55) {
             s.puan += 10; s.dur = 0; parkSay++; O.cal("parkTamam", 0.8); O.parAt(yer.x, 1, yer.z, 22, 0x2bdc6a, 5, 0.15); mesaj = (iki ? AD[i] + ": " : "") + "🅿 +10"; mesajT = 1.4; ks.forEach(q => { q.dur = 0; }); yeniYer(false);
+            if (!iki) { const z = O.Z(); sure = sureTam = Math.max(SURE_EN, SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0) - parkSay * SURE_AZ); }      // yeni yer: süre baştan (biraz daha az)
           }
         });
         if (iki) { const a = ks[0], b = ks[1], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz) || 1; if (dd < 2.2) { const it = (2.2 - dd) / 2; a.x -= dx / dd * it; a.z -= dz / dd * it; b.x += dx / dd * it; b.z += dz / dd * it; if (Math.abs(a.v) + Math.abs(b.v) > 2.5 && (!a.arCarpT || O.zaman() - a.arCarpT > 0.5)) { a.arCarpT = O.zaman(); O.cal("kosuCarp", 0.45); } } }

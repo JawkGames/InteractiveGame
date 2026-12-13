@@ -29,7 +29,7 @@ export default function penceKur(O) {
   }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, tur = 1, hedef = 3, turArasi = 0, bitti, bitisT, bitirildi, mesaj, mesajT;
     const oyuncaklar = [0, 1, 2].map(oyuncakGeo);
     function dunya(g) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x394c78)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
@@ -88,11 +88,23 @@ export default function penceKur(O) {
       }
       return s;
     }
-    function yerles(s, t) { t.x = (s.rng() - 0.5) * 2 * (BX - 0.8); t.z = (s.rng() - 0.5) * 2 * (BZ - 0.8); if (Math.hypot(t.x - CX, t.z - CZ) < 1.5) t.x -= 2; t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.geometry = oyuncaklar[t.tip]; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = s.rng() * 6.28; }
+    // oyuncaklar sağa sola yayılır (ortada yığılmaz), pençenin geçtiği şeritte (ön arka az)
+    function yerles(s, t) {
+      for (let d = 0; d < 12; d++) {
+        const yan = s.rng() < 0.5 ? -1 : 1; t.x = yan * (0.9 + s.rng() * (BX - 1.5)); t.z = (s.rng() - 0.5) * 1.6;
+        if (Math.hypot(t.x - CX, t.z - CZ) > 1.6 && !s.ot.some(q => q !== t && q.a && Math.hypot(q.x - t.x, q.z - t.z) < 0.75)) break;
+      } t.tip = s.rng() < 0.28 ? 0 : s.rng() < 0.55 ? 1 : 2; t.a = true; t.m.geometry = oyuncaklar[t.tip]; t.m.visible = true; t.m.position.set(s.cx + t.x, 0.75, t.z); t.m.rotation.y = s.rng() * 6.28; }
+    // tur: 1 kişide hedef her tur +1, süre -5 sn (en az 35); 2 kişide her tur 3 oyuncak, süre yok
+    function turKur() {
+      const z = O.Z(); hedef = iki ? 3 : Math.min(9, 3 + tur - 1); sure = iki ? 0 : Math.max(35, (z.kolay ? 75 : z.zor ? 55 : 65) - (tur - 1) * 5);
+      ks.forEach(s => { s.sayi = 0; });
+      if (tur > 1) { mesaj = T("Tur") + " " + tur + ": 🧸 × " + hedef; mesajT = 2.2; }
+    }
     function ptDeger(tip) { return tip === 0 ? 3 : tip === 1 ? 2 : 1; }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));
-      if (iki) { O.solYaz(AD[0] + " 🧸 " + ks[0].puan); O.sagYaz(AD[1] + " 🧸 " + ks[1].puan); hud("⏱ " + sn + (mesajT > 0 ? "   " + mesaj : "")); } else hud("⏱ " + sn + "   🧸 " + ks[0].puan + (mesajT > 0 ? "   " + mesaj : ""));
+      if (iki) { O.solYaz(AD[0] + " 🧸 " + ks[0].sayi + "/" + hedef + "  🏆 " + ks[0].tur); O.sagYaz(AD[1] + " 🧸 " + ks[1].sayi + "/" + hedef + "  🏆 " + ks[1].tur); hud(T("Tur") + " " + tur + "/3" + (mesajT > 0 ? "   " + mesaj : "")); }
+      else hud(T("Tur") + " " + tur + "   ⏱ " + sn + "   🧸 " + ks[0].sayi + "/" + hedef + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function sahne_(dt) {
       ks.forEach((s, i) => {
@@ -107,50 +119,63 @@ export default function penceKur(O) {
     }
     return {
       id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Pençe Makinesi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken iki kolunuzu kaldırın: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan" : "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken iki kolunu kaldır: pençe iner ve tutar. Ayı 3, ördek 2, top 1 puan",
+      ipucu: iki ? "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarınızı yana açın: pençe iner ve tutar. Turda 3 oyuncağı ilk toplayan turu alır, 3 tur" : "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarını yana aç: pençe iner ve tutar. Her turda istenen sayıda oyuncağı süre bitmeden topla",
       ogretici: [
         { tr: "Sağa sola adım at: pençe o yana gider", a: PZ.duz, b: PZ.duz, efekt: "🎡↔️", sonuc: "" },
-        { tr: "Oyuncağın üstündeyken ellerini kaldır", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🪝", sonuc: "Pençe iner ve tutar" },
+        { tr: "Oyuncağın üstündeyken kollarını yana aç", a: PZ.yana, b: PZ.duz, efekt: "⬆️🪝", sonuc: "Pençe iner ve tutar" },
         { tr: "Oyuncağı kovaya bırak", a: PZ.duz, b: PZ.duz, efekt: "🧸📦", sonuc: "Ayı 3, ördek 2, top 1 puan" },
-        { tr: "Süre bitmeden en çok puanı topla", a: PZ.duz, b: PZ.duz, efekt: "⏱️🏆", sonuc: iki ? "Çok puan toplayan kazanır" : "Tam üstünde olmazsan boş kalır" }
+        { tr: iki ? "Turda 3 oyuncağı ilk toplayan turu alır" : "Turdaki oyuncakları süre bitmeden topla", a: PZ.duz, b: PZ.duz, efekt: "⏱️🏆", sonuc: iki ? "2 tur alan kazanır" : "Her turda oyuncak artar, süre azalır" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(makineKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, px: 0, pz: 0, py: YUK, faz: "gez", ft: 0, puan: 0, tutulan: null, arm: true, acik: 1, rng: tohum(2468), sw: 0, en: { onc: null, e: 0 } }); s.ot.forEach(t => { t.a = false; t.m.visible = false; }); s.ot.forEach(t => yerles(s, t)); });
+        ks.forEach((s, i) => { Object.assign(s, { sayi: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, px: 0, pz: 0, py: YUK, faz: "gez", ft: 0, puan: 0, tutulan: null, arm: true, acik: 1, rng: tohum(2468), sw: 0, en: { onc: null, e: 0 } }); s.ot.forEach(t => { t.a = false; t.m.visible = false; }); s.ot.forEach(t => yerles(s, t)); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kar, 0, YUK + 1.25, 0, 0.3, PI));
-        sure = z.kolay ? 75 : z.zor ? 50 : 60; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
+        tur = 1; turArasi = 0; ks.forEach(s => { s.tur = 0; }); turKur(); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; if (iki) { const a = ks[0].puan, b = ks[1].puan, k = a === b ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🧸 " + a + "  •  🧸 " + b }); } else O.bitir(ks[0].puan, { baslik: T("Süre doldu!"), satir: "🧸 " + ks[0].puan }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; if (iki) { const a = ks[0].tur, b = ks[1].tur, k = a === b ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🏆 " + a + "  •  🏆 " + b }); } else O.bitir(ks[0].puan, { baslik: T("Süre doldu!"), satir: T("Tur") + " " + tur + "  •  🧸 " + ks[0].puan }); }
           return 0;
         }
-        sure -= dt; mesajT = Math.max(0, mesajT - dt);
+        if (!iki) sure -= dt; mesajT = Math.max(0, mesajT - dt);
+        if (turArasi > 0) { turArasi -= dt; if (turArasi <= 0) { turArasi = 0; turKur(); } }
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0; s.ft += dt;
           if (s.faz === "gez") {
-            s.sw += dt; s.px = O.kameraKontrol() ? (s.kamT > 0 ? s.px + (s.kayH * (BX - 0.5) - s.px) * us(dt, 4) : s.px) : sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5);      // kamerada pençe gövdeni izler (yana adım) s.pz = Math.sin(s.sw * 0.95) * (BZ - 0.5); s.py = YUK;
-            if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.faz = "in"; s.ft = 0; O.cal("penceIn", 0.55); }
+            s.sw += dt; s.px = O.kameraKontrol() ? (s.kamT > 0 ? s.px + (s.kayH * (BX - 0.5) - s.px) * us(dt, 4) : s.px) : sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5);      // kamerada pençe gövdeni izler (yana adım)
+            s.pz += (0 - s.pz) * us(dt, 3); s.py = YUK;
+            // kolları yana saat 4 - 8 hizasına açmak yeter; indirince yeniden hazır
+            const kam = O.kameraKontrol() && s.kamT > 0, acik = kam ? (s.kolA || 0) > 48 : s.elH > 0.78 && s.el > 0.55;
+            if (kam ? (s.kolA || 0) < 28 : s.elH < 0.5) s.arm = true;
+            if (s.arm && acik && !turArasi) { s.arm = false; s.faz = "in"; s.ft = 0; O.cal("penceIn", 0.55); }
           } else if (s.faz === "in") { s.py = YUK - (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = "kapa"; s.ft = 0; } }
           else if (s.faz === "kapa") {
             if (s.ft >= 0.35 && s.ft - dt < 0.35) {
               let en = null, ed = 9; s.ot.forEach(t => { if (!t.a) return; const d = Math.hypot(t.x - s.px, t.z - s.pz); if (d < ed) { ed = d; en = t; } });
-              if (en && ed < 1.0 && Math.random() < 1.05 - ed * 0.6) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
+              if (en && ed < 1.25 && Math.random() < 1.2 - ed * 0.35) { s.tutulan = en; en.a = false; O.cal("pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.95); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
             }
             if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; O.cal("penceIn", 0.4, 1.18); }
           } else if (s.faz === "cik") { s.py = YDIP + (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = s.tutulan ? "tasi" : "don"; s.ft = 0; } }
           else if (s.faz === "tasi") {
             const dx = CX - s.px, dz = CZ - s.pz, d = Math.hypot(dx, dz), st = 6 * dt; if (d <= st) { s.px = CX; s.pz = CZ; s.faz = "birak"; s.ft = 0; } else { s.px += dx / d * st; s.pz += dz / d * st; }
           } else if (s.faz === "birak") {
-            if (s.ft >= 0.3 && s.tutulan) { const t = s.tutulan, pt = ptDeger(t.tip); s.puan += pt; s.tutulan = null; t.m.visible = false; yerles(s, t); O.cal("odulBirak", 0.7, 0.92 + pt * 0.1); O.parAt(s.cx + CX, 1.2, CZ, 10, 0xffd23f, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "+" + pt; mesajT = 1.0; }
+            if (s.ft >= 0.3 && s.tutulan) { const t = s.tutulan, pt = ptDeger(t.tip); s.puan += pt; s.sayi++; s.tutulan = null; t.m.visible = false; yerles(s, t); O.cal("odulBirak", 0.7, 0.92 + pt * 0.1); O.parAt(s.cx + CX, 1.2, CZ, 10, 0xffd23f, 4, 0.12); mesaj = (iki ? AD[i] + ": " : "") + "+" + pt; mesajT = 1.0; }
             if (s.ft >= 0.6) { s.faz = "don"; s.ft = 0; }
           } else if (s.faz === "don") { s.px *= Math.exp(-dt * 4); s.pz *= Math.exp(-dt * 4); if (s.ft > 0.7) { s.faz = "gez"; s.ft = 0; s.arm = false; } }
         });
-        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
+        if (!turArasi) {
+          if (iki) {      // 2 kişi: turu hedefe ilk varan alır; 3 tur (2 alan kazanır)
+            const k = ks.findIndex(s => s.sayi >= hedef);
+            if (k >= 0) { ks[k].tur++; O.cal("elmas", 0.8, 1.1); mesaj = "🏆 " + AD[k] + " " + T("turu aldı!"); mesajT = 2.2;
+              if (ks[k].tur >= 2 || tur >= 3) { bitti = true; bitisT = 0; } else { tur++; turArasi = 2.4; } }
+          } else if (ks[0].sayi >= hedef) {      // 1 kişi: hedef tamam, sonraki tur (hedef artar, süre azalır)
+            tur++; O.cal("elmas", 0.8, 1.1); mesaj = "✅ " + T("Tur") + " " + (tur - 1) + " " + T("tamam!"); mesajT = 2.2; turArasi = 2.4;
+          } else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
+        }
         sahne_(dt); yaz();
         return 0;
       },
