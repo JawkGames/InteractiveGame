@@ -12,7 +12,7 @@ export default function uzayKur(O) {
   // v5.155: daha ayrıntılı, doygun renkli gemi (burun +z)
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
-    const BEYAZ = 0xf4f6fb, LACI = 0x1b2550, KOYU = 0x2b3346, ALTIN = 0xffc23a;
+    const BEYAZ = 0x273971, LACI = 0x080e38, KOYU = 0x12132b, ALTIN = 0xffc23a;
     l.push(p(kure(24), BEYAZ, 0, 0.3, 0.1, 0, 0, 0, 0.62, 0.42, 2.1));      // gövde
     l.push(p(kure(20), renk, 0, 0.36, 0.55, 0, 0, 0, 0.5, 0.36, 1.55));      // renkli sırt
     l.push(p(koni(20), renk, 0, 0.3, 2.35, PI / 2, 0, 0, 0.36, 0.9, 0.3));      // burun
@@ -54,9 +54,9 @@ export default function uzayKur(O) {
   // Uçan daire düşman
   function ufoYap() {
     const g = new THREE.Group(), l = [], cam = [], isik = [];
-    l.push(p(kure(20), 0x9aa3b8, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
-    l.push(p(kure(16), 0x5d6680, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
-    cam.push(p(kure(16), 0x6fe3ff, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
+    l.push(p(kure(20), 0x352488, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
+    l.push(p(kure(16), 0x171539, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
+    cam.push(p(kure(16), 0x0095e9, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
     for (const r of [0.62,1.18]) l.push(p(O.simit(r,0.055,PI*2,32),0x442f85,0,0.15,0,PI/2));
     for (let j=0; j<12; j++) {
       const a = j * PI / 6;
@@ -249,7 +249,7 @@ export default function uzayKur(O) {
         const mLc = new THREE.MeshBasicMaterial({ color: 0xfffbe6, fog: false }), mLp = new THREE.MeshBasicMaterial({ color: 0xffd25a, fog: false, transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending });
         const mDm = new THREE.MeshBasicMaterial({ color: 0xff5040, fog: false }), mDp = new THREE.SpriteMaterial({ map: parilti(), color: 0xff3020, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
         grup = grupYap(); dunya(grup); gemiler = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(i ? 0x1e7bff : 0xff2a6a); grup.add(s.g); gemiler.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = gemiYap(iki ? O.boya(i) : 0xb30037); grup.add(s.g); gemiler.push(s); }
         dusman = [];
         if (!meteorlar) meteorlar = [0,1,2].map(meteorYap);
         for (let i = 0; i < 26; i++) { const m = meteorlar[i%3].clone(); m.castShadow = true; m.visible = false; grup.add(m); dusman.push({ m, tur: "tas", canli: false }); }
@@ -289,7 +289,7 @@ export default function uzayKur(O) {
         });
         if (iki && gemiler.every(s => s.can > 0)) { const a = gemiler[0], b = gemiler[1], d = b.x - a.x; if (Math.abs(d) < 2.6) { const it = (2.6 - Math.abs(d)) / 2 * (Math.sign(d) || 1); a.x -= it; b.x += it; } }
         // düşman doğumu: zamanla sıklaşır
-        dogT -= dt; if (dogT <= 0) { dusmanAt(); if (iki && Math.random() < 0.5) dusmanAt(); dogT = Math.max(0.38, 1.25 - gecen * 0.006) * (0.75 + Math.random() * 0.5); }
+        dogT -= dt * O.Z().yogun; if (dogT <= 0) { dusmanAt(); if (iki && Math.random() < 0.5) dusmanAt(); dogT = Math.max(0.38, 1.25 - gecen * 0.006) * (0.75 + Math.random() * 0.5); }
         mermi.forEach(m => {
           if (m.t <= 0) return; m.t -= dt; m.x += m.vx * dt; m.z += m.vz * dt; if (m.z > UST + 4) { m.t = 0; return; }
           for (const a of dusman) {
@@ -307,10 +307,10 @@ export default function uzayKur(O) {
         dusman.forEach(a => {
           if (!a.canli) return; a.t += dt;
           if (a.tur === "ufo") {
-            a.z += a.vz * dt; a.x = sinirla(a.ox + Math.sin(a.t * 1.6) * 3.2, -XL, XL);
+            a.z += a.vz * dt * O.Z().hiz; a.x = sinirla(a.ox + Math.sin(a.t * 1.6) * 3.2, -XL, XL);
             a.atesT -= dt; const hedef = gemiler.filter(s => s.can > 0).sort((p_, q) => Math.abs(p_.x - a.x) - Math.abs(q.x - a.x))[0];
             if (a.atesT <= 0 && hedef && a.z > 6) { a.atesT = Math.max(1.1, 2.4 - gecen * 0.006); const m = dMermi.find(q => q.t <= 0); if (m) { const dx = hedef.x - a.x, dz = hedef.z - a.z, d = Math.hypot(dx, dz) || 1, v = 9 + Math.min(4, gecen * 0.02); m.t = 6; m.x = a.x; m.z = a.z - 1; m.vx = dx / d * v; m.vz = dz / d * v; O.cal("ufoAtes", 0.55, 0.95 + Math.random() * 0.12); } }
-          } else { a.z += a.vz * dt; a.x += a.vx * dt; if (Math.abs(a.x) > XL + 1) a.vx = -a.vx; }
+          } else { a.z += a.vz * dt * O.Z().hiz; a.x += a.vx * dt; if (Math.abs(a.x) > XL + 1) a.vx = -a.vx; }
           if (a.z < ALT) { a.canli = false; return; }
           gemiler.forEach((s, i) => { if (a.canli && s.can > 0 && s.korT <= 0 && (s.x - a.x) ** 2 + (s.z - a.z) ** 2 < (a.r + 0.9) ** 2) { a.canli = false; O.parAt(a.x, 0.7, a.z, 14, 0xc9b8a4, 5, 0.12); vuruldu(s, i); } });
         });

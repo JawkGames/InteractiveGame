@@ -85,7 +85,7 @@ export default function balonKur(O) {
       else { balonlar.forEach((s, i) => kamAyarla(kamB[i], s, 11, s.y + 4.5, 7, s.y + 2)); O.hPoz.set(0, 70, 55); O.hBak.set(0, 10, 0); O.ikiTakip({ x: balonlar[0].x, z: balonlar[0].z }, { x: balonlar[1].x, z: balonlar[1].z }, { y: 18, geri: 11, ileri: 7, hep: true, bol: true, kameralar: kamB }); }
     }
     function halkaKoy(h) { const [x, y, z] = rastgele(); h.x = x; h.y = y; h.z = z; h.canli = true; h.ry = Math.atan2(-x, -z) + (Math.random() - 0.5) * 1.6; h.m.position.set(x, y, z); h.bekle = 0; }
-    function kusKur(k) { const yon = Math.random() < 0.5 ? 1 : -1, y = 8 + Math.random() * 26; if (Math.random() < 0.5) { k.x = -SINIR - 8; k.z = (Math.random() - 0.5) * 100; k.dx = 1; k.dz = (Math.random() - 0.5) * 0.4; } else { k.z = -SINIR - 8; k.x = (Math.random() - 0.5) * 100; k.dz = 1; k.dx = (Math.random() - 0.5) * 0.4; } k.y = y; const l = Math.hypot(k.dx, k.dz); k.dx /= l; k.dz /= l; k.hiz = 7 + Math.random() * 3; k.ph = Math.random() * 6; k.m.position.set(k.x, k.y, k.z); }
+    function kusKur(k) { const yon = Math.random() < 0.5 ? 1 : -1, y = 8 + Math.random() * 26; if (Math.random() < 0.5) { k.x = -SINIR - 8; k.z = (Math.random() - 0.5) * 100; k.dx = 1; k.dz = (Math.random() - 0.5) * 0.4; } else { k.z = -SINIR - 8; k.x = (Math.random() - 0.5) * 100; k.dz = 1; k.dx = (Math.random() - 0.5) * 0.4; } k.y = y; const l = Math.hypot(k.dx, k.dz); k.dx /= l; k.dz /= l; k.hiz = (7 + Math.random() * 3)*O.Z().hiz; k.ph = Math.random() * 6; k.m.position.set(k.x, k.y, k.z); }
     return {
       id: iki ? "balon2" : "balon", esi: iki ? "balon" : undefined, ad: iki ? "Balon Yarışı" : "Sıcak Hava Balonu", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: iki ? "Dik durun, yumruklarla dönün, ellerinizi kaldırıp yükselin, indirip alçalın. Altın halkaları paylaşıyorsunuz: çok halka geçen kazanır" : "Dik dur: balon ilerler, yumruklarınla dön. Ellerini kaldır: yüksel, indir: alçal. Altın halkalardan geç, dağlara ve kuşlara çarpma",
@@ -98,7 +98,7 @@ export default function balonKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); balonlar = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = balonYap(i ? R.mavi : R.kirmizi, R.sari); grup.add(s.g); balonlar.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = balonYap(iki ? O.boya(i) : 0xe51127, R.sari); grup.add(s.g); balonlar.push(s); }
         halkalar = []; for (let i = 0; i < 9; i++) { const m = halkaYap(); grup.add(m); halkalar.push({ m, x: 0, y: 0, z: 0, ry: 0, canli: true, bekle: 0 }); }
         kuslar = []; for (let i = 0; i < 3; i++) { const m = kusYap(); grup.add(m); kuslar.push({ m, x: 0, y: 0, z: 0, dx: 1, dz: 0, hiz: 8, ph: 0 }); }
       },
@@ -134,7 +134,7 @@ export default function balonKur(O) {
         // geniş hitbox: sepetten zarf tepesine kadar balonun her yeri halkaya değince sayılır
         halkalar.forEach(h => {
           if (!h.canli) { h.bekle += dt; if (h.bekle > 1.2) halkaKoy(h); return; }
-          balonlar.forEach((s, i) => { const hy = h.y - sinirla(h.y, s.y + 0.4, s.y + 6.8); if (h.canli && (s.x - h.x) ** 2 + hy * hy + (s.z - h.z) ** 2 < 5.2 * 5.2) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("halka", 0.65, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
+          balonlar.forEach((s, i) => { const hy = h.y - sinirla(h.y, s.y + 0.4, s.y + 6.8); if (h.canli && (s.x - h.x) ** 2 + hy * hy + (s.z - h.z) ** 2 < (O.Z().kolay ? 6.4 : O.Z().zor ? 4.2 : 5.2)**2) { h.canli = false; h.bekle = 0; kombo[i]++; komboT[i] = 6; const pk = iki ? 1 : 10 + (kombo[i] > 1 ? Math.min(kombo[i] - 1, 5) * 5 : 0); puan[i] += pk; O.cal("halka", 0.65, 0.9 + Math.min(kombo[i], 8) * 0.06); O.parAt(h.x, h.y, h.z, 12, 0xffd23f, 4, 0.12); } });
         });
         kuslar.forEach(k => {
           k.x += k.dx * k.hiz * dt; k.z += k.dz * k.hiz * dt; if (Math.abs(k.x) > SINIR + 12 || Math.abs(k.z) > SINIR + 12) kusKur(k);

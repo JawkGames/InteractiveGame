@@ -92,7 +92,7 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(RENK[i], i); s.bot = !iki && i > 0; if (s.bot && i !== 2) s.g.add(robotSurucu(RENK[i])); grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i], i); s.bot = !iki && i > 0; if (s.bot && i !== 2) s.g.add(robotSurucu(RENK[i])); grup.add(s.g); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();

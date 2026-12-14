@@ -59,7 +59,7 @@ export default function yarisIkili(O, c) {
         if (kutlaT > 2.4) { bitti = false; O.bitir(Math.round(dRef), { baslik: "🏆 " + AD[kazanan] + " " + T("kazandı!"), satir: AD[0] + " " + Math.floor(pl[0].d) + " m  •  " + AD[1] + " " + Math.floor(pl[1].d) + " m" }); kazanan = -1; }
         yerlestir(dt); return 0;
       }
-      sure += dt; const zor = Math.min(1, sure * zr.rampa / 300), taban = (c.hiz0 + (c.hiz1 - c.hiz0) * zor) * zr.hiz;
+      sure += dt; const zor = Math.min(1, sure / 300), taban = (c.hiz0 + (c.hiz1 - c.hiz0) * zor);
       if (!O.kameraKontrol()) { pl[0].hedef = (O.tus.d ? 1 : 0) - (O.tus.a ? 1 : 0); pl[1].hedef = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
       const eski = dRef;
       pl.forEach(s => {

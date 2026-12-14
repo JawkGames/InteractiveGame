@@ -9,7 +9,29 @@ export default function ucurtmaKur(O) {
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, N = 26, ADIM = 9, YMIN = 1.5, YMAX = 11, XMAX = 6;
 
-  function ucurtmaYap(renk) { const l = []; kutu(l, renk, 0, 2.2, 0, 1.65, 1.65, 0.06, 0, 0, PI / 4); kutu(l, R.beyaz, 0, 2.2, 0.04, 0.12, 1.65, 0.04); kutu(l, R.beyaz, 0, 2.2, 0.05, 1.65, 0.12, 0.04); for (let i = 0; i < 5; i++) kureL(l, i % 2 ? R.sari : R.kirmizi, Math.sin(i * 0.8) * 0.15, 1.1 - i * 0.42, 0, 0.18, 0.12, 0.18, 8); return ag(l, true, O.mBoya); }
+  function ucurtmaYap(renk) {
+    const g=new THREE.Group(),l=[], kenar=[[0,3.54],[1.27,2.42],[0,1],[-1.27,2.42]];
+    for(let i=0;i<4;i++){
+      const [x,y]=kenar[i], [u,v]=kenar[(i+1)%4];
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute([x,y,0,u,v,0,0,2.42,-0.19,x,y,0,0,2.42,-0.19,u,v,0],3));
+      geo.computeVertexNormals(); l.push(p(geo,i%2?0xffb309:renk));
+      K.cevre.boruL(l,0xfff3bb,x,y,0,u,v,0,0.026);
+      K.cevre.boruL(l,0x813919,x,y,0,0,2.42,-0.19,0.02);
+      kureL(l,0xff512b,x,y,0,0.066,0.07,0.065,12);
+    }
+    for(const j of [-1,1]) K.cevre.boruL(l,0xfff4d9,j*0.9,2.42,0,j*0.14,0.42,0,0.013);
+    for(const j of [-1,1]) kureL(l,0xffffff,0,2.42,j*0.22,0.16,0.16,0.09,16);
+    g.add(ag(l,true,O.mBoya));
+    let parent=g;
+    for(let i=0;i<6;i++){
+      const a=[],k=new THREE.Group();
+      K.cevre.boruL(a,0xffedd9,0,0,0,0,-0.35,0,0.018);
+      for(const j of [-1,1]) a.push(p(koni(12),i%2?0xff3a55:0x00cfc1,j*0.105,-0.32,0,0,0,j*1.35,0.104,0.23,0.045));
+      k.add(ag(a));k.position.y=i?-0.35:1;parent.add(k);parent=k;
+    }
+    g.userData.kuyruk=g.children[1];return g;
+  }
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
@@ -59,12 +81,15 @@ export default function ucurtmaKur(O) {
       else hud("⏱ " + sn + "   ⭕ " + ks[0].pu + "   🪁 " + Math.round(ks[0].z) + " m" + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function sahne_(dt) {
-      ks.forEach(s => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-0.2 + (s.hiz || 0) * 0, 0, s.egim || 0); });
+      ks.forEach(s => { s.g.position.set(s.x, s.y, s.z);
+        let k=s.g.children[0].userData.kuyruk;
+        for(let i=0;k;i++,k=k.children[1]){k.rotation.x=i?0.09:1.04;k.rotation.z=0.22*Math.sin(tt*5-i*0.85);}
+        s.g.rotation.set(-0.2+0.04*Math.sin(tt*3),0,s.egim || 0); });
       halk.forEach(h => { h.g.visible = !h.al; h.g.position.set(h.x, h.y, h.z); h.g.rotation.y = tt * 0.8; });
       kus.forEach(b => { b.g.position.set(b.x, b.y, b.z); b.g.rotation.z = Math.sin(tt * 9 + b.ph) * 0.5; b.g.rotation.y = Math.PI; K.cevre.kusCirp(b.g, tt * 13 + b.ph); });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, 1));
-      if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0 }, 7, 3 + ks[0].y * 0.55, 10, 1.0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 7, 3 + s.y * 0.55, 10, 1.0)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0 }, 8.4, ks[0].y+3.4, 10, ks[0].y-1.25); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 8.4, s.y+3.4, 10, s.y-1.25)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "ucurtma2" : "ucurtma", esi: iki ? "ucurtma" : undefined, ad: iki ? "Uçurtma Yarışı" : "Uçurtma", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
@@ -75,7 +100,7 @@ export default function ucurtmaKur(O) {
         { tr: "Ellerini kaldır: yüksel", a: PZ.yukari, b: PZ.onde, efekt: "🪁⬆️", sonuc: "Eller aşağıda alçalırsın" },
         { tr: "Altın halkalardan geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: "Kuşlara çarpma" }
       ],
-      kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); s.g.add(ucurtmaYap(i ? R.mavi : R.kirmizi)); grup.add(s.g); ks.push(s); } nesneler(); },
+      kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); s.g.add(ucurtmaYap(iki?O.boya(i):0xed1651)); grup.add(s.g); ks.push(s); } nesneler(); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 2.5 : -2.5) : 0, y: 5, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0.5, dir: 0, kamT: 0, pu: 0, egim: 0, vur: 0, hiz: 0 }));
@@ -95,13 +120,13 @@ export default function ucurtmaKur(O) {
         sure -= dt; mesajT = Math.max(0, mesajT - dt);
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 4.2, don: 0, yurume: true, yurumeK: 0.5 }, iki); s.a = 0; /* kollar ipte: iki bacak tam hız */ s.vur = Math.max(0, s.vur - dt);
-          const hz = (s.vur > 0 ? 0.3 : 1) * (O.Z().zor ? 1.1 : 1);
+          const hz = (s.vur > 0 ? 0.3 : 1);
           s.z += Math.max(0.8, s.v) * hz * dt * 1.15;
           s.x = sinirla(s.x - s.dir * 6 * dt, -XMAX, XMAX); s.egim = (s.egim || 0) + (-s.dir * 0.5 - (s.egim || 0)) * Math.min(1, dt * 6);
           s.y = sinirla(s.y + (s.elH - 0.45) * 9 * dt, YMIN, YMAX);
         });
         halk.forEach(h => { if (h.al) return; const s = ks[h.s]; if (Math.abs(s.z - h.z) < 0.9 && Math.hypot(s.x - h.x, s.y - h.y) < 1.7) { h.al = true; s.pu++; O.cal("halka", 0.6, 0.92 + Math.min(s.pu, 10) * 0.04); O.parAt(h.x, h.y, h.z, 8, 0xffd23f, 3, 0.1); } });
-        kus.forEach(b => { b.x = b.x0 + Math.sin(tt * 1.4 + b.ph) * 2.2; const s = ks[b.s]; if (s.vur <= 0 && Math.abs(s.z - b.z) < 0.9 && Math.hypot(s.x - b.x, s.y - b.y) < 1.3) { s.vur = 1.2; s.pu = Math.max(0, s.pu - 1); O.cal("kusCarp", 0.65); O.parAt(b.x, b.y, b.z, 8, 0xffffff, 3, 0.1); mesaj = (iki ? AD[b.s] + ": " : "") + "🐦 -1"; mesajT = 1.2; } });
+        kus.forEach(b => { b.x = b.x0 + Math.sin(tt * 1.4 * O.Z().hiz + b.ph) * 2.2; const s = ks[b.s]; if (s.vur <= 0 && Math.abs(s.z - b.z) < 0.9 && Math.hypot(s.x - b.x, s.y - b.y) < 1.3) { s.vur = 1.2; s.pu = Math.max(0, s.pu - 1); O.cal("kusCarp", 0.65); O.parAt(b.x, b.y, b.z, 8, 0xffffff, 3, 0.1); mesaj = (iki ? AD[b.s] + ": " : "") + "🐦 -1"; mesajT = 1.2; } });
         O.sesDongu("ruzgar", 0.09, 0.95);
         const biten = ks.some(s => s.z >= N * ADIM);
         if (sure <= 0 || biten) { sure = Math.max(0, sure); bitti = true; bitisT = 0; O.cal(biten ? "kazan" : "sureBitti", 0.8); }

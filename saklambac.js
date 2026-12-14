@@ -292,7 +292,7 @@ export default function saklambac(O) {
     for (let x = -54; x <= 54; x += 9) {
       if (Math.abs(x) < 5) continue;
       const dz = x % 2 ? 15.5 : 28.5;
-      B.plastik.push(p(kure(18), 0x8b929e, x, arazi(x, dz) + 0.35, dz, 0, 0, 0, 0.9, 0.55, 0.75));
+      B.plastik.push(p(O.cevre.tasGeo, 0x8b929e, x, arazi(x, dz) + 0.35, dz, 0, 0, 0, 0.9, 0.55, 0.75));
       for (let k = -1; k <= 1; k++) B.plastik.push(p(sil(10), 0x4b8f42, x + k * 0.25, arazi(x, dz) + 0.85, dz + 0.5, 0, 0, k * 0.15, 0.05, 1.4, 0.05));
     }
     // Köprü altı gizli saklanma sandıkları
@@ -567,7 +567,7 @@ export default function saklambac(O) {
     kutuH(B.plastik, 0xd24a4a, x - 0.4, 0.2, z, 0.7, 0.22, 1.9, 0.1); kutuH(B.plastik, 0xfff0d2, x - 0.4, 0.35, z - 0.75, 0.55, 0.12, 0.3, 0.05);
     B.plastik.push(p(sil(10), 0x3b404d, x + 0.7, 0.14, z - 0.6, 0, 0, 0, 0.1, 0.2, 0.1)); B.parlak.push(p(kure(10), 0xffd58a, x + 0.7, 0.34, z - 0.6, 0, 0, 0, 0.13));
     const cx = x, cz = z + d / 2 + 2.3;
-    for (let k = 0; k < 9; k++) B.plastik.push(p(kure(8), k % 2 ? 0x8b929e : 0x6f7682, cx + Math.sin(k * 0.7854 * 1.1) * 0.62, 0.1, cz + Math.cos(k * 0.7854 * 1.1) * 0.62, 0, 0, 0, 0.16, 0.12, 0.16));
+    for (let k = 0; k < 9; k++) B.plastik.push(p(O.cevre.tasGeo, k % 2 ? 0x8b929e : 0x6f7682, cx + Math.sin(k * 0.7854 * 1.1) * 0.62, 0.1, cz + Math.cos(k * 0.7854 * 1.1) * 0.62, 0, 0, 0, 0.16, 0.12, 0.16));
     for (let k = 0; k < 3; k++) B.plastik.push(p(sil(8), 0x6b4428, cx, 0.2, cz, 0, k * 1.05, PI / 2, 0.09, 0.95, 0.09));
     B.parlak.push(p(koni(6), 0xff8a2a, cx, 0.5, cz, 0, 0, 0, 0.24, 0.62, 0.24), p(koni(6), 0xffd23f, cx + 0.05, 0.45, cz, 0, 0, 0, 0.14, 0.42, 0.14));
     for (const s of [-1, 1]) B.plastik.push(p(sil(10), 0x9a6a3a, cx + s * 1.2, 0.2, cz + 0.4, PI / 2, 0, 0, 0.17, 0.9, 0.17));
@@ -633,7 +633,7 @@ export default function saklambac(O) {
       if (Math.abs(x) < 4.6) continue;
       B.plastik.push(p(sil(6), 0x5aa04a, x, y + 0.9, z, 0, 0, (rnd() - 0.5) * 0.2, 0.025, 1.8, 0.025), p(sil(8), 0x6b4428, x, y + 1.7, z, 0, 0, 0, 0.07, 0.32, 0.07));
     }
-    for (let i = 0; i < 6; i++) { const x = -45 + i * 18 + (i % 2) * 4; if (Math.abs(x) < 6) continue; B.plastik.push(p(kure(10), 0x8b929e, x, -4.35, 20 + (i % 3) * 2, 0, 0, 0, 0.6, 0.4, 0.5)); }
+    for (let i = 0; i < 6; i++) { const x = -45 + i * 18 + (i % 2) * 4; if (Math.abs(x) < 6) continue; B.plastik.push(p(O.cevre.tasGeo, 0x8b929e, x, -4.35, 20 + (i % 3) * 2, 0, 0, 0, 0.6, 0.4, 0.5)); }
     for (const [dx, dz, ya] of [[-14, 21, 0.4], [-11, 23.2, 0.2], [18, 22.5, 2.6], [32, 20.5, 1.2]]) {
       B.plastik.push(p(kure(10), R.beyaz, dx, -4.1, dz, 0, ya, 0, 0.32, 0.22, 0.46), p(kure(10), R.beyaz, dx + Math.sin(ya) * 0.34, -3.88, dz + Math.cos(ya) * 0.34, 0, 0, 0, 0.17), p(koni(6), R.turuncu, dx + Math.sin(ya) * 0.54, -3.88, dz + Math.cos(ya) * 0.54, PI / 2, ya, 0, 0.06, 0.16, 0.05), p(kure(6), 0x2b2b30, dx + Math.sin(ya) * 0.42, -3.84, dz + Math.cos(ya) * 0.42 + 0.0, 0, 0, 0, 0.03));
     }
@@ -975,7 +975,7 @@ export default function saklambac(O) {
           const kat = SICAKLIK.findIndex(([m]) => mesafe < m), sk = SICAKLIK[Math.min(SICAKLIK.length - 1, kat + (b.egik || b.iceri ? 1 : 0))], yazi = sk[1] + " " + T(sk[2]);
           if (yazi !== sicaklik && sicaklik) O.cal("sicakPing", 0.48, kat < 2 ? 1.25 : 0.78); sicaklik = yazi;
           // Hapşu ipucu: arama süresinin 2/3'ü ve 1/3'ü kalınca saklanan hapşırır, arayanın başında yön oku belirir
-          const esik = [ARAMA * 2 / 3, ARAMA / 3][ipucuSira];
+          const esik = (O.Z().kolay?[0.8,0.6,0.4,0.2]:O.Z().zor?[0.26]:[2/3,1/3]).map(x=>x*ARAMA)[ipucuSira];
           if (esik !== undefined && sure <= esik) { ipucuSira++; ipucuT = 4; O.cal("ipucuBoing", 0.9); O.durumYaz("🤧 " + adlar[saklanan] + " " + T("hapşırdı! Oka bak"), true); }
           if (ipucuT > 0) {
             ipucuT -= dt; ipucuOku.visible = ipucuT > 0;

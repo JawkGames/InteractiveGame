@@ -215,7 +215,7 @@ export default function penceKur(O) {
           else if (s.faz === "kapa") {
             if (s.ft >= 0.35 && s.ft - dt < 0.35) {
               let en = null, ed = 9; s.ot.forEach(t => { if (!t.a) return; const d = Math.hypot(t.x - s.px, t.z - s.pz); if (d < ed) { ed = d; en = t; } });
-              if (en && ed < 0.63 && Math.random() < 1.2 - ed * 0.7) { s.tutulan = en; en.a = false; O.cal(en.tip === 2 ? "penceTut" : "pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.98); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
+              if (en && ed < (O.Z().kolay?0.88:O.Z().zor?0.5:0.63) && (O.Z().kolay || Math.random() < 1.2 - ed * 0.7)) { s.tutulan = en; en.a = false; O.cal(en.tip === 2 ? "penceTut" : "pelusTut", 0.65, en.tip === 1 ? 1.15 : 0.98); } else { mesaj = (iki ? AD[i] + ": " : "") + T("Boş!"); mesajT = 1.0; O.cal("yanlis", 0.35); }
             }
             if (s.ft >= 0.7) { s.faz = "cik"; s.ft = 0; O.cal("penceIn", 0.4, 1.18); }
           } else if (s.faz === "cik") { s.py = YDIP + (YUK - YDIP) * Math.min(1, s.ft / 0.8); if (s.ft >= 0.8) { s.faz = s.tutulan ? "tasi" : "don"; s.ft = 0; } }

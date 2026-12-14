@@ -22,14 +22,25 @@ export default function sorfKur(O) {
   }
   function slotYap() {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
-    kureL(a, 0x7d8590, 0, 0.55, 0, 0.9, 0.7, 0.9, 7); kureL(a, 0xdff4ff, 0, 0.02, 0, 1.6, 0.06, 1.6, 10);
+    cevre.kayaL(a,0,0,1.15,0,false); kureL(a, 0xdff4ff, 0, 0.02, 0, 1.6, 0.06, 1.6, 10);
     l_fin(b); silL(c, R.kirmizi, 0, 0.5, 0, 0.4, 0.9, 0, 0, 8); silL(c, R.beyaz, 0, 0.55, 0, 0.42, 0.25, 0, 0, 8); kureL(c, R.sari, 0, 1.05, 0, 0.1, 0.1, 0.1, 5);
     
     const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; });
     const el = O.elmasYap(1.7); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);      // toplanan: ortak elmas
     g.userData.ms = ms; return g;
   }
-  function l_fin(l) { koniL(l, 0x6b7380, 0, 0.7, 0, 0.5, 1.4, 4); kutu(l, 0x6b7380, 0, 0.1, 0, 0.5, 0.2, 1.4); l.push(p(sil(10), 0xdff4ff, 0, 0.02, 0, 0, 0, 0, 1.1, 0.04, 1.1)); }
+  function l_fin(l) {
+    const fin=new THREE.ConeGeometry(0.62,1.42,22,10);
+    const v=fin.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const t=v.getY(i)/1.42+0.5;
+      v.setXYZ(i,v.getX(i)*0.38,v.getY(i),v.getZ(i)*1.35-0.68*t*t);
+    }
+    fin.computeVertexNormals();
+    l.push(p(fin,0x284769,0,0.69,0));
+    kureL(l,0x537597,0,0.01,0,0.56,0.19,1.36,20);
+    for(let i=0;i<15;i++) kureL(l,0xdffaff,Math.cos(i*2.4)*0.56,0.04,Math.sin(i*2.4)*1.42,0.14,0.08,0.22,8);
+  }
   function palmYap() {
     const g = new THREE.Group(), l = [];
     // Ağacın çevresindeki kumluk, çakıl ve kıyı bitkileri aynı nesneyle kayar.
@@ -74,7 +85,7 @@ export default function sorfKur(O) {
     }
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? -SERIT : SERIT) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
-      s.g = tahtaYap(i ? R.mavi : R.kirmizi); grup.add(s.g);
+      s.g = tahtaYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g);
       s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? SERIT * 2 + SU_EK : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
       s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
       s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
@@ -84,7 +95,7 @@ export default function sorfKur(O) {
       while (s.nz < s.z + 95) {
         const sl = s.slots[s.slot++ % SLOT], r = s.rng(), tip = r < 0.34 ? 0 : r < 0.54 ? 1 : r < 0.68 ? 2 : 3;
         sl.tip = tip; sl.x = s.cx + (s.rng() - 0.5) * 2 * (SERIT - 1); sl.z = s.nz; sl.alinan = false; sl.g.position.set(sl.x, 0, sl.z); sl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; });
-        s.nz += 5 + s.rng() * 6;
+        s.nz += (5 + s.rng() * 6) / Math.sqrt(O.Z().yogun);
       }
     }
     function yaz() {

@@ -1,6 +1,6 @@
 // Interactive Game — DAĞ TIRMANIŞI (1 kişi) ve TIRMANIŞ YARIŞI (2 kişi)
 // v5.152: Elini kaldırıp KANAT GİBİ indir: tırmanıcı bir basamak yukarı ve o eli tarafına doğru biraz yana çıkar
-// (sağ el: sağa doğru yukarı, sol el: sola doğru yukarı). Duvar tek parça, tutamak yok.
+// (sağ el: sağa doğru yukarı, sol el: sola doğru yukarı). Uzanılan elde kayalık tutamaklar.
 // Taş: tırmanıcının bulunduğu yerde düşeceği çizgi yumuşakça parlar, bir süre bekler (eskisinin 2 katı), sonra düşer: yana kaçmak gerekir.
 // Tırmanıcı büyük, yüzü duvara dönük; kolları oyuncunun kollarını aynen yapar, yukarı kalkan el duvarı tutar, bacaklar kendiliğinden basar.
 // Zirvede siyah-beyaz damalı bitiş şeridi ve bayrağı. Yakalanırsan aşağı kayarsın. Zirveye önce ulaşan kazanır; süre bitince en yüksekte olan kazanır.
@@ -25,7 +25,7 @@ export default function tirmanisKur(O) {
       if (k) { a = k.a; ab = k.ab; }
       else { const ust = s.kanatT > 0 && (y === "L") === (s.son === -1); a = ust ? (y === "L" ? -2.7 : 2.7) : (y === "L" ? -0.9 : 0.9); ab = a; }      // klavye: kanat çırpan el
       const o = s["kz" + y] || (s["kz" + y] = { a, ab }); o.a += sar(a - o.a) * yum; o.ab += sar(ab - o.ab) * yum;
-      const tut = Math.abs(o.a) > 1.3 ? 0.55 : 0.15;      // omuzdan yukarıda: duvara uzanıp tutar
+      const tut = Math.cos(o.a)>0 ? 0.72 : -0.72;      // omuzdan yukarıda: duvara uzanıp tutar
       if (y === "L") { D.lKolZ = o.a; D.lDirZ = sar(o.ab - o.a); D.lKolX = tut; } else { D.rKolZ = o.a; D.rDirZ = sar(o.ab - o.a); D.rKolX = tut; }
     }
     // bacaklar: her hamlede biri kalkıp basar, öbürü uzanır
@@ -35,6 +35,18 @@ export default function tirmanisKur(O) {
     D.govdeX = 0.12; D.basX = -0.35; D.govdeY = 0; D.kalcaY = 0;
     if (s.sersem > 0) D.basY = Math.sin(O.zaman() * 30) * 0.25;
     O.durusUygula(q, D);
+    // Elin değdiği çıkıntıyı duvar koordinatında sabitle, bırakınca yerinde kalsın.
+    for(const [i,eklem] of [q.solDirsek,q.sagDirsek].entries()){
+      const nokta=s.g.parent.worldToLocal(eklem.localToWorld(new THREE.Vector3(0,-0.285,0)));
+      const tut=s.tut[i], aktif=i?s.ust.sag:s.ust.sol;
+      if(aktif || (s.kanatT>0 && s.son===(i?1:-1)) || !tut.visible){
+        if(!tut.visible || Math.hypot(tut.position.x-nokta.x,tut.position.y-nokta.y)>0.065){
+          const derinlik=(nokta.z+1.12)*0.5;
+          tut.position.set(nokta.x,nokta.y,nokta.z-derinlik+0.035);
+          tut.scale.z=derinlik; tut.visible=true;
+        }
+      }
+    }
   }
   // ---------- görseller: yumuşak parıltı (düz yuvarlak / kare işaret yok) ----------
   const tuvalDoku = (w, h, ciz) => { const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -139,9 +151,10 @@ export default function tirmanisKur(O) {
           }
           for (let k=0;k<6;k++) {
             const a=k*PI/3;
-            kureL(bitki,j%2?0xfcc62e:0xff5861,xi+Math.sin(a)*0.077,y+0.43+Math.cos(a)*0.077,0.067,0.058,0.055,0.045,8);
+            bitki.push(p(kure(14),j%2?0xff9707:0xe81950,xi+Math.sin(a)*0.098,y+0.43+Math.cos(a)*0.098,0.084,0.16,0,-a,0.062,0.103,0.036));
+            kureL(bitki,0xffdf34,xi+0.044*Math.cos(a),y+0.43+0.044*Math.sin(a),0.162,0.016,0.018,0.015,8);
           }
-          kureL(bitki,0xffdf6a,xi,y+0.43,0.11,0.056,0.056,0.04,8);
+          kureL(bitki,0xffdf6a,xi,y+0.43,0.126,0.066,0.066,0.044,14);
         }
       }
       g.add(ag(bitki,false));
@@ -149,6 +162,10 @@ export default function tirmanisKur(O) {
     }
     function tirmanisKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 5.5 : -5.5) : 0; s.g = sirtYap(); grup.add(s.g);
+      s.tut=[-1,1].map(j=>{
+        const m=ag([p(K.cevre.tasGeo,j<0?0xa9572c:0xce773b,0,0,0,0,0,0,0.21,0.135,1)]);
+        grup.add(m);m.visible=false;return m;
+      });
       const z = zirveYap(iki ? 9 : 10); z.position.x = s.cx; grup.add(z); s.zirve = z;
       s.kayalar = [];
       for (let k = 0; k < KAYA; k++) {
@@ -177,7 +194,7 @@ export default function tirmanisKur(O) {
       ks.forEach((s, i) => {
         // yumuşak geçiş (yay): hamle başında yavaş kalkar, ortada hızlanır, yerine yavaşça oturur (~0.5 sn)
         const h = Math.min(dt, 0.05); s.vy += (38 * (s.hy - s.y) - 12.3 * s.vy) * h; s.y += s.vy * h; s.vx += (38 * (s.hx - s.lx) - 12.3 * s.vx) * h; s.lx += s.vx * h;
-        s.g.position.set(s.cx + s.lx, s.y + 0.8, 0.45); s.g.rotation.set(0, 0, (s.hx - s.lx) * -0.25);
+        s.g.position.set(s.cx + s.lx, s.y + 0.8, 0.35); s.g.rotation.set(0, 0, (s.hx - s.lx) * -0.25);
         bayrakDalgala(s.zirve, zm + i);
         s.kayalar.forEach(k => {
           k.m.visible = k.a && k.faz === "dus"; k.pr.visible = k.su.visible = k.a;
@@ -204,8 +221,8 @@ export default function tirmanisKur(O) {
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(tirmanisKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, bacHedef: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.62, BOY, 0));      // yüzü duvara dönük
+        ks.forEach((s, i) => { s.tut.forEach(m=>m.visible=false); Object.assign(s, { kolL: null, kolR: null, kzL: null, kzR: null, bacF: 0, bacHedef: 0, ust: { sol: false, sag: false }, kanatT: 0, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.06, BOY, 0));      // yüzü duvara dönük
         sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
@@ -264,7 +281,7 @@ export default function tirmanisKur(O) {
         };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H, i); }); } else oku(ks[0], P, 0);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.vy = s.vx = 0; s.son = 1; s.bacHedef = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.hy = 9 + i * 4; s.y = s.hy; s.hx = s.lx = 1.2; s.vy = s.vx = 0; s.son = 1; s.kanatT=0.35; s.bacHedef = 1; const k = s.kayalar[0]; Object.assign(k, { a: true, faz: "uyar", t: 1, sure: 2.9, x: 1.2 }); }); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];

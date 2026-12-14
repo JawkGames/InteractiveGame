@@ -1,6 +1,6 @@
 // Interactive Game — BULUT ZIPLAMA (1 kişi) ve ZIPLAMA YARIŞI (2 kişi)
-// Oyuncağın bulutlara değdikçe kendiliğinden zıplar. Yumruklarınla sağa sola yönlendir. Ellerini kaldır: süper zıplama (ara ara).
-// Kırmızı yaylı bulut seni fırlatır, gri bulut ezilince kaybolur. En alttaki bulutun altına düşersen biter. 2 kişi: daha yükseğe çıkan kazanır.
+// Oyuncağın bulutlara değdikçe kendiliğinden zıplar. Gövdenle sağa sola yönlendir. Ellerini kaldır: süper zıplama (ara ara).
+// Kırmızı yaylı bulut seni fırlatır, gri bulut ezilince kaybolur. Düşersen aşağıdaki bulutlara inebilirsin. 2 kişi: daha yükseğe çıkan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function ziplamaKur(O) {
   const K = ortakKur(O);
@@ -52,15 +52,21 @@ export default function ziplamaKur(O) {
       return s;
     }
     function uret(s) {
+      for(const kayit of s.gecmis){
+        if(kayit.kirik || kayit.y<s.camY-10 || kayit.y>s.camY+24 || s.pl.some(q=>q.a && q.y===kayit.y)) continue;
+        const q=s.pl.find(q=>!q.a); if(!q) break;
+        Object.assign(q,kayit,{a:true,kirik:false,kt:0}); q.g.visible=true; q.g.rotation.z=0;
+        q.g.userData.ms.forEach((m,i)=>m.visible=i===q.t); q.g.scale.set(q.w/2.3,1,1.15);
+      }
       while (s.ny < s.camY + 24) {
         const h = s.ny, gap = Math.min(3.1, 1.7 + h * 0.012 + s.rng() * 0.8), r = s.rng(), tip = h > 14 && r < 0.12 ? 1 : h > 20 && r < 0.3 ? 2 : 0, pl = s.pl.find(q => !q.a) || null;
-        s.ny += gap; if (!pl) break;
-        pl.a = true; pl.t = tip; pl.y = s.ny; pl.w = tip === 2 ? 2.9 : 3.4; pl.x = (s.rng() - 0.5) * 2 * (YARI - pl.w / 2 + 0.2); pl.hx = pl.x; pl.ph = s.rng() * 6.28; pl.mov = h > 38 && s.rng() < 0.4; pl.kirik = false;
-        pl.g.visible = true; pl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; }); pl.g.position.set(s.cx + pl.x, pl.y, 0); pl.g.scale.set(pl.w / 2.3, 1, 1.15);
+        if (!pl) break; s.ny += gap;
+        pl.a = true; pl.t = tip; pl.y = s.ny; pl.w = (tip === 2 ? 2.9 : 3.4)*(O.Z().kolay?1.35:O.Z().zor?0.8:1); pl.x = (s.rng() - 0.5) * 2 * (YARI - pl.w / 2 + 0.2); pl.hx = pl.x; pl.ph = s.rng() * 6.28; pl.mov = h > 38 && s.rng() < 0.4; pl.kirik = false;
+        const {t,y,w,x,hx,ph,mov}=pl; s.gecmis.push({t,y,w,x,hx,ph,mov}); pl.g.visible = true; pl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; }); pl.g.position.set(s.cx + pl.x, pl.y, 0); pl.g.scale.set(pl.w / 2.3, 1, 1.15);
       }
     }
     function yaz() {
-      const sn = Math.max(0, Math.ceil(sure)), hh = k => Math.round(k.enY);
+      const sn = Math.max(0, Math.ceil(sure)), hh = k => Math.round(k.y);
       if (iki) { O.solYaz(AD[0] + " ⬆ " + hh(ks[0]) + (ks[0].oldu ? " ✖" : "")); O.sagYaz(AD[1] + " ⬆ " + hh(ks[1]) + (ks[1].oldu ? " ✖" : "")); hud("⏱ " + sn + (mesajT > 0 ? "   " + mesaj : "")); }
       else hud("⏱ " + sn + "   ⬆ " + hh(ks[0]) + " m" + (ks[0].superT <= 0 ? "   ⚡" : "") + (mesajT > 0 ? "   " + mesaj : ""));
     }
@@ -73,9 +79,9 @@ export default function ziplamaKur(O) {
         K.cevre.kusCirp(kus, zm * 8 + i);
       }
       ks.forEach((s, i) => {
-        const hedef = Math.max(s.camY, s.enY + 2.5); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
-        s.g.position.set(s.cx + s.x, s.y, 0.2); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
-        s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if (q.y < s.camY - 11 || q.g.position.y < s.camY - 11) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
+        const hedef = Math.max(2, s.y + 0.8); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
+        s.g.position.set(s.cx + s.x, s.y, 0.9); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
+        s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if ((q.kirik && q.kt>1) || q.y < s.camY - 11 || q.y > s.camY+26) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].vy > 5 ? 1 : 0));
       if (!iki) { const s = ks[0]; kamB[0].poz.set(s.x * 0.35, s.camY + 1.2, 11.5); kamB[0].bak.set(s.x * 0.35, s.camY + 1.6, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }      // v5.154: kamera daha yakın
@@ -83,7 +89,7 @@ export default function ziplamaKur(O) {
     }
     return {
       id: iki ? "ziplama2" : "ziplama", esi: iki ? "ziplama" : undefined, ad: iki ? "Zıplama Yarışı" : "Bulut Zıplama", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Oyuncağınız bulutlara değince kendiliğinden zıplar: gövdenizi sağa sola yatırarak yönlendirin, ellerinizi kaldırıp süper zıplayın. En alttaki bulutun altına düşen elenir; daha yükseğe çıkan kazanır" : "Oyuncağın bulutlara değince kendiliğinden zıplar: gövdeni sağa sola yatırarak yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
+      ipucu: iki ? "Yana eğilerek bulutlara inin. Ellerinizi kaldırarak süper zıplayın. 60 saniye sonunda daha yüksekte olan kazanır." : "Oyuncağın bulutlara değince kendiliğinden zıplar: gövdeni sağa sola yatırarak yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
       ogretici: [
         { tr: "Bulutlara değince kendiliğinden zıplar", a: PZ.duz, b: PZ.duz, efekt: "☁️⬆️", sonuc: "" },
         { tr: "Gövdeni sağa sola yatırarak yönlendir", a: PZ.duz, b: PZ.duz, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
@@ -93,16 +99,16 @@ export default function ziplamaKur(O) {
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(kuleKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
-        ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, y: 1.0, vy: V0, enY: 0, camY: 4, oldu: false, px: 0, superT: 0, arm: true, ny: 1.5, rng: tohum(4242), en: { onc: null, e: 0 } }); s.pl.forEach(q => { q.a = false; q.g.visible = false; q.kirik = false; q.kt = 0; }); s.pl[0].a = true; const q0 = s.pl[0]; q0.t = 0; q0.y = 0.2; q0.x = 0; q0.hx = 0; q0.mov = false; q0.w = 2.6; q0.g.visible = true; q0.g.userData.ms.forEach((m, k) => { m.visible = k === 0; }); uret(s); });
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.5, 0, 0.36, PI));
-        sure = 120; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
+        ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, y: 1.0, vy: V0, enY: 0, camY: 4, oldu: false, px: 0, superT: 0, arm: true, gecmis: [], ny: 0.3, rng: tohum(4242), en: { onc: null, e: 0 } }); s.pl.forEach(q => { q.a = false; q.g.visible = false; q.kirik = false; q.kt = 0; }); s.pl[0].a = true; const q0 = s.pl[0]; q0.t = 0; q0.y = 0.2; q0.x = 0; q0.hx = 0; q0.mov = false; q0.w = 2.6; q0.g.visible = true; q0.g.userData.ms.forEach((m, k) => { m.visible = k === 0; }); uret(s); });
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.5, 0, 0.72, PI));
+        sure = 60; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
-          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; const a = ks[0].enY, b = ks[iki ? 1 : 0].enY; if (iki) { const k = Math.abs(a - b) < 0.5 ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⬆ " + Math.round(a) + " m  •  ⬆ " + Math.round(b) + " m" }); } else O.bitir(Math.round(a), { baslik: ks[0].oldu ? T("Düştün!") : T("Süre doldu!"), satir: "⬆ " + Math.round(a) + " m" }); }
+          if (bitisT > 1.8 && !bitirildi) { bitirildi = true; const a = ks[0].y, b = ks[iki ? 1 : 0].y; if (iki) { const k = Math.abs(a - b) < 0.5 ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "⬆ " + Math.round(a) + " m  •  ⬆ " + Math.round(b) + " m" }); } else O.bitir(Math.round(a), { baslik: ks[0].oldu ? T("Düştün!") : T("Süre doldu!"), satir: "⬆ " + Math.round(a) + " m" }); }
           return 0;
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04) * YAVAS;      // ağır çekim: zıplama yüksekliği aynı, süzülerek (yön verecek vakit olur)
@@ -112,18 +118,17 @@ export default function ziplamaKur(O) {
           if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
           if (s.vy < 0) s.pl.forEach(q => {
-            if (!q.a || q.kirik) return; const top = q.y + 0.35;
+            if (!q.a || q.kirik || s.vy>=0) return; const top = q.y + 0.35;
             if (oy >= top - 0.05 && s.y <= top && Math.abs(s.x - q.x) < q.w / 2 + 0.35) {
               if (q.t === 1) { s.vy = VYAY; O.cal("trambolin", 0.65); O.parAt(s.cx + s.x, top, 0, 10, R.kirmizi, 4, 0.12); mesaj = "🍄"; mesajT = 0.6; } else { s.vy = V0; O.cal("zipla", 0.3, 0.9 + Math.random() * 0.2); }
-              s.y = top; if (q.t === 2) { q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
+              s.y = top; if (q.t === 2) { s.gecmis.find(k=>k.y===q.y).kirik=true; q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
             }
           });
           s.pl.forEach(q => { if (q.kirik) q.kt += dtc; });
-          if (s.y > s.enY) s.enY = s.y; uret(s);
-          if (s.y < s.camY - 7.5) { s.oldu = true; O.cal("asagiDus", 0.65); mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.6; }
+          s.enY=s.y; uret(s);
+          if(s.y<=0){s.y=0;s.vy=V0;O.cal("zipla",0.35);}
         });
-        if (iki ? ks.every(s => s.oldu) : ks[0].oldu) { bitti = true; bitisT = 0; }
-        else if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
+        if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();
         return 0;
       },
@@ -132,7 +137,7 @@ export default function ziplamaKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); if (!iki) { const s = ks[0]; O.hPoz.set(s.cx + s.x + 1.1, s.y + 1.9, 4.6); O.hBak.set(s.cx + s.x, s.y + 0.8, 0); } else { const a = ks[0], b = ks[1], mx = (a.cx + a.x + b.cx + b.x) / 2; O.hPoz.set(mx, a.y + 3, 13); O.hBak.set(mx, a.y + 0.8, 0); } }
+      onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); if (!iki) { const s = ks[0]; O.hPoz.set(s.cx + s.x + 1.1, s.y + 1.9, 6.4); O.hBak.set(s.cx + s.x, s.y + 0.8, 0); } else { const a = ks[0], b = ks[1], mx = (a.cx + a.x + b.cx + b.x) / 2; O.hPoz.set(mx, a.y + 3, 13); O.hBak.set(mx, a.y + 0.8, 0); } }
     };
   }
   return [oyun(false), oyun(true)];

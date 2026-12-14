@@ -65,9 +65,9 @@ export default function ayKur(O) {
       const KR_DIP = kraterGeo([[0.48, 0.06], [0.24, 0.05], [0, 0.05]]);
       for (const [x, z, r] of KRATER) {
         o.push(p(KR_KENAR, 0xadafb7, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_YAMAC, 0x6c6e77, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_DIP, 0x4a4c54, x, 0, z, 0, 0, 0, r, 0.65, r));
-        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + x; kureL(o, i % 2 ? 0xb4b6be : 0x9a9ca4, x + Math.cos(a) * r * 1.18, 0.26, z + Math.sin(a) * r * 1.18, 0.32, 0.22, 0.32, 6); }      // kenarda birkaç taş
+        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + x; o.push(p(K.cevre.tasGeo, i%2?0x73768c:0xb4b6be,x+Math.cos(a)*r*1.18,0.18,z+Math.sin(a)*r*1.18,a,x,0,0.38,0.29,0.43)); }      // kenarda birkaç taş
       }
-      for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; kureL(o, i % 3 ? 0x8b8d95 : 0x75777f, x, 0.25, z, 0.5 + (i % 4) * 0.25, 0.35 + (i % 3) * 0.15, 0.5 + (i % 5) * 0.15, 6); }
+      for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; K.cevre.kayaL(o,x,z,0.6+i%4*0.23,-0.08,false); }
       // Ay istasyonu: bağlantı tüneli, basınç kapağı, anten ve güneş paneli dizisi.
       const ux = -4, uz = -50;
       for (const x of [ux - 5.6, ux + 5.6]) {
@@ -118,9 +118,9 @@ export default function ayKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); araclar = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = aracYap(i ? R.mavi : R.kirmizi); grup.add(s.g); araclar.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = aracYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g); araclar.push(s); }
         kris = []; for (let i = 0; i < 13; i++) { const m = kristalYap(); grup.add(m); kris.push({ m, x: 0, z: 0, canli: true, bekle: 0 }); }
-        met = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.4, depthWrite: false })); m.rotation.x = -PI / 2; const rl = []; kureL(rl, 0x7a5b46, 0, 0, 0, 0.9, 0.9, 0.9, 7); kureL(rl, 0xff8a3d, 0, 0.7, 0, 0.5, 1.2, 0.5, 6); const rk = ag(rl, false); grup.add(m, rk); met.push({ m, roket: rk, t: 0, x: 0, z: 0 }); }
+        met = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.4, depthWrite: false })); m.rotation.x = -PI / 2; const rl = []; rl.push(p(K.cevre.tasGeo,0x7a5b46,0,0,0,0,i,0,0.9,1,0.87)); kureL(rl, 0xff8a3d, 0, 0.7, 0, 0.5, 1.2, 0.5, 6); const rk = ag(rl, false); grup.add(m, rk); met.push({ m, roket: rk, t: 0, x: 0, z: 0 }); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
@@ -158,7 +158,7 @@ export default function ayKur(O) {
           if (!k.canli) { k.bekle += dt; if (k.bekle > 1.5) kristalKoy(k); return; }
           araclar.forEach((s, i) => { if (k.canli && Math.hypot(s.x - k.x, s.z - k.z) < 2.0 && s.y < 1.4) { k.canli = false; k.bekle = 0; puan[i]++; O.cal("ayKristal", 0.6, 0.92 + Math.min(puan[i], 12) * 0.03); O.parAt(k.x, 0.8, k.z, 8, 0x7ff3ff, 3.5, 0.1); } });
         });
-        metT -= dt; if (metT <= 0) { const m = met.find(q => q.t <= 0); if (m) { meteorKur(m); metT = (iki ? 2.2 : 2.6) * (O.Z().zor ? 0.7 : 1); } else metT = 0.5; }
+        metT -= dt; if (metT <= 0) { const m = met.find(q => q.t <= 0); if (m) { meteorKur(m); metT = (iki ? 2.2 : 2.6) * (O.Z().zor ? 0.7 : O.Z().kolay ? 1.55 : 1); } else metT = 0.5; }
         met.forEach(m => { if (m.t <= 0) return; m.t -= dt; if (m.t <= 0) { O.parAt(m.x, 0.4, m.z, 14, 0xff8a3d, 5, 0.14); O.sarsinti && O.sarsinti(0.25); O.cal("patlama", 0.4); araclar.forEach(s => { if (s.y < 0.5 && Math.hypot(s.x - m.x, s.z - m.z) < 3.0 && s.sersem <= 0) { s.sersem = 1.6; s.v = 0; } }); } });
         O.sesDongu("arabaMotor", 0.15, 0.45 + Math.abs(araclar[0].v) * 0.05);
         if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); hud("⏰ " + T("Süre doldu!")); }

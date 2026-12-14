@@ -146,7 +146,7 @@ export default function sumoKur(O) {
         yerles(araclar[0], 0, -8, 0);
         for (let i = 1; i < araclar.length; i++) {
           const b = araclar[i];
-          if (i <= botSay) { const [x, z] = BPOS[botSay][i - 1]; yerles(b, x, z, Math.atan2(-x, -z)); b.tur = 1 + n * 0.08; }
+          if (i <= botSay) { const [x, z] = BPOS[botSay][i - 1]; yerles(b, x, z, Math.atan2(-x, -z)); b.tur = (1 + n * 0.08)*O.Z().hiz; }
           else { b.g.visible = false; b.canli = false; b.dusuyor = true; b.y = -50; }
         }
       }
@@ -214,7 +214,7 @@ export default function sumoKur(O) {
       ],
       kur() {
         grup = grupYap(); sahneYap(grup); const n = iki ? 2 : 1 + BOT_N;
-        araclar = []; for (let i = 0; i < n; i++) araclar.push(yeniAr(i, iki ? (i ? R.mavi : R.sari) : RENKLER[i], !iki && i > 0));
+        araclar = []; for (let i = 0; i < n; i++) araclar.push(yeniAr(i, iki ? O.boya(i) : RENKLER[i], !iki && i > 0));
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); tur = 1; kalp = 3; skor = 0; galibiyet = [0, 0]; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; sonKaz = 0;

@@ -9,7 +9,7 @@ export default function yilanKur(O) {
   const { THREE, R, PI, sinirla } = O;
   const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 18, AD = O.oyuncuAdlari, ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 16;
+  const YARI = 18, AD = O.oyuncuAdlari, ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 28;
   const BOY0 = 2.6, BOY_YEM = 1.1;      // başlangıç boyu, yumurta başına uzama (metre)
   const RENK = [{ sirt: 0x08a279, bant: 0x064744, karin: 0xe6d98a }, { sirt: 0x187ce4, bant: 0x382389, karin: 0xcfe8ff }];
 
@@ -22,7 +22,7 @@ export default function yilanKur(O) {
     const uv = new Float32Array(n*2);
     for (let r=0;r<NR;r++) for (let j=0;j<M;j++) {
       const i = (r*M+j)*2;
-      uv[i] = Math.min(j,M-j)*0.125;
+      uv[i] = Math.min(j,M-j)*2/M;
       uv[i+1] = r*0.25;
     }
     g.setAttribute("uv",new THREE.BufferAttribute(uv,2));
@@ -47,27 +47,9 @@ export default function yilanKur(O) {
       for (let j=0;j<3;j++) kureL(l,renk.bant,yan*0.115,0.146,0.04+j*0.062,0.044,0.028,0.027,10);
     }
     g.add(ag(l,true,O.mBoya));
-    // kobra kaputu: başın arkasında yassı, geniş, gözlük desenli
-    // Dikey kaput sırttan daha az ışık alır, aynı tonu biraz aydınlat.
-    const kaputRenk = new THREE.Color(renk.sirt).multiplyScalar(1.65).getHex();
-    const k = []; kureL(k, kaputRenk, 0, -0.12, -0.2, 0.62, 0.5, 0.1, 16); kureL(k, renk.karin, 0, -0.14, -0.14, 0.4, 0.36, 0.06, 14);
-    for (const sx of [-1, 1]) { kureL(k, R.siyah, sx * 0.16, -0.06, -0.09, 0.08, 0.08, 0.03, 10); kureL(k, R.beyaz, sx * 0.16, -0.06, -0.075, 0.035, 0.035, 0.02, 8); }
-    // Sürüş yönünden görünen gözlük deseni, gövdeyle aynı açık renkli kenar ve boyun pulları.
-    for (const yan of [-1,1]) {
-      const x=yan*0.313;
-      kureL(k,renk.bant,x,-0.095,-0.263,0.196,0.244,0.053,20);
-      kureL(k,renk.karin,x,-0.082,-0.29,0.155,0.18,0.047,18);
-      kureL(k,0x142546,x,-0.073,-0.32,0.098,0.12,0.029,18);
-      kureL(k,0xfff5c2,x+yan*0.031,-0.042,-0.346,0.032,0.042,0.014);
-      for (let j=0;j<7;j++) {
-        const a=j*0.34-0.93;
-        kureL(k,renk.karin,yan*0.549*Math.cos(a),-0.12+0.427*Math.sin(a),-0.24,0.044,0.048,0.027,10);
-      }
-    }
-    for (let j=0;j<4;j++) kureL(k,renk.karin,0,-0.24-j*0.081,-0.286,0.18-j*0.015,0.033,0.024,12);
-    const kaput = ag(k); kaput.rotation.x = -0.25; g.add(kaput);
+    // Boyun gövdenin kendi halkalarından genişliyor.
     const dil = []; kutu(dil, 0xe0283c, 0, -0.04, 0.6, 0.03, 0.015, 0.22); kutu(dil, 0xe0283c, -0.03, -0.04, 0.72, 0.02, 0.015, 0.08, 0.5); kutu(dil, 0xe0283c, 0.03, -0.04, 0.72, 0.02, 0.015, 0.08, -0.5);
-    const d = ag(dil, false); g.add(d); g.userData.dil = d; g.userData.kaput = kaput;
+    const d = ag(dil, false); g.add(d); g.userData.dil = d;
     return g;
   }
   function yumurtaYap() {
@@ -101,10 +83,17 @@ export default function yilanKur(O) {
       const bant = d * 4.2;
       for (let j = 0; j < M; j++) {
         const th = j / M * PI * 2, cs = Math.cos(th), sn = Math.sin(th), i = (r * M + j) * 3;
-        pa[i] = cx + rx * cs * rad; pa[i + 1] = y + sn * rad * 0.82; pa[i + 2] = cz + rz * cs * rad;
+        const acilma = d<1.45 ? Math.sin(PI*Math.pow(d/1.45,0.78))**2 : 0;
+        const en=cs*(rad+0.37*acilma), yuk=sn*rad*0.82+acilma*cs*cs*0.17;
+        pa[i]=cx+rx*en; pa[i+1]=y+yuk; pa[i+2]=cz+rz*en;
         const desen = Math.cos(bant + Math.abs(cs)*1.92);
         if (sn < -0.25 || Math.abs(desen-0.58)<0.16) c.copy(rn.karin);
         else c.copy(rn.sirt).lerp(rn.bant, sinirla((desen+0.13)*1.8,0,1));
+        if(acilma>0){
+          const halka=Math.hypot((Math.abs(en)-0.38)/0.13,(d-0.65)/0.24);
+          if(sn>0 && halka<1.25) c.copy(halka<0.64?rn.bant:rn.karin);
+          else c.lerp(rn.karin,acilma*(Math.abs(cs)>0.94?0.96:0.36));
+        }
         ca[i] = c.r; ca[i + 1] = c.g; ca[i + 2] = c.b;
       }
     }
@@ -113,7 +102,7 @@ export default function yilanKur(O) {
     izNokta(s, 0, P); izNokta(s, 0.25, Q);
     s.kafa.position.set(P[0], YUK + 0.27, P[1]); s.kafa.rotation.set(0, Math.atan2(P[0] - Q[0], P[1] - Q[1]), 0);
     s.kafa.userData.dil.visible = Math.sin(zm * 3 + s.idx) > 0.55; s.kafa.userData.dil.scale.z = 0.6 + 0.4 * Math.abs(Math.sin(zm * 20));
-    s.kafa.userData.kaput.scale.setScalar(Math.min(1, 0.7 + boy * 0.05));
+
     // binici: boynun arkasında, gövdenin üstünde
     const bd = Math.min(boy * 0.55, 2.0); izNokta(s, bd, P); izNokta(s, bd - 0.3, Q);
     s.binek.position.set(P[0], 0.5, P[1]); s.binek.rotation.y = Math.atan2(Q[0] - P[0], Q[1] - P[1]);
@@ -151,7 +140,7 @@ export default function yilanKur(O) {
       const e = []; K.cevre.evL(e, 0, -YARI - 14, 15, 5.7, 8.5, 0xd7bd9a, 0x9d624b); g.add(ag(e, true, K.cevre.dogal));
     }
     function yilanKurIc(i) {
-      const s = oyuncuYeni(i), r = RENK[iki ? i : 0];
+      const s = oyuncuYeni(i), r = iki ? {...RENK[i],sirt:O.boya(i)} : RENK[0];
       s.govde = govdeYap(r); grup.add(s.govde); s.kafa = kafaYap(r); grup.add(s.kafa); s.binek = new THREE.Group(); grup.add(s.binek);
       return s;
     }
@@ -195,7 +184,7 @@ export default function yilanKur(O) {
         yumurtalar = []; for (let i = 0; i < 22; i++) { const m = yumurta.clone(); m.visible = false; grup.add(m); yumurtalar.push({ m, x: 0, z: 0, canli: false, t: 0 }); }
       },
       ac() {
-        grup.visible = true; O.zeminGoster(false); hudSifirla(); ks.forEach((s, i) => sifirla(s, i));
+        grup.visible = true; O.zeminGoster(false); hudSifirla(); ks.forEach((s, i) => { if(iki) s.govde.userData.renk.sirt.setHex(O.aracRengi(i)); sifirla(s,i); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].binek, 0, 0.05, 0, 0.36, PI)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         yumurtalar.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yumurtaKoy(y); });
         const z = O.Z(); sure = iki ? 0 : (z.kolay ? 150 : z.zor ? 100 : 120); kaybeden = -1; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
@@ -224,7 +213,7 @@ export default function yilanKur(O) {
         });
         ks.forEach((s, i) => {
           yumurtalar.forEach(y => {
-            if (!y.canli || Math.hypot(s.x - y.x, s.z - y.z) > 1.05) return;
+            if (!y.canli || Math.hypot(s.x - y.x, s.z - y.z) > (O.Z().kolay?1.55:O.Z().zor?0.79:1.05)) return;
             y.canli = false; y.m.visible = false; s.yem++; s.hedefBoy = Math.min(MAXBOY, BOY0 + s.yem * BOY_YEM);
             O.cal("yilanYe", 0.7, 0.94 + Math.min(s.yem, 14) * 0.02); O.parAt(y.x, 0.6, y.z, 8, 0xffd23f, 3, 0.1);
           });

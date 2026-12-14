@@ -308,13 +308,13 @@ export default function gazeteKur(O) {
         let gaz, dir;
         if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.ad / 1.2); dir = s.atis > -0.25 ? s.dir : s.yatH; /* yön: gövdeyi yatırmak (el kaldırıp atış yapmak yönü bozmaz) */ } else { gaz = 0; dir = 0; } }
         else { gaz = 0.7; dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
-        const vmax = (11 + ek.zorluk * 6) * zr.hiz, vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
+        const vmax = (11 + Math.min(1,mesafe/900) * 6), vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
         s.x = sinirla(s.x - s.dir * 7.5 * dt, -3.6, 3.6); s.z += s.v * dt; mesafe += s.v * dt;
         O.sesDongu("bisikletPedal", s.v > 0.6 ? 0.22 : 0, 0.75 + s.v * 0.04);
         // çevre döngüsü
         for (const e of evler) if (e.z < s.z - 28) slotDoldur(e, e.z + SLOT_N * ARA);
         for (const m of geo.sokakM) if (m.position.z < s.z - 28) m.position.z += SLOT_N * ARA;
-        if (s.z + 90 > sonraki) { engelEkle(s.z + 100 + Math.random() * 10); if (Math.random() < 0.6) engelEkle(s.z + 106 + Math.random() * 10); if (Math.random() < 0.7) tomarEkle(s.z + 114); sonraki += 24 - ek.zorluk * 9; }
+        if (s.z + 90 > sonraki) { engelEkle(s.z + 100 + Math.random() * 10); if (Math.random() < 0.6) engelEkle(s.z + 106 + Math.random() * 10); if (Math.random() < 0.7) tomarEkle(s.z + 114); sonraki += (24 - ek.zorluk * 9) / Math.sqrt(zr.yogun); }
         for (let i = engeller.length - 1; i >= 0; i--) {
           const e = engeller[i];
           if (e.t === "kopek") {

@@ -152,7 +152,7 @@ export default function cocukKit(T) {
   }
 
   function giydir(K, tanim) {
-    soy(K);
+    soy(K); K.eller=[];
     const R = Object.assign({}, VARSAYILAN, tanim.renk || {});
     const kiz = tanim.cinsiyet === "kiz";
     const YP = Object.assign({}, YUZ_PROFIL[tanim.id] || YUZ_PROFIL.poncik, tanim.yuz || {});
@@ -406,6 +406,15 @@ export default function cocukKit(T) {
       else el.push(p(kapsul(0.045, 0.06), R.ten, 0, -0.18, 0));
       for (let f = 0; f < 4; f++) { const u = f - 1.5; el.push(p(kapsul(0.016, 0.04 - Math.abs(u) * 0.005), R.ten, -s * 0.004, -0.31 + Math.abs(u) * 0.005, u * 0.027, u * 0.07, 0, 0)); }
       ag(el, dirsek, M.ten);
+      const kapali=dirsek.children.at(-1);
+      const acik=el.slice(0,-4);
+      for(let f=0;f<4;f++){
+        const u=f-1.5;
+        acik.push(p(kapsul(0.017,0.069-Math.abs(u)*0.009),R.ten,u*0.041,-0.324+Math.abs(u)*0.007,0,0.32,0,u*0.21));
+      }
+      ag(acik,dirsek,M.ten);
+      const parmak=dirsek.children.at(-1); parmak.visible=false;
+      K.eller.push({kapali,parmak});
     }
 
     // ---------- BACAKLAR ve SPOR AYAKKABILAR ----------

@@ -93,7 +93,7 @@ export default function parkKur(O) {
         { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Her park yerinde süre baştan başlar, gittikçe azalır" }
       ],
       kur() {
-        grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = arabaYap(i ? R.mavi : R.kirmizi); grup.add(s.g); ks.push(s); }
+        grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = arabaYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g); ks.push(s); }
         konilar = []; for (let k = 0; k < KONI; k++) { const g = koniYap(); grup.add(g); konilar.push({ g, x: 0, z: 0, vur: 0 }); }
       },
       ac() {
@@ -119,7 +119,7 @@ export default function parkKur(O) {
           });
           const dx = s.x - yer.x, dz = s.z - yer.z, c = Math.cos(yer.th), sn = Math.sin(yer.th), yx = dx * c - dz * sn, yz = dx * sn + dz * c;
           // %80'i park yerinin içindeyse ve az eğikse kabul (tam ortalamak gerekmez)
-          let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < 0.55, ic = Math.abs(yx) < SW + AW && Math.abs(yz) < SL + AL && icOran(s) >= 0.8;
+          let d = ((s.a - yer.th) % PI + PI * 1.5) % PI - PI / 2; const hiza = Math.abs(d) < (O.Z().kolay?0.8:O.Z().zor?0.32:0.55), ic = Math.abs(yx) < SW + AW && Math.abs(yz) < SL + AL && icOran(s) >= 0.8;
           if (ic && hiza && Math.abs(s.v) < 1.2) s.dur += dt; else s.dur = 0;
           if (s.dur > 0.55) {
             s.puan += 10; s.dur = 0; parkSay++; O.cal("parkTamam", 0.8); O.parAt(yer.x, 1, yer.z, 22, 0x2bdc6a, 5, 0.15); mesaj = (iki ? AD[i] + ": " : "") + "🅿 +10"; mesajT = 1.4; ks.forEach(q => { q.dur = 0; }); yeniYer(false);

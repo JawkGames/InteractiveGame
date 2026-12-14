@@ -4,12 +4,13 @@
 // 2 kişi (v5.153): süre yok, topladıkça uzarsınız; lokomotifi (kafası) rakibin vagonuna çarpan kaybeder.
 import ortakKur from "./yeniOrtak.js";
 export default function trenKur(O) {
+  const VR = [0xffbd0b, 0x08b84d, 0x7831eb, 0xf77609, 0x0077ee, 0xf32681];
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, lambaL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 40, AD = O.oyuncuAdlari, ADIM = 0.23, ILK_ARA = 3.16, VAGON_ARA = 2.58, IZ_BOYU = 790, MAXV = 32;
-  const VR = [0xffbd0b, 0x08b84d, 0x7831eb, 0xf77609, 0x0077ee, 0xf32681];
+
   const C = K.cevre;
 
   function lokoYap(renk) {
@@ -145,7 +146,7 @@ export default function trenKur(O) {
       g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i) {
-      const t = oyuncuYeni(i); t.g = lokoYap(i ? R.mavi : R.kirmizi); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(VR[(k + i * 2) % VR.length]); m.visible = false; grup.add(m); t.vag.push(m); }
+      const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0xe51127); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0xe51127); m.visible = false; grup.add(m); t.vag.push(m); }
       return t;
     }
     function trenSifirla(t, i) {
@@ -211,7 +212,7 @@ export default function trenKur(O) {
           yolcular.forEach(y => {
             if (!y.canli) return; const dx = t.x - y.x, dz = t.z - y.z, d = Math.hypot(dx, dz);
             if (t.duduk > 0 && d > 0.001 && d < 9) { y.x += dx / d * 6 * dt; y.z += dz / d * 6 * dt; y.m.rotation.y = Math.atan2(dx,dz); y.m.position.x = y.x; y.m.position.z = y.z; }
-            if (d < 2.0 && t.nv < MAXV) { y.canli = false; y.m.visible = false; t.nv++; O.cal("vagonEkle", 0.65, 0.92 + Math.min(t.nv, 14) * 0.025); O.parAt(y.x, 0.8, y.z, 6, 0xffd23f, 3, 0.1); }
+            if (d < (O.Z().kolay?2.8:O.Z().zor?1.55:2.0) && t.nv < MAXV) { y.canli = false; y.m.visible = false; t.nv++; O.cal("vagonEkle", 0.65, 0.92 + Math.min(t.nv, 14) * 0.025); O.parAt(y.x, 0.8, y.z, 6, 0xffd23f, 3, 0.1); }
           });
           // vagon çarpışmaları
           const kes = (hedef, bas) => { const dusen = hedef.nv - bas; if (dusen <= 0) return; for (let k = bas; k < hedef.nv; k++) { const q = hedef.vag[k].position, y = yolcular.find(z => !z.canli); if (y && k % 2 === 0) yolcuKoy(y, q.x + (Math.random() - 0.5) * 3, q.z + (Math.random() - 0.5) * 3); O.parAt(q.x, 0.8, q.z, 3, 0xffffff, 3, 0.1); } hedef.nv = bas; O.cal("vagonKop", 0.7); };

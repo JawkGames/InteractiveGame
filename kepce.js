@@ -247,7 +247,7 @@ export default function kepceKur(O) {
       }
       // dökme yeri: 1 kişide bekleyen kamyonun kasası, 2 kişide kendi köşesi (başka yerde dolu kepçe dökülmez)
       let hx = null, hz = 0, hy = 0, hedef = null;
-      if (iki) { const a = alanlar[i]; if (Math.hypot(bx - a.x, bz - a.z) < a.r) { hx = a.x + (Math.random() - 0.5) * 1.5; hz = a.z + (Math.random() - 0.5) * 1.5; hy = 0.25; hedef = a; } }
+      if (iki) { const a = alanlar[i]; if (Math.hypot(bx - a.x, bz - a.z) < a.r * (O.Z().kolay?1.25:O.Z().zor?0.82:1)) { hx = a.x + (Math.random() - 0.5) * 1.5; hz = a.z + (Math.random() - 0.5) * 1.5; hy = 0.25; hedef = a; } }
       else { const t = kamyon[0]; if (t.durum === "bekle" && t.yuk < KAPASITE - 0.02) { const yt = yatak(t); if (Math.hypot(bx - yt.x, bz - yt.z) < 4.2) { hx = yt.x; hz = yt.z; hy = 1.55; hedef = t; } } }
       if (!L.bosalt && L.dolu > 0.05 && !kumda && hedef) {
         L.bosalt = true; L.kilitT = 0.6; L.kilit = { x: hx, z: hz };
@@ -306,7 +306,7 @@ export default function kepceKur(O) {
       kur() {
         grup = grupYap(); dunya(grup);
         pl = (iki ? [0, 1] : [0]).map(i => oyuncuYeni(i)); kam = pl.map(() => kamYeni());
-        kep = pl.map((s, i) => { const k = kepceYap(iki ? (i ? R.mavi : R.kirmizi) : R.beyaz); grup.add(k.g); return k; });
+        kep = pl.map((s, i) => { const k = kepceYap(iki ? O.boya(i) : R.beyaz); grup.add(k.g); return k; });
         if (!iki) { const t = kamyonYap(0xe92b3f); grup.add(t.g); t.g.visible = false; Object.assign(t, { x: 0, z: 0, a: 0, yuk: 0, v: 0, yuk_: 0, kaldir: 0, durum: "bekle", sinir: KAPASITE }); kamyon = [t]; kamyon.teslim = 0; }
       },
       ac() {

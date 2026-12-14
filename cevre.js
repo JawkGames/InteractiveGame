@@ -1130,5 +1130,27 @@ export default function cevreKur(O) {
     if (parlak.length) grup.add(new THREE.Mesh(birlestir(parlak), mParlak));
   }
 
-  return { yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  function baligiYap(renk) {
+    const ag=(liste,_,mat)=>new THREE.Mesh(birlestir(liste),mat);
+    const go = new THREE.Group(), l = [], kuyruk = new THREE.Group(), k = [], doga = dogal;
+    kureL(l, renk, 0, 0, 0.01, 0.193, 0.22, 0.57, 18);
+    kureL(l, 0xc6cbc3, 0, -0.11, 0.11, 0.175, 0.13, 0.46, 16);
+    l.push(p(koni(4), 0x677a7c, 0, 0.24, -0.12, -0.36, 0, 0, 0.052, 0.33, 0.27));
+    for (const dir of [-1, 1]) {
+      kureL(l, 0xe6d095, dir * 0.14, 0.062, 0.369, 0.045, 0.064, 0.07, 12);
+      kureL(l, 0x222833, dir * 0.174, 0.069, 0.382, 0.027, 0.037, 0.041, 10);
+      for (let j = 0; j < 7; j++) {
+        const z = 0.24 - j * 0.102, x = Math.sqrt(1 - (z / 0.60) ** 2) * 0.184 * dir;
+        kureL(l, j % 2 ? 0xa7a274 : 0xd8c798, x, 0.045, z, 0.014, 0.031, 0.051, 8);
+      }
+      l.push(p(kure(10), renk, dir * 0.18, -0.079, -0.023, 0.11, dir * 0.71, dir * 0.42, 0.16, 0.032, 0.19));
+    }
+    k.push(p(kure(10), renk, 0, 0.016, -0.132, 0, 0, 0, 0.065, 0.13, 0.22));
+    for (const dir of [-1, 1]) k.push(p(kure(12), 0x7e9893, 0, dir * 0.12, -0.24, dir * 0.75, 0, 0, 0.036, 0.095, 0.25));
+    kuyruk.position.z = -0.47; kuyruk.add(ag(k, false, doga)); go.add(ag(l, false, doga), kuyruk);
+    go.userData.kuyruk = kuyruk;
+    return go;
+  }
+
+  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
 }

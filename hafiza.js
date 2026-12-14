@@ -228,7 +228,7 @@ export default function hafizaKur(O) {
         ks.forEach(s => { s.kamT -= dt; });
         if (faz === "ara" && fazT <= 0) turBasla();
         else if (faz === "goster" && fazT <= 0) {
-          if (gi < dizi.length) { const k = dizi[gi++], [ad, pr] = NOTA[k]; isikYak(k, 0.6); O.cal("maymunHareket", 0.6, 0.95 + k * 0.06); O.cal(ad, 0.65, pr); if (gi === 1 || gi === dizi.length) O.cal("maymunSes", 0.5, 0.96 + (k % 3) * 0.07); fazT = Math.max(0.65, 1.0 - tur * 0.015); }      // bılınk: maymun yapar, yanında ışık yanıp söner
+          if (gi < dizi.length) { const k = dizi[gi++], [ad, pr] = NOTA[k]; isikYak(k, 0.6); O.cal("maymunHareket", 0.6, 0.95 + k * 0.06); O.cal(ad, 0.65, pr); if (gi === 1 || gi === dizi.length) O.cal("maymunSes", 0.5, 0.96 + (k % 3) * 0.07); fazT = Math.max(0.65, 1.0 - tur * 0.015) / O.Z().hiz; }      // bılınk: maymun yapar, yanında ışık yanıp söner
           else { faz = "gir"; fazT = 0; ks.forEach(s => { s.stab = 0; s.hazir = false; }); }
         } else if (faz === "gir") {
           ks.forEach((s, i) => {

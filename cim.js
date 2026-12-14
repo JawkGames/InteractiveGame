@@ -53,7 +53,7 @@ export default function cimKur(O) {
       const boy = k === -2 ? 0 : k < 0 ? 0.75 + (i * 37 % 23) / 36 : 0.16 + i % 3 * 0.03;
       cimMatris.makeRotationY(i * 2.39996).scale(cimBoy.set(1, boy, 1)).setPosition(x, 0.031, z);
       cimAg.setMatrixAt(i, cimMatris);
-      cimAg.setColorAt(i, cimRenk.set(k < 0 ? UZUN[i % 5] : BICILI[k]));
+      cimAg.setColorAt(i, cimRenk.set(k < 0 ? UZUN[i % 5] : iki ? O.aracRengi(k) : BICILI[k]));
     }
     const cimBoy = new THREE.Vector3();
     function dunya(g) {
@@ -126,7 +126,7 @@ export default function cimKur(O) {
       g.add(ag(o));
     }
     function bic(s, k) {
-      const mx = s.x + Math.sin(s.a) * 1.7, mz = s.z + Math.cos(s.a) * 1.7, r = 1.35, rc = Math.ceil(r / HUCRE), c0 = Math.floor((mx + YARI) / HUCRE), r0 = Math.floor((mz + YARI) / HUCRE); let degisti = 0;
+      const mx = s.x + Math.sin(s.a) * 1.7, mz = s.z + Math.cos(s.a) * 1.7, r = O.Z().kolay?1.72:O.Z().zor?1.09:1.35, rc = Math.ceil(r / HUCRE), c0 = Math.floor((mx + YARI) / HUCRE), r0 = Math.floor((mz + YARI) / HUCRE); let degisti = 0;
       for (let dr = -rc; dr <= rc; dr++) for (let dc = -rc; dc <= rc; dc++) {
         const col = c0 + dc, row = r0 + dr; if (col < 0 || row < 0 || col >= N || row >= N) continue;
         const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if ((cx - mx) * (cx - mx) + (cz - mz) * (cz - mz) > r * r) continue;
@@ -161,7 +161,7 @@ export default function cimKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); sahip = new Int8Array(N * N); araclar = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = traktorYap(iki ? (i ? 0x1371ef : 0xec263c) : 0x09953c); grup.add(s.g); araclar.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = traktorYap(iki ? O.boya(i) : 0x09953c); grup.add(s.g); araclar.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
@@ -171,7 +171,7 @@ export default function cimKur(O) {
         cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true;
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 0.95, -0.7, 0.5, PI));
-        const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      // v5.153: süre 2 katı bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },

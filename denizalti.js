@@ -40,6 +40,56 @@ export default function denizaltiKur(O) {
   function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
 
   function oyun(iki) {
+    let balina, baliklar, mola, hedefNo;
+    function canlilar(g){
+      baliklar=Array.from({length:18},(_,i)=>{
+        const m=K.cevre.baligiYap([0xff5523,0xffbf00,0x00c8b7,0x3864ff][i%4]);
+        m.scale.setScalar(1.2+i%3*0.27);g.add(m);return m;
+      });
+      const l=[], t=[];
+      kureL(l,0x164a80,0,0,0,4.9,1.64,1.71,32);
+      kureL(l,0xa8dce2,0.5,-0.72,0,4.12,1.04,1.48,24);
+      kureL(l,0x194372,-4,0,0,2.65,0.8,0.84,20);
+      for(const j of [-1,1]){
+        l.push(p(kure(18),0x143957,0.3,-0.67,j*1.91,0.26*j,0.72*j,0,1.96,0.23,0.61));
+        kureL(l,0x071832,3,0.12,j*1.29,0.19,0.19,0.15,16);
+        kureL(l,0xffffff,3.06,0.18,j*1.4,0.06,0.06,0.05,10);
+        t.push(p(kure(20),0x164877,-0.63,0,j*1.05,0,0.53*j,0,0.8,0.2,1.6));
+        for(let k=0;k<9;k++) kureL(l,0x42789a,-2.8+k*0.47,1.23, j*(0.46+0.21*Math.sin(k)),0.12,0.055,0.09,8);
+      }
+      balina=new THREE.Group();balina.add(ag(l));
+      balina.kuyruk=ag(t);balina.kuyruk.position.x=-5.8;balina.add(balina.kuyruk);
+      balina.visible=false;g.add(balina);
+    }
+    function gecis(dt){
+      const t=O.zaman();
+      baliklar.forEach((m,i)=>{
+        const a=t*0.27+i%6*0.09+Math.floor(i/6)*2.1;
+        const r=14+Math.floor(i/6)*10+i%3*1.3;
+        m.position.set(Math.sin(a)*r,7+Math.floor(i/6)*4+Math.sin(t+i)*1.2,Math.cos(a)*r-10);
+        m.rotation.y=a+PI/2;m.userData.kuyruk.rotation.y=Math.sin(t*10+i)*0.6;
+      });
+      for(const s of subs) s.sallan=Math.max(0,s.sallan-dt);
+      if(!balina.visible){
+        mola-=dt;if(mola>0)return;
+        const s=subs[hedefNo++%subs.length];
+        balina.yon=s.x>0?-1:1;
+        balina.position.set(s.x-23*balina.yon,s.y,sinirla(s.z+Math.cos(s.a)*s.v*2,-SINIR,SINIR));
+        balina.rotation.y=balina.yon>0?0:PI;balina.visible=true;
+      }
+      const v=balina.position;
+      v.x+=balina.yon*10*dt;
+      v.y=Math.max(yukH(v.x,v.z)+1.6,v.y+Math.cos(t*2)*dt);
+      balina.kuyruk.rotation.z=Math.sin(t*3)*0.38;
+      for(const s of subs){
+        if(!s.sallan && ((s.x-v.x)/6)**2+((s.y-v.y)/2.5)**2+((s.z-v.z)/3)**2<1){
+          s.sallan=1.8; O.cal("suAltiCarp",0.46);
+          O.parAt(s.x,s.y,s.z,16,0x98eeff,3,0.15);
+        }
+      }
+      if(Math.abs(v.x)>SINIR+9){balina.visible=false;mola=O.Z().kolay?16:O.Z().zor?6:10;}
+    }
+
     let grup, subs = [], kamB = [kamYeni(), kamYeni()], elmaslar = [], mayin = [], puan = [0, 0], sure, bitti, bitisT, bitirildi;
     const rastgele = () => { for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 14), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 3 + Math.random() * 24; if (y > yukH(x, z) + 2) return [x, y, z]; } return [0, 15, 10]; };
     function dunya(g) {
@@ -104,7 +154,7 @@ export default function denizaltiKur(O) {
     function yaz() { const sn = Math.max(0, Math.ceil(sure)); if (iki) { O.solYaz(AD[0] + " 💎 " + puan[0]); O.sagYaz(AD[1] + " 💎 " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   💎 " + puan[0] + "   ⬇ " + Math.round(YMAX - subs[0].y) + " m"); }
     function sahne_(dt) {
       const zm = O.zaman();
-      subs.forEach((s, i) => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-s.vy * 0.05, s.a, s.sal * 0.2); s.g.userData.perv.rotation.z += (2.5 + Math.abs(s.v || 0) * 2.2) * Math.min(dt || 0.016, 0.05); });
+      subs.forEach((s, i) => { s.g.position.set(s.x, s.y, s.z); s.g.rotation.set(-s.vy * 0.05, s.a, s.sal * 0.2 + Math.sin(s.sallan*11)*s.sallan*0.36); s.g.userData.perv.rotation.z += (2.5 + Math.abs(s.v || 0) * 2.2) * Math.min(dt || 0.016, 0.05); });
       elmaslar.forEach((c, i) => { c.m.visible = c.canli; c.m.position.y = c.y + Math.sin(zm * 2.5 + i) * 0.15; });
       mayin.forEach(m => { m.m.position.set(m.x, m.y + Math.sin(zm * 1.5 + m.ph) * 0.4, m.z); m.m.rotation.y = zm * 0.5; });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, subs[i], i ? subs[i].D : O.D, subs[i].sersem > 0 ? 1 : 0));
@@ -123,15 +173,15 @@ export default function denizaltiKur(O) {
         { tr: "Parlayan elmasları topla", a: PZ.onde, b: PZ.onde, efekt: "💎✨", sonuc: iki ? "Çok elmas toplayan kazanır" : "Dikenli mayınlara çarpma" }
       ],
       kur() {
-        grup = grupYap(); dunya(grup); subs = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = denizaltiYap(i ? R.mavi : R.sari); grup.add(s.g); subs.push(s); }
+        grup = grupYap(); dunya(grup); canlilar(grup); subs = []; const n = iki ? 2 : 1;
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = denizaltiYap(iki ? O.boya(i) : R.sari); grup.add(s.g); subs.push(s); }
         elmaslar = []; for (let i = 0; i < 12; i++) { const m = O.elmasYap(1.85); grup.add(m); elmaslar.push({ m, x: 0, y: 0, z: 0, canli: true, bekle: 0 }); }
         mayin = []; for (let i = 0; i < 6; i++) { const m = mayinYap(); grup.add(m); mayin.push({ m, x: 0, y: 0, z: 0, dx: 0, dz: 0, ph: i }); }
       },
       ac() {
         grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla();
         subs.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -40, a: 0, y: 14, vy: 0, v: 0, don: 0, el: 0, elH: 0.4, dir: 0, kamT: 0, sersem: 0, sal: 0, en: { onc: null, e: 0 } }));
-        elmaslar.forEach(elmasKoy); mayin.forEach(m => { const [x, y, z] = rastgele(); m.x = x; m.y = y; m.z = z; const a = Math.random() * 6.28; m.dx = Math.cos(a); m.dz = Math.sin(a); }); puan = [0, 0];
+        mola=5; hedefNo=0; balina.visible=false; subs.forEach(s=>s.sallan=0); gecis(0); elmaslar.forEach(elmasKoy); mayin.forEach(m => { const [x, y, z] = rastgele(); m.x = x; m.y = y; m.z = z; const a = Math.random() * 6.28; m.dx = Math.cos(a); m.dz = Math.sin(a); }); puan = [0, 0];
         const z = O.Z(); sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 62 : 74); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("denizaltiMotor", 0); },
@@ -142,7 +192,7 @@ export default function denizaltiKur(O) {
           if (bitisT > 1.8 && !bitirildi) { bitirildi = true; O.sesDongu("denizaltiMotor", 0); if (iki) { const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "💎 " + puan[0] + "  •  💎 " + puan[1] }); } else O.bitir(puan[0] * 10, { baslik: T("Süre doldu!"), satir: "💎 " + puan[0] }); }
           return 0;
         }
-        sure -= dt;
+        sure -= dt; gecis(dt);
         subs.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt);
           surus(s, dt, { vmax: (iki ? 6.4 : 7.0) * (s.sersem > 0 ? 0.4 : 1), don: 1.3 }, iki);
@@ -158,7 +208,7 @@ export default function denizaltiKur(O) {
           subs.forEach((s, i) => { if (c.canli && (s.x - c.x) ** 2 + (s.y - c.y) ** 2 + (s.z - c.z) ** 2 < 2.2 * 2.2) { c.canli = false; c.bekle = 0; puan[i]++; O.cal("inciAl", 0.6, 0.92 + Math.min(puan[i], 12) * 0.03); O.parAt(c.x, c.y, c.z, 8, 0xffb3de, 3.5, 0.1); } });
         });
         mayin.forEach(m => {
-          m.x += m.dx * 1.6 * dt; m.z += m.dz * 1.6 * dt; const d = Math.hypot(m.x, m.z); if (d > SINIR - 4) { m.dx = -m.x / d; m.dz = -m.z / d; }
+          m.x += m.dx * 1.6 * O.Z().hiz * dt; m.z += m.dz * 1.6 * O.Z().hiz * dt; const d = Math.hypot(m.x, m.z); if (d > SINIR - 4) { m.dx = -m.x / d; m.dz = -m.z / d; }
           subs.forEach(s => { if (s.sersem <= 0 && (s.x - m.x) ** 2 + (s.y - m.y) ** 2 + (s.z - m.z) ** 2 < 2.4 * 2.4) { s.sersem = 1.3; s.v *= 0.2; s.vy = -3; O.cal("mayinPatla", 0.65); O.parAt(m.x, m.y, m.z, 14, 0xff8a3d, 5, 0.13); m.dx = -m.dx; m.dz = -m.dz; } });
         });
         O.sesDongu("denizaltiMotor", 0.2, 0.78 + Math.abs(subs[0].v) * 0.045);

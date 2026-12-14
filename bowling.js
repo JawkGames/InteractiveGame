@@ -183,7 +183,7 @@ export default function bowlingKur(O) {
       if (Math.abs(yer.x) > GENIS - 0.1 && yer.z < ZP - 1) { yer.x = Math.sign(yer.x) * (GENIS + 0.3); top.position.x = yer.x; yer.hook = 0; yer.ilk = yer.x; if (!yer.oluk) { yer.oluk = true; O.cal("duvarCarp", 0.4, 0.7); } }
       if (!yer.oluk) pinler.forEach(pn => {
         if (!pn.ayakta) return; const dx = pn.x - yer.x, dz = pn.z - yer.z;
-        if (dx * dx + dz * dz < (TR + 0.26) ** 2) { dusur(pn, dx || 0.1, 0.5 + Math.abs(dz)); O.cal("lobutDevril", 0.75, 0.92 + Math.random() * 0.18); pinler.forEach(q => { if (q.ayakta && Math.hypot(q.x - pn.x, q.z - pn.z) < 1.0 && Math.random() < 0.72) dusur(q, q.x - pn.x + (Math.random() - 0.5) * 0.4, q.z - pn.z + 0.3); }); }
+        if (dx * dx + dz * dz < (TR + (iki?0.26:O.Z().kolay?0.48:O.Z().zor?0.16:0.26)) ** 2) { dusur(pn, dx || 0.1, 0.5 + Math.abs(dz)); O.cal("lobutDevril", 0.75, 0.92 + Math.random() * 0.18); pinler.forEach(q => { if (q.ayakta && Math.hypot(q.x - pn.x, q.z - pn.z) < 1.0 && Math.random() < 0.72) dusur(q, q.x - pn.x + (Math.random() - 0.5) * 0.4, q.z - pn.z + 0.3); }); }
       });
       if (yer.z > ZP + 4) { faz = "bekle"; fazT = 1.3; top.visible = false; if (!yer.oluk) pinler.forEach(pn => { if (pn.ayakta) pn.g.visible = true; }); }
     }

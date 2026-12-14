@@ -76,7 +76,7 @@ export default function ipKur(O) {
       kule.position.set(0, 0, LEN + 3);
     }
     const Z = () => O.Z();
-    const hiz = () => (Z().kolay ? 1.8 : Z().zor ? 2.6 : 2.2) + Math.min(0.8, (bolum - 1) * 0.12);      // kendiliğinden yürüme hızı (orta)
+    const hiz = () => 2.2 + Math.min(0.8, (bolum - 1) * 0.12);      // kendiliğinden yürüme hızı (orta)
     const araSure = () => { const b = Z().kolay ? 5.3 : Z().zor ? 3.7 : 4.5; return Math.max(1.8, b - (bolum - 1) * 0.45) + Math.random() * 1.7; };      // iki rüzgâr arası (v5.154: %50 daha sık, bölüm geçtikçe daha da sık)
     function yaz() {
       const bar = s => { const k = Math.round((sinirla(s.th, -1, 1) + 1) / 2 * 8); return "◀" + "─".repeat(k) + "●" + "─".repeat(8 - k) + "▶"; };
@@ -85,11 +85,16 @@ export default function ipKur(O) {
     }
     function cambazDurus(q, s, D) {      // sopayı iki eliyle tutar, ipte kendiliğinden yürür
       O.durusSifir(D);
-      D.lKolX = D.rKolX = 1.25; D.lDirX = D.rDirX = 0.55; D.lKolZ = -0.15; D.rKolZ = 0.15;
+      D.lKolX = D.rKolX = 0.82; D.lDirX = D.rDirX = 0.55; D.lKolZ = -0.48; D.rKolZ = 0.48;
       const f = s.adF || 0, a = s.dus || s.bitirdi ? 0 : 1;
       D.lUst = Math.sin(f) * 0.45 * a; D.rUst = -Math.sin(f) * 0.45 * a; D.lAlt = -Math.max(0, -Math.sin(f)) * 0.7 * a; D.rAlt = -Math.max(0, Math.sin(f)) * 0.7 * a;
       D.govdeY = 0; D.basX = -0.1;
       O.durusUygula(q, D);
+      const avuc = eklem => s.g.worldToLocal(eklem.localToWorld(new THREE.Vector3(0,-0.275,0)));
+      const a1=avuc(q.solDirsek), a2=avuc(q.sagDirsek);
+      s.direk.position.lerpVectors(a1,a2,0.5);
+      s.direk.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),a1.sub(a2).normalize());
+      s.direk.scale.set(0.56,0.72,0.72);
     }
     function sahne_(dt) {
       const zm = O.zaman();
@@ -102,7 +107,7 @@ export default function ipKur(O) {
       ks.forEach((s, i) => {
         if (s.dus) { s.g.position.set(s.cx + s.dus.vx * s.dus.t, -s.dus.t * s.dus.t * 9, s.z); s.g.rotation.set(0, 0, s.dus.yon * s.dus.t * 3); }
         else { s.g.position.set(s.cx, 0.05, s.z); s.g.rotation.set(0, 0, s.th * 0.6); }
-        s.direk.rotation.z = -s.th * 0.35;      // sopa dengeye karşı biraz eğilir
+
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => cambazDurus(q, ks[i], i ? ks[i].D : O.D));
       if (!iki) { kamAyarla(kamB[0], { x: ks[0].cx, z: ks[0].z, a: 0 }, 6.5, 5.8, 6, 0.65); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
