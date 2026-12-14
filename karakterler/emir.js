@@ -89,6 +89,6 @@ export default {
       cz.push(p(simit(1, 0.07), R.ust2, 0, y, 0, PI / 2, 0, 0, rx + 0.003, rz + 0.003, 0.3));
     }
     B.ag(cz, govde);
-    for (const omuz of [K.solOmuz, K.sagOmuz]) B.ag([p(simit(0.076, 0.013), R.ust2, 0, -0.095, 0, PI / 2, 0, 0)], omuz);
+    for (const omuz of [K.solOmuz, K.sagOmuz]) B.ag([p(simit(0.088, 0.009), R.ust2, omuz === K.solOmuz ? 0.006 : -0.006, -0.095, 0, PI / 2, 0, 0)], omuz);
   }
 };

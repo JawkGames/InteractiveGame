@@ -15,8 +15,14 @@ export default {
     const { p, kure, lathe, R, bas } = B;
     const sx = 0.312, sy = 0.292, sz = 0.302, cy = 0.075, cz = 0.032;
     const ust = (x, z) => cy + sy * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((z - cz) / sz) ** 2));
-    // Ucu sivri alev/diken biçimli anime-Pixar tutam geometrisi
-    const sivri = lathe([[0, -0.35], [0.85, -0.25], [1.0, -0.08], [0.78, 0.16], [0.44, 0.42], [0.16, 0.66], [0.001, 0.82]], 12);
+    // Kökten uca yumuşakça yana kıvrılan, üst üste binen saç tutamları.
+    const sivri = lathe([[0,-0.38],[0.8,-0.3],[1,-0.1],[0.95,0.1],[0.76,0.31],[0.46,0.51],[0.16,0.68],[0,0.75]], 16);
+    const pos = sivri.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = pos.getY(i) + 0.38;
+      pos.setX(i, pos.getX(i) - 0.94 * t * t);
+    }
+    sivri.computeVertexNormals();
     const s = [
       p(B.yarimKure(24), R.sac, 0, cy, cz, 0.32, 0, 0, sx, sy, sz),
       p(kure(18), R.sac, 0, 0.265, -0.01, -0.15, 0, 0, 0.23, 0.095, 0.22),
@@ -32,14 +38,14 @@ export default {
     ];
     tut.forEach(([x, z, h, rx, rz], i) => {
       const y = ust(x, z) - 0.02;
-      s.push(p(sivri, i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.24, z, rx, 0, rz, 0.084, h, 0.070));
+      s.push(p(sivri, i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.08, z, rx, 0, rz * 0.54, 0.102, h * 0.71, 0.093));
     });
 
     // Alnın üstünde hafif yana savrulan kısa sivri ön uçlar
     for (let i = -3; i <= 3; i++) {
       const x = i * 0.056, y = 0.178 - Math.abs(i) * 0.005;
       const z = cz - sz * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((y - cy) / sy) ** 2)) - 0.008;
-      s.push(p(sivri, i % 2 ? R.sacAcik : R.sac, x, y + 0.035, z, -0.68, 0, -0.28 - i * 0.10, 0.052, 0.115, 0.038));
+      s.push(p(sivri, i % 2 ? R.sacAcik : R.sac, x, y + 0.032, z, -0.30, 0, 0.32 - i * 0.06, 0.073, 0.16, 0.053));
     }
 
     for (const k of [-1, 1]) {

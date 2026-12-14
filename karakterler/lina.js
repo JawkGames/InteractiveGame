@@ -37,7 +37,7 @@ export default {
     for (let i = -5; i <= 5; i++) {
       const x = i * 0.036;
       const q = yuzey(KAFA, x, 0.188 + Math.abs(x) * 0.025, 0.026);
-      s.push(p(kure(14), i % 3 === 0 ? R.sacAcik : R.sac, q.x, q.y, q.z, q.rx * 0.72, q.ry, -x * 0.12, 0.048, 0.095, 0.028));
+      s.push(p(kure(14), i === -2 || i === 3 ? R.sacAcik : R.sac, q.x, q.y + 0.008 * Math.sin(i * 1.5), q.z, q.rx * 0.72, q.ry, -x * 0.65 - 0.12, 0.056, 0.10, 0.033));
     }
 
     // Yanakları çerçeveleyen düz parlak şakak tutamları (kapaktaki Asyalı hime kesim yan perçemler)

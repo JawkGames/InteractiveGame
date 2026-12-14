@@ -30,7 +30,7 @@ export default {
     const kakul = [[-0.19, 0.188, 0.32], [-0.125, 0.206, 0.20], [-0.055, 0.214, 0.10], [0.015, 0.214, -0.04], [0.082, 0.210, -0.16], [0.145, 0.198, -0.28], [0.198, 0.180, -0.38]];
     kakul.forEach(([x, y, rz], i) => {
       const z = -0.258 + Math.abs(x) * 0.20;
-      s.push(p(kure(14), i % 2 ? R.sacAcik : R.sac, x, y, z, 0.42, -x * 0.5, rz, 0.054, 0.082, 0.045));
+      s.push(p(B.tutam, i === 2 || i === 5 ? R.sacAcik : R.sac, x, y + 0.01, z, 0.34, -x * 0.5, rz - 0.18, 0.067, 0.19, 0.05));
     });
 
     // Yanlarda kulak önünden yumuşakça inen bukle tutamları (üstte çıkıntı yapmadan kubbeyle bütünleşir)

@@ -37,18 +37,18 @@ export function kafaVerisi(nu = 56, nv = 40) {
 
 // Kapak görselindeki 12 çocuğa özgü yüz ve etnik hat profilleri (bebeksi alt-orta yüz yerleşimi + yumuşak tatlı kaşlar)
 const YUZ_PROFIL = {
-  poncik: { tip: "yuvarlak", gx: 0.080, gy: 0.072, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.076, agizAcik: 0.056, burunEn: 0.95, burunBoy: 0.94, kasKavis: 0.016, kasEgim: -0.012, yanak: 0.65, kirpik: 3, pufKol: true },
-  zipir:  { tip: "yuvarlak", gx: 0.080, gy: 0.070, egim: 0.02, gozX: 0.113, gozY: -0.017, agizEn: 0.080, agizAcik: 0.058, burunEn: 1.06, burunBoy: 1.02, kasKavis: 0.015, kasEgim: -0.015, yanak: 0.54, kirpik: 0 },
-  elif:   { tip: "badem",    gx: 0.078, gy: 0.065, egim: 0.07, gozX: 0.113, gozY: -0.016, agizEn: 0.073, agizAcik: 0.052, burunEn: 0.96, burunBoy: 0.95, kasKavis: 0.016, kasEgim: -0.010, yanak: 0.58, kirpik: 3, pufKol: true },
-  can:    { tip: "cekik",    gx: 0.077, gy: 0.058, egim: 0.10, gozX: 0.113, gozY: -0.015, agizEn: 0.078, agizAcik: 0.056, burunEn: 0.96, burunBoy: 0.94, kasKavis: 0.014, kasEgim: -0.006, yanak: 0.50, kirpik: 0 },
-  defne:  { tip: "yuvarlak", gx: 0.081, gy: 0.072, egim: 0.06, gozX: 0.114, gozY: -0.016, agizEn: 0.078, agizAcik: 0.056, burunEn: 1.20, burunBoy: 1.02, kasKavis: 0.016, kasEgim: -0.010, yanak: 0.60, kirpik: 3, pufKol: true },
-  mert:   { tip: "yuvarlak", gx: 0.074, gy: 0.066, egim: 0.02, gozX: 0.109, gozY: -0.014, agizEn: 0.069, agizAcik: 0.048, burunEn: 0.95, burunBoy: 0.95, kasKavis: 0.015, kasEgim: -0.012, yanak: 0.55, kirpik: 0 },
-  zeynep: { tip: "badem",    gx: 0.078, gy: 0.061, egim: 0.09, gozX: 0.113, gozY: -0.016, agizEn: 0.072, agizAcik: 0.050, burunEn: 0.95, burunBoy: 0.94, kasKavis: 0.016, kasEgim: -0.008, yanak: 0.58, kirpik: 3 },
-  emir:   { tip: "yuvarlak", gx: 0.078, gy: 0.068, egim: 0.03, gozX: 0.112, gozY: -0.017, agizEn: 0.076, agizAcik: 0.054, burunEn: 1.02, burunBoy: 0.98, kasKavis: 0.015, kasEgim: -0.014, yanak: 0.60, kirpik: 0 },
-  ada:    { tip: "yuvarlak", gx: 0.080, gy: 0.072, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.069, agizAcik: 0.048, burunEn: 0.90, burunBoy: 0.90, kasKavis: 0.016, kasEgim: -0.012, yanak: 0.66, kirpik: 3, pufKol: true },
-  kerem:  { tip: "badem",    gx: 0.077, gy: 0.062, egim: 0.07, gozX: 0.113, gozY: -0.016, agizEn: 0.079, agizAcik: 0.055, burunEn: 1.15, burunBoy: 1.00, kasKavis: 0.014, kasEgim: -0.008, yanak: 0.48, kirpik: 0 },
-  lina:   { tip: "cekik",    gx: 0.078, gy: 0.049, egim: 0.15, gozX: 0.114, gozY: -0.015, agizEn: 0.066, agizAcik: 0.047, burunEn: 0.86, burunBoy: 0.86, kasKavis: 0.011, kasEgim: -0.014, yanak: 0.74, kirpik: 2, aegyo: true },
-  ali:    { tip: "yuvarlak", gx: 0.079, gy: 0.069, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.075, agizAcik: 0.054, burunEn: 1.00, burunBoy: 0.96, kasKavis: 0.015, kasEgim: -0.012, yanak: 0.58, kirpik: 0 }
+  poncik: { tip: "yuvarlak", gx: 0.080, gy: 0.072, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.076, agizAcik: 0.064, gulusEgim: 0.001, burunEn: 0.95, burunBoy: 0.94, kasKavis: 0.016, kasEgim: -0.012, yanak: 0.65, kirpik: 3, pufKol: true },
+  zipir:  { tip: "yuvarlak", gx: 0.080, gy: 0.070, egim: 0.02, gozX: 0.113, gozY: -0.017, agizEn: 0.080, agizAcik: 0.063, gulusEgim: -0.004, burunEn: 1.06, burunBoy: 1.02, kasKavis: 0.015, kasEgim: -0.015, yanak: 0.54, kirpik: 0 },
+  elif:   { tip: "badem",    gx: 0.078, gy: 0.065, egim: 0.07, gozX: 0.113, gozY: -0.016, agizEn: 0.073, agizAcik: 0.044, gulusEgim: 0.003, burunEn: 0.96, burunBoy: 0.95, kasKavis: 0.016, kasEgim: -0.010, yanak: 0.58, kirpik: 3, pufKol: true },
+  can:    { tip: "cekik",    gx: 0.077, gy: 0.058, egim: 0.10, gozX: 0.113, gozY: -0.015, agizEn: 0.078, agizAcik: 0.049, gulusEgim: -0.007, burunEn: 0.96, burunBoy: 0.94, kasKavis: 0.014, kasEgim: -0.006, yanak: 0.50, kirpik: 0 },
+  defne:  { tip: "yuvarlak", gx: 0.081, gy: 0.072, egim: 0.06, gozX: 0.114, gozY: -0.016, agizEn: 0.078, agizAcik: 0.067, gulusEgim: -0.002, burunEn: 1.20, burunBoy: 1.02, kasKavis: 0.016, kasEgim: -0.010, yanak: 0.60, kirpik: 3, pufKol: true },
+  mert:   { tip: "yuvarlak", gx: 0.074, gy: 0.066, egim: 0.02, gozX: 0.109, gozY: -0.014, agizEn: 0.069, agizAcik: 0.033, gulusEgim: 0.001, burunEn: 0.95, burunBoy: 0.95, kasKavis: 0.015, kasEgim: -0.012, yanak: 0.55, kirpik: 0 },
+  zeynep: { tip: "badem",    gx: 0.078, gy: 0.061, egim: 0.09, gozX: 0.113, gozY: -0.016, agizEn: 0.072, agizAcik: 0.048, gulusEgim: 0.005, burunEn: 0.95, burunBoy: 0.94, kasKavis: 0.016, kasEgim: -0.008, yanak: 0.58, kirpik: 3 },
+  emir:   { tip: "yuvarlak", gx: 0.078, gy: 0.068, egim: 0.03, gozX: 0.112, gozY: -0.017, agizEn: 0.076, agizAcik: 0.057, gulusEgim: 0.006, burunEn: 1.02, burunBoy: 0.98, kasKavis: 0.015, kasEgim: -0.014, yanak: 0.60, kirpik: 0 },
+  ada:    { tip: "yuvarlak", gx: 0.080, gy: 0.072, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.069, agizAcik: 0.041, gulusEgim: 0, burunEn: 0.90, burunBoy: 0.90, kasKavis: 0.016, kasEgim: -0.012, yanak: 0.66, kirpik: 3, pufKol: true },
+  kerem:  { tip: "badem",    gx: 0.077, gy: 0.062, egim: 0.07, gozX: 0.113, gozY: -0.016, agizEn: 0.079, agizAcik: 0.055, gulusEgim: -0.005, burunEn: 1.15, burunBoy: 1.00, kasKavis: 0.014, kasEgim: -0.008, yanak: 0.48, kirpik: 0 },
+  lina:   { tip: "cekik",    gx: 0.078, gy: 0.049, egim: 0.15, gozX: 0.114, gozY: -0.015, agizEn: 0.066, agizAcik: 0.038, gulusEgim: 0, burunEn: 0.86, burunBoy: 0.86, kasKavis: 0.011, kasEgim: -0.014, yanak: 0.74, kirpik: 2, aegyo: true },
+  ali:    { tip: "yuvarlak", gx: 0.079, gy: 0.069, egim: 0.04, gozX: 0.113, gozY: -0.016, agizEn: 0.075, agizAcik: 0.055, gulusEgim: 0.002, burunEn: 1.00, burunBoy: 0.96, kasKavis: 0.015, kasEgim: -0.012, yanak: 0.58, kirpik: 0 }
 };
 
 export default function cocukKit(T) {
@@ -103,9 +103,28 @@ export default function cocukKit(T) {
   const lathe = (noktalar, seg = 28) => new THREE.LatheGeometry(noktalar.map(a => new THREE.Vector2(a[0], a[1])), seg);
   const tutam = lathe([[0, -0.5], [0.67, -0.45], [0.93, -0.27], [1, -0.08], [0.8, 0.19], [0.42, 0.39], [0, 0.5]], 12);
 
+  // Küçük yüz ayrıntılarında ortamın sert yansıması göz bebeğini örtmesin.
+  const gozMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.33, envMapIntensity: 0.32 });
+  // U yatay, V yukarıdan aşağıya. Önden (-Z) görünen kıvrımlı yüzey.
+  function yuzey(nx, ny, ornek) {
+    const xyz = [], indis = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      xyz.push(...ornek(i / nx, j / ny));
+      if (i && j) {
+        const d = j * (nx + 1) + i, a = d - nx - 2;
+        indis.push(a, a + 1, d, a, d, d - 1);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3));
+    g.setIndex(indis);
+    g.computeVertexNormals();
+    return g;
+  }
+
   function gozKirp(K, t) {
     if (!K.gozler) return;
-    const faz = (t + K.kirpFaz) % 3.85;
+    const faz = (t + K.kirpFaz) % K.kirpSure;
     const aciklik = Math.min(1, 0.075 + Math.abs(faz - 0.098) * 10.2);
     for (const goz of K.gozler) goz.scale.y = aciklik;
   }
@@ -154,42 +173,55 @@ export default function cocukKit(T) {
 
     // ---------- GÖVDE (omuz topu ayrımı olmadan kollarla kesintisiz birleşir) ----------
     const g = [
-      p(kure(24), R.ust, 0, 0.31, 0, 0, 0, 0, 0.258, 0.262, 0.186),
-      p(kure(20), R.ust, 0, 0.458, 0, 0, 0, 0, 0.296, 0.115, 0.176),
       p(simit(0.082, 0.022, PI * 2, 20), R.yaka, 0, 0.552, 0, PI / 2, 0, 0)
     ];
     if (ust === "kapusonlu") g.push(p(simit(0.132, 0.052, PI * 2, 20), R.ust2, 0, 0.532, 0.04, PI / 2 + 0.35, 0, 0, 1, 1.15, 1));
     if (!etekli) g.push(p(kure(20), altRenk, 0, 0.07, 0, 0, 0, 0, 0.25, 0.16, 0.19), p(simit(0.215, 0.022, PI * 2, 24), R.kemer, 0, 0.15, 0, PI / 2, 0, 0, 1, 0.85, 1));
     else {
       g.push(p(kure(20), altRenk, 0, 0.1, 0, 0, 0, 0, 0.245, 0.14, 0.18));
-      const etek = lathe([[0.365, -0.2], [0.352, -0.15], [0.312, -0.05], [0.266, 0.05], [0.236, 0.14]], 30);
+      const etek = lathe([[0.365, -0.2], [0.352, -0.15], [0.312, -0.05], [0.266, 0.05], [0.236, 0.14]], 60);
+      const ep = etek.attributes.position;
+      for (let i = 0; i < ep.count; i++) {
+        const a = Math.atan2(ep.getX(i), ep.getZ(i)), y = ep.getY(i);
+        const kat = 1 + 0.037 * (0.14 - y) / 0.34 * Math.cos(10 * a);
+        ep.setXYZ(i, ep.getX(i) * kat, y, ep.getZ(i) * kat);
+      }
+      etek.computeVertexNormals();
       g.push(p(etek, altRenk, 0, 0.0, 0));
       if (R.etekSus) g.push(p(simit(0.36, 0.018, PI * 2, 30), R.etekSus, 0, -0.19, 0, PI / 2, 0, 0));
       if (!elbise) g.push(p(simit(0.24, 0.02, PI * 2, 24), R.kemer, 0, 0.14, 0, PI / 2, 0, 0, 1, 0.8, 1));
     }
-    const govdeProfil = lathe([[0.19, 0.09], [0.228, 0.14], [0.242, 0.22], [0.255, 0.34], [0.274, 0.45], [0.226, 0.518], [0.092, 0.554]]);
-    g.push(p(govdeProfil, R.ust, 0, 0, 0, 0, 0, 0, 1, 1, 0.64));
+    // Tek kumaş yüzeyi, omuzlara doğru genişlerken göğüs derinliğini korur.
+    const govdeProfil = lathe([[0.19,0.09],[0.228,0.14],[0.245,0.22],[0.257,0.32],
+      [0.262,0.39],[0.282,0.43],[0.302,0.47],[0.276,0.508],[0.198,0.54],[0.082,0.562],[0,0.562]], 36);
+    const gp = govdeProfil.attributes.position;
+    for (let i = 0; i < gp.count; i++) {
+      const y = gp.getY(i);
+      gp.setZ(i, gp.getZ(i) * (0.72 - 0.16 * nokta((y - 0.47) / 0.066, 0)));
+    }
+    govdeProfil.computeVertexNormals();
+    g.push(p(govdeProfil, R.ust));
     ag(g, K.govde);
     ag([p(sil(14), R.ten, 0, 0.6, 0, 0, 0, 0, 0.072, 0.13, 0.07)], K.govde, M.ten);
 
     // ---------- KAFA, KULAK, 3B BURUN ve YANAK ALLIĞI ----------
-    const kafa = p(kafaGeo(), R.ten); kafa.ao = 0;
+    const kafa = p(kafaGeo().clone(), R.ten); kafa.ao = 0;
     const yz = [kafa];
     // Sevimli yuvarlak çocuk kulakları
     for (const s of [-1, 1]) yz.push(
       p(kure(16), R.ten, s * 0.296, -0.024, -0.006, 0, -s * 0.26, -s * 0.08, 0.055, 0.076, 0.044),
       p(kure(12), R.tenGolge, s * 0.310, -0.024, -0.026, 0, -s * 0.2, 0, 0.026, 0.044, 0.020)
     );
-    // 3B tatlı çocuk burnu (fındık burun; karaktere göre genişlik/boyut)
-    const bz = onZ(0, -0.066);
-    const burunRenk = new THREE.Color(R.ten).lerp(new THREE.Color(R.yanak), 0.24).lerp(new THREE.Color(R.tenGolge), 0.22).getHex();
-    yz.push(
-      p(kure(16), burunRenk, 0, -0.066, bz - 0.011 * YP.burunBoy, -0.22, 0, 0, 0.031 * YP.burunEn, 0.024 * YP.burunBoy, 0.027 * YP.burunBoy),
-      p(kure(12), R.ten, 0, -0.049, bz + 0.002, 0.35, 0, 0, 0.020 * YP.burunEn, 0.023, 0.017)
-    );
-    if (YP.burunEn > 1.1) {
-      for (const s of [-1, 1]) yz.push(p(kure(10), burunRenk, s * 0.021 * YP.burunEn, -0.070, bz - 0.002, 0, 0, 0, 0.014, 0.012, 0.013));
+    // Burun ucu ve kanatları yüzün parçası. Her çocuğun kendi profili korunur.
+    const bp = kafa.geo.attributes.position;
+    for (let i = 0; i < bp.count; i++) {
+      if (bp.getZ(i) > -0.2) continue;
+      const x = Math.abs(bp.getX(i)) / YP.burunEn, y = bp.getY(i) + 0.068;
+      const uc = nokta(x / 0.033, y / 0.025);
+      const kanat = nokta((x - 0.023) / 0.017, (y + 0.007) / 0.013);
+      bp.setZ(i, bp.getZ(i) - YP.burunBoy * (0.033 * uc + 0.01 * kanat));
     }
+    kafa.geo.computeVertexNormals();
     // Çekik gözlü karakterde (Minnoş) tatlı alt göz kapağı dolgunluğu (aegyo-sal)
     if (YP.aegyo) {
       for (const s of [-1, 1]) {
@@ -207,89 +239,69 @@ export default function cocukKit(T) {
       if (z > -0.08) continue;
       const yanak = yanakPayi(x, y);
       const gozAlti = nokta((x - YP.gozX) / 0.078, (y - YP.gozY) / 0.062);
-      const burunUcu = nokta(x / (0.038 * YP.burunEn), (y + 0.053) / 0.030);
+      const burunUcu = nokta(x / (0.039 * YP.burunEn), (y + 0.071) / 0.024);
       boya.copy(ten)
-        .lerp(allik, yanak * YP.yanak + burunUcu * 0.24)
+        .lerp(allik, yanak * YP.yanak * 1.07 + burunUcu * 0.43)
         .lerp(sicak, 0.34 * gozAlti + 0.22 * burunUcu);
-      boya.multiplyScalar(1 - 0.08 * gozAlti);
+      const golge = nokta(x / 0.031, (y + 0.087) / 0.011);
+      boya.multiplyScalar(1 - 0.1 * gozAlti - 0.36 * golge - 0.09 * nokta(x / 0.22, (y - 0.15) / 0.06));
       yuz.color.setXYZ(i, boya.r, boya.g, boya.b);
     }
 
-    // ---------- NEŞELİ AÇIK GÜLÜŞ (ruj çizgisi olmadan doğal çocuk dudağı + net beyaz dişler + tatlı pembe dil) ----------
-    const en = YP.agizEn, acik = YP.agizAcik, ustY = -0.122, altY = ustY - acik;
-    const agizTen = [], agizParlak = [];
-    const dilRenk = 0xff7588;
-    const dudakDogal = new THREE.Color(R.ten).lerp(new THREE.Color(R.dudak), kiz ? 0.42 : 0.28).getHex();
-    for (let i = -5; i <= 5; i++) {
-      const u = i / 5, x = u * en * 0.88;
-      const yTop = ustY + 0.011 * u * u;
-      const yBot = altY + (acik * 0.92) * u * u;
-      const ym = (yTop + yBot) * 0.5, hh = Math.max(0.005, (yTop - yBot) * 0.5);
-      agizTen.push(p(kure(10), R.agizIc, x, ym, onZ(x, ym) - 0.0045, 0, 0, 0, en * 0.17, hh, 0.010));
-      if (Math.abs(u) <= 0.65) {
-        const du = u / 0.65, dy = yBot + hh * 0.52 * (1 - du * du * 0.42);
-        agizTen.push(p(kure(10), dilRenk, x, dy, onZ(x, dy) - 0.0074, 0.15, 0, 0, en * 0.16, hh * 0.48 * (1 - du * du * 0.35), 0.009));
-      }
+    // Yüzü takip eden gülüş. Dişlerin ve dilin kenarları ağız köşelerine doğru incelir.
+    const en = YP.agizEn * 1.07, acik = YP.agizAcik;
+    const ustY = u => -0.121 + 0.013 * u * u + YP.gulusEgim * u;
+    const boy = u => acik * Math.pow(Math.max(0, 1 - u * u), 0.69);
+    function katman(genislik, derinlik, oran) {
+      return yuzey(28, 5, (t, v) => {
+        const u = (2 * t - 1) * genislik, x = en * u;
+        const y = ustY(u) - boy(u) * oran(2 * t - 1, v);
+        return [x, y, onZ(x, y) - derinlik - 0.002 * (1 - u * u)];
+      });
     }
-    const disYol = [];
-    for (let i = -4; i <= 4; i++) {
-      const u = i / 4, x = u * en * 0.78, y = ustY - 0.007 + 0.010 * u * u;
-      disYol.push([x, y, onZ(x, y) - 0.0086]);
-    }
-    agizParlak.push(p(yay(disYol, 0.0115, 0.52), 0xffffff));
-    const ustDudak = [], altDudak = [];
-    for (let i = -4; i <= 4; i++) {
-      const u = i / 4, x = u * en;
-      const yu = ustY + 0.014 * u * u;
-      const ya = altY + acik * u * u;
-      ustDudak.push([x, yu, onZ(x, yu) - 0.0075]);
-      altDudak.push([x, ya, onZ(x, ya) - 0.0070]);
-    }
-    agizTen.push(
-      p(yay(ustDudak, 0.0062, 0.68), dudakDogal),
-      p(yay(altDudak, 0.0068, 0.68), dudakDogal)
-    );
-    for (const s of [-1, 1]) {
-      const kx = s * en * 1.03, ky = ustY + 0.015;
-      agizTen.push(p(kure(8), R.tenGolge, kx, ky, onZ(kx, ky) - 0.003, 0, 0, s * 0.4, 0.010, 0.014, 0.006));
-    }
-    ag(agizTen, K.bas, M.ten);
-    ag(agizParlak, K.bas, M.goz);
+    const dudak = new THREE.Color(R.ten).lerp(new THREE.Color(R.dudak), 0.52).getHex();
+    const cizgi = alt => Array.from({ length: 17 }, (_, i) => {
+      const u = i / 8 - 1, x = en * u, y = ustY(u) - (alt ? boy(u) : 0);
+      return [x, y, onZ(x, y) - 0.008];
+    });
+    ag([
+      p(katman(1, 0.009, (_, v) => v), R.agizIc),
+      p(katman(0.76, 0.012, (u, v) => 1 - (1 - v) * 0.31 * (1 - u ** 4)), 0xff7887),
+      p(katman(0.87, 0.013, (u, v) => v * 0.315 * (1 - u ** 6)), 0xfffaf2),
+      p(yay(cizgi(false), 0.004, 0.65), R.agizIc),
+      p(yay(cizgi(true), 0.005, 0.72), dudak)
+    ], K.bas, M.ten);
 
     // ---------- İFADELİ BÜYÜK / BADEM / ÇEKİK GÖZLER ve KAŞLAR ----------
     K.gozler = [];
-    K.kirpFaz = 0.45 + (tanim.id.charCodeAt(0) % 12) * 0.25;
-    const kas = [], kapak = [];
+    const ritim = Array.from(tanim.id).reduce((n, c) => n + c.charCodeAt(0), 0);
+    K.kirpSure = 3.3 + (ritim % 13) * 0.1;
+    K.kirpFaz = 0.45 + (ritim % 12) * 0.22;
+    const kas = [];
     const cekik = YP.tip === "cekik", badem = YP.tip === "badem";
     for (const s of [-1, 1]) {
       const x = s * YP.gozX, y = YP.gozY;
-      const gz = onZ(x, y) + 0.010;
+      const gz = onZ(x, y) - 0.001;
       const pivot = grup(K.bas, x, y, gz);
       K.gozler.push(pivot);
-      pivot.rotation.y = -s * 0.27;
+      pivot.rotation.y = -s * 0.36;
       pivot.rotation.z = s * YP.egim;      // s * (+egim): her iki gözün dış kuyruğu şakağa doğru yukarı kalkar (çekik/badem göz)
 
       const gx = YP.gx, gy = YP.gy;
       const irisC = new THREE.Color(R.goz);
-      const irisKoyu = irisC.clone().multiplyScalar(0.42).getHex();
-      const irisParlak = irisC.clone().multiplyScalar(1.72).lerp(new THREE.Color(0xffffff), 0.18).getHex();
-      const ix = -s * 0.005;      // hafif merkeze odaklanma: sıcak ve canlı bakış
-      const irX = gx * 0.66, irY = gy * (cekik ? 0.86 : 0.80);
-
+      const ix = -s * 0.006;
+      const irX = gx * 0.592, irY = gy * (cekik ? 0.78 : 0.724);
+      // Bombeli iris, tek yüzey üzerinde koyu çevre ve altta ışığı yakalayan lifler.
+      const iris = yuzey(36, 8, (t, r) => {
+        const a = t * 2 * PI;
+        return [ix + irX * r * Math.cos(a), irY * r * Math.sin(a), -0.036 + 0.016 * r * r];
+      });
       const lens = [
-        // Göz akı (sklera)
-        p(kure(26), 0xfffbf7, 0, 0, 0, 0, 0, 0, gx, gy, 0.028),
-        // Koyu dış iris halkası (limbal ring — gözü net ve derin gösterir)
-        p(kure(22), irisKoyu, ix, 0.001, -0.017, 0, 0, 0, irX * 1.07, irY * 1.07, 0.015),
-        // Ana iris rengi
-        p(kure(22), R.goz, ix, -0.001, -0.021, 0, 0, 0, irX, irY, 0.013),
-        // Alt hilal iris ışıltısı
-        p(kure(18), irisParlak, ix, -irY * 0.26, -0.026, 0, 0, 0, irX * 0.80, irY * 0.62, 0.009),
-        // Göz bebeği
-        p(kure(20), 0x151122, ix, 0.002, -0.029, 0, 0, 0, irX * 0.60, irY * 0.64, 0.010),
-        // İki parlak beyaz ışık yansıması (catchlight — her iki gözde aynı güneş yönünde!)
-        p(kure(12), 0xffffff, ix + irX * 0.34, irY * 0.34, -0.038, 0, 0, 0, irX * 0.25, irY * 0.25, 0.007),
-        p(kure(8), 0xffffff, ix - irX * 0.30, -irY * 0.28, -0.037, 0, 0, 0, irX * 0.12, irY * 0.12, 0.005)
+        p(iris, R.goz),
+        p(kure(26), 0xfffbf7, 0, 0, 0, 0, 0, 0, gx, gy, 0.025),
+        p(kure(18), 0x110e1b, ix, 0.002, -0.032, 0, 0, 0, irX * 0.62, irY * 0.65, 0.008),
+        p(kure(12), 0xffffff, ix + irX * 0.32, irY * 0.37, -0.039, 0, 0, 0, irX * 0.224, irY * 0.224, 0.004),
+        p(kure(8), 0xfff8ea, ix - irX * 0.39, -irY * 0.34, -0.038, 0, 0, 0, irX * 0.105, irY * 0.105, 0.003)
       ];
 
       // Üst kirpik / eyeliner yayı (çekik gözde dış kuyruk zarifçe yukarı uzar)
@@ -309,7 +321,17 @@ export default function cocukKit(T) {
         const ky = gy * (0.64 - 0.34 * oran) + (cekik ? 0.010 : 0);
         lens.push(p(kapsul(0.0032, 0.019), R.kirpik, kx, ky, -0.012, 0, 0, -s * (0.72 + 0.26 * oran)));
       }
-      ag(lens, pivot, M.goz);
+      const irisAg = ag(lens, pivot, gozMat).geometry.attributes;
+      const isik = new THREE.Color(0xffbe65);
+      for (let i = 0; i < iris.index.count; i++) {
+        const u = (irisAg.position.getX(i) - ix) / irX, v = irisAg.position.getY(i) / irY;
+        const r = Math.hypot(u, v), a = Math.atan2(v, u);
+        const alt = Math.max(0, -v), lif = 0.12 * Math.cos(16 * a) + 0.08 * Math.sin(11 * a);
+        boya.copy(irisC).multiplyScalar(0.83 - v * 0.54 + lif)
+          .lerp(isik, alt * (irisC.b < 0.05 && irisC.g < 0.1 ? 0.42 : 0.08))
+          .multiplyScalar(r > 0.96 ? 0.15 : 1);
+        irisAg.color.setXYZ(i, boya.r, boya.g, boya.b);
+      }
 
       // Üst göz kapağı kıvrımı (gözü yüzeye doğal gömer)
       ag([p(yay([
@@ -354,8 +376,7 @@ export default function cocukKit(T) {
         ag([p(kure(16), R.ten, -s * 0.012, -0.025, 0, 0, 0, 0, 0.088, 0.092, 0.088)], omuz, M.ten);
       } else if (uzunKol) {
         kol.push(
-          p(kure(18), R.ust, -s * 0.018, -0.018, 0, 0, 0, s * 0.18, 0.094, 0.098, 0.092),
-          p(kapsul(0.070, 0.21), R.ust, -s * 0.005, -0.155, 0, 0, 0, s * 0.04)
+          p(lathe([[0,-0.34],[0.061,-0.32],[0.074,-0.26],[0.079,-0.14],[0.092,-0.04],[0.084,0.018],[0.062,0.053],[0.036,0.068],[0,0.073]],18), R.ust, -s * 0.016, 0, 0, 0, 0, s * 0.055)
         );
         ag(kol, omuz);
       } else if (YP.pufKol) {
@@ -368,8 +389,7 @@ export default function cocukKit(T) {
       } else {
         // Erkek tişörtlerinde omuzdan akıcı inen doğal kısa kol
         kol.push(
-          p(kure(18), R.ust, -s * 0.018, -0.018, 0, 0, 0, s * 0.18, 0.094, 0.096, 0.092),
-          p(kapsul(0.074, 0.085), R.ust, -s * 0.004, -0.085, 0, 0, 0, s * 0.04),
+          p(lathe([[0,-0.155],[0.073,-0.15],[0.085,-0.13],[0.094,-0.04],[0.085,0.014],[0.064,0.051],[0.035,0.064],[0,0.069]],18), R.ust, -s * 0.016, 0, 0, 0, 0, s * 0.10),
           p(simit(0.071, 0.012, PI * 2, 16), R.yaka, 0, -0.145, 0, PI / 2, 0, 0)
         );
         ag(kol, omuz);
@@ -414,7 +434,7 @@ export default function cocukKit(T) {
         ay.push(p(kapsul(0.0055, 0.073), R.bagcik, 0, -0.312 - i * 0.004, -0.064 - i * 0.029, 0, yan * 0.31, PI / 2));
         ay.push(p(kure(8), R.taban, yan * 0.041, -0.32 - i * 0.004, -0.064 - i * 0.029, 0, 0, 0, 0.008));
       }
-      ag(ay, diz, M.goz);
+      ag(ay, diz, M.dokuma);
     }
 
     // ---------- SAÇ ve SÜSLER ----------
