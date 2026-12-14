@@ -7,7 +7,7 @@ export default function ziplamaKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], YAVAS = 0.55, YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
+  const AD = O.oyuncuAdlari, YAVAS = 0.55, YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function bulutYap(renk) { const l = []; kureL(l, renk, 0, 0.15, 0, 1.1, 0.32, 0.7, 10); kureL(l, renk, -0.7, 0.25, 0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.7, 0.25, -0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.0, 0.42, 0.1, 0.55, 0.3, 0.45, 8); return l; }

@@ -7,7 +7,7 @@ export default function sorfKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, cevre, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], SLOT = 26;
+  const AD = O.oyuncuAdlari, SLOT = 26;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function tahtaYap(renk) {

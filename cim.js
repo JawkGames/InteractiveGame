@@ -7,7 +7,7 @@ export default function cimKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 18, N = 96, HUCRE = YARI * 2 / N, AD = ["Ponçik", "Zıpır"];
+  const YARI = 18, N = 96, HUCRE = YARI * 2 / N, AD = O.oyuncuAdlari;
   const BICILI = [0x97b34b, 0x41b595];
   const UZUN = [0x60763b, 0x84964b, 0x728941, 0x4c6634, 0x71834d];
   const ENGEL = [[-12, -11, 1.5, "agac"], [12, -11, 1.5, "agac"], [-12, 10, 1.5, "agac"], [12, 10, 1.5, "agac"], [0, 0, 2.0, "havuz"], [-6, -14, 1.5, "cicek"], [6, -14, 1.5, "cicek"], [-6, 14, 1.5, "cicek"], [6, 14, 1.5, "cicek"],

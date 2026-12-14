@@ -1147,7 +1147,7 @@ export default function oyunlariKur(O) {
         for (const y of ["L", "R"]) gos[y][0] = gos[y][1] = 0;
         Object.assign(gosB, bacakYeni()); gosO.forEach(g => Object.assign(g, bacakYeni()));
         for (let i = 0; i < 42; i++) karo.setColorAt(i, renk.set(CANLI[rast(8)])); karo.instanceColor.needsUpdate = true;
-        O.solYaz("Ponçik 0"); O.sagYaz("Zıpır 0"); O.fov(54); sahne_(0.001);
+        O.solYaz(O.oyuncuAdlari[0] + " 0"); O.sagYaz(O.oyuncuAdlari[1] + " 0"); O.fov(54); sahne_(0.001);
       },
       kapat() { grup.visible = false; O.oyuncular().forEach(bacakSifirla); },
       bekle(dt) { hedef = null; t = 0; sahne_(dt); },
@@ -1162,13 +1162,13 @@ export default function oyunlariKur(O) {
         if (t >= aralik) {
           const sonuc = enIyi.map(e => e < 0.5 * tol ? 30 : e < 0.85 * tol ? 15 : 0);
           puan[0] += sonuc[0]; puan[1] += sonuc[1];
-          const isim = ["Ponçik", "Zıpır"], y = sonuc.map((s, i) => isim[i] + (s >= 30 ? " ⭐" : s ? " 👍" : " ✗")).join("   ");
+          const isim = O.oyuncuAdlari, y = sonuc.map((s, i) => isim[i] + (s >= 30 ? " ⭐" : s ? " 👍" : " ✗")).join("   ");
           if (sonuc[0] || sonuc[1]) O.cal("dogru", 0.8); else O.cal("yanlis", 0.8);
-          O.solYaz("Ponçik " + puan[0]); O.sagYaz("Zıpır " + puan[1]); tur_++;
+          O.solYaz(O.oyuncuAdlari[0] + " " + puan[0]); O.sagYaz(O.oyuncuAdlari[1] + " " + puan[1]); tur_++;
           if (tur_ >= TUR) {
             bitti = true; const k = puan[0] === puan[1] ? -1 : puan[0] > puan[1] ? 0 : 1;
             O.cal("kazan"); O.parAt(0, 3, 0, 40, 0xffe066, 7, 0.15);
-            setTimeout(() => { if (grup.visible) O.bitir(Math.max(...puan), { baslik: k < 0 ? "🤝 " + O.t("Berabere!") : "🏆 " + isim[k] + " " + O.t("kazandı!"), satir: "Ponçik " + puan[0] + "  •  Zıpır " + puan[1] }); }, 1500);
+            setTimeout(() => { if (grup.visible) O.bitir(Math.max(...puan), { baslik: k < 0 ? "🤝 " + O.t("Berabere!") : "🏆 " + isim[k] + " " + O.t("kazandı!"), satir: O.oyuncuAdlari[0] + " " + puan[0] + "  •  " + O.oyuncuAdlari[1] + " " + puan[1] }); }, 1500);
             sahne_(dt); return 0;
           }
           yeniPoz(); O.durumYaz(y + "   →   🧸 " + O.t(hedef.ad));

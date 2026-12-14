@@ -12,7 +12,7 @@ export default function kepceKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 32, KUM = 0xe4c27c, KAPASITE = 3, AD = ["Ponçik", "Zıpır"];
+  const YARI = 32, KUM = 0xe4c27c, KAPASITE = 3, AD = O.oyuncuAdlari;
   const YIGIN = [[-20, -14], [18, -16], [4, 22]];
 
   // ---------------- modeller ----------------

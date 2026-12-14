@@ -8,7 +8,7 @@ export default function trenKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, lambaL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SINIR = 40, AD = ["Ponçik", "Zıpır"], ADIM = 0.23, ILK_ARA = 3.16, VAGON_ARA = 2.58, IZ_BOYU = 790, MAXV = 32;
+  const SINIR = 40, AD = O.oyuncuAdlari, ADIM = 0.23, ILK_ARA = 3.16, VAGON_ARA = 2.58, IZ_BOYU = 790, MAXV = 32;
   const VR = [0xffbd0b, 0x08b84d, 0x7831eb, 0xf77609, 0x0077ee, 0xf32681];
   const C = K.cevre;
 

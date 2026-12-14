@@ -1,15 +1,15 @@
 // Interactive Game — KOBRA (1 kişi) ve KOBRA DÜELLOSU (2 kişi)   (v5.153)
 // Tren oyununun yılan hâli: çim biçme bahçesinde (içi boş, yalnız çimen) kobra yılanı sür, yumurtaları topla, kuyruğun uzasın.
 // Kafa küçük, kuyruk kısa başlar; gövde tek parça, yumuşak incelen bir boru (uç uca eklenmiş parçalar gibi durmaz).
-// Sürüş trenle aynı: sağ ayağı sağa aç = ileri, yumruklar direksiyon. Kafanı kendi kuyruğuna çarparsan kuyruk oradan kopar.
+// Otomatik ilerler, gövde yatışıyla döner.
 // 2 kişi: süre yok, topladıkça uzarsınız; kafası rakibin gövdesine çarpan kaybeder.
 import ortakKur from "./yeniOrtak.js";
 export default function yilanKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, sinirla } = O;
-  const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const YARI = 18, AD = ["Ponçik", "Zıpır"], ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 16;
+  const YARI = 18, AD = O.oyuncuAdlari, ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 16;
   const BOY0 = 2.6, BOY_YEM = 1.1;      // başlangıç boyu, yumurta başına uzama (metre)
   const RENK = [{ sirt: 0x08a279, bant: 0x064744, karin: 0xe6d98a }, { sirt: 0x187ce4, bant: 0x382389, karin: 0xcfe8ff }];
 
@@ -182,11 +182,10 @@ export default function yilanKur(O) {
       return -1;
     }
     return {
-      id: iki ? "yilan2" : "yilan", esi: iki ? "yilan" : undefined, ad: iki ? "Kobra Düellosu" : "Kobra", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Ayağınızı açarak gidin, yumruklarla dönün. Yumurtaları toplayıp kuyruğunuzu uzatın. Kafasıyla rakibin gövdesine çarpan kaybeder" : "Ayağını açarak git, yumruklarınla dön. Yumurtaları topla, kobranın kuyruğu uzasın. Kendi kuyruğuna çarparsan kuyruk oradan kopar",
+      id: iki ? "yilan2" : "yilan", esi: iki ? "yilan" : undefined, ad: iki ? "Kobra Düellosu" : "Kobra", ikiKisi: iki, elSerbest: true, elGerek: false, ayakGerek: false,
+      ipucu: "Gövdeni sağa sola yatırarak yönlendir",
       ogretici: [
-        { tr: "Sağ ayağını sağa aç: kobra ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🐍💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
-        { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Kobra sağa sola döner" },
+        { tr: "Gövdeni sağa sola yatırarak yönlendir", a: { ...PZ.duz, egim: -0.3 }, b: { ...PZ.duz, egim: 0.3 }, efekt: "🐍", sonuc: "Kobra sağa sola döner" },
         { tr: "Yumurtaları topla: kuyruğun uzar", a: PZ.onde, b: PZ.onde, efekt: "🥚➡️🐍", sonuc: "" },
         { tr: iki ? "Rakibin gövdesine çarpma" : "Kendi kuyruğuna çarpma", a: PZ.onde, b: PZ.onde, efekt: "🐍💥", sonuc: iki ? "Kafası rakibin gövdesine çarpan kaybeder" : "Çarparsan kuyruk oradan kopar" }
       ],
@@ -216,7 +215,7 @@ export default function yilanKur(O) {
         if (!iki) sure -= dt; mesajT = Math.max(0, mesajT - dt);
         ks.forEach(s => {
           s.sersem = Math.max(0, s.sersem - dt);
-          surus(s, dt, { vmax: (iki ? 6.2 : 6.6) * (s.sersem > 0 ? 0.45 : 1), don: 2.0 }, iki);
+          surus(s, dt, { kendi: 0.75, vmax: (iki ? 6.2 : 6.6) * (s.sersem > 0 ? 0.45 : 1), don: 2.0 }, iki);
           K.alanKay(s, YARI - 1, YARI - 1, dt);      // kenarda takılmaz: burnu içeri bükülür
           izKaydet(s);
           s.boy += (s.hedefBoy - s.boy) * us(dt, 2.2);      // yavaş yavaş uzar
@@ -246,8 +245,12 @@ export default function yilanKur(O) {
       },
       tus() {}, dokun() {},
       poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+        const pozlar = iki ? O.ikiP() : [P];
+        pozlar.forEach((poz, i) => {
+          if (iki && !poz.var) return;
+          ks[i].yatH = O.yatis(poz);
+          ks[i].kamT = 0.6;
+        });
       },
       onizle() {
         this.ac();

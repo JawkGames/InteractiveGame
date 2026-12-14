@@ -4,7 +4,7 @@ export default function saklambac(O) {
   const ayarlar = new URLSearchParams(location.search);
   const sureAyari = (ad, varsayilan) => sinirla(Math.round(Number(ayarlar.get(ad))) || varsayilan, 5, 600);
   const SAKLANMA = sureAyari("saklanma", 60), ARAMA = sureAyari("arama", 120);
-  const adlar = ["Ponçik", "Zıpır"];
+  const adlar = O.oyuncuAdlari;
   const T = y => O.t(y);      // ekrandaki yazılar oyunun diline çevrilir
   const oyuncular = [0, 1].map(i => ({ durus: i === 0 ? O.D : O.yeniDurus() }));
   const engeller = [];      // çarpışma kutuları { x, z, w, d, y0, h, dolap?, kapi?, giris?, ustZemin? }

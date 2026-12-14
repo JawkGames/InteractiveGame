@@ -8,7 +8,7 @@ export default function balonKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SINIR = 62, AD = ["Ponçik", "Zıpır"], YMAX = 46;
+  const SINIR = 62, AD = O.oyuncuAdlari, YMAX = 46;
   // [x, z, taban yarıçapı, yükseklik, tür]
   const TEPE = [[-20, -10, 16, 11, 0], [24, -20, 18, 28, 1], [30, 22, 14, 9, 0], [-34, 26, 20, 33, 1], [4, 30, 12, 8, 0], [-8, -38, 15, 18, 1], [44, -4, 12, 7, 0], [-46, -14, 14, 12, 0], [14, 4, 8, 6, 0], [-24, 50, 14, 10, 0]];
   const yukH = (x, z) => { let h = 0; for (const [tx, tz, r, th] of TEPE) { const d = Math.hypot(x - tx, z - tz); if (d < r) h = Math.max(h, th * (1 - d / r)); } return h; };

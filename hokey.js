@@ -12,7 +12,7 @@ export default function hokeyKur(O) {
   const { THREE, R, PI, sinirla } = O;
   const { us, kutu, silL, kureL, ag, grupYap, oyuncuYeni, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], GX = 3.0, GZ = 5.2, KALE = 1.05, SR = 0.42, PR = 0.3, HEDEF = 5, ILERI = 2.6, YER = -2.3;
+  const AD = O.oyuncuAdlari, GX = 3.0, GZ = 5.2, KALE = 1.05, SR = 0.42, PR = 0.3, HEDEF = 5, ILERI = 2.6, YER = -2.3;
   // GX / GZ: oyun alanının yarı eni / yarı boyu • SR tokmak, PR disk yarıçapı • ILERI: tokmağın atılınca gittiği yol • YER: salon zemini
 
   function tokmakYap(renk) {

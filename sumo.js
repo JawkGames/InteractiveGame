@@ -8,7 +8,7 @@ export default function sumoKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = ["Ponçik", "Zıpır"];
+  const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = O.oyuncuAdlari;
   const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
 
   const PALET_UC = 1.50, PALET_R = 0.437;

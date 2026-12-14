@@ -7,7 +7,7 @@ export default function parkKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9, AW = 0.78, AL = 1.45;      // AW / AL: arabanın yarı eni / yarı boyu
+  const AD = O.oyuncuAdlari, SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9, AW = 0.78, AL = 1.45;      // AW / AL: arabanın yarı eni / yarı boyu
   const SURE0 = 120, SURE_AZ = 10, SURE_EN = 60;      // 1 kişi: her park yeri için süre 120 sn'den başlar, her parkta 10 sn azalır (en az 60)
 
   function arabaYap(renk) { const g = K.cevre.arabaYap(renk, "kulup"); g.rotation.y = PI; const kok = new THREE.Group(); kok.add(g); return kok; }

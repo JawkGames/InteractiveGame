@@ -7,7 +7,7 @@ export default function bowlingKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], KARE = 5, Z0 = -4.2, ZP = 18, GENIS = 2.1, TR = 0.45;
+  const AD = O.oyuncuAdlari, KARE = 5, Z0 = -4.2, ZP = 18, GENIS = 2.1, TR = 0.45;
 
   // Profil boyunca kesintisiz lobut ve boyuna oturan iki kırmızı şerit.
   let pinGeo;

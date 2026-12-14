@@ -1341,7 +1341,7 @@ export default function oyunlar2Kur(O) {
   //  7. YÜZME YARIŞI — kollarını sırayla başının üstünden çevirerek kulaç at; ne kadar hızlı, o kadar hızlı yüzersin
   // ===================================================================================================
   function yuzme(iki = false) {
-    const BOY = 150, AD = ["Ponçik", "Zıpır"];      // v5.154: havuz 3 kat uzun
+    const BOY = 150, AD = O.oyuncuAdlari;      // v5.154: havuz 3 kat uzun
     const BLOK_Y = 1.0, BLOK_Z = 1.15, GIRIS = 2.5, ATLA_SN = 0.85;      // çıkış bloğu yüksekliği/yeri, suya girilen mesafe (m), atlayış süresi
     let grup, su, suDk, ordek, rakipler, yuzucu, sure, bitti_, atlaT, sicradi;
     const Dr = O.yeniDurus(), D2 = O.yeniDurus();
@@ -1526,9 +1526,9 @@ export default function oyunlar2Kur(O) {
   //  8. DUR-KALK — yeşilde yerinde koş, oyuncak arkasını dönünce (kırmızı) don! Kıpırdarsan yakalanırsın
   // ===================================================================================================
   function durKalk(iki = false) {
-    const AD = ["Ponçik", "Zıpır"];
+    const AD = O.oyuncuAdlari;
     let grup, bitisG, lamba, bekci, dekorG, yolM, bitis, isik, isikT, can, skor, seviye, sure, kutlamaT, kirmiziBas = 0, adimBas = [-1, -1], bekciYon = PI, kazanan, ks, n;
-    let sarki = null, sarkiPerde = 1, sariSure = 0.75, basladi = false;
+    let sarki = null, sariSure = 0.75;
     let z = [0, 0], enerji = [0, 0], yakalandiT = [0, 0], enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }], adimE = [0, 0], adD = [{}, {}];
     const Db = O.yeniDurus(), D2 = O.yeniDurus(), DEK = {};
     function sarkiDur() { if (sarki) { sarki.dur(); sarki = null; } }
@@ -1538,10 +1538,10 @@ export default function oyunlar2Kur(O) {
       if (yeni === "yesil") {
         const taban = zr.kolay ? 7.6 : zr.zor ? 4.8 : 6.2;      // yeşil uzun: koşmaya vakit olsun
         const toplam = sinirla((taban * (0.82 + Math.random() * 0.36)) / Math.max(1, 1 + (seviye - 1) * 0.05), 3.8, 9.0);
-        sariSure = Math.min(1.6, toplam * 0.2); isikT = toplam - sariSure; sarkiPerde = sinirla(6 / toplam, 0.9, 1.3);      // şarkı aşırı hızlanmaz
-        sarkiDur(); if (!sessiz) sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde);
+        sariSure = Math.min(1.6, toplam * 0.2); isikT = toplam - sariSure;
+        sarkiDur(); if (!sessiz) sarki = O.sesOynat("durKalkSarki", 0.92, 1, isikT);
       } else if (yeni === "sari") {
-        isikT = sariSure;
+        sarkiDur(); isikT = sariSure;
       } else {
         isikT = 1.8 + Math.random() * 1.5; kirmiziBas = performance.now(); adimBas = [-1, -1];
         sarkiDur(); if (!sessiz) O.cal("durKalkDur", 0.85);
@@ -1567,7 +1567,7 @@ export default function oyunlar2Kur(O) {
       dekorYap();
     }
     function kosDurus(k, Dd, i, faz) {
-      const kos = sinirla((adimE[i] - DK_OLU) / DK_TAM, 0, 1), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
+      const kos = isik !== "yesil" ? 0 : sinirla((adimE[i] - DK_OLU) / DK_TAM, 0, 1), x = iki ? (i ? 1.1 : -1.1) : 0, sev = kutlamaT > 0 && (!iki || kazanan === i);
       k.kok.position.set(x, sev ? Math.abs(Math.sin(kutlamaT * 9)) * 0.6 : 0, -z[i]);
       O.durusSifir(Dd);
       if (sev) { Dd.lKolZ = -2.7 + Math.sin(faz) * 0.3; Dd.rKolZ = 2.7 - Math.sin(faz) * 0.3; Dd.lUst = 0.4; Dd.rUst = 0.4; }
@@ -1654,7 +1654,7 @@ export default function oyunlar2Kur(O) {
         bekci ||= O.bekciYap();
         O.karakterTak(bekci, bitisG, 0, 0, -4, 4.5, PI);
         enerji = [0, 0]; yakalandiT = [0, 0]; enD = [{ onc: null, e: 0 }, { onc: null, e: 0 }]; adimE = [0, 0]; adD = [{}, {}]; can = Z().kolay ? 5 : 3; skor = 0; seviye = 1; sure = 0; kutlamaT = 0; kazanan = -1;
-        sarkiDur(); basladi = false; bekciYon = PI;
+        sarkiDur(); bekciYon = PI;
         seviyeKur(); isikDegis("yesil", true);
         if (iki) { O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); } else { O.solYaz("0"); O.sagYaz(kalp(can)); }
         O.fov(64); sahne_(0.001);
@@ -1663,7 +1663,7 @@ export default function oyunlar2Kur(O) {
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt;
-        if (!basladi) { basladi = true; if (isik === "yesil") sarki = O.sesOynat("durKalkSarki", 0.92, sarkiPerde); }
+        if (!sarki && isik === "yesil" && kutlamaT <= 0 && isikT > 0) sarki = O.sesOynat("durKalkSarki", 0.92, 1, isikT);
         if (!O.kameraKontrol()) { enerji[0] = (O.tus.ArrowUp || O.tus[" "] || O.isaretci.basili) ? 3 : 0; if (iki) enerji[1] = O.tus.ArrowRight ? 3 : 0; adimE[0] = enerji[0]; adimE[1] = enerji[1]; }
         if (kutlamaT > 0) {         // seviye bitti: oyuncak zıplayıp sevinir, sonra yol %5 uzar, park yenilenir
           kutlamaT -= dt; if (Math.random() < 0.4) O.parAt((Math.random() - 0.5) * 3, 2 + Math.random(), -z[Math.max(0, kazanan)], 3, CANLI[rast(8)], 5, 0.12);
@@ -1681,7 +1681,8 @@ export default function oyunlar2Kur(O) {
         for (let i = 0; i < n; i++) {
           if (yakalandiT[i] > 0) { yakalandiT[i] -= dt; z[i] = Math.max(0, z[i] - dt * 12); continue; }
           const kosHiz = (O.kameraKontrol() ? Math.min(1.5, adimE[i]) : sinirla((adimE[i] - DK_OLU) / DK_TAM, 0, 1)) * 2 * (4 + seviye * 0.4);      // kamera: her uzuv ayrı tam hız (en çok 3 kat)      // koşunca 2 kat hız      // kıpırdamayan oyuncu yerinde kalır
-          if (isik !== "kirmizi") z[i] += kosHiz * dt;
+          if (isik === "sari") continue;
+          if (isik === "yesil") z[i] += kosHiz * dt;
           else if (adimBas[i] < 0 && (adimBas[i] = adimE[i]), (enerji[i] > sinir || adimE[i] > adimBas[i] * Math.exp(-1.8 * (performance.now() - kirmiziBas) / 1000) + adimSinir) && performance.now() - kirmiziBas > 500) {      // adım ölçüsü durunca yavaş söner (adimHiz): sönmesi beklenenin üstünde kalan (yürümeye devam eden) yakalanır
             yakalandiT[i] = 1.2; O.cal("yakalandi", 0.9); O.flas(); if (iki) O.oyuncuYaz(i, "😮 " + T("Yakalandın!")); else O.durumYaz("😮 " + T("Yakalandın!"));
             if (!iki) {
@@ -2031,7 +2032,7 @@ export default function oyunlar2Kur(O) {
   //  2 KİŞİLİK OYUNCAK KOŞUSU — Oyuncak Koşusu pistinde iki kişi yerinde koşar; aradaki mesafe açıldıkça kamera geri çekilir
   // ===================================================================================================
   function kosuIkili() {
-    const BITIS = 360, AD = ["Ponçik", "Zıpır"];      // v5.154: parkur 3 kat
+    const BITIS = 360, AD = O.oyuncuAdlari;      // v5.154: parkur 3 kat
     let grup, bitisG, ks, d = [0, 0], e = [0, 0], dRef, sure, kutlaT, kazanan;
     const D2 = O.yeniDurus(), en = [{ onc: null, e: 0 }, { onc: null, e: 0 }];
     function kos(k, Dx, en, faz, z, x, kazandi, kaybetti) {

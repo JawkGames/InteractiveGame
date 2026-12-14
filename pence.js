@@ -7,7 +7,7 @@ export default function penceKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], BX = 4.0, BZ = 3.0, YUK = 5.2, YDIP = 1.0, CX = 3.3, CZ = 1.9, ADET = 13;
+  const AD = O.oyuncuAdlari, BX = 4.0, BZ = 3.0, YUK = 5.2, YDIP = 1.0, CX = 3.3, CZ = 1.9, ADET = 13;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function oyuncakGeo(tip) {

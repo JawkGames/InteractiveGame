@@ -10,7 +10,7 @@ export default function tirmanisKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, camL, kayaL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], TEPE = 46, ADIM = 1.05, ADIM_SURE = 0.25, YAN = 1.25, KAYA = 4;
+  const AD = O.oyuncuAdlari, TEPE = 46, ADIM = 1.05, ADIM_SURE = 0.25, YAN = 1.25, KAYA = 4;
   const kayaG = K.cevre.tasGeo.clone().scale(0.62,0.57,0.64);
   const BOY = 1.0;      // tırmanıcı ölçeği
 

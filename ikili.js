@@ -5,7 +5,7 @@
 export default function yarisIkili(O, c) {
   const { THREE, sahne, PI, sinirla, rast, Z } = O;
   const T = s => O.t(s), us = (dt, k) => 1 - Math.exp(-dt * k);
-  const AD = ["Ponçik", "Zıpır"];
+  const AD = O.oyuncuAdlari;
   let grup, dunya, araclar, trafik = [], sure, sonraki, bitti, kutlaT, kazanan, dRef, bitisG;
   const pl = [0, 1].map(() => ({}));
   const havuz = {};

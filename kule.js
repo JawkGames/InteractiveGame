@@ -7,7 +7,7 @@ export default function kuleKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
+  const AD = O.oyuncuAdlari, BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
   const kasa = [p(O.yKutu(1,1,1,0.065),0xffffff)];
   for (const yan of [-1,1]) {
     kutu(kasa,0x888da6,0,-0.34,yan*0.497,0.896,0.052,0.009);

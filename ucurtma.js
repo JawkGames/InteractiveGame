@@ -7,7 +7,7 @@ export default function ucurtmaKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], N = 26, ADIM = 9, YMIN = 1.5, YMAX = 11, XMAX = 6;
+  const AD = O.oyuncuAdlari, N = 26, ADIM = 9, YMIN = 1.5, YMAX = 11, XMAX = 6;
 
   function ucurtmaYap(renk) { const l = []; kutu(l, renk, 0, 2.2, 0, 1.65, 1.65, 0.06, 0, 0, PI / 4); kutu(l, R.beyaz, 0, 2.2, 0.04, 0.12, 1.65, 0.04); kutu(l, R.beyaz, 0, 2.2, 0.05, 1.65, 0.12, 0.04); for (let i = 0; i < 5; i++) kureL(l, i % 2 ? R.sari : R.kirmizi, Math.sin(i * 0.8) * 0.15, 1.1 - i * 0.42, 0, 0.18, 0.12, 0.18, 8); return ag(l, true, O.mBoya); }
 

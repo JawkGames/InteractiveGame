@@ -7,7 +7,7 @@ export default function gokartKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, sar } = K;
   const T = s => O.t(s);
-  const N = 220, YOLW = 6.2, DUVAR = 9.2, TUR = 2, AD = ["Ponçik", "Zıpır"], RENK = [R.kirmizi, R.mavi, R.sari, 0x7bd96b];
+  const N = 220, YOLW = 6.2, DUVAR = 9.2, TUR = 2, AD = O.oyuncuAdlari, RENK = [R.kirmizi, R.mavi, R.sari, 0x7bd96b];
   // kapalı eğri: Catmull-Rom
   const KP = [[0, -46], [38, -44], [62, -16], [48, 18], [14, 30], [-6, 52], [-40, 50], [-62, 16], [-48, -18], [-26, -30], [-18, -46]];
   const YOL = []; (function () { const n = KP.length; for (let i = 0; i < N; i++) { const t = i / N * n, k = Math.floor(t), f = t - k, a = KP[(k + n - 1) % n], b = KP[k % n], c = KP[(k + 1) % n], d = KP[(k + 2) % n]; const cr = j => 0.5 * ((2 * b[j]) + (-a[j] + c[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * f * f * f); YOL.push([cr(0), cr(1)]); } })();

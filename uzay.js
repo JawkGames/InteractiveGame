@@ -7,7 +7,7 @@ export default function uzayKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SINIR = 46, AD = ["Ponçik", "Zıpır"];
+  const SINIR = 46, AD = O.oyuncuAdlari;
 
   // v5.155: daha ayrıntılı, doygun renkli gemi (burun +z)
   function gemiYap(renk) {

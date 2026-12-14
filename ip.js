@@ -10,7 +10,7 @@ export default function ipKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], KP = 18, LEN_MAX = 120, LEN2 = 60;
+  const AD = O.oyuncuAdlari, KP = 18, LEN_MAX = 120, LEN2 = 60;
 
   // denge sopası: tahta (damarlı doku), uçlarda metal boncuk
   const tahta = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 32; const x = c.getContext("2d"); x.fillStyle = "#a8743f"; x.fillRect(0, 0, 256, 32);

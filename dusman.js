@@ -9,7 +9,7 @@ export default function dusmanKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas, D } = O;
   const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"];
+  const AD = O.oyuncuAdlari;
   const UZAT = 1.3, DERIN = 0.7;      // DERIN: vuruşta derinlik (z) toleransı;      // kollar biraz uzun: havadakilere uzanmak kolay olsun
 
   // ----------------------------------------------------------------------------------------------

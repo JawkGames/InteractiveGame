@@ -10,7 +10,7 @@ export default function hafizaKur(O) {
   const { THREE, R, PI, p, kure, koni, sinirla } = O;
   const { us, kutu, silL, kureL, ag, grupYap, oyuncuYeni, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = ["Ponçik", "Zıpır"], MAXTUR = 30, AYAK_TUR = 4;      // AYAK_TUR: bu turdan sonra ayak hareketleri de girer
+  const AD = O.oyuncuAdlari, MAXTUR = 30, AYAK_TUR = 4;      // AYAK_TUR: bu turdan sonra ayak hareketleri de girer
   // hareketler: 0 sol kol, 1 sağ kol, 2 sol ayak, 3 sağ ayak (ekrana göre)
   const ISIK = ["90,170,255", "255,210,60", "90,230,130", "255,110,190"], ISIK_HEX = [0x5aaaff, 0xffd23c, 0x5ae682, 0xff6ebe];
   const NOTA = [["hafizaNota1", 1], ["hafizaNota2", 1], ["hafizaNota3", 1], ["hafizaNota1", 1.5]];

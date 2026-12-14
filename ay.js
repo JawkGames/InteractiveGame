@@ -8,7 +8,7 @@ export default function ayKur(O) {
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
   const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
-  const SINIR = 56, AD = ["Ponçik", "Zıpır"];
+  const SINIR = 56, AD = O.oyuncuAdlari;
   const KRATER = [[-10, -14, 3.2], [14, -8, 2.8], [-22, 8, 3.4], [8, 16, 3.0], [26, 20, 2.8], [-12, 30, 3.2], [30, -26, 3.4], [-34, -22, 3.0], [0, -34, 3.2], [-4, 2, 2.6], [20, 38, 3.0], [-40, 20, 2.8]];
 
   function aracYap(renk) {
