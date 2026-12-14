@@ -439,7 +439,9 @@ const TANIM = {};
 const cocukMeta = id => COCUKLAR.find(c => c.id === id) || null;
 const cocukId = ["poncik", "zipir"];
 let secimKayitli = false;      // daha önce karakter seçilmiş mi (seçilmemişse açılışta seçim ekranı gelir)
+const GORSEL = new URLSearchParams(location.search).get("gorsel");      // GEÇİCİ (yalnız görsel dalı): mağaza görseli çekimi
 try { ["ig_cocuk1", "ig_cocuk2"].forEach((a, i) => { const id = localStorage.getItem(a); if (cocukMeta(id)) { cocukId[i] = id; if (!i) secimKayitli = true; } }); } catch (e) {}
+if (GORSEL !== null) secimKayitli = true;
 const zamanAsimi = (pr, ms) => Promise.race([pr, new Promise((_, r) => setTimeout(() => r(new Error("zaman aşımı")), ms))]);
 function cocukYukle(id) {
   if (TANIM[id]) return Promise.resolve(TANIM[id]);
@@ -456,6 +458,7 @@ for (let i = 0; i < 2; i++) if (!TANIM[cocukId[i]]) { const y = i ? "zipir" : "p
 // 2 Player: sayfa ikiye bölünür, her yarıda bu sayfanın bir kopyası (iframe, ?dis=1) çalışır; kamera ve algılama ana sayfadadır
 const YAZI = '"Fredoka", system-ui, sans-serif';      // tuvale yazılan yazılar da oyunun yazı tipiyle
 let oyuncuModu = 1; try { if (localStorage.getItem("ig_mod") === "2") oyuncuModu = 2; } catch (e) {}
+if (GORSEL === "2") oyuncuModu = 2; else if (GORSEL !== null) oyuncuModu = 1;
 const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Player sekmesinde sadece 2 kişilik oyunlar
 
 // =====================================================================================================
@@ -4780,6 +4783,16 @@ if (window.ikonCek && new URLSearchParams(location.search).get("ikonGoster")) se
   }
   document.body.appendChild(kutu);
 }, 15000);
+if (GORSEL && GORSEL.length > 1) setTimeout(() => {      // ?gorsel=<oyun>[:kiz|erkek]: oyunun sahnesi tam ekran 16:9
+  const [id, k] = GORSEL.split(":"), o = OYUNLAR.find(x => x.id === id); if (!o) return;
+  karakterSec(k || "kiz"); modGec(o); o.onizle();
+  const w = 1920, h = 1080;
+  kamera.position.copy(hPoz); kamera.lookAt(hBak); kamera.fov = hFov; kamera.aspect = w / h; kamera.updateProjectionMatrix();
+  cizer.setSize(w, h, false); sahne.updateMatrixWorld(true); kameraCiz(kamera);
+  const im = new Image(); im.src = tuval.toDataURL("image/png");
+  im.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:contain;background:#000;z-index:2147483647";
+  document.body.appendChild(im);
+}, 15000);
 if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman denemesi: oyunu açıp n kare oynatır (fare / dokunma ile)
   const o = TUM_OYUNLAR.find(x => x.id === id); modGec(o); durum = "oyun";
   if(o.yerlesik){
@@ -4838,6 +4851,7 @@ const AdMob = yerel && window.capacitorStripe ? window.capacitorStripe.AdMob : n
 const Satis = yerel && window.capacitorNativePurchases ? window.capacitorNativePurchases.NativePurchases : null;
 let tumAcik = false, reklamHazir = false, bannerAcik = false, fiyat = "", islemde = false;
 try { tumAcik = localStorage.getItem("ig_tum") === "1"; } catch (e) {}
+if (GORSEL !== null) tumAcik = true;
 const acikSure = o => { try { return parseInt(localStorage.getItem("ig_acik_" + (o.esi || o.id))) || 0; } catch (e) { return 0; } };      // 2 kişilik sürüm tek kişilik eşiyle birlikte açılır
 const acikMi = o => o.yerlesik || o.esi === "kosu" || tumAcik || acikSure(o) > Date.now();
 function kartKilitYaz(o) {
@@ -4987,7 +5001,7 @@ $("kpSatin").addEventListener("click", async () => {
 $("kpGeri").addEventListener("click", () => geriYukle(false));
 $("kpKapat").addEventListener("click", kilitKapat);
 setInterval(() => { if (durum === "menu") for (const o of OYUNLAR) kartKilitYaz(o); }, 60000);      // kalan süre güncellensin
-{ satisBaslat(); menuGoster(); yasSor().then(async () => { reklamBaslat(); if (!lsAl("ig_guvenlik")) await guvenlikGoster(); await ligDus(); if(!lsAl("ig_zSec") && !location.search.includes("ikonCek")) $("zPanel").showModal(); }); }
+{ satisBaslat(); menuGoster(); if (GORSEL === null) yasSor().then(async () => { reklamBaslat(); if (!lsAl("ig_guvenlik")) await guvenlikGoster(); await ligDus(); if(!lsAl("ig_zSec") && !location.search.includes("ikonCek")) $("zPanel").showModal(); }); }
 sesleriYukle(); muzikGuncelle();      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
 {      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
   const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
