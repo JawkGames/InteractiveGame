@@ -44,6 +44,8 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 - v5.155: Test Modu (🧪, test.js) kaldırıldı. Ay Gezgini çocuk gizli. Uzay gemisi yeni model (doygun renk), bizim mermi sarı-beyaz ince lazer, düşman mermisi kırmızı parlayan top. Kart resimleri (`assets/ikon`) `?ikonCek` ile yeniden çekildi; kaleci / bulut / cambaz / uzay / kobra onizle kamerası kart için yakın. Karakter başına kart resmi yok (yalnız kız/erkek + 2P).
 
+- v5.167: Uygulama simgesi yeni kare görsel (yazılı). Android adaptif simge: ön katman görselin tamamı, yazı güvenli bölgede (33dp) kalacak ölçekte; arka katman yükleme görselinin bulanık hâli (`mipmap-*/ic_launcher_arka.png`, `mipmap-anydpi-v26/*.xml`). Yükleme ekranı `assets/kapak.webp` (16:9) her oranda tamamı görünür (contain), boşluğu aynı görselin bulanık hâli doldurur.
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 
