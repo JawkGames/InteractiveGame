@@ -1,6 +1,7 @@
 // Interactive Game — DAĞ TIRMANIŞI (1 kişi) ve TIRMANIŞ YARIŞI (2 kişi)
 // v5.152: Elini kaldırıp KANAT GİBİ indir: tırmanıcı bir basamak yukarı ve o eli tarafına doğru biraz yana çıkar
 // (sağ el: sağa doğru yukarı, sol el: sola doğru yukarı). Parmaklar doğrudan duvar yüzeyine tutunur.
+// v5.166: dağa yalnız parmak uçları (hafif gömülü), diz ucu ve ayak ucu değer; gövde/etek/kafa duvardan PAY kadar uzak, eller öne uzanır.
 // Taş: tırmanıcının bulunduğu yerde düşeceği çizgi yumuşakça parlar, bir süre bekler (eskisinin 2 katı), sonra düşer: yana kaçmak gerekir.
 // Tırmanıcı büyük, yüzü duvara dönük; kolları oyuncunun kollarını aynen yapar, yukarı kalkan el duvarı tutar, bacaklar kendiliğinden basar.
 // Zirvede siyah-beyaz damalı bitiş şeridi ve bayrağı. Yakalanırsan aşağı kayarsın. Zirveye önce ulaşan kazanır; süre bitince en yüksekte olan kazanır.
@@ -25,21 +26,72 @@ export default function tirmanisKur(O) {
       : pos.getZ(i+n+2)*(f+g-1)+pos.getZ(i+1)*(1-g)+pos.getZ(i+n+1)*(1-f);
     return z-0.2;
   }
-  const nokta=new THREE.Vector3(), hedef=new THREE.Vector3(), kol=new THREE.Vector3();
-  const cevir=new THREE.Quaternion(), acilar=new THREE.Euler();
+  // v5.166 duruş: dağa yalnız parmak uçları (hafifçe içeri), diz ucu ve ayak ucu değer; gövde, etek ve kafa değmez.
+  const PAY = 0.05, PARMAK_GIR = 0.03, DIZ_GIR = 0.01, AYAK_GIR = 0.015;      // dünya birimi
+  const UST_KOL = 0.3, ON_KOL = Math.hypot(0.37, 0.016), PARMAK_ACI = Math.atan2(0.016, 0.37);
+  const DIZ_UC = new THREE.Vector3(0, -0.02, -0.085), AYAK_UC = new THREE.Vector3(0, -0.4, -0.262);
+  const v1=new THREE.Vector3(), v2=new THREE.Vector3(), S=new THREE.Vector3(), F=new THREE.Vector3(), E=new THREE.Vector3(), Pl=new THREE.Vector3(), u=new THREE.Vector3(), w=new THREE.Vector3();
+  const nokta=new THREE.Vector3(), gTers=new THREE.Matrix4(), mm=new THREE.Matrix4(), mb=new THREE.Matrix4(), acilar=new THREE.Euler();
+  // Gövde ve başın öne (duvara) en çok çıkan noktaları, eklem yerelinde; her çocuk için bir kez hesaplanır.
+  function onNoktalar(q){
+    if(q._tirOn && q._tirOn.c===q.cocuk) return q._tirOn.l;
+    q.kok.updateMatrixWorld(true);
+    const l=[];
+    for(const [eklem,dur] of [[q.govde,[q.bas,q.solOmuz,q.sagOmuz]],[q.bas,[]]]){
+      const bant=new Map(), ters=new THREE.Matrix4().copy(eklem.matrixWorld).invert();
+      const gez=o=>{
+        if(dur.includes(o) || !o.visible) return;
+        if(o.isMesh){
+          const pos=o.geometry.attributes.position; mm.multiplyMatrices(ters,o.matrixWorld);
+          for(let i=0;i<pos.count;i++){
+            v1.fromBufferAttribute(pos,i).applyMatrix4(mm); const k=Math.round(v1.y/0.06), e=bant.get(k);
+            if(!e || v1.z<e.z) bant.set(k,v1.clone());
+          }
+        }
+        o.children.forEach(gez);
+      };
+      eklem.children.forEach(gez);
+      for(const v of bant.values()) l.push([eklem,v]);
+    }
+    q._tirOn={c:q.cocuk,l}; return l;
+  }
+  // Grup (dağ) koordinatında bir noktanın duvara uzaklığı (+ dışarıda, - içeride)
+  const bosluk=(duvar,v)=>v.z-duvarZ(duvar,v.x,v.y);
+  const eklemNokta=(m,yerel)=>v2.copy(yerel).applyMatrix4(m).applyMatrix4(gTers);
   function tirmanDurus(q, s, D, dt, duvar) {
-    O.durusSifir(D);
-    // bacaklar: her hamlede biri kalkıp basar, öbürü uzanır
-    s.bacF += (s.bacHedef - s.bacF) * us(dt || 0.016, 10);
+    O.durusSifir(D); dt=dt||0.016;
+    s.bacF += (s.bacHedef - s.bacF) * us(dt, 10);
     const f = s.bacF, kalk = Math.max(0, s.adimT) * 2;
-    D.lUst = 0.25 + 0.95 * f + kalk * 0.15; D.lAlt = -0.35 - 1.25 * f; D.rUst = 0.25 + 0.95 * (1 - f) + kalk * 0.15; D.rAlt = -0.35 - 1.25 * (1 - f);
-    D.govdeX = -0.03; D.basX = -0.35; D.govdeY = 0; D.kalcaY = 0;
+    D.govdeX = 0.1; D.basX = 0.22; D.govdeY = 0; D.kalcaY = 0;      // gövde hafif geride, kafa ellere bakar
     if (s.sersem > 0) D.basY = Math.sin(O.zaman() * 30) * 0.25;
+    q.solKalca.rotation.z = q.sagKalca.rotation.z = 0;
     O.durusUygula(q, D);
-    // Çekişte hedef dağda sabit kalır. Dirsek bükülerek gövdeyi ele taşır.
+    // 1) Gövde, etek, kafa: duvardan PAY kadar uzakta dursun (çıkıntıya gelince geri çekilir)
+    s.g.updateWorldMatrix(true,false); q.kok.updateMatrixWorld(true); gTers.copy(s.g.parent.matrixWorld).invert();
+    let enAz=Infinity;
+    for(const [e,v] of onNoktalar(q)) enAz=Math.min(enAz,bosluk(duvar,eklemNokta(e.matrixWorld,v)));
+    const hedefZ=q.kok.position.z+PAY-enAz;
+    if(s.kz==null) s.kz=hedefZ; else s.kz+=(hedefZ-s.kz)*us(dt,hedefZ>s.kz?25:6);
+    q.kok.position.z=s.kz; q.kok.updateMatrixWorld(true);
+    // 2) Bacaklar: diz ucu ve ayak ucu duvara değer. Yukarıdaki bacak dize doğru daha çok açılıp kalkar.
+    for(let i=0;i<2;i++){
+      const ust=i?q.sagKalca:q.solKalca, diz=i?q.sagDiz:q.solDiz, yuk=i?1-f:f;
+      const dizGir=DIZ_GIR-kalk*yuk*0.25;      // adım atan bacak bir an duvardan kalkar
+      const dene=(a,b)=>{ust.rotation.x=a; diz.rotation.x=b; ust.updateMatrix(); ust.matrixWorld.multiplyMatrices(q.kalca.matrixWorld,ust.matrix); diz.updateMatrix(); diz.matrixWorld.multiplyMatrices(ust.matrixWorld,diz.matrix);};
+      const dizB=(a,b)=>{dene(a,b); return bosluk(duvar,eklemNokta(diz.matrixWorld,DIZ_UC))+dizGir;};
+      const ayakB=(a,b)=>{dene(a,b); return bosluk(duvar,eklemNokta(diz.matrixWorld,AYAK_UC))+AYAK_GIR;};
+      let acik=(0.12+0.4*yuk)*(i?1:-1), th=1.6, al=-1;
+      for(let t=0;t<4;t++){ ust.rotation.z=acik; if(dizB(1.6,-1.6)<=0) break; acik*=0.55; }
+      const dizCoz=()=>{ let lo=0, hi=1.6; if(dizB(hi,al)>0){th=hi;return;} for(let k=0;k<14;k++){const m=(lo+hi)/2; if(dizB(m,al)>0) lo=m; else hi=m;} th=hi; };
+      const ayakCoz=()=>{ let lo=-2.6, hi=0.3; if(ayakB(th,hi)>0){al=hi;return;} for(let k=0;k<14;k++){const m=(lo+hi)/2; if(ayakB(th,m)>0) lo=m; else hi=m;} al=hi; };
+      dizCoz(); ayakCoz(); dizCoz(); ayakCoz();
+      if(i){D.rUst=th; D.rAlt=al;} else {D.lUst=th; D.lAlt=al;}
+      dene(th,al);
+    }
+    // 3) Kollar: parmak uçları duvara hafifçe gömülür, el duvarda durur; dirsek dışarı-aşağı bakar (duvara girmez).
     for(let i=0;i<2;i++){
       const yon=i?1:-1, ad=i?"sag":"sol", taraf=i?"r":"l", omuz=q[ad+"Omuz"];
-      s.g.parent.worldToLocal(omuz.getWorldPosition(nokta));
+      nokta.setFromMatrixPosition(omuz.matrixWorld).applyMatrix4(gTers);
       const el=s.eller[i];
       if(!el.hazir || (s.ust[ad] && !el.uzaniyor)){
         const yukari=s.ust[ad];
@@ -48,21 +100,32 @@ export default function tirmanisKur(O) {
         el.hazir=true;
       }
       el.uzaniyor=s.ust[ad];
-      // Diğer el erişim sınırına gelince yüzey boyunca kayar.
+      // El erişim sınırına gelince yüzey boyunca omza doğru kayar.
+      const erisim0=(UST_KOL+ON_KOL)*BOY*0.97;
       for(let j=0;j<3;j++){
-        const dz=duvarZ(duvar,el.x,el.y)-0.04-nokta.z;
-        const erisim=Math.sqrt(Math.max(0.01,(0.618*BOY)**2-dz*dz));
+        const dz=duvarZ(duvar,el.x,el.y)-PARMAK_GIR-nokta.z;
+        const erisim=Math.sqrt(Math.max(0.01,erisim0*erisim0-dz*dz));
         const dx=el.x-nokta.x, dy=el.y-nokta.y, d=Math.hypot(dx,dy);
         if(d<=erisim) break;
         el.x=nokta.x+dx*erisim/d; el.y=nokta.y+dy*erisim/d;
       }
-      hedef.set(el.x,el.y,duvarZ(duvar,el.x,el.y)-0.04);
-      q.govde.worldToLocal(s.g.parent.localToWorld(hedef)).sub(omuz.position);
-      const bukum=Math.acos(sinirla((hedef.lengthSq()-0.3**2-0.32**2)/(2*0.3*0.32),-1,1));
-      kol.set(0,-0.3-0.32*Math.cos(bukum),-0.32*Math.sin(bukum));
-      acilar.setFromQuaternion(cevir.setFromUnitVectors(kol.normalize(),hedef.normalize()));
+      // Gövde yerelinde iki kemikli çözüm
+      F.set(el.x,el.y,duvarZ(duvar,el.x,el.y)-PARMAK_GIR); s.g.parent.localToWorld(F); q.govde.worldToLocal(F);
+      S.copy(omuz.position);
+      mb.copy(q.govde.matrixWorld).invert().multiply(s.g.parent.matrixWorld);
+      Pl.set(yon*0.5,-0.7,1).transformDirection(mb);      // dirsek: dışa, aşağı, duvardan geriye
+      v1.subVectors(F,S); const d=sinirla(v1.length(),Math.abs(UST_KOL-ON_KOL)+0.01,UST_KOL+ON_KOL-0.001); v1.normalize(); F.copy(S).addScaledVector(v1,d);
+      const a=(UST_KOL*UST_KOL+d*d-ON_KOL*ON_KOL)/(2*d), h=Math.sqrt(Math.max(0,UST_KOL*UST_KOL-a*a));
+      Pl.addScaledVector(v1,-Pl.dot(v1)).normalize();
+      E.copy(S).addScaledVector(v1,a).addScaledVector(Pl,h);
+      u.subVectors(E,S).normalize(); w.subVectors(F,E).normalize();
+      const bukum=Math.acos(sinirla(u.dot(w),-1,1));
+      w.addScaledVector(u,-u.dot(w)); if(w.lengthSq()<1e-6) w.copy(Pl).negate(); w.normalize();
+      // omuz ekseni: +y dirsekten omza, -z bükülme yönü (avuç), x = y × z
+      v1.copy(u).negate(); v2.copy(w).negate(); E.crossVectors(v1,v2);
+      mm.makeBasis(E,v1,v2); acilar.setFromRotationMatrix(mm,"XYZ");
       D[taraf+"KolX"]=acilar.x; D[taraf+"KolY"]=acilar.y; D[taraf+"KolZ"]=acilar.z;
-      D[taraf+"DirX"]=bukum;
+      D[taraf+"DirX"]=Math.max(0,bukum-PARMAK_ACI); D[taraf+"DirZ"]=0;
     }
     O.durusUygula(q,D);
   }
@@ -241,11 +304,11 @@ export default function tirmanisKur(O) {
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(tirmanisKur(i)); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
-        ks.forEach((s, i) => { Object.assign(s, { eller:[{},{}], bacF: 0, bacHedef: 0, ust: { sol: false, sag: false }, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
+        ks.forEach((s, i) => { Object.assign(s, { kz: null, eller:[{},{}], bacF: 0, bacHedef: 0, ust: { sol: false, sag: false }, x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, hy: 0, y: 0, hx: 0, lx: 0, vy: 0, vx: 0, son: 0, sersem: 0, adimT: 0, bitirdi: false, kayaT: 3, en: { onc: null, e: 0 } }); s.kayalar.forEach(k => { k.a = false; }); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.25, 0.06, BOY, 0));      // yüzü duvara dönük
         sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 55 : 65); bitti = false; bitirildi = false; bitisT = 0; sonuc = null; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); },
+      kapat() { grup.visible = false; O.zeminGoster(true); (iki ? O.oyuncular() : [O.karakter()]).forEach(q => { q.solKalca.rotation.z = q.sagKalca.rotation.z = 0; }); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {
