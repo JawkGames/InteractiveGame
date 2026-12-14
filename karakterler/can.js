@@ -1,50 +1,53 @@
-// Haylaz — 7-8 yaşlarında, açık tenli, koyu kahve gözlü erkek çocuk. Tepede hafif dikleştirilmiş kısa siyah saçı
-// (sivri tutamlar, kısa yanlar), kanguru cepli ve beyaz kapüşon ipli kırmızı sweatshirt'ü, koyu mavi kotu
-// ve siyah-beyaz spor ayakkabısıyla tanınır. Sadece B yapım setiyle çizilir (bkz. karakterler/STIL.md).
+// Haylaz — kapak görselindeki enerjik, hafif çekik koyu gözlü, yukarı-yana savrulmuş uzun sivri siyah saçlı erkek çocuk.
+// Beyaz iç yaka ve beyaz bağcıklı kırmızı kapüşonlu sweatshirt, koyu lacivert kot pantolon, siyah-beyaz spor ayakkabı.
 export default {
   id: "can", ad: "Haylaz", cinsiyet: "erkek",
   ust: "kapusonlu", alt: "pantolon",
   renk: {
-    ten: 0xf7d2b4, tenGolge: 0xe5ae8c, yanak: 0xffa08f, dudak: 0xc04840,
-    goz: 0x3b2414, kirpik: 0x1c1410, kas: 0x1e1814,
-    sac: 0x1d1917, sacAcik: 0x332d29, sacKoyu: 0x0f0c0b,
-    ust: 0xd8302c, ust2: 0xb92623, yaka: 0xb92623, kemer: 0xb92623,
-    alt: 0x2f4a7c, corap: 0xffffff, ayakkabi: 0x1f2125, taban: 0xffffff, bagcik: 0xffffff
+    ten: 0xf7d3b6, tenGolge: 0xe4ad8a, yanak: 0xff9b8a, dudak: 0xc2463e,
+    goz: 0x2e1b10, kirpik: 0x16110e, kas: 0x171311,
+    sac: 0x18161a, sacAcik: 0x312e36, sacKoyu: 0x0c0b0e,
+    ust: 0xdc2e2b, ust2: 0xb82220, yaka: 0xffffff, kemer: 0xb82220,
+    alt: 0x294373, corap: 0xffffff, ayakkabi: 0x1e2026, taban: 0xffffff, bagcik: 0xffffff
   },
 
   sac(B) {
-    const { p, kure, koni, R, bas } = B;
-    // saç kabuğunun yüzeyi (tutamları oturtmak için)
-    const sx = 0.31, sy = 0.29, sz = 0.3, cy = 0.07, cz = 0.03;
+    const { p, kure, lathe, R, bas } = B;
+    const sx = 0.312, sy = 0.292, sz = 0.302, cy = 0.075, cz = 0.032;
     const ust = (x, z) => cy + sy * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((z - cz) / sz) ** 2));
+    // Ucu sivri alev/diken biçimli anime-Pixar tutam geometrisi
+    const sivri = lathe([[0, -0.35], [0.85, -0.25], [1.0, -0.08], [0.78, 0.16], [0.44, 0.42], [0.16, 0.66], [0.001, 0.82]], 12);
     const s = [
-      p(B.yarimKure(24), R.sac, 0, cy, cz, 0.33, 0, 0, sx, sy, sz),   // kısa, başa oturan kabuk (eğik kesik: önde saç çizgisi, arkada ense)
-      p(kure(18), R.sac, 0, 0.27, 0.0, -0.15, 0, 0, 0.22, 0.09, 0.22),     // tepe hacmi
-      p(kure(18), R.sac, 0, -0.02, 0.11, 0.35, 0, 0, 0.255, 0.16, 0.2)      // ense ve arka (kısa kesim)
+      p(B.yarimKure(24), R.sac, 0, cy, cz, 0.32, 0, 0, sx, sy, sz),
+      p(kure(18), R.sac, 0, 0.265, -0.01, -0.15, 0, 0, 0.23, 0.095, 0.22),
+      p(kure(18), R.sacKoyu, 0, -0.02, 0.115, 0.35, 0, 0, 0.258, 0.168, 0.205)
     ];
-    // tepede sivri, hafif öne ve dışa yatık tutamlar
+
+    // Kapak görselindeki gibi belirgin sivri uçlu, yukarı ve yana savrulan enerjik siyah diken saçlar
     const tut = [
-      // [x, z, boy, öneYatma, dışaYatma]
-      [-0.12, -0.17, 0.12, -0.75, 0.25], [-0.04, -0.19, 0.14, -0.85, 0.05], [0.05, -0.19, 0.14, -0.8, -0.1], [0.13, -0.16, 0.12, -0.7, -0.3],
-      [-0.17, -0.08, 0.11, -0.4, 0.55], [-0.07, -0.1, 0.15, -0.45, 0.2], [0.03, -0.1, 0.16, -0.5, -0.05], [0.12, -0.09, 0.14, -0.4, -0.35], [0.19, -0.06, 0.1, -0.3, -0.6],
-      [-0.13, 0.02, 0.12, -0.1, 0.45], [-0.03, 0.0, 0.14, -0.15, 0.1], [0.07, 0.01, 0.13, -0.1, -0.2], [0.16, 0.03, 0.11, -0.05, -0.5],
-      [-0.08, 0.12, 0.1, 0.35, 0.3], [0.04, 0.12, 0.1, 0.4, -0.1], [0.14, 0.13, 0.09, 0.4, -0.45], [-0.17, 0.1, 0.09, 0.3, 0.6]
+      [-0.15, -0.16, 0.22, -0.48, 0.26], [-0.05, -0.18, 0.26, -0.52, -0.16], [0.05, -0.18, 0.27, -0.50, -0.32], [0.15, -0.15, 0.22, -0.44, -0.52],
+      [-0.20, -0.06, 0.20, -0.22, 0.55], [-0.08, -0.08, 0.27, -0.24, 0.08], [0.03, -0.08, 0.28, -0.26, -0.28], [0.14, -0.07, 0.24, -0.20, -0.55], [0.22, -0.03, 0.18, -0.15, -0.78],
+      [-0.14, 0.04, 0.19, 0.05, 0.45], [-0.02, 0.02, 0.23, 0.02, -0.10], [0.09, 0.03, 0.21, 0.04, -0.36], [0.18, 0.05, 0.17, 0.08, -0.62],
+      [-0.09, 0.14, 0.16, 0.36, 0.30], [0.05, 0.14, 0.16, 0.38, -0.20], [0.16, 0.14, 0.15, 0.38, -0.50]
     ];
     tut.forEach(([x, z, h, rx, rz], i) => {
       const y = ust(x, z) - 0.02;
-      s.push(p(B.tutam, i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.22, z, rx - 0.15, 0, rz * 0.8, 0.068, h * 0.8, 0.056));
+      s.push(p(sivri, i % 3 === 1 ? R.sacAcik : R.sac, x, y + h * 0.24, z, rx, 0, rz, 0.084, h, 0.070));
     });
-    // ön perçem: alnın üstünde yukarı-öne kalkık kısa uçlar (alt ucu kaşların üstünde)
+
+    // Alnın üstünde hafif yana savrulan kısa sivri ön uçlar
     for (let i = -3; i <= 3; i++) {
-      const x = i * 0.055, y = 0.18 - Math.abs(i) * 0.008;
-      const z = cz - sz * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((y - cy) / sy) ** 2)) - 0.005;
-      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, x, y + 0.025, z, -0.95, 0, -i * 0.12, 0.045, 0.085, 0.032));
+      const x = i * 0.056, y = 0.178 - Math.abs(i) * 0.005;
+      const z = cz - sz * Math.sqrt(Math.max(0, 1 - (x / sx) ** 2 - ((y - cy) / sy) ** 2)) - 0.008;
+      s.push(p(sivri, i % 2 ? R.sacAcik : R.sac, x, y + 0.035, z, -0.68, 0, -0.28 - i * 0.10, 0.052, 0.115, 0.038));
     }
-    // kısa yanlar ve favori
+
     for (const k of [-1, 1]) {
-      s.push(p(kure(14), R.sacKoyu, k * 0.285, 0.08, -0.05, 0, k * 0.3, 0, 0.03, 0.06, 0.035));
-      s.push(p(B.tutam, R.sac, k * 0.25, 0.2, -0.06, -0.3, 0, -k * 1.05, 0.055, 0.09, 0.045));     // şakakta dışa kalkık tutam
-      s.push(p(B.tutam, R.sacAcik, k * 0.24, 0.21, 0.07, 0.3, 0, -k * 1.0, 0.055, 0.085, 0.045));
+      s.push(
+        p(kure(12), R.sacKoyu, k * 0.286, 0.075, -0.055, 0, k * 0.3, 0, 0.032, 0.068, 0.038),
+        p(sivri, R.sac, k * 0.255, 0.20, -0.055, -0.22, 0, -k * 0.92, 0.062, 0.135, 0.048),
+        p(sivri, R.sacAcik, k * 0.245, 0.21, 0.07, 0.26, 0, -k * 0.88, 0.058, 0.12, 0.046)
+      );
     }
     B.ag(s, bas);
   },
@@ -52,24 +55,28 @@ export default {
   ekle(B) {
     const { p, kure, simit, kapsul, yKutu, lathe, R, govde, K, PI } = B;
     const g = [];
-    // sweatshirt'ün kalçaya inen alt kısmı ve ribanalı etek bandı
-    g.push(p(lathe([[0.245, 0.0], [0.265, 0.05], [0.272, 0.12], [0.26, 0.2], [0.228, 0.27]], 28), R.ust, 0, 0.0, 0, 0, 0, 0, 1, 1, 0.8));
-    g.push(p(simit(0.248, 0.025, PI * 2, 28), R.ust2, 0, 0.005, 0, PI / 2, 0, 0, 1, 0.81, 1));
-    // kanguru cebi
-    g.push(p(yKutu(0.25, 0.12, 0.02, 0.012), 0xb32420, 0, 0.115, -0.214, -0.08, 0, 0));
-    g.push(p(kapsul(0.007, 0.14), 0xe0413c, 0, 0.176, -0.222, 0, 0, PI / 2));      // cebin üst kenarı
-    for (const k of [-1, 1]) g.push(p(kapsul(0.008, 0.08), 0x6e1413, k * 0.112, 0.115, -0.226, -0.08, 0, k * 0.45));    // cep ağızları
-    // kapüşon ipleri (beyaz) ve uçları
+    // Sweatshirt alt kısmı ve ribana bandı
+    g.push(p(lathe([[0.246, 0.0], [0.266, 0.05], [0.274, 0.12], [0.262, 0.2], [0.23, 0.27]], 28), R.ust, 0, 0.0, 0, 0, 0, 0, 1, 1, 0.8));
+    g.push(p(simit(0.249, 0.025, PI * 2, 28), R.ust2, 0, 0.005, 0, PI / 2, 0, 0, 1, 0.81, 1));
+    // Kapaktaki gibi yakayı saran kırmızı kapüşon yakası + içten görünen beyaz tişört üçgeni
+    g.push(
+      p(simit(0.112, 0.028, PI * 1.35, 22), R.ust, 0, 0.535, 0.01, PI / 2 + 0.18, 0, -PI * 0.175),
+      p(kure(12), 0xffffff, 0, 0.515, -0.148, 0.55, 0, 0, 0.062, 0.042, 0.016)
+    );
+    // Kanguru cebi
+    g.push(p(yKutu(0.25, 0.12, 0.022, 0.012), 0xb3221f, 0, 0.115, -0.214, -0.08, 0, 0));
+    g.push(p(kapsul(0.007, 0.14), 0xe8433e, 0, 0.176, -0.222, 0, 0, PI / 2));
+    for (const k of [-1, 1]) g.push(p(kapsul(0.008, 0.08), 0x6e1413, k * 0.112, 0.115, -0.226, -0.08, 0, k * 0.45));
+    // Kalın beyaz kapüşon bağcıkları
     for (const k of [-1, 1]) {
-      g.push(p(simit(0.011, 0.004, PI * 2, 10), 0xeeeeee, k * 0.045, 0.505, -0.163));
-      g.push(p(kapsul(0.0075, 0.16), 0xffffff, k * 0.048, 0.42, -0.183, 0.15, 0, k * 0.03));
-      g.push(p(kapsul(0.011, 0.02), 0xd9d9d9, k * 0.05, 0.335, -0.195, 0.15, 0, 0));
+      g.push(
+        p(simit(0.012, 0.0045, PI * 2, 10), 0xeeeeee, k * 0.048, 0.505, -0.165),
+        p(kapsul(0.0085, 0.165), 0xffffff, k * 0.050, 0.418, -0.186, 0.15, 0, k * 0.04),
+        p(kapsul(0.0115, 0.022), 0xe2e2e2, k * 0.053, 0.33, -0.198, 0.15, 0, 0)
+      );
     }
-    // sırtta toplanmış kapüşon
-    g.push(p(kure(16), R.ust2, 0, 0.5, 0.165, 0.25, 0, 0, 0.19, 0.12, 0.08));
-    g.push(p(kure(12), 0x8e1c1a, 0, 0.53, 0.12, 0.25, 0, 0, 0.12, 0.06, 0.04));      // kapüşonun iç gölgesi
+    g.push(p(kure(16), R.ust2, 0, 0.5, 0.168, 0.25, 0, 0, 0.195, 0.125, 0.085));
     B.ag(g, govde);
-    // kot paçalarında açık mavi kıvrık bant
     for (const diz of [K.solDiz, K.sagDiz]) B.ag([p(simit(0.077, 0.02, PI * 2, 16), 0x58779f, 0, -0.255, 0, PI / 2, 0, 0)], diz);
   }
 };

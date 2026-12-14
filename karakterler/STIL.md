@@ -14,7 +14,8 @@ export default {
   id: "elif", ad: "Karamel", cinsiyet: "kiz",      // "kiz" | "erkek"
   ust: "tisort",      // "tisort" | "uzunKol" | "kazak" | "kapusonlu" | "elbise"   (+ kolsuz: true → askılı)
   alt: "etek",        // "etek" | "pantolon" | "sort" | "tayt"   (ust "elbise" ise alt yok sayılır)
-  cil: false,         // true → yanaklarda çil
+  cil: false,         // true → yanaklarda ve burun üstünde çil
+  yuz: { ... },       // isteğe bağlı yüz tipi ayarı: tip ("yuvarlak" | "badem" | "cekik"), gx, gy, egim, agizEn, agizAcik, burunEn... (varsayılanı cocuk.js YUZ_PROFIL'den gelir)
   renk: { ... },      // aşağıdaki renkler, verilmeyen VARSAYILAN'dan gelir
   sac(B) { ... },     // saç: B.ag([...parçalar], B.bas)
   ekle(B) { ... }     // isteğe bağlı: gözlük, şapka, toka, desen, cep, çanta, yazı yerine şekil...

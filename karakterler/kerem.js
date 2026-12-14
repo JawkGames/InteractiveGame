@@ -1,9 +1,8 @@
-// Fişek (erkek): orta-koyu esmer ten, koyu kahve gözler; kafaya yakın, sık kıvırcık kısa siyah saç ve alnında kırmızı ter bandı.
-// Sarı kolsuz basketbol forması (yanlarda mavi kenar şeritleri, göğüste turuncu top amblemi), yanları beyaz şeritli mavi şort,
-// kısa beyaz çorap, beyaz-kırmızı spor ayakkabı.
+// Fişek — kapak görselindeki dalga sörfü yapan atletik esmer erkek çocuk: kırmızı spor alın bandının üstünde yükselen
+// gür kıvırcık siyah saç bukleleri (high-top curl), sıcak koyu kahve gözler, geniş özgüvenli gülüş,
+// mavi-beyaz şeritli ve turuncu basketbol amblemli sarı kolsuz forma, yanları beyaz şeritli mavi şort, beyaz-kırmızı spor ayakkabı.
 const PI = Math.PI;
 
-// Elipsoid yüzeyinde (önde) bir nokta ve o noktada dışa bakan dönüş (yassı amblem parçaları için)
 function yuzey(cx, cy, cz, a, b, c, x, y) {
   const z = cz - c * Math.sqrt(Math.max(0, 1 - ((x - cx) / a) ** 2 - ((y - cy) / b) ** 2));
   let nx = (x - cx) / (a * a), ny = (y - cy) / (b * b), nz = (z - cz) / (c * c);
@@ -15,80 +14,82 @@ export default {
   id: "kerem", ad: "Fişek", cinsiyet: "erkek",
   ust: "tisort", kolsuz: true, alt: "sort",
   renk: {
-    ten: 0xa86c45, tenGolge: 0x87512f, yanak: 0xc4705a, dudak: 0x8a3a30, agizIc: 0x5e1c24,
-    goz: 0x3b2314, kirpik: 0x1a110c, kas: 0x1c130e,
-    sac: 0x1e1814, sacAcik: 0x2e2620, sacKoyu: 0x120e0b,
-    ust: 0xffc62e, ust2: 0x1f5fc4, yaka: 0x1f5fc4, alt: 0x2463d1, kemer: 0x1a4aa8,
-    corap: 0xffffff, ayakkabi: 0xf5f5f5, taban: 0xd92a2a, bagcik: 0xd92a2a,
-    bant: 0xe02a2a, bantKoyu: 0xb51e1e, top: 0xf07a22, topCizgi: 0x3a2014
+    ten: 0xa46740, tenGolge: 0x824c2a, yanak: 0xc46b55, dudak: 0x8c392f, agizIc: 0x5c1a22,
+    goz: 0x3b2212, kirpik: 0x170f0a, kas: 0x1a120d,
+    sac: 0x211914, sacAcik: 0x382b22, sacKoyu: 0x120d0a,
+    ust: 0xffc629, ust2: 0x1d5ec4, yaka: 0x1d5ec4, alt: 0x2262d1, kemer: 0x1949a6,
+    corap: 0xffffff, ayakkabi: 0xf7f7f7, taban: 0xd92828, bagcik: 0xd92828,
+    bant: 0xe62929, bantKoyu: 0xb51c1c, top: 0xf2791f, topCizgi: 0x381e12
   },
   sac(B) {
     const { p, kure, lathe, R, bas } = B;
-    // Kafaya oturan saç kabuğu: önde saç çizgisi bandın altında kalır (alın açık), ensede y ≈ -0.1'de biter
-    const cx = 0, cy = 0.09, cz = 0.05, a = 0.316, b = 0.29, c = 0.3;
-    const s = [p(kure(24), R.sac, cx, cy, cz, 0, 0, 0, a, b, c)];
-    const bantY = z => 0.178 + 0.2 * (z - 0.03);            // bandın her z'deki yüksekliği
-    // Sık kıvırcık doku: kabuğa serpilmiş küçük kürecikler (bant çizgisini açık bırakır)
-    const N = 260;
+    // Kapaktaki gibi kırmızı bandın üstünde kabarık yükselen kıvırcık high-top tacı
+    const cx = 0, cy = 0.115, cz = 0.042, a = 0.322, b = 0.315, c = 0.308;
+    const s = [
+      p(kure(24), R.sac, cx, cy, cz, 0, 0, 0, a, b, c),
+      p(kure(18), R.sac, 0, 0.25, 0.01, 0, 0, 0, 0.285, 0.185, 0.275)
+    ];
+    const bantY = z => 0.178 + 0.18 * (z - 0.03);
+    const N = 280;
     let say = 0;
-    for (let i = 0; i < N && say < 132; i++) {
+    for (let i = 0; i < N && say < 155; i++) {
       const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), f = i * 2.39996;
       const ux = r * Math.cos(f), uz = r * Math.sin(f);
-      const wx = cx + a * ux, wy = cy + b * y, wz = cz + c * uz;
-      if (Math.abs(wy - bantY(wz)) < 0.038) continue;      // bandın üstü
-      if (wz < -0.08 && wy < bantY(wz)) continue;          // alında bandın altı açık
-      if (Math.abs(wx) > 0.22 && wy < 0.07 && wz < 0.12) continue;   // kulak üstü
-      if (wy < -0.09) continue;                            // ense sınırı
-      const k = 1.0 + (i % 3) * 0.01, rr = 0.026 + (i % 4) * 0.003;
-      s.push(p(kure(8), i % 5 === 0 ? R.sacAcik : i % 3 === 0 ? R.sacKoyu : R.sac,
-        cx + a * ux * k, cy + b * y * k, cz + c * uz * k, 0, 0, 0, rr));
+      // Üst kısımda daha kabarık high-top silüeti
+      const ustKabar = y > 0.2 ? 1.06 : 1.0;
+      const wx = cx + a * ux * ustKabar, wy = cy + b * y * (y > 0 ? 1.06 : 0.92), wz = cz + c * uz * ustKabar;
+      if (Math.abs(wy - bantY(wz)) < 0.034) continue;
+      if (wz < -0.06 && wy < bantY(wz)) continue;
+      if (Math.abs(wx) > 0.22 && wy < 0.07 && wz < 0.12) continue;
+      if (wy < -0.09) continue;
+      const rr = (y > 0.25 ? 0.044 : 0.032) + (i % 4) * 0.004;
+      s.push(p(kure(8), i % 4 === 0 ? R.sacAcik : i % 3 === 0 ? R.sacKoyu : R.sac, wx, wy, wz, 0, 0, 0, rr));
       say++;
     }
     B.ag(s, bas);
-    // Kırmızı ter bandı: alnı saran yumuşak kumaş halka, ortasında ince koyu şerit
-    const bant = lathe([[0.3, -0.032], [0.314, -0.028], [0.322, 0], [0.314, 0.028], [0.3, 0.032]], 32);
-    const serit = lathe([[0.3235, -0.006], [0.3245, 0], [0.3235, 0.006]], 32);
-    B.ag([p(bant, R.bant, 0, 0.178, 0.03, -0.2, 0, 0, 1, 1, 0.985), p(serit, R.bantKoyu, 0, 0.178, 0.03, -0.2, 0, 0, 1, 1, 0.985)], bas, B.M.kumas);
+
+    // Kırmızı spor ter bandı
+    const bant = lathe([[0.302, -0.034], [0.318, -0.028], [0.326, 0], [0.318, 0.028], [0.302, 0.034]], 32);
+    const serit = lathe([[0.3275, -0.006], [0.3285, 0], [0.3275, 0.006]], 32);
+    B.ag([
+      p(bant, R.bant, 0, 0.178, 0.03, -0.18, 0, 0, 1, 1, 0.985),
+      p(serit, R.bantKoyu, 0, 0.178, 0.03, -0.18, 0, 0, 1, 1, 0.985)
+    ], bas, B.M.kumas);
   },
   ekle(B) {
     const { p, kure, simit, kapsul, R, govde, K } = B;
     const g = [];
-    // Yan kenar şeritleri (göğüs elipsoidinin XY kesiti bir çember: r 0.255)
     for (const k of [-1, 1]) {
       const bas_ = k > 0 ? -0.95 : PI - 0.95;
-      g.push(p(simit(0.258, 0.011, 1.9, 24), R.ust2, 0, 0.31, 0, 0, 0, bas_, 1, 1, 2.6));
-      g.push(p(simit(0.2585, 0.006, 1.9, 24), 0xffffff, 0, 0.31, 0, 0, 0, bas_, 1, 1, 0.9));
+      g.push(p(simit(0.260, 0.011, 1.9, 24), R.ust2, 0, 0.31, 0, 0, 0, bas_, 1, 1, 2.6));
+      g.push(p(simit(0.2605, 0.006, 1.9, 24), 0xffffff, 0, 0.31, 0, 0, 0, bas_, 1, 1, 0.9));
     }
-    // Göğüste basketbol topu amblemi
-    const q = yuzey(0, 0.31, 0, 0.255, 0.255, 0.185, 0, 0.35);
+    const q = yuzey(0, 0.31, 0, 0.258, 0.262, 0.186, 0, 0.345);
     const amb = B.grup(govde, q.x, q.y, q.z - 0.004);
     amb.rotation.set(q.rx, q.ry, 0);
     B.ag([
-      p(kure(16), R.top, 0, 0, 0, 0, 0, 0, 0.062, 0.062, 0.012),
-      p(kapsul(0.0045, 0.11), R.topCizgi, 0, 0, -0.011),                       // dikey çizgi
-      p(kapsul(0.0045, 0.11), R.topCizgi, 0, 0, -0.011, 0, 0, PI / 2),         // yatay çizgi
-      p(simit(0.05, 0.0045, PI * 0.7, 14), R.topCizgi, -0.068, 0, -0.011, 0, 0, -PI * 0.35),  // yan kavisler
-      p(simit(0.05, 0.0045, PI * 0.7, 14), R.topCizgi, 0.068, 0, -0.011, 0, 0, PI * 0.65)
+      p(kure(16), R.top, 0, 0, 0, 0, 0, 0, 0.065, 0.065, 0.013),
+      p(kapsul(0.0045, 0.115), R.topCizgi, 0, 0, -0.011),
+      p(kapsul(0.0045, 0.115), R.topCizgi, 0, 0, -0.011, 0, 0, PI / 2),
+      p(simit(0.052, 0.0045, PI * 0.7, 14), R.topCizgi, -0.070, 0, -0.011, 0, 0, -PI * 0.35),
+      p(simit(0.052, 0.0045, PI * 0.7, 14), R.topCizgi, 0.070, 0, -0.011, 0, 0, PI * 0.65)
     ], amb, B.M.dokuma);
-    // Forma şortun üstüne sarkar: beli saran sarı etek kısmı ve mavi alt kenar şeridi
+
     g.push(p(B.lathe([[0.25, 0.015], [0.258, 0.03], [0.262, 0.1], [0.258, 0.17], [0.248, 0.23], [0.236, 0.27]], 28), R.ust, 0, 0, 0, 0, 0, 0, 1, 1, 0.8));
     g.push(p(simit(0.253, 0.013, PI * 2, 28), R.ust2, 0, 0.022, 0, PI / 2, 0, 0, 1, 0.8, 1));
     B.ag(g, govde);
-    // Kolsuz: omuz yuvarlağının dış yarısı çıplak omuz (ten), içte forma askısı kalır; askı kenarında mavi şerit
+
     for (const [omuz, k] of [[K.solOmuz, -1], [K.sagOmuz, 1]]) {
-      B.ag([p(kure(16), R.ten, k * 0.03, -0.035, 0, 0, 0, 0, 0.1, 0.1, 0.1)], omuz, B.M.ten);
-      B.ag([p(simit(0.1, 0.011, PI * 2, 20), R.ust2, k * 0.015, -0.03, 0, 0, PI / 2, 0)], omuz);
+      B.ag([p(simit(0.096, 0.012, PI * 2, 20), R.ust2, k * 0.018, -0.028, 0, 0, PI / 2, 0)], omuz);
     }
-    // Şortun yanlarında beyaz şerit
     for (const [ust, k] of [[K.solKalca, -1], [K.sagKalca, 1]]) B.ag([
-      p(kapsul(0.012, 0.15), 0xffffff, k * 0.092, -0.075, 0),
-      p(simit(0.093, 0.009, PI * 2, 18), 0xffffff, 0, -0.165, 0, PI / 2, 0, 0)
+      p(kapsul(0.012, 0.15), 0xffffff, k * 0.093, -0.075, 0),
+      p(simit(0.094, 0.009, PI * 2, 18), 0xffffff, 0, -0.165, 0, PI / 2, 0, 0)
     ], ust);
-    // Ayakkabıda kırmızı topuk parçası ve yan şerit, kısa beyaz çorap
     for (const [diz, k] of [[K.solDiz, -1], [K.sagDiz, 1]]) B.ag([
       p(kure(10), R.taban, 0, -0.355, 0.075, 0, 0, 0, 0.045, 0.03, 0.025),
-      p(kure(10), R.taban, k * 0.075, -0.372, -0.05, 0.25, 0, 0, 0.008, 0.02, 0.075),      // yan şerit
-      p(B.simit(0.071, 0.014, PI * 2, 16), R.corap, 0, -0.29, 0.01, PI / 2, 0, 0)            // kısa çorap kıvrımı
+      p(kure(10), R.taban, k * 0.075, -0.372, -0.05, 0.25, 0, 0, 0.008, 0.02, 0.075),
+      p(B.simit(0.071, 0.014, PI * 2, 16), R.corap, 0, -0.29, 0.01, PI / 2, 0, 0)
     ], diz, B.M.goz);
   }
 };
