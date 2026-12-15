@@ -464,7 +464,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.167";
+const SURUM = "5.168";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -800,7 +800,10 @@ const EN = {
   "+1 can!": "+1 life!",
   "İkili atış!": "Double shot!",
   "Çapraz atış!": "Diagonal shot!",
-  "Hızlı atış!": "Rapid fire!"
+  "Hızlı atış!": "Rapid fire!",
+  "Ana menüde kollarını göğsünde çaprazla (çarpı): karakter seçimi": "In the main menu, cross your arms on your chest (X): character select",
+  "Karakter seçiminde sağ kolunu yana aç: sağdaki çocuk, sol kolunu aç: soldaki": "In character select, raise your right arm to the side: next child on the right; left arm: the one on the left",
+  "Karakter seçiminde taç pozu: çocuğu seç": "In character select, crown pose: pick the child"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -3534,6 +3537,9 @@ const MENU_OG = [
   { tr: "Sağ elini yukarı kaldır: bir üst satır", a: og("duz"), b: og("duz", { ru: 2.9, rl: 2.9 }), efekt: "⬆️🎮", sonuc: "" },
   { tr: "Sol elini yukarı kaldır: bir alt satır", a: og("duz"), b: og("duz", { lu: -2.9, ll: -2.9 }), efekt: "⬇️🎮", sonuc: "" },
   { tr: "Taç pozu (eller başının üstünde): seç / başlat", a: og("duz"), b: TAC_PZ, efekt: "✅", sonuc: "Seçilen oyun açılır" },
+  { tr: "Ana menüde kollarını göğsünde çaprazla (çarpı): karakter seçimi", a: og("duz"), b: og("duz", { lu: -0.5, ll: 1.9, ru: 0.5, rl: -1.9 }), efekt: "❌👤", sonuc: "" },
+  { tr: "Karakter seçiminde sağ kolunu yana aç: sağdaki çocuk, sol kolunu aç: soldaki", a: og("duz", { lu: -1.57, ll: -1.57 }), b: og("duz", { ru: 1.57, rl: 1.57 }), efekt: "⬅️👤➡️", sonuc: "" },
+  { tr: "Karakter seçiminde taç pozu: çocuğu seç", a: og("duz"), b: TAC_PZ, efekt: "✅👤", sonuc: "" },
   { tr: "İki kişi birlikte iki kolunu yukarı kaldırırsa: 2 Player", a: og("duz"), b: og("duz", { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }), efekt: "👥", sonuc: "Tek kişi kaldırırsa: 1 Player" },
   { tr: "Kilitli oyunda taç pozu: onay çıkar, tekrar taç: reklam başlar", a: TAC_PZ, b: og("duz"), efekt: "🎬", sonuc: "" },
   { tr: "Oyun bitince iki kolunu tam yukarı uzat: tekrar oyna", a: og("duz"), b: og("yukari"), efekt: "🔁", sonuc: "" },
@@ -3643,14 +3649,14 @@ const AMAC = {
 // "Nasıl oynanır" kartı: oyun açılırken geri sayımdan önce gelir, oyuncu Başla diyene (ya da taç pozu yapana) kadar kalır.
 // Üstte oyunun amacı tek cümle; altında her hareket bir kare: bizim karakter hareketi küçük bir canlandırmayla yapar, altında ne yapılacağı yazar.
 // 1 kişilikte seçili karakter (kız ya da erkek), 2 kişilikte yan yana bir kız bir erkek. Kare 4'ten fazlaysa sayfalara bölünür.
-let ogAdimlar = null, ogSayfalar = [], ogSayfa = 0, ogT = 0, ogSayfaT = 0, ogCoz = null, ogRaf = 0, ogSon = 0, ogIki = false, ogBasla = false;
+let ogAdimlar = null, ogSayfalar = [], ogSayfa = 0, ogT = 0, ogSayfaT = 0, ogCoz = null, ogRaf = 0, ogSon = 0, ogIki = false, ogBasla = false, ogOto = false;
 const ogAcik = () => !!ogAdimlar;
 const ogGoruldu = id => { try { return localStorage.getItem("ig_og_" + id) === "1"; } catch (e) { return true; } };
 const ogKaydet = id => { try { localStorage.setItem("ig_og_" + id, "1"); } catch (e) {} };
 function ogreticiGoster(baslik, adimlar, sec = {}) {
   return new Promise(coz => {
     if (ogCoz) ogCoz(false);
-    ogAdimlar = adimlar; ogCoz = coz; ogIki = !!sec.iki; ogBasla = !!sec.basla;
+    ogAdimlar = adimlar; ogCoz = coz; ogIki = !!sec.iki; ogBasla = !!sec.basla; ogOto = !!sec.otoKapat;
     const n = adimlar.length, sn = Math.max(1, Math.ceil(n / 4)), per = Math.ceil(n / sn);
     ogSayfalar = []; for (let i = 0; i < n; i += per) ogSayfalar.push(adimlar.slice(i, i + per));
     $("ogBaslik").textContent = baslik;
@@ -3744,6 +3750,7 @@ function ogCiz(ts) {
   ogRaf = requestAnimationFrame(ogCiz);
   if (!ogAdimlar) return;
   const dt = Math.min(0.05, (ts - ogSon) / 1000 || 0.016); ogSon = ts; ogT += dt; ogSayfaT += dt;
+  if (ogOto && ogSayfaT > 9 && ogSayfa === ogSayfalar.length - 1) { ogKapat(true); return; }      // otoKapat: son sayfa da gösterilince kendiliğinden kapanır
   if (ogSayfalar.length > 1 && ogSayfaT > 9) ogSayfaGit(ogSayfa + 1);      // uzaktaki oyuncu için sayfalar kendiliğinden döner; kart kapanmaz
   const l = ogSayfalar[ogSayfa];
   $("ogKartlar").querySelectorAll("canvas").forEach((cv, i) => { if (l[i]) ogKareCiz(cv.getContext("2d"), l[i], ogT + i * 0.45); });
@@ -4166,7 +4173,8 @@ function hubBilgiYaz() {
   const g = gunlukGorev(), seri = lsAl("ig_seriSon") === gunAd(new Date()) || lsAl("ig_seriSon") === gunAd(new Date(Date.now() - 864e5)) ? parseInt(lsAl("ig_seri")) || 0 : 0;
   $("hubBilgi").innerHTML = "<span class='rozet'>🏆 " + t("Toplam skor") + ": <b>" + top + "</b></span><span class='rozet'>⭐ " + yil + " / " + tekler.length * 3 + "</span>" +
     "<span class='rozet gorev" + (g.tamam ? " tamam" : "") + "' id='gorevRozet'>📅 " + t("Günün görevi") + ": " + t(g.o.ad) + " → " + g.hedef + (g.tamam ? " ✅" : "") + "</span>" +
-    (seri ? "<span class='rozet'>🔥 " + seri + " " + t("gün seri") + "</span>" : "") + "<span class='rozet'>🪑 = " + t("oturarak da oynanır") + "</span>";
+    (seri ? "<span class='rozet'>🔥 " + seri + " " + t("gün seri") + "</span>" : "") + "<span class='rozet'>🪑 = " + t("oturarak da oynanır") + "</span>" +
+    ["❌ Çarpı: karakter seç", "🙌🙌 İki kişi kollarını kaldırırsa: 2 Player", "🙌 Tek kişi kollarını kaldırırsa: 1 Player", "🙆 Taç işareti ile seçin  •  ✋ Sağ / sol: değiştir"].map(k => "<span class='rozet'>" + t(k) + "</span>").join("");      // ana ekran jest yardımı
   $("gorevRozet").addEventListener("click", () => { secIdx = OYUNLAR.indexOf(g.o); secimYaz(true); secimBaslat(); });
 }
 let bilgiSonuc = null, bilgiTac = null;
@@ -4406,7 +4414,7 @@ function hubKur() {
   $("ayMuzik").addEventListener("click", () => { muzikAcik = !muzikAcik; try { localStorage.setItem("ig_muzik", muzikAcik ? "1" : "0"); } catch (e) {} sesleriYukle(); muzikGuncelle(); dilUygula(); sesDugmesiYaz(); });
   $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir);
   $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // oyunun Play sayfası (puan / yorum)
-  for (const b of document.querySelectorAll("#zPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} lsYaz("ig_zSec","1"); $("zPanel").close(); dilUygula(); menuGoster(); });
+  for (const b of document.querySelectorAll("#zPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} lsYaz("ig_zSec","1"); $("zPanel").close(); dilUygula(); menuGoster(); ogreticiGoster(t("Menü hareketleri"), MENU_OG, { amac: MENU_AMAC, otoKapat: true }); });      // zorluk seçilince menü hareketleri kendiliğinden gelir, son sayfadan sonra kapanır
   for (const [k, ad] of DILLER) {
     const b = document.createElement("button"); b.className = "kart"; b.dataset.d = k; b.textContent = ad; $("dilSecim").appendChild(b);
     b.addEventListener("click", async () => { dil = k; try { localStorage.setItem("igDil", dil); } catch (e) {} await dilYukle(dil); dilUygula(); });

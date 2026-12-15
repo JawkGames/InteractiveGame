@@ -46,6 +46,8 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 - v5.167: Uygulama simgesi yeni kare görsel (yazılı). Android adaptif simge: ön katman görselin tamamı, yazı güvenli bölgede (33dp) kalacak ölçekte; arka katman yükleme görselinin bulanık hâli (`mipmap-*/ic_launcher_arka.png`, `mipmap-anydpi-v26/*.xml`). Yükleme ekranı `assets/kapak.webp` (16:9) her oranda tamamı görünür (contain), boşluğu aynı görselin bulanık hâli doldurur.
 
+- v5.168: Ana ekran üst rozetlerinde (🪑'ün yanında) jest yardımı: çarpı = karakter seç, 2/1 kişi kol kaldırma, taç = seç, sağ/sol = değiştir. ❓ Menü hareketlerine karakter seçimi adımları eklendi. Zorluk seçilince (`#zPanel`) menü hareketleri kendiliğinden açılır, son sayfa 9 sn gösterilince kapanır (`ogreticiGoster(..., {otoKapat: true})`).
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 
