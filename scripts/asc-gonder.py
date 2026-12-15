@@ -87,7 +87,8 @@ def incelemeye_gonder(s):
     istek("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
           "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
           "appStoreVersion": {"data": {"type": "appStoreVersions", "id": s["id"]}}}}}, dur=False)      # zaten ekliyse hata verir, sorun değil
-    iap_gonder()
+    if not iap_gonder():      # satın alma ürünü eklenemediyse göndermez, uyarır (Apple reddeder)
+        log("::error::GÖNDERİLMEDİ: 'tum_oyunlar' satın alma ürünü incelemeye eklenemedi. App Store Connect'te sürüm sayfasından elle ekleyip gönder."); sys.exit(1)
     istek("PATCH", f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
 
 if sys.argv[1] == "surum": print(surum_bul()["attributes"]["versionString"])
