@@ -14,7 +14,7 @@ DUZENLENIR = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METAD
 BEKLIYOR = ("WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PROCESSING_FOR_APP_STORE", "PENDING_APPLE_RELEASE", "READY_FOR_REVIEW")
 YENILIK = {"tr": "Hata düzeltmeleri ve iyileştirmeler.", "en": "Bug fixes and improvements."}
 
-def log(*a): print(*a, file=sys.stderr, flush=True)
+def log(*a): sys.stdout.flush(); print(*a, file=sys.stderr, flush=True)
 
 def surumler():
     v = istek("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
@@ -64,20 +64,48 @@ def gonder(surum_no, derleme_no):
     istek("PATCH", f"/v1/appStoreVersions/{s['id']}/relationships/build", {"data": {"type": "builds", "id": derleme["id"]}})
     istek("PATCH", f"/v1/appStoreVersions/{s['id']}", {"data": {"type": "appStoreVersions", "id": s["id"], "attributes": {"releaseType": "AFTER_APPROVAL"}}}, dur=False)
     log("derleme sürüme bağlandı")
-    # 3) Satın alma ürünü ilk kez gönderilecekse onu da incelemeye ekle (hata olursa devam)
+    incelemeye_gonder(s)
+    log(f"GÖNDERİLDİ: {surum_no} ({derleme_no}) App Store incelemesinde; onaylanınca kendiliğinden yayına çıkar.")
+
+IAP_ILK = "FIRST_NON_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION"
+
+def iap_gonder():
+    "Satın alma ürünü (tum_oyunlar) incelemeye. İlk ürün sürümle aynı anda gönderilmeli: sürüm taslak incelemedeyken çağrılır."
     iap = istek("GET", f"/v2/inAppPurchases/{IAP_ID}", dur=False)
-    if iap and iap["data"]["attributes"].get("state") == "READY_TO_SUBMIT":
-        istek("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions",
-              "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": IAP_ID}}}}}, dur=False)
-    # 4) İncelemeye gönder
+    st = iap and iap["data"]["attributes"].get("state"); log("satın alma ürünü durumu:", st)
+    if st != "READY_TO_SUBMIT": return True
+    r = istek("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions",
+          "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": IAP_ID}}}}}, dur=False)
+    if r is None: log("::warning::Satın alma ürünü incelemeye eklenemedi"); return False
+    log("satın alma ürünü incelemeye eklendi"); return True
+
+def incelemeye_gonder(s):
+    # Taslak inceleme (yoksa aç) -> sürümü ekle -> satın alma ürününü ekle -> gönder
     acik = istek("GET", f"/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5")["data"]
     rs = acik[0] if acik else istek("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
          "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]
     istek("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
           "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}},
           "appStoreVersion": {"data": {"type": "appStoreVersions", "id": s["id"]}}}}}, dur=False)      # zaten ekliyse hata verir, sorun değil
+    iap_gonder()
     istek("PATCH", f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
-    log(f"GÖNDERİLDİ: {surum_no} ({derleme_no}) App Store incelemesinde; onaylanınca kendiliğinden yayına çıkar.")
+
+def duzelt():
+    "Sürüm satın alma ürünü olmadan gönderildiyse: önce ürünü eklemeyi dene; olmazsa gönderimi geri çek, ürünle birlikte yeniden gönder."
+    if iap_gonder(): log("TAMAM: satın alma ürünü eklendi"); return
+    bek = istek("GET", f"/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5")["data"]
+    if not bek: log("::error::Bekleyen inceleme yok"); sys.exit(1)
+    istek("PATCH", f"/v1/reviewSubmissions/{bek[0]['id']}", {"data": {"type": "reviewSubmissions", "id": bek[0]["id"], "attributes": {"canceled": True}}})
+    log("gönderim geri çekiliyor")
+    s = None
+    for i in range(40):
+        time.sleep(30)
+        s = next((x for x in surumler() if durum(x) in DUZENLENIR), None)
+        if s: break
+    if not s: log("::error::Sürüm düzenlenebilir duruma dönmedi"); sys.exit(1)
+    incelemeye_gonder(s)
+    log(f"GÖNDERİLDİ: {s['attributes']['versionString']} satın alma ürünüyle birlikte incelemede")
 
 if sys.argv[1] == "surum": print(surum_bul()["attributes"]["versionString"])
 elif sys.argv[1] == "gonder": gonder(sys.argv[2], sys.argv[3])
+elif sys.argv[1] == "duzelt": duzelt()
