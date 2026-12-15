@@ -1,4 +1,5 @@
 name: iOS Derle ve App Store'a Yükle
+# ios dalına gönderim = derle + App Store'a yükle + yayın için incelemeye gönder (onaylanınca kendiliğinden yayına çıkar)
 
 on:
   push:
@@ -14,6 +15,8 @@ jobs:
   ios:
     name: iOS (App Store Connect / TestFlight)
     runs-on: macos-15
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -69,6 +72,12 @@ jobs:
           done
           security find-identity -v -p codesigning imza.keychain
 
+      - name: App Store sürümünü belirle (düzenlenebilir sürüm ya da yeni sürüm)
+        id: surum
+        run: |
+          S=$(python scripts/asc-gonder.py surum)
+          echo "IOS_SURUM=$S" >> "$GITHUB_ENV"; echo "surum=$S" >> "$GITHUB_OUTPUT"; echo "App Store sürümü: $S"
+
       - name: iOS projesini oluştur
         run: |
           node scripts/hazirla.js www
@@ -113,3 +122,22 @@ jobs:
           rm -f "$RUNNER_TEMP/AuthKey.p8"
           python scripts/ios-imza.py sil "$RUNNER_TEMP/imza" || true
           security delete-keychain imza.keychain 2>/dev/null || true
+
+  gonder:
+    name: App Store incelemesine gönder (yayın)
+    needs: ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Derlemeyi bekle, sürüme bağla, incelemeye gönder
+        run: |
+          pip install -q "pyjwt[crypto]"
+          python scripts/asc-gonder.py gonder "${{ needs.ios.outputs.surum }}" "${{ github.run_number }}"

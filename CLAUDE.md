@@ -5,6 +5,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 ## Çalışma kuralları
 - AAB / APK / iOS derlemesi (`mobil` / `ios` dalına gönderim) kullanıcıya sormadan yapılmaz.
 - Her zaman `main` dalında çalış. `ios` dalına dokunma; kullanıcı "iOS gönder" deyince `ios = main` yapılır.
+- iOS gönderim (v5.168, `ios.yml` + `scripts/asc-gonder.py`): `ios` dalına gönderim = derle + App Store Connect'e yükle + **yayın için incelemeye gönder** (TestFlight değil, onaylanınca kendiliğinden yayına çıkar). Sürüm: düzenlenebilir App Store sürümü varsa onun numarası, son sürüm yayındaysa yeni sürüm açılır (1.0 → 1.1, "Yenilikler" yazısı doldurulur). Bir sürüm Apple'da incelemedeyken yeni gönderim durur.
 - Her değişiklikte `index.html` içindeki `const SURUM` artırılır.
 - Gönderimden sonra kullanıcıya commit'e sabit test linki verilir: `https://raw.githack.com/JawkGames/InteractiveGame/<commit>/index.html`
 - Yeni oyun modülü `scripts/hazirla.js` listesine eklenir.

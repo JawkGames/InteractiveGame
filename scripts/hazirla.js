@@ -212,7 +212,7 @@ class OyunViewController: CAPBridgeViewController {
   let p = fs.readFileSync(pbx, "utf8");
   p = p.replace(/TARGETED_DEVICE_FAMILY = "?[0-9,]+"?;/g, "TARGETED_DEVICE_FAMILY = 1;")
        .replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${no};`)
-       .replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = 1.0;");
+       .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${process.env.IOS_SURUM || "1.0"};`);      // IOS_SURUM: asc-gonder.py surum (App Store sürümü)
   // App Store imzası (scripts/ios-imza.py profil oluşturduysa): sadece App hedefine elle imza ayarı
   if (process.env.IOS_PROFIL_ADI) {
     p = p.replace(/CODE_SIGN_STYLE = Automatic;/g, `CODE_SIGN_STYLE = Manual;
