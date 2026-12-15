@@ -90,22 +90,5 @@ def incelemeye_gonder(s):
     iap_gonder()
     istek("PATCH", f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
 
-def duzelt():
-    "Sürüm satın alma ürünü olmadan gönderildiyse: önce ürünü eklemeyi dene; olmazsa gönderimi geri çek, ürünle birlikte yeniden gönder."
-    if iap_gonder(): log("TAMAM: satın alma ürünü eklendi"); return
-    bek = istek("GET", f"/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW&limit=5")["data"]
-    if not bek: log("::error::Bekleyen inceleme yok"); sys.exit(1)
-    istek("PATCH", f"/v1/reviewSubmissions/{bek[0]['id']}", {"data": {"type": "reviewSubmissions", "id": bek[0]["id"], "attributes": {"canceled": True}}})
-    log("gönderim geri çekiliyor")
-    s = None
-    for i in range(40):
-        time.sleep(30)
-        s = next((x for x in surumler() if durum(x) in DUZENLENIR), None)
-        if s: break
-    if not s: log("::error::Sürüm düzenlenebilir duruma dönmedi"); sys.exit(1)
-    incelemeye_gonder(s)
-    log(f"GÖNDERİLDİ: {s['attributes']['versionString']} satın alma ürünüyle birlikte incelemede")
-
 if sys.argv[1] == "surum": print(surum_bul()["attributes"]["versionString"])
 elif sys.argv[1] == "gonder": gonder(sys.argv[2], sys.argv[3])
-elif sys.argv[1] == "duzelt": duzelt()
