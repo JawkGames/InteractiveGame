@@ -823,33 +823,50 @@ export default function cevreKur(O) {
     return new THREE.Mesh(new THREE.SphereGeometry(r, 40, 26), gezegenler.get(tur));
   }
 
+  // KAYAN KENAR ŞERİDİ (v5.169): oyuncunun z≈0'da durup dünyanın ona doğru aktığı oyunlarda (Dinozordan Kaç, Kayak)
+  // yandaki ağaç / ev / dağ dekoru da dünyayla birlikte akmalı; yoksa oyuncuyla birlikte kayıyor gibi görünür.
+  // uret(l) dekoru boy uzunluğunda bir parçaya koyar; 3 kopya arka arkaya dizilir, akış boy kadar ilerleyince sarar.
+  // Ana döngü dünya adımını seritKaydir(adim) ile verir; görünmeyen (gizli grup içindeki) şeritler kaymaz.
+  const seritler = [];
+  function kayanSerit(uret, boy, malzeme = dogal) {
+    const l = []; uret(l);
+    const geo = birlestir(l), g = new THREE.Group();
+    const kop = [0, 1, 2].map(() => { const m = new THREE.Mesh(geo, malzeme); m.receiveShadow = true; g.add(m); return m; });
+    const s = { g, ofs: 0, yerlestir() { kop.forEach((m, i) => { m.position.z = s.ofs - i * boy; }); },
+      kaydir(adim) { s.ofs = ((s.ofs + adim) % boy + boy) % boy; s.yerlestir(); }, sifirla() { s.ofs = 0; s.yerlestir(); } };
+    s.yerlestir(); seritler.push(s); return s;
+  }
+  const gorunur = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  function seritKaydir(adim) { for (const s of seritler) if (gorunur(s.g)) s.kaydir(adim); }
+
   let kosuUfku;
   function kosuUfukGoster(etkin) {
-    if (!etkin) { if (kosuUfku) kosuUfku.visible = false; return; }
+    if (!etkin) { if (kosuUfku) kosuUfku.g.visible = false; return; }
     if (!kosuUfku) {
-      const l = [];
-      for (const yan of [-1, 1]) {
-        for (let i = 0; i < 14; i++) {
-          const x = yan * (16.5 + i % 3 * 3.8), z = 9 - i * 7.3;
-          if (i % 2) yaprakAgacParca(l, x, z, 0.83 + i % 4 * 0.14);
-          else camAgacParca(l, x, z, 1 + i % 3 * 0.23);
-          kayaL(l, x - yan * 2.7, z + 1.8, 0.7 + i % 3 * 0.23);
-          caliL(l, x - yan * 4, z - 1.9, 0.72);
-          if (i % 4 === 1) {
-            const zK = z + 1.8, xK = x - yan * 2.4;
-            kasaL(l, xK, zK, 0.78); kasaL(l, xK - yan, zK + 1.12, 0.62);
+      const BOY = 14 * 7.3;
+      kosuUfku = kayanSerit(l => {
+        for (const yan of [-1, 1]) {
+          for (let i = 0; i < 14; i++) {
+            const x = yan * (16.5 + i % 3 * 3.8), z = 9 - i * 7.3;
+            if (i % 2) yaprakAgacParca(l, x, z, 0.83 + i % 4 * 0.14);
+            else camAgacParca(l, x, z, 1 + i % 3 * 0.23);
+            kayaL(l, x - yan * 2.7, z + 1.8, 0.7 + i % 3 * 0.23);
+            caliL(l, x - yan * 4, z - 1.9, 0.72);
+            if (i % 4 === 1) {
+              const zK = z + 1.8, xK = x - yan * 2.4;
+              kasaL(l, xK, zK, 0.78); kasaL(l, xK - yan, zK + 1.12, 0.62);
+            }
+          }
+          for (let i = 0; i < 7; i++) {
+            const x = yan * (29 + i % 3 * 10), z = 8 - i * BOY / 7;
+            kureL(l, i % 2 ? 0x4d945e : 0x5aab5d, x, -1.2, z, 10, 5.2 + i % 3, 12, 18);
+            for (let j = 0; j < 3; j++) camAgacParca(l, x + Math.sin(j * 2 + i) * 4, z - j * 2.8, 1.45);
           }
         }
-        for (let i = 0; i < 7; i++) {
-          const x = yan * (29 + i % 3 * 10), z = 8 - i * 16;
-          kureL(l, i % 2 ? 0x4d945e : 0x5aab5d, x, -1.2, z, 10, 5.2 + i % 3, 12, 18);
-          for (let j = 0; j < 3; j++) camAgacParca(l, x + Math.sin(j * 2 + i) * 4, z - j * 2.8, 1.45);
-        }
-      }
-      kosuUfku = new THREE.Mesh(birlestir(l), dogal);
-      kosuUfku.receiveShadow = true; O.sahne.add(kosuUfku);
+      }, BOY);
+      O.sahne.add(kosuUfku.g);
     }
-    kosuUfku.visible = true;
+    kosuUfku.sifirla(); kosuUfku.g.visible = true;
   }
 
   let oda;
@@ -1152,5 +1169,5 @@ export default function cevreKur(O) {
     return go;
   }
 
-  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, kayanSerit, seritKaydir, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
 }

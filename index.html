@@ -464,7 +464,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.168";
+const SURUM = "5.169";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -803,7 +803,11 @@ const EN = {
   "Hızlı atış!": "Rapid fire!",
   "Ana menüde kollarını göğsünde çaprazla (çarpı): karakter seçimi": "In the main menu, cross your arms on your chest (X): character select",
   "Karakter seçiminde sağ kolunu yana aç: sağdaki çocuk, sol kolunu aç: soldaki": "In character select, raise your right arm to the side: next child on the right; left arm: the one on the left",
-  "Karakter seçiminde taç pozu: çocuğu seç": "In character select, crown pose: pick the child"
+  "Karakter seçiminde taç pozu: çocuğu seç": "In character select, crown pose: pick the child",
+  "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç çarpan yakalanır!": "You run by yourselves. Lean left and right, jump or duck. Whoever reaches the same lane climbs onto their friend's shoulders. Three hits and you're caught!",
+  "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. En uzun dayanan kazanır.": "Escape the dinosaur together: lean left and right, jump and duck on the five-lane road. Whoever lasts longest wins.",
+  "Aynı şeride gelirsen arkadaşının omzuna çıkarsın": "Reach the same lane and you climb onto your friend's shoulders",
+  "En uzun dayanan kazanır": "Whoever lasts longest wins"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -1653,17 +1657,21 @@ const zemin = new THREE.Mesh(new THREE.PlaneGeometry(ZEMIN_EN, ZEMIN_BOY),
 zemin.rotation.x = -PI / 2; zemin.position.z = -ZEMIN_BOY / 2 + 22; zemin.receiveShadow = true;
 sahne.add(zemin);
 
-const yolDoku = dokuYap(512, 512, (c, w, h) => {      // keskin dokulu keçe oyun halısı yolu
+// Yol dokusu: n şerit (genişlik 2n + 0.6); şerit çizgileri arada, sarı kenar çizgileri iki yanda. 3 şerit: Oyuncak Koşusu, 5 şerit: 2 kişilik Dinozordan Kaç (v5.169)
+const yolEn = n => n * 2 + 0.6;
+const yolDokuYap = n => dokuYap(512, 512, (c, w, h) => {      // keskin dokulu keçe oyun halısı yolu
   const bg = c.createLinearGradient(0, 0, w, 0);
   bg.addColorStop(0, "#4c587a"); bg.addColorStop(0.5, "#606e94"); bg.addColorStop(1, "#4c587a");
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 9500; i++) { c.fillStyle = `rgba(${tr() > 0.5 ? "255,255,255" : "18,22,48"},${0.03 + tr() * 0.06})`; c.fillRect(tr() * w, tr() * h, 2, 2); }
   c.fillStyle = "rgba(255,255,255,.035)"; for (let y = 0; y < h; y += 12) c.fillRect(0, y, w, 2);
-  c.fillStyle = "#ffd23f"; c.fillRect(14, 0, 14, h); c.fillRect(w - 28, 0, 14, h);
-  c.fillStyle = "rgba(255,255,255,.65)"; for (let y = 6; y < h; y += 24) { c.fillRect(34, y, 3, 12); c.fillRect(w - 37, y, 3, 12); }
-  c.fillStyle = "#f8faff"; for (const u of [0.348, 0.652]) { c.fillRect(u * w - 6, 32, 12, h * 0.46); }
+  const k = 3 / n;      // kenar çizgileri geniş yolda da aynı kalınlıkta görünsün
+  c.fillStyle = "#ffd23f"; c.fillRect(14 * k, 0, 14 * k, h); c.fillRect(w - 28 * k, 0, 14 * k, h);
+  c.fillStyle = "rgba(255,255,255,.65)"; for (let y = 6; y < h; y += 24) { c.fillRect(34 * k, y, 3 * k, 12); c.fillRect(w - 37 * k, y, 3 * k, 12); }
+  c.fillStyle = "#f8faff"; for (let i = 1; i < n; i++) { const u = (i * 2 - n + yolEn(n) / 2) / yolEn(n); c.fillRect(u * w - 6 * k, 32, 12 * k, h * 0.46); }
 }, 1, ZEMIN_BOY / YOL_KARO);
-const yol = new THREE.Mesh(new THREE.PlaneGeometry(6.6, ZEMIN_BOY),
+const yolDoku = yolDokuYap(3), yolDoku5 = yolDokuYap(5);
+const yol = new THREE.Mesh(new THREE.PlaneGeometry(yolEn(3), ZEMIN_BOY),
   new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.92, metalness: 0, envMapIntensity: 0.3 }));
 yol.rotation.x = -PI / 2; yol.position.set(0, 0.012, zemin.position.z); yol.receiveShadow = true;
 sahne.add(yol);
@@ -3569,7 +3577,7 @@ const OG_ESKI = {
 // Anlatım kartının üstündeki tek cümlelik amaç (şimdilik yalnız Türkçe; AAB'den önce onaylanınca diğer dillere çevrilir)
 const AMAC = {
   kosu: "Dinozor peşinde! Engellere çarpmadan ilerle. Her çarpmada yavaşlarsın, üçüncüde yakalanırsın.",
-  kosu2: "Engellerden zıplayarak kaçın. Üç kez çarpmadan bitişe ilk varan kazanır.",
+  kosu2: "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. En uzun dayanan kazanır.",
   araba: "Yumruklarını direksiyon gibi çevirerek arabanı sür; trafikten kaç, elmas ve kalp topla.",
   araba2: "İkiniz de yumruklarınızı direksiyon gibi çevirerek arabanızı sürün; trafikten kaçın, elmasları kapın.",
   motor: "Gidonu tutar gibi dur, gövdeni sağa sola yatırarak motoru sür; trafikten kaç, elmasları topla.",
@@ -4129,7 +4137,11 @@ function izYap(ebeveyn, adet = 360) {
   };
 }
 function zeminHarita(doku, puruz) { const m = zemin.material; m.map = doku || zeminDoku; m.bumpMap = m.map; m.roughness = doku ? (puruz || 0.9) : 0.5; m.envMapIntensity = doku ? 0.2 : 0.4; }
-function kosuGoster(b) { yol.visible = kenarAg.visible = b; susGoster(b); }
+function kosuGoster(b, n = 3) {      // n: şerit sayısı (3 ya da 5); geniş yolda kenar bariyeri ve süsler dışarı açılır
+  const k = yolEn(n) / yolEn(3);
+  yol.material.map = n === 5 ? yolDoku5 : yolDoku; yol.scale.x = k; kenarAg.scale.x = k;
+  yol.visible = kenarAg.visible = b; susGoster(b, null, (k - 1) * 3.4);
+}
 function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = true; }
 function karakterSifirla() {
   for (const t in KARAKTER) {
@@ -4256,9 +4268,11 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { boya, aracRengi, dinoKopya:()=>dino.kok.clone(), oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
+const O = { boya, aracRengi, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+  KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
+  oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
-  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: b => kosuGoster(b), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
+  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
@@ -4746,9 +4760,10 @@ function dongu(damga) {
 
   // Zemin ve süsler
   if (adim) {
-    zeminDoku.offset.y = (zeminDoku.offset.y + adim / TAHTA_BOY) % 1; yolDoku.offset.y = (yolDoku.offset.y + adim / YOL_KARO) % 1;
+    zeminDoku.offset.y = (zeminDoku.offset.y + adim / TAHTA_BOY) % 1; yolDoku.offset.y = (yolDoku.offset.y + adim / YOL_KARO) % 1; yolDoku5.offset.y = yolDoku.offset.y;
     kenarAg.position.z = (kenarAg.position.z + adim) % KENAR_TUR;
     if (susGorunur) for (const s of susler) { s.ag.position.z += adim; if (s.ag.position.z > 16) susYerlestir(s, s.ag.position.z - SUS_TUR); }
+    O.cevre.seritKaydir(adim);      // kenar ağaç / ev / dağ şeritleri de dünyayla akar (v5.169)
   }
   elmasCiz();
   parGuncelle(dt, adim);
@@ -4915,11 +4930,11 @@ function yasSor() {
     $("yasPanel").style.display = "flex";
   });
 }
-function reklamAyari() {      // AdMob.initialize seçenekleri: yaşa göre
+function reklamAyari() {      // AdMob.initialize seçenekleri: yaşa göre etiketler; içerik sınırı her yaşta "General" (v5.169, Play Aileler politikası)
   const y = yas();
   if (y === null || y < YAS_COCUK) return { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" };
-  if (y < YAS_RIZA) return { tagForUnderAgeOfConsent: true, maxAdContentRating: "Teen" };
-  return {};
+  if (y < YAS_RIZA) return { tagForUnderAgeOfConsent: true, maxAdContentRating: "General" };
+  return { maxAdContentRating: "General" };
 }
 async function reklamBaslat() {
   if (!AdMob) return;

@@ -49,6 +49,11 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 
 - v5.168: Ana ekran üst rozetlerinde (🪑'ün yanında) jest yardımı: çarpı = karakter seç, 2/1 kişi kol kaldırma, taç = seç, sağ/sol = değiştir. ❓ Menü hareketlerine karakter seçimi adımları eklendi. Zorluk seçilince (`#zPanel`) menü hareketleri kendiliğinden açılır, son sayfa 9 sn gösterilince kapanır (`ogreticiGoster(..., {otoKapat: true})`).
 
+- v5.169: Kayan çevre (cevre.js `kayanSerit(uret, boy, malzeme)` + `seritKaydir(adim)`, ana döngü her karede çağırır): yolun yanındaki ev/ağaç şeritleri dünya adımıyla akar, oyuncuyla birlikte kaymaz (koşu ufku, kayak ufku `kayakUfku`). Yeni yan süs şeridi = `kayanSerit` ile kur.
+- Dinozordan Kaç 2P (v5.169, oyunlar2.js `kosuIkili`): 1P kurallarının aynısı (`O.KOSU` sabitleri, aynı zıplama/eğilme yardımı ve eşikleri), 5 şerit (`O.kosuYol(true, 5)`, P1 şerit 0-2, P2 2-4, orta şerit ortak); çarpışma yok. İkisi aynı şeride gelince sonra gelen öndekinin omzuna çıkar (`ustI`, `s.ust`), şeritler ayrılınca iner; omuzdaki alçak engelden etkilenmez. Her oyuncu 3 hata ile yakalanır; ikisi de yakalanınca puanı (mesafe + elmas) yüksek olan kazanır.
+- Kayak 2P (v5.169): eğilince (çömelme, `comelOku`) kayakçı eğilir ve hızlanır (`ikili.js` `comelHiz`).
+- Reklam (v5.169, `reklamAyari`): her yaşta `maxAdContentRating: "General"` (Aile politikası); çocuk/yaş etiketleri ve yaş sorusu aynen.
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 

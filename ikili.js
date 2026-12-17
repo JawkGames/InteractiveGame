@@ -2,6 +2,7 @@
 // Aynı yolda iki araç: solda Ponçik (ekranın solundaki kişi), sağda Zıpır (sağdaki kişi). Dünya iki aracın ortalamasına göre akar;
 // öndeki öne, geride kalan kameraya doğru kayar. Kamera ikisini de kadrajda tutar (aradaki mesafe açıldıkça yükselir ve geri çekilir).
 // Çarpan araç birkaç saniye yavaşlar (can yok). Bitişe ilk varan kazanır.
+// c.comelHiz verilirse çömelme var (v5.169): girdi(H, s) s.hedefComel'i (0..1) yazar, çömelen (1 + comelHiz × çömelme) kat hızlı gider; s.comel durus'a gelir.
 export default function yarisIkili(O, c) {
   const { THREE, sahne, PI, sinirla, rast, Z } = O;
   const T = s => O.t(s), us = (dt, k) => 1 - Math.exp(-dt * k);
@@ -44,7 +45,7 @@ export default function yarisIkili(O, c) {
       grup.visible = true; c.ac && c.ac();
       for (const t of trafik) birak(t); trafik = []; O.elmasListe().length = 0;
       const k = O.oyuncular();
-      pl.forEach((s, i) => { Object.assign(s, { x: i ? c.yari * 0.4 : -c.yari * 0.4, yon: 0, hedef: 0, d: 0, z: 0, v: 0, yavasT: 0, dok: 0, hizlanT: 0, zip: { hazir: true, bekle: 0 }, py: 0, vy: 0, havada: false }); c.karakterBagla(araclar[i], k[i], i); });
+      pl.forEach((s, i) => { Object.assign(s, { x: i ? c.yari * 0.4 : -c.yari * 0.4, yon: 0, hedef: 0, d: 0, z: 0, v: 0, yavasT: 0, dok: 0, hizlanT: 0, zip: { hazir: true, bekle: 0 }, py: 0, vy: 0, havada: false, comel: 0, hedefComel: 0 }); c.karakterBagla(araclar[i], k[i], i); });
       sure = 0; sonraki = 0; bitti = false; kutlaT = 0; kazanan = -1; dRef = 0;
       c.dalga(-50, ekle); c.dalga(-80, ekle);
       O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); O.fov(62); yerlestir(0);
@@ -60,13 +61,15 @@ export default function yarisIkili(O, c) {
         yerlestir(dt); return 0;
       }
       sure += dt; const zor = Math.min(1, sure / 300), taban = (c.hiz0 + (c.hiz1 - c.hiz0) * zor);
-      if (!O.kameraKontrol()) { pl[0].hedef = (O.tus.d ? 1 : 0) - (O.tus.a ? 1 : 0); pl[1].hedef = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
+      if (!O.kameraKontrol()) { pl[0].hedef = (O.tus.d ? 1 : 0) - (O.tus.a ? 1 : 0); pl[1].hedef = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); pl[0].hedefComel = O.tus.s ? 1 : 0; pl[1].hedefComel = O.tus.ArrowDown ? 1 : 0; }
       const eski = dRef;
       pl.forEach(s => {
         if (s.yavasT > 0) s.yavasT -= dt; if (s.dok > 0) s.dok -= dt; if (s.hizlanT > 0) s.hizlanT -= dt;
         s.yon += (s.hedef - s.yon) * us(dt, c.donusYum || 7);
         s.x = sinirla(s.x + s.yon * c.yanHiz * dt, -c.yari + 0.9, c.yari - 0.9);
-        s.v = taban * (s.yavasT > 0 ? 0.45 : 1) * (s.hizlanT > 0 ? 1.25 : 1); s.d += s.v * dt;
+        if (c.comelHiz) s.comel += (s.hedefComel - s.comel) * us(dt, 8);
+        s.v = taban * (s.yavasT > 0 ? 0.45 : 1) * (s.hizlanT > 0 ? 1.25 : 1) * (1 + (c.comelHiz || 0) * s.comel); s.d += s.v * dt;
+        if (c.comelHiz && Math.random() < s.comel * 0.6) O.parAt(s.x + (Math.random() - 0.5) * 0.4, 0.1, s.z + 0.8, 1, 0xffffff, 1.5, 0.07);      // çömelince kar tozu
         if (s.havada) { s.vy -= 22 * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.havada = false; } }
       });
       if (Math.abs(pl[0].x - pl[1].x) < 1.5 && Math.abs(pl[0].z - pl[1].z) < 2.2) { const it = pl[0].x < pl[1].x ? -1 : 1; pl[0].x += it * dt * 3; pl[1].x -= it * dt * 3; }      // birbirinin içinden geçmesinler
