@@ -176,6 +176,8 @@
   @media (max-width: 1000px) { #hubBilgi { gap: 4px 6px; } #hubBilgi .rozet { padding: 3px 9px; font-size: 11.5px; } }      /* iki satıra sığsın */
   #hubBilgi .rozet { flex: none; white-space: nowrap; padding: 4px 11px; color: #4a2a6b; font: 800 13px var(--yazi); text-shadow: none; border-radius: 999px; background: rgba(255,255,255,.85); box-shadow: 0 3px 0 rgba(74,42,107,.12); }
   #hubBilgi .gorev { background: #fff3c4; cursor: pointer; }
+  #hubBilgi .ac { cursor: pointer; background: #e9dcff; }
+  #hubBilgi.kapali .ek { display: none; }
   #hubBilgi .gorev.tamam { background: #d6f7dc; }
   .oyunKart .otur { position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.9); font-size: 13px; }
   .oyunKart .yildiz { color: #ffb400; letter-spacing: 1px; font-size: 13px; }
@@ -471,7 +473,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.179";
+const SURUM = "5.180";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -4400,13 +4402,17 @@ function gunlukTamamla() {
   const seri = lsAl("ig_seriSon") === gunAd(dun) ? (parseInt(lsAl("ig_seri")) || 0) + 1 : 1;
   lsYaz("ig_gunluk", gunAd(bug)); lsYaz("ig_seri", String(seri)); lsYaz("ig_seriSon", gunAd(bug)); return seri;
 }
-function hubBilgiYaz() {
+function hubBilgiYaz() {      // ana ekran bilgi satırı: kapalıyken tek satır (skor, yıldız, günün görevi), ❓ açınca jest yardımı
+  const hubAcik = lsAl("ig_hubAc") === "1";
   let top = 0, yil = 0; const tekler = OYUNLAR.filter(o => !o.ikiKisi); for (const o of tekler) { const en = rekorAl(o); top += en; yil += yildizSay(o, en); }
   const g = gunlukGorev(), seri = lsAl("ig_seriSon") === gunAd(new Date()) || lsAl("ig_seriSon") === gunAd(new Date(Date.now() - 864e5)) ? parseInt(lsAl("ig_seri")) || 0 : 0;
   $("hubBilgi").innerHTML = "<span class='rozet'>🏆 " + t("Toplam skor") + ": <b>" + top + "</b></span><span class='rozet'>⭐ " + yil + " / " + tekler.length * 3 + "</span>" +
     "<span class='rozet gorev" + (g.tamam ? " tamam" : "") + "' id='gorevRozet'>📅 " + t("Günün görevi") + ": " + t(g.o.ad) + " → " + g.hedef + (g.tamam ? " ✅" : "") + "</span>" +
-    (seri ? "<span class='rozet'>🔥 " + seri + " " + t("gün seri") + "</span>" : "") + "<span class='rozet'>🪑 = " + t("oturarak da oynanır") + "</span>" +
-    ["❌ Çarpı: karakter seç", "🙌🙌 İki kişi kollarını kaldırırsa: 2 Player", "🙌 Tek kişi kollarını kaldırırsa: 1 Player", "🙆 Taç işareti ile seçin  •  ✋ Sağ / sol: değiştir"].map(k => "<span class='rozet'>" + t(k) + "</span>").join("");      // ana ekran jest yardımı
+    "<span class='rozet ac' id='hubAc'>" + (hubAcik ? "✖" : "❓") + "</span>" +      // açılır kısım: jest yardımı (öğretici)
+    (seri ? "<span class='rozet ek'>🔥 " + seri + " " + t("gün seri") + "</span>" : "") + "<span class='rozet ek'>🪑 = " + t("oturarak da oynanır") + "</span>" +
+    ["❌ Çarpı: karakter seç", "🙌🙌 İki kişi kollarını kaldırırsa: 2 Player", "🙌 Tek kişi kollarını kaldırırsa: 1 Player", "🙆 Taç işareti ile seçin  •  ✋ Sağ / sol: değiştir"].map(k => "<span class='rozet ek'>" + t(k) + "</span>").join("");      // ana ekran jest yardımı
+  $("hubBilgi").classList.toggle("kapali", !hubAcik);
+  $("hubAc").addEventListener("click", () => { lsYaz("ig_hubAc", hubAcik ? "0" : "1"); hubBilgiYaz(); });
   $("gorevRozet").addEventListener("click", () => { secIdx = OYUNLAR.indexOf(g.o); secimYaz(true); secimBaslat(); });
 }
 let bilgiSonuc = null, bilgiTac = null;
