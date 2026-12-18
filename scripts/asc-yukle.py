@@ -1,7 +1,7 @@
 # App Store Connect'e ekran görüntülerini yükler (GitHub Actions çalıştırır)
 #   magaza/ios/0*.png  -> düzenlenebilir iOS sürümü (ios.yml gönderirken de çağırır), en-US, 6.9" iPhone ekran görüntüleri
 #   magaza/ios/iap-kilit.png -> "tum_oyunlar" satın alma ürünü inceleme görüntüsü
-import os, sys, glob, hashlib, urllib.request
+import os, sys, glob, json, hashlib, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 from asc import istek
 
@@ -38,6 +38,15 @@ def gorseller(surum_id, iap=False):
     dosya = os.path.join(KAT, "iap-kilit.png")
     if iap and os.path.exists(dosya):
         yukle("inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseV2", "inAppPurchases", IAP_ID, dosya)
+
+def aciklama(surum_id):
+    "magaza/ios-aciklama.json -> sürümün açıklaması (dil kodu en-US, tr ...; dosyada olmayan diller olduğu gibi kalır)"
+    metin = json.load(open(os.path.join(KAT, "..", "ios-aciklama.json"), encoding="utf-8"))
+    for l in istek("GET", f"/v1/appStoreVersions/{surum_id}/appStoreVersionLocalizations?limit=50")["data"]:
+        dil = l["attributes"]["locale"]; m = metin.get(dil) or metin.get(dil.split("-")[0])
+        if not m: print("açıklama dosyada yok, eski kaldı:", dil); continue
+        istek("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"], "attributes": {"description": m}}})
+        print("açıklama güncellendi:", dil)
 
 if __name__ == "__main__":      # elle (magaza-ios.yml): düzenlenebilir sürüme yükle
     surumler = istek("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=5")["data"]

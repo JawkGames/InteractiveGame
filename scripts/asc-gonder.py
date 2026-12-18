@@ -68,6 +68,7 @@ def gonder(surum_no, derleme_no):
     import importlib.util
     sp = importlib.util.spec_from_file_location("asc_yukle", os.path.join(os.path.dirname(__file__), "asc-yukle.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     m.gorseller(s["id"]); log("ekran görüntüleri yüklendi")
+    m.aciklama(s["id"])      # mağaza açıklaması: magaza/ios-aciklama.json
     incelemeye_gonder(s)
     log(f"GÖNDERİLDİ: {surum_no} ({derleme_no}) App Store incelemesinde; onaylanınca kendiliğinden yayına çıkar.")
 
@@ -95,5 +96,6 @@ def incelemeye_gonder(s):
         log("::error::GÖNDERİLMEDİ: 'tum_oyunlar' satın alma ürünü incelemeye eklenemedi. App Store Connect'te sürüm sayfasından elle ekleyip gönder."); sys.exit(1)
     istek("PATCH", f"/v1/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
 
-if sys.argv[1] == "surum": print(surum_bul()["attributes"]["versionString"])
-elif sys.argv[1] == "gonder": gonder(sys.argv[2], sys.argv[3])
+if __name__ == "__main__":
+    if sys.argv[1] == "surum": print(surum_bul()["attributes"]["versionString"])
+    elif sys.argv[1] == "gonder": gonder(sys.argv[2], sys.argv[3])
