@@ -361,7 +361,7 @@ export default function itfaiyeKur(O) {
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚒↪️", sonuc: "Yol kenarına çarpmak bir şey yapmaz" },
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚒💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
-        { tr: "Yanan binaya varınca itfaiye kendiliğinden durur", a: PZ.direL, b: PZ.direR, efekt: "🚒🏢🔥", sonuc: "" },
+        { tr: "Yanan binaya varınca itfaiye kendiliğinden durur", a: PZ.bacKapa, b: PZ.bacKapa, efekt: "🚒🏢🔥", sonuc: "" },
         { tr: "Elinle nişan al: su o yere fışkırır", a: PZ.onde, b: { lu: -2.2, ll: -2.4, ru: 2.2, rl: 2.4 }, efekt: "🙌💦🔥", sonuc: "" },
         { tr: "Süre bitmeden bütün pencereleri söndür", a: { lu: -1.6, ll: -1.8, ru: 1.6, rl: 1.8 }, b: { lu: -2.4, ll: -2.6, ru: 2.4, rl: 2.6 }, efekt: "🏢💦✅", sonuc: "Her yeni bina daha büyük" }
       ],

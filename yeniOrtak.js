@@ -67,9 +67,7 @@ export default function ortakKur(O) {
     if (ek) D.basX = Math.sin(O.zaman() * 30) * 0.2;
     O.durusUygula(k, D);
   }
-  const PZ = { duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 }, yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }, dire: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direL: { lu: -0.92, ll: 1.14, ru: 1.05, rl: -1.75, dk: 0.55 }, direR: { lu: -1.05, ll: 1.75, ru: 0.92, rl: -1.14, dk: -0.55 } };
-  PZ.yana = { lu: -1.05, ll: -1.05, ru: 1.05, rl: 1.05 };      // kollar yana, saat 4 - 8 hizası
-  PZ.bacKapa = Object.assign({}, PZ.onde, { al: -0.08, ar: -0.08 }); PZ.bacSag = Object.assign({}, PZ.onde, { al: -0.08, ar: 0.42 }); PZ.bacSol = Object.assign({}, PZ.onde, { al: 0.42, ar: -0.08 });      // bacak açma gazı: ayaklar bitişik / sağ ayak sağa / sol ayak sola      // direksiyon: iki yumruk göğüs önünde, direksiyon (dk) bir yana / öbür yana döner
+  const PZ = Object.assign({}, O.PZ, { yana: O.PZ.yanaAlt });      // ortak anlatım pozları; kule/pençe için kollar yana = saat 4-8 hizası
   // ÇARPMA (ortak, bütün araç oyunları; kürek oyunundaki gibi): hiçbir engelde / duvarda / kenarda kilitlenme yok.
   // Araç dışarı itilir, burnu engelin yanına (yola) doğru bükülür, hız çok az düşer ve akıp gider. Kafa kafaya bindirmede de
   // araç bir yana döndürülüp yolu açılır. Dönen değer yalnız sert (önden) değmeyi bildirir: ses / ufak geri bildirim içindir,

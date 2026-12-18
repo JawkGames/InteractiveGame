@@ -132,7 +132,7 @@ export default function ipKur(O) {
       ogretici: [
         { tr: "Cambaz kendiliğinden yürür", a: PZ.duz, b: PZ.duz, efekt: "🎪🚶", sonuc: "" },
         { tr: "Rüzgâr onu yavaşça bir yana yatırır", a: PZ.duz, b: PZ.duz, efekt: "💨↔️", sonuc: "" },
-        { tr: "Gövdeni ters yana yatır: ortaya döner", a: { lu: -1.5, ll: -1.5, ru: 1.5, rl: 1.5 }, b: { lu: -1.2, ll: -1.2, ru: 1.8, rl: 1.8 }, efekt: "🎡⚖️", sonuc: "Sonra dik dur" },
+        { tr: "Gövdeni ters yana yatır: ortaya döner", a: { ...PZ.yana, egim: -0.3 }, b: { ...PZ.yana, egim: 0.3 }, efekt: "🎡⚖️", sonuc: "Sonra dik dur" },
         { tr: "Karşı kuleye ulaş", a: PZ.duz, b: PZ.duz, efekt: "🏁🏆", sonuc: iki ? "Önce ulaşan kazanır" : "Her bölümde ip uzar" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(ipKur(i)); },

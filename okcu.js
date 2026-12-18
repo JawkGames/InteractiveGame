@@ -781,8 +781,8 @@ export default function okcuKur(O, Y) {
       ipucu: "Bir kolunu yaya uzat, öbür elinle kirişi çek ve bırak! Kaleye gelen balonları vur",
       ogretici: [
         { tr: "Bir kolunu yana uzat: yayın", a: Pz("duz"), b: Pz("duz", { ru: 1.4, rl: 1.4 }), efekt: "🏹", sonuc: "Kolun hangi açıdaysa ok oraya gider" },
-        { tr: "Öbür elinle kirişi göğsüne doğru çek", a: Pz("duz", { ru: 1.4, rl: 1.4 }), b: Pz("duz", { ru: 1.4, rl: 1.4, lu: 1.2, ll: 2.4 }), efekt: "💪", sonuc: "Ne kadar çekersen ok o kadar uzağa gider" },
-        { tr: "Elini bırak (öne aç)", a: Pz("duz", { ru: 1.4, rl: 1.4, lu: 1.2, ll: 2.4 }), b: Pz("duz", { ru: 1.4, rl: 1.4, lu: -0.4, ll: -0.4 }), efekt: "➶", sonuc: "Ok fırlar" },
+        { tr: "Öbür elinle kirişi göğsüne doğru çek", a: Pz("duz", { ru: 1.5, rl: 1.5, lu: 1.35, ll: 1.5 }), b: Pz("duz", { ru: 1.5, rl: 1.5, lu: -1.2, ll: 1.75 }), efekt: "💪", sonuc: "Ne kadar çekersen ok o kadar uzağa gider" },
+        { tr: "Elini bırak (öne aç)", a: Pz("duz", { ru: 1.5, rl: 1.5, lu: -1.2, ll: 1.75 }), b: Pz("duz", { ru: 1.5, rl: 1.5, lu: -1.57, ll: -1.57 }), efekt: "➶", sonuc: "Ok fırlar" },
         { tr: "Hediye balonu vur: süreli süper güç kazan!", a: Pz("yana"), b: Pz("yana"), efekt: "🎁🔥❄️", sonuc: "Üçlü, delici, ateşli, buzlu ok ve daha fazlası" },
         { tr: "Kuleye değen düşman can götürür", a: Pz("yana"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],

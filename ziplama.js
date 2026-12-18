@@ -108,7 +108,7 @@ export default function ziplamaKur(O) {
       ipucu: iki ? "Yana eğilerek bulutlara inin. Ellerinizi kaldırarak süper zıplayın. 60 saniye sonunda daha yüksekte olan kazanır." : "Oyuncağın bulutlara değince kendiliğinden zıplar: gövdeni sağa sola yatırarak yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur",
       ogretici: [
         { tr: "Bulutlara değince kendiliğinden zıplar", a: PZ.duz, b: PZ.duz, efekt: "☁️⬆️", sonuc: "" },
-        { tr: "Gövdeni sağa sola yatırarak yönlendir", a: PZ.duz, b: PZ.duz, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
+        { tr: "Gövdeni sağa sola yatırarak yönlendir", a: { ...PZ.duz, egim: -0.3 }, b: { ...PZ.duz, egim: 0.3 }, efekt: "🎡↔️", sonuc: "Bulutun üstüne in" },
         { tr: "Ellerini kaldır: süper zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⚡⬆️", sonuc: "Ara ara kullanılır" },
         { tr: "Olabildiğince yükseğe çık", a: PZ.duz, b: PZ.duz, efekt: "🚀🏆", sonuc: iki ? "Daha yükseğe çıkan kazanır" : "Gri bulut ezilince kaybolur" }
       ],

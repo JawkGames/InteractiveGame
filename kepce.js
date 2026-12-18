@@ -293,15 +293,15 @@ export default function kepceKur(O) {
       ogretici: iki ? [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🚜↪️", sonuc: "" },
-        { tr: "Kepçeyi kum tepesine daldır: kum alınır", a: PZ.duz, b: PZ.duz, efekt: "🚜⛏️🏖️", sonuc: "Ok gideceğin yeri gösterir" },
-        { tr: "Kendi köşenin üstünden geç: kum dökülür", a: PZ.duz, b: PZ.duz, efekt: "🚜🏖️✨", sonuc: "2 dakikada çok kum taşıyan kazanır" }
+        { tr: "Kepçeyi kum tepesine daldır: kum alınır", a: PZ.direL, b: PZ.direR, efekt: "🚜⛏️🏖️", sonuc: "Ok gideceğin yeri gösterir" },
+        { tr: "Kendi köşenin üstünden geç: kum dökülür", a: PZ.direL, b: PZ.direR, efekt: "🚜🏖️✨", sonuc: "2 dakikada çok kum taşıyan kazanır" }
       ] : [
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚜💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Kepçe sağa sola döner" },
-        { tr: "Kepçeyi kuma daldır: kum kendiliğinden alınır", a: PZ.duz, b: PZ.duz, efekt: "🚜⛏️🏖️", sonuc: "" },
-        { tr: "Kamyonun yanına git: kum kasaya dökülür", a: PZ.duz, b: PZ.duz, efekt: "🚜🚛", sonuc: "3 kepçede kamyon dolup döküm alanına gider" },
-        { tr: "1. bölüm 1 kamyon, 2. bölüm 2 kamyon…", a: PZ.duz, b: PZ.duz, efekt: "🚛🚛🏆", sonuc: "Her bölümde süre baştan başlar" }
+        { tr: "Kepçeyi kuma daldır: kum kendiliğinden alınır", a: PZ.direL, b: PZ.direR, efekt: "🚜⛏️🏖️", sonuc: "" },
+        { tr: "Kamyonun yanına git: kum kasaya dökülür", a: PZ.direL, b: PZ.direR, efekt: "🚜🚛", sonuc: "3 kepçede kamyon dolup döküm alanına gider" },
+        { tr: "1. bölüm 1 kamyon, 2. bölüm 2 kamyon…", a: PZ.direL, b: PZ.direR, efekt: "🚛🚛🏆", sonuc: "Her bölümde süre baştan başlar" }
       ],
       kur() {
         grup = grupYap(); dunya(grup);

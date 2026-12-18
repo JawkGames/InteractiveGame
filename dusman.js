@@ -330,9 +330,9 @@ export default function dusmanKur(O, Y) {
       ipucu: iki ? "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!" : "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas",
       ogretici: [
         { tr: "Uçağa ya da helikoptere elini değdir", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "💥", sonuc: "Vurduğun yöne fırlayıp patlar" },
-        { tr: "Ayağını kaldır, tankın üstüne bas", a: Pz("duz"), b: Pz("duz"), efekt: "🦵💥", sonuc: "Tank ezilir" },
-        { tr: "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer", a: Pz("onde"), b: Pz("onde"), efekt: "🦵", sonuc: "İlk vuruşta geri savrulur, sonra tekrar gelir" },
-        { tr: "Düşman yanından geçerse can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤", sonuc: "" }
+        { tr: "Ayağını kaldır, tankın üstüne bas", a: Pz("duz"), b: Pz("duz", { kr: 1 }), efekt: "🦵💥", sonuc: "Tank ezilir" },
+        { tr: "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer", a: { yan: true, kol: 0.3 }, b: { yan: true, kol: -0.4, bacak: 1.4, egim: -0.15 }, efekt: "🦵", sonuc: "İlk vuruşta geri savrulur, sonra tekrar gelir" },
+        { tr: "Düşman yanından geçerse can gider", a: Pz("onde"), b: Pz("onde"), efekt: "❤", sonuc: "" }
       ],
       kur() { agacGeo = agac(); camGeo = cam(); kayaGeo = kaya(1); sahneKur(); },
       ac() {

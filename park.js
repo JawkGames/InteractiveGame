@@ -89,8 +89,8 @@ export default function parkKur(O) {
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: PZ.bacKapa, b: PZ.bacSag, efekt: "🚗💨", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: PZ.bacKapa, b: PZ.bacSol, efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Yumruklarını direksiyon gibi çevir", a: PZ.direL, b: PZ.direR, efekt: "🎡↪️", sonuc: "Yeşil alana yönel" },
-        { tr: "Park yerine düz hizala ve dur", a: PZ.duz, b: PZ.duz, efekt: "🅿️✅", sonuc: "Arabanın çoğu içindeyse olur" },
-        { tr: "Konilere çarpma", a: PZ.onde, b: PZ.onde, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Her park yerinde süre baştan başlar, gittikçe azalır" }
+        { tr: "Park yerine düz hizala ve dur", a: PZ.bacSag, b: PZ.bacKapa, efekt: "🅿️✅", sonuc: "Arabanın çoğu içindeyse olur" },
+        { tr: "Konilere çarpma", a: PZ.direL, b: PZ.direR, efekt: "🔶💥", sonuc: iki ? "İlk park eden puanı alır" : "Her park yerinde süre baştan başlar, gittikçe azalır" }
       ],
       kur() {
         grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = arabaYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g); ks.push(s); }

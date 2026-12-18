@@ -279,9 +279,9 @@ export default function gazeteKur(O) {
       id: "gazete", ad: "Gazete Dağıtımı", elSerbest: true, elGerek: true, ayakGerek: true,
       ipucu: "Yerinde yürü: pedal çevirirsin. Yumruklarınla dön. Sol ya da sağ elini hızla kaldır: o tarafa gazete atar. Sarı halkalı evlere at, camları kırma",
       ogretici: [
-        { tr: "Yerinde yürü: bisiklet gider", a: PZ.onde, b: PZ.onde, efekt: "🚲💨", sonuc: "" },
-        { tr: "Gidonu tut, vücudunu sağa-sola yatır", a: PZ.onde, b: PZ.onde, efekt: "🚲↔️", sonuc: "Yolda sağa sola gidersin" },
-        { tr: "Sol ya da sağ elini hızla yukarı kaldır", a: { lu: 0.15, ll: 0.1, ru: 0.15, rl: 0.1 }, b: { lu: 0.15, ll: 0.1, ru: 2.95, rl: 2.95 }, efekt: "📰➡️🏠", sonuc: "O tarafa gazete fırlar" },
+        { tr: "Yerinde yürü: bisiklet gider", a: PZ.direk, b: PZ.direk, efekt: "🚲💨", sonuc: "" },
+        { tr: "Gidonu tut, vücudunu sağa-sola yatır", a: { ...PZ.direk, egim: -0.3 }, b: { ...PZ.direk, egim: 0.3 }, efekt: "🚲↔️", sonuc: "Yolda sağa sola gidersin" },
+        { tr: "Sol ya da sağ elini hızla yukarı kaldır", a: PZ.duz, b: { ...PZ.duz, ru: 2.95, rl: 2.95 }, efekt: "📰➡️🏠", sonuc: "O tarafa gazete fırlar" },
         { tr: "Sarı halkalı evlere at, camları kırma", a: PZ.onde, b: PZ.onde, efekt: "🟡🏠✅", sonuc: "Üst üste isabet puanı katlar" }
       ],
       kur() {

@@ -191,8 +191,8 @@ export default function bowlingKur(O) {
       id: iki ? "bowling2" : "bowling", esi: iki ? "bowling" : undefined, ad: iki ? "Bowling Düellosu" : "Bowling", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Sağa sola adım atıp nişan alın; güç çubuğu ortadayken kolunuzu aşağıdan öne savurup topu fırlatın. Sırayla oynanır, 5 turun toplamı yüksek olan kazanır" : "Sağa sola adım atıp nişan al; güç çubuğu ortadayken kolunu aşağıdan öne savurup topu fırlat. 5 turda mümkün olduğunca çok lobut devir; strike ve spare bonus verir",
       ogretici: [
-        { tr: "Sağa sola adım at: nişan al", a: PZ.duz, b: PZ.duz, efekt: "🎯↔️", sonuc: "" },
-        { tr: "Güç çubuğu ortadayken kolunu aşağıdan öne savur", a: PZ.duz, b: { lu: -0.15, ll: -0.1, ru: 1.7, rl: 1.6 }, efekt: "⬆️🎳", sonuc: "Top fırlar" },
+        { tr: "Sağa sola adım at: nişan al", a: { ...PZ.duz, x: -0.3 }, b: { ...PZ.duz, x: 0.3 }, efekt: "🎯↔️", sonuc: "" },
+        { tr: "Güç çubuğu ortadayken kolunu aşağıdan öne savur", a: { yan: true, kol: -0.9, x: 0.1 }, b: { yan: true, kol: 1.9, x: 0.1 }, efekt: "⬆️🎳", sonuc: "Top fırlar" },
         { tr: "Lobutları devir", a: PZ.duz, b: PZ.duz, efekt: "🎳💥", sonuc: "Hepsini devirirsen strike" },
         { tr: "5 turun toplamı kazanır", a: PZ.duz, b: PZ.duz, efekt: "🏆🎳", sonuc: iki ? "Sırayla oynanır" : "Strike ve spare bonus verir" }
       ],

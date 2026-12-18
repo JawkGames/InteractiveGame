@@ -185,7 +185,7 @@ export default function hokeyKur(O) {
       id: iki ? "hokey2" : "hokey", esi: iki ? "hokey" : undefined, ad: iki ? "Hokey Düellosu" : "Masa Hokeyi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Gövdenizi sağa sola yatırarak tokmağı götürün. Kollarınızı yukarı kaldırınca tokmak ileri atılır: ne kadar hızlı kaldırırsanız o kadar sert vurur. Diski rakibin kalesine sokun, 5 golü ilk atan kazanır" : "Gövdeni sağa sola yatırarak tokmağı götür. Kollarını yukarı kaldır: tokmak ileri atılır, ne kadar hızlı kaldırırsan o kadar sert vurur. Diski robotun kalesine sok",
       ogretici: [
-        { tr: "Gövdeni sağa sola yatır: tokmak o yana gider", a: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15 }, b: { lu: -0.2, ll: -0.15, ru: 0.2, rl: 0.15 }, efekt: "🏒↔️", sonuc: "" },
+        { tr: "Gövdeni sağa sola yatır: tokmak o yana gider", a: { ...PZ.duz, egim: -0.3 }, b: { ...PZ.duz, egim: 0.3 }, efekt: "🏒↔️", sonuc: "" },
         { tr: "Kollarını yukarı kaldır: tokmak ileri atılır", a: PZ.duz, b: PZ.yukari, efekt: "⬆️🏒", sonuc: "Hızlı kaldırırsan sert vurur" },
         { tr: "Kollar havada: tokmak ileride bekler", a: PZ.yukari, b: PZ.yukari, efekt: "🙌🏒", sonuc: "İndirince geri gelir" },
         { tr: "Diski rakibin kalesine sok", a: PZ.duz, b: PZ.duz, efekt: "🔴🥅", sonuc: "Kenarından vurursan o yana gider. 5 gol atan kazanır" }

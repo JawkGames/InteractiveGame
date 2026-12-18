@@ -45,13 +45,7 @@ export default function oyunlar2Kur(O) {
   }
   O.ziplaAlgila = ziplamaAlgila;
   // Tutorial pozları (öğretici çizimi için). Açılar oyundaki gibi: lu/ru üst kol, ll/rl ön kol (mutlak)
-  const PZ = {
-    duz: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1 },
-    yukari: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 },
-    yana: { lu: -1.57, ll: -1.57, ru: 1.57, rl: 1.57 },
-    yanaAsagi: { lu: -0.7, ll: -0.7, ru: 0.7, rl: 0.7 },
-    onde: { lu: -0.6, ll: -1.9, ru: 0.6, rl: 1.9 }
-  };
+  const PZ = O.PZ;      // ortak anlatım pozları (index.html OG_PZ)
   const Pz = (temel, ek) => Object.assign({}, PZ[temel] || temel, ek || {});
 
   // Ortak dokular (keskin 512x512, yüksek detay)
@@ -748,7 +742,7 @@ export default function oyunlar2Kur(O) {
         { tr: "Duvarda bir poz şeklinde delik var", a: Pz("yana"), b: Pz("yana"), efekt: "🧱", sonuc: "Duvar sana doğru gelir" },
         { tr: "Duvar gelmeden aynı pozu al", a: Pz("duz"), b: Pz("yukari"), efekt: "🙆", sonuc: "Oyuncağın senin gibi durur" },
         { tr: "Poz tutarsa delikten geçersin, tutmazsa duvara çarparsın", a: Pz("yana"), b: Pz("yana"), efekt: "✅💥", sonuc: "" },
-        { tr: "Bazı deliklerde bacak da var: ayağını yana aç, dizini kaldır ya da çömel", a: Pz("duz"), b: Pz("yana"), efekt: "🦵", sonuc: "Bacakların kamerada görünsün" }
+        { tr: "Bazı deliklerde bacak da var: ayağını yana aç, dizini kaldır ya da çömel", a: Pz("duz"), b: Pz("duz", { ar: 0.45 }), efekt: "🦵", sonuc: "Bacakların kamerada görünsün" }
       ],
       kur() {
         grup = grupYap();
@@ -869,9 +863,9 @@ export default function oyunlar2Kur(O) {
       id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru; çok yana yatarsan oyuncak o yana plonjon atar",
       ogretici: [
         { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Oyuncağın topu tutar" },
-        { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz"), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
-        { tr: "Çok yana yat: oyuncak o yana plonjon atar", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤💨", sonuc: "Uzaktaki topa yetişirsin" },
-        { tr: "Yana yürü", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️🥅", sonuc: "Kaleci de yürüyerek kayar" },
+        { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz", { al: 0.55 }), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
+        { tr: "Çok yana yat: oyuncak o yana plonjon atar", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3, egim: -0.55, x: -0.15 }), efekt: "🧤💨", sonuc: "Uzaktaki topa yetişirsin" },
+        { tr: "Yana yürü", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), yuru: true, efekt: "↔️🥅", sonuc: "Kaleci de yürüyerek kayar" },
         { tr: "Kaçırırsan gol olur, can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],
       kur() {
@@ -1610,7 +1604,7 @@ export default function oyunlar2Kur(O) {
       id: iki ? "durkalk2" : "durkalk", esi: iki ? "durkalk" : undefined, ikiKisi: iki, ad: "Kırmızı Işık Yeşil Işık", elSerbest: true, elGerek: false,
       ipucu: iki ? "Bebek arkasını dönünce koşun, size baktığında donun. Bitişe ilk varan kazanır" : "Bebek arkasını dönünce yerinde koş. Sana döndüğünde kıpırdama!",
       ogretici: [
-        { tr: "Yeşil ışıkta yerinde koş", a: Pz("onde", { bacak: 0.6 }), b: Pz("onde", { bacak: -0.6 }), efekt: "🟢🏃", sonuc: "Oyuncağın ileri koşar" },
+        { tr: "Yeşil ışıkta yerinde koş", a: Pz("onde"), b: Pz("onde"), efekt: "🟢🏃", sonuc: "Oyuncağın ileri koşar" },
         { tr: "Kırmızı ışıkta heykel gibi don!", a: Pz("duz"), b: Pz("duz"), efekt: "🔴🧍", sonuc: "Kıpırdarsan yakalanır, geri dönersin" },
         { tr: "Bitiş çizgisine ulaşınca bir sonraki seviye", a: Pz("yukari"), b: Pz("yana"), efekt: "🏁", sonuc: "" }
       ],

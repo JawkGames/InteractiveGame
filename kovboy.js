@@ -419,7 +419,7 @@ export default function kovboyKur(O, Y) {
       ipucu: "İki elin iki tabanca! Elin kamerada nerede ise nişangâh orada. Bileğini hızla yukarı sektir ya da nişangâhı hedefte tut: ateş!",
       ogretici: [
         { tr: "İki elin iki tabanca: sağ elin sağı, sol elin solu vurur", a: Pz("duz"), b: Pz("yana"), efekt: "🔫🤠🔫", sonuc: "Elin kamerada nerede ise nişangâh orada" },
-        { tr: "Bileğini hızla yukarı sektir: her sektirişte ateş", a: Pz("onde"), b: Pz("duz", { ru: 2.2, rl: 2.2 }), efekt: "🔫⤴️💥", sonuc: "Tabanca ateşlenir" },
+        { tr: "Bileğini hızla yukarı sektir: her sektirişte ateş", a: Pz("duz", { ru: 1.2, rl: 1.45 }), b: Pz("duz", { ru: 1.2, rl: 2.6 }), efekt: "🔫⤴️💥", sonuc: "Tabanca ateşlenir" },
         { tr: "Nişangâhı hedefin üstünde biraz tutarsan kendiliğinden ateş eder", a: Pz("onde"), b: Pz("onde"), efekt: "🎯⏱️", sonuc: "" },
         { tr: "Haydutları vur, dostları vurma!", a: Pz("onde"), b: Pz("onde"), efekt: "🎯😊", sonuc: "Haydut seni vurursa can gider" },
         { tr: "Düelloda ÇEK! sesinden sonra ilk sen vur", a: Pz("duz"), b: Pz("onde"), efekt: "🔔⏱️", sonuc: "Erken çekersen can gider" }
