@@ -26,7 +26,7 @@ export default function efektYap(O) {
     FX.pm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 }), PN);
     FX.pm.castShadow = true; FX.pm.frustumCulled = false; grup.add(FX.pm);
     for (let i = 0; i < PN; i++) { FX.parca.push({ t: 1, omur: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, boy: 0.1, ince: false }); FX.pm.setColorAt(i, FX.renk.set(0x555555)); FX.pm.setMatrixAt(i, FX.m4.makeScale(0, 0, 0)); }
-    FX.isik = new THREE.PointLight(0xff9a3a, 0, 16, 1.6); grup.add(FX.isik);
+    FX.isik = new THREE.PointLight(0xff9a3a, 0, 16, 1.6); FX.isik.userData.dusukKapat = true; grup.add(FX.isik);      // Low grafikte kapanır (her pikselde ek ışık hesabı)
   }
   // Ateş topu / namlu alevi: büyür, sarıdan kırmızıya döner, söner
   function ates(x, y, z, boy, omur) { const a = FX.ates[atesI++ % FX.ates.length]; a.m.position.set(x, y, z); a.t = 0; a.omur = omur; a.boy = boy; a.vy = 0.8 * boy; a.m.visible = true; }

@@ -471,7 +471,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.173";
+const SURUM = "5.174";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1188,7 +1188,11 @@ addEventListener("click", e => { if (e.target.closest && e.target.closest("butto
 //  ÇİZİCİ, SAHNE, IŞIK
 // =====================================================================================================
 const tuval = $("oyun");
-const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: "high-performance", stencil: false });
+// Kenar yumuşatma (MSAA) çizici kurulurken seçilir: Low seçiliyse kapalı başlar (zayıf ekran kartında en pahalı adımlardan biri).
+// Grafik ayarı Low'a sonradan alınırsa bu bir sonraki açılışta geçerli olur.
+const aaAcik = (() => { const q = new URLSearchParams(location.search).get("kalite"); if (q !== null) return (parseInt(q) || 0) < 2;
+  try { return localStorage.getItem("ig_grafik") !== "2"; } catch { return true; } })();
+const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: aaAcik, powerPreference: "high-performance", stencil: false });
 cizer.toneMapping = THREE.ACESFilmicToneMapping;
 cizer.toneMappingExposure = 0.96;
 // Kırmızı, mavi ve sarı gibi oyuncak renkleri güçlü ışık altında da okunur.
@@ -1223,6 +1227,17 @@ function dokuYap(w, h, ciz, tx = 1, ty = 1) {
 }
 
 const atmosfer = atmosferKur(THREE, sahne, dokuYap);
+// Arka planda kurulup gizlenen oyunlar (ve kapatılan oyunun parçaları) her karede dünya matrisi hesabına girmez:
+// sahnenin doğrudan çocuğu 30 kare üst üste görünmez kalınca uyur, görünür olduğu karede yeniden hesaplanır.
+// (Yanıp sönen parçalar 30 kareye varmadan geri geldiği için etkilenmez.)
+const UYKU_KARE = 30, _matrisGuncelle = THREE.Object3D.prototype.updateMatrixWorld;
+sahne.updateMatrixWorld = function (zorla) {
+  for (const c of this.children) {
+    if (c.visible) c.userData.uyku = 0; else if ((c.userData.uyku || 0) < UYKU_KARE) c.userData.uyku = (c.userData.uyku || 0) + 1;
+    c.matrixWorldAutoUpdate = c.visible || c.userData.uyku < UYKU_KARE;
+  }
+  _matrisGuncelle.call(this, zorla);
+};
 
 // Ortam yansıması (plastik parlaklığı buradan gelir): mavi gök + parlak güneş
 {
@@ -3892,13 +3907,37 @@ function olcumeGec(devam) {
 // =====================================================================================================
 //  KALİTE: kare hızı düşerse çözünürlük ve gölge kendiliğinden hafifler
 // =====================================================================================================
-// Son kademe yalnız otomatik koruma ve eski ?kalite=3 bağlantıları için.
+// Kademe tablosu (0 High, 1 Medium, 2 Low; son kademe yalnız otomatik koruma ve eski ?kalite=3 bağlantıları için):
+//   pr: en yüksek piksel oranı, piksel: çizilen en çok piksel, golge: gölge haritası (0 = gerçek gölge yok, yuvarlak gölge),
+//   kapat: bu kademede kapanan pahalı malzeme katmanları (malzemeKalite), fxIsik: patlama ışığı (her pikselde ek ışık hesabı).
 const KALITE = [
-  { pr: 2, piksel: 3700000, golge: 2048 },
-  { pr: 1.5, piksel: 1900000, golge: 1024 },
-  { pr: 1.15, piksel: 1100000, golge: 0 },
-  { pr: 1, piksel: 720000, golge: 0 }
+  { pr: 2, piksel: 3700000, golge: 2048, kapat: [], fxIsik: true },
+  { pr: 1.5, piksel: 1900000, golge: 1024, kapat: ["sheen", "iridescence"], fxIsik: true },
+  { pr: 1, piksel: 900000, golge: 0, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false },
+  { pr: 1, piksel: 520000, golge: 0, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false }
 ];
+// Fizik malzemelerin ek katmanları kademeye göre açılır/kapanır. Asıl değer malzemenin userData'sında saklanır;
+// kod değeri sonradan değiştirdiyse (ör. kopyalanıp cilası ayarlanan kaporta) yeni değer asıl sayılır.
+// Katman 0'a inince Three.js gölgelendiriciyi o katman olmadan yeniden derler (piksel başına iş azalır).
+const EK_KATMAN = ["clearcoat", "sheen", "iridescence"];
+function malzemeKalite(kok) {
+  if (!kok) return;
+  const kapat = KALITE[kalite].kapat, isikAcik = KALITE[kalite].fxIsik;
+  kok.traverse(n => {
+    if (n.isLight && n.userData.dusukKapat) { n.visible = isikAcik; return; }
+    const ml = n.material; if (!ml) return;
+    for (const m of Array.isArray(ml) ? ml : [ml]) {
+      if (!m.isMeshPhysicalMaterial) continue;
+      const a = m.userData.ekAsil ||= {}, s = m.userData.ekSon ||= {};
+      for (const k of EK_KATMAN) {
+        if (!(k in a) || m[k] !== s[k]) a[k] = m[k];
+        const v = kapat.includes(k) ? 0 : a[k];
+        if (m[k] !== v) m[k] = v;
+        s[k] = v;
+      }
+    }
+  });
+}
 const kaliteSabit = new URLSearchParams(location.search).get("kalite");
 let tercih = "auto";
 try { tercih = localStorage.getItem("ig_grafik") || "auto"; } catch {}
@@ -4011,6 +4050,7 @@ function kaliteUygula() {
     if (k.golge) gunes.shadow.mapSize.set(k.golge, k.golge);
     if (gunes.shadow.map) { gunes.shadow.map.dispose(); gunes.shadow.map = null; }
   }
+  malzemeKalite(sahne); malzemeKalite(SEC?.sahne);
   boyutla();
 }
 addEventListener("resize", boyutla);
@@ -4421,6 +4461,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   if (o.yerlesik) { kosuGoster(true); sifirla(); }
   else { kosuGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } else if (o.arkaGizli) { for (const [n, v] of o.arkaGizli) n.visible = v; o.arkaGizli = null; } if(o.ikiKisi) boyaGuncelle(); o.ac(); }      // arkada kurulduysa: kurulduğu andaki görünürlük geri gelir
   O.cevre.kaplama.etkinZeminler(sahne, o, zemin, yol);
+  malzemeKalite(sahne);      // yeni kurulan oyunun malzemeleri de grafik kademesine uysun
 }
 // Kart resimleri: assets/ikon/<oyuncak>-<id>.webp (1 Player, seçili oyuncağa göre) ve <id>.webp (2 Player). 3D önizleme çizilmez: açılış hızlanır.
 const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : (KARAKTER.kiz.tip === "erkek" ? "erkek" : "kiz") + "-" + o.id) + ".webp";      // kart resmi P1 çocuğunun cinsiyetine göre
@@ -4820,16 +4861,22 @@ function arkaYukle() {
   sonra(0);
 }
 
-let sonZamanDamga = 0;
+// Kare sınırı: 90/120/144 Hz ekranlarda da en çok 60 kare çizilir (ekran kartı iki katı iş yapıp ısınmaz, pil gitmez; hareket algılama zaten 30 kare).
+// Damgalar ekran tazelemesine bağlı olduğundan aralık birikerek tutulur: 144 Hz'de de ortalama 60 kare çıkar. 60 Hz ekranda hiç kare atlanmaz.
+const KARE_ARA = 1000 / 60, KARE_PAY = 2;
+let sonZamanDamga = 0, sonKare = 0;
 function dongu(damga) {
   requestAnimationFrame(dongu);
-  const dt = Math.min((damga - sonZamanDamga) / 1000 || 0.016, 0.05);
-  sonZamanDamga = damga;
   if (rafPompa && video.currentTime !== sonVideoZaman) { sonVideoZaman = video.currentTime; kareIsle(); }
   if (sesCtx) {
     const m = muzikIstenen();
     if (m !== muzikSon) { if (MENU_LISTE.includes(muzikSon) && !menuMuzigi()) menuSiradaki(); muzikSon = m; muzikGuncelle(); }      // oyuna girişte ana sayfa listesi bir ilerler
   }
+  const gecen = damga - sonKare;
+  if (gecen < KARE_ARA - KARE_PAY) return;
+  sonKare = gecen > KARE_ARA * 3 ? damga : damga - gecen % KARE_ARA;
+  const dt = Math.min((damga - sonZamanDamga) / 1000 || 0.016, 0.05);
+  sonZamanDamga = damga;
   if (secimAcik() && !document.hidden) { secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
   if (engel || document.hidden || durum === "menu") return;      // ana ekranda ana sahne çizilmez (pil)
   zaman += dt;

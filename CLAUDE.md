@@ -59,6 +59,8 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Bulut Zıplama (v5.171, ziplama.js `ziplaDurus`): çocuğun altındaki kırmızı/mavi kaide kalktı; sekerken çömelir (`INIS`), yükselirken kollar yukarı dizler toplu, inerken kollar yana; çocuk %15 büyük (`BOY`). Düşen oyuncu her iki modda da alttaki bulutlara iner (v5.164'ten beri, oyun düşmeyle bitmez).
 - Reklam (v5.169, `reklamAyari`): her yaşta `maxAdContentRating: "General"` (Aile politikası); çocuk/yaş etiketleri ve yaş sorusu aynen.
 
+- Performans (v5.174): grafik kademeleri `KALITE` tablosunda (index.html): çözünürlük (`pr`, `piksel`), gölge haritası (`golge`), kapanan malzeme katmanları (`kapat`: Medium'da sheen + iridescence, Low'da + clearcoat; `malzemeKalite(kok)` asıl değeri `userData.ekAsil`'de tutar, `kaliteUygula` ve `modGec` çağırır), patlama ışığı (`fxIsik`, ışıkta `userData.dusukKapat`). Low: 0.9 MP, gölge yok, MSAA kapalı (bir sonraki açılışta). Kare sınırı 60 (`KARE_ARA`, yüksek Hz ekranlarda iş iki katına çıkmaz). Gizli oyunlar `sahne.updateMatrixWorld` içinde 30 kare sonra uyur (dünya matrisi hesaplanmaz). Gök küresi (390) opaklardan sonra çizilir (`renderOrder 1`); derinlik yazmayan opak nesneye `renderOrder` ≥ 2 ver. Yeni pahalı efekt eklerken kademeye bağla.
+
 ## Anlatım ekranı
 - `ogreticiGoster(başlık, adımlar, {amac, iki, basla})`: oyun başlamadan, geri sayımdan önce; amaç cümlesi (`AMAC`) + adım kartları (oyuncunun karakteriyle, 2P'de kız + erkek), 4'ten fazla adım sayfalara bölünür.
 

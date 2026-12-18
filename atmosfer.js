@@ -21,10 +21,12 @@ const OYUN_TEMALARI = {
 };
 
 export default function atmosferKur(THREE, sahne, dokuYap) {
-  const gok = new THREE.Mesh(new THREE.SphereGeometry(300, 40, 24), new THREE.MeshBasicMaterial({
+  // Gök küresi opak nesnelerden SONRA çizilir (renderOrder 1): nesnelerin önünde kalan pikseller derinlik sınamasında elenir,
+  // tüm ekranı boyayıp üstüne yeniden çizme yapılmaz. Yarıçap kamera menzilinin (400) hemen içinde: ufuk zemini ve sırtlar kürenin içinde kalır.
+  const gok = new THREE.Mesh(new THREE.SphereGeometry(390, 40, 24), new THREE.MeshBasicMaterial({
     side: THREE.BackSide, fog: false, depthWrite: false
   }));
-  gok.renderOrder = -2;
+  gok.renderOrder = 1;
   const ufuk = new THREE.Group();
   sahne.add(gok, ufuk);
   const zemin = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), new THREE.MeshBasicMaterial({ fog: false }));

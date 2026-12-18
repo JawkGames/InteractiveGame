@@ -545,7 +545,7 @@ export default function tankKur(O, Y) {
       bar = new THREE.Group(); bar.position.y = 2.15;
       const a = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.11), new THREE.MeshBasicMaterial({ color: 0x222222, depthWrite: false }));
       const b = new THREE.Mesh(new THREE.PlaneGeometry(0.89, 0.075), new THREE.MeshBasicMaterial({ color: 0xff4756, depthWrite: false }));
-      b.position.z = 0.001; bar.add(a, b); bar.dolu = b; g.add(bar);
+      b.position.z = 0.001; a.renderOrder = 2; b.renderOrder = 3; bar.add(a, b); bar.dolu = b; g.add(bar);      // derinlik yazmadıkları için gökten sonra çizilir
     }
     return { g, govde, kollar, bacaklar, bar, anahtar, vizor };
   }
