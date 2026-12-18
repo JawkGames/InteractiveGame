@@ -888,7 +888,7 @@ export default function saklambac(O) {
     if (hud && evre !== "sonuc") {
       const saniye = Math.ceil(sure);
       const egikYazi = oyuncular[etkin].egik ? " · " + T("Eğik") : "";
-      if (ipucuT <= 0) O.durumYaz(adlar[etkin] + " · " + T(evre === "saklan" ? "Saklan" : "Ara") + " " + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + " · " + adlar[1 - etkin] + " " + T("ekrana bakmasın"));
+      if (ipucuT <= 0) O.durumYaz(adlar[etkin] + " · " + T(evre === "saklan" ? "Saklan" : "Ara") + " " + Math.floor(saniye / 60) + ":" + String(saniye % 60).padStart(2, "0") + egikYazi + (evre === "ara" && sicaklik ? " · " + sicaklik : "") + (evre === "saklan" ? " · " + adlar[1 - etkin] + " " + T("ekrana bakmasın") : ""));
     }
   }
 
