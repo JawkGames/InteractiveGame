@@ -18,6 +18,7 @@ export default function saklambac(O) {
   let grup, saklanan, evre, sure, skor, degirmen = null, suYuzey = null, sandal = null, cToggle = false;
   // İpucu sistemi: arayana sıcak-soğuk ve arama süresinin 2/3 ve 1/3'ünde saklananın "hapşu"su (yön oku)
   let ipucuOku = null, ipucuT = 0, ipucuSira = 0, sicaklik = "", sonKapi = new Set(), sonDolap = new Set();
+  const YAT_DON = PI / 2, YAT_HIS = 0.08;      // tam yatış = 90° dönüş; geri dikleşirken bu kadar titreme yok sayılır
   const SICAKLIK = [[6, "🔥", "Çok sıcak!"], [12, "♨️", "Sıcak"], [22, "🌤", "Ilık"], [Infinity, "❄️", "Soğuk"]];
 
   const kutu = (l, renk, x, y, z, w, h, d, r = 0.06) => l.push(p(yKutu(w, h, d, Math.min(r, w * 0.4, h * 0.4, d * 0.4)), renk, x, y, z));
@@ -754,7 +755,16 @@ export default function saklambac(O) {
     const ileri = !!(t.ArrowUp || t.w), geri = !!(t.ArrowDown || t.s);
     const gaz = ileri || geri ? Number(ileri) - Number(geri) : O.kameraKontrol() ? sinirla((s.adim - 0.04) / 1.07, 0, 1) : 0;      // v5.154: tepki 1.5 kat, en yüksek hız aynı. normal yürüyüş yavaş, hızlı koşu hızlı
     const yonTus = Number(!!(t.ArrowRight || t.d)) - Number(!!(t.ArrowLeft || t.a));
-    const don = yonTus || (O.kameraKontrol() ? s.egim : 0);
+    // v5.171: kamerada dönüş yatış açısı kadar: ne kadar yatarsan o kadar döner, yatık bekleyince dönmeye devam etmez.
+    // Geri dikleşince dönmez (referans izler, YAT_HIS kadar titreme yok sayılır); tekrar yatınca yine döner. Tam yatış = YAT_DON.
+    const don = yonTus;
+    if (!yonTus && O.kameraKontrol()) {
+      const e = s.egim; let r = s.yatRef || 0;
+      if (e * r < 0) r = 0;      // öbür yana geçti: sıfırdan say
+      if (Math.abs(e) > Math.abs(r)) { s.yon -= (e - r) * YAT_DON; r = e; }
+      else if (Math.abs(e) < Math.abs(r) - YAT_HIS) r = e + Math.sign(r) * YAT_HIS;
+      s.yatRef = r;
+    } else s.yatRef = 0;
     // Eğilme: klavyede Shift/Control basılı ya da C toggle; kamerada çömelme (poz() içinde s.egik güncellenir)
     if (!O.kameraKontrol()) s.egik = !!(t.Shift || t.Control || cToggle);
     if (s.egik !== s.sonEgik) { s.sonEgik = s.egik; O.cal("egilme", 0.55, s.egik ? 0.9 : 1.15); }
@@ -926,7 +936,10 @@ export default function saklambac(O) {
 
       // hapşu yön oku: arayanın başının üstünde, saklananın yönünü gösterir
       ipucuOku = new THREE.Group(); const okG = new THREE.Group(); ipucuOku.add(okG);
-      okG.add(new THREE.Mesh(birlestir([p(koni(18), 0xff8a2a, 0, 0, 0.55, PI / 2, 0, 0, 0.32, 0.5, 0.12), p(yKutu(0.22, 0.12, 0.6, 0.04), 0xff8a2a, 0, 0, 0.05), p(kure(12), R.beyaz, 0, 0.2, -0.3, 0, 0, 0, 0.22)]), mParlak));
+      // v5.171: kepçedeki gibi yatay düz ok (➡): turuncu gövde + ortasında beyaz çizgi, ucu parlak sarı üçgen; +z yönünü gösterir
+      const okSek = new THREE.Shape(); okSek.moveTo(-0.62, 0); okSek.lineTo(0.62, 0); okSek.lineTo(0, 0.82); okSek.closePath();
+      const okUc = new THREE.ExtrudeGeometry(okSek, { depth: 0.16, bevelEnabled: false }); okUc.translate(0, 0, -0.08);
+      okG.add(new THREE.Mesh(birlestir([p(okUc, 0xffe14d, 0, 0, 0.32, PI / 2, 0, 0), p(yKutu(0.36, 0.15, 1.3, 0.04), 0xff8a2a, 0, 0, -0.33), p(yKutu(0.14, 0.03, 1.15, 0.01), R.beyaz, 0, 0.085, -0.33)]), mParlak));
       ipucuOku.visible = false; grup.add(ipucuOku);
       const ekleGrup = (liste, mat, golge = true) => {
         if (!liste.length) return;

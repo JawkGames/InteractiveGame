@@ -5,9 +5,10 @@ import ortakKur from "./yeniOrtak.js";
 export default function ziplamaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, YAVAS = 0.55, YARI = 5.2, SLOT = 34, G = 26, V0 = 13.2, VSUPER = 19.5, VYAY = 21;
+  const BOY = 0.72 * 1.15, AYAK_Y = 0.15, INIS = 0.24;      // v5.171: çocuk %15 büyük, ayakları bulutun içine az gömülü; INIS: zıplarken çömelme süresi (sn)
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function bulutYap(renk) { const l = []; kureL(l, renk, 0, 0.15, 0, 1.1, 0.32, 0.7, 10); kureL(l, renk, -0.7, 0.25, 0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.7, 0.25, -0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.0, 0.42, 0.1, 0.55, 0.3, 0.45, 8); return l; }
@@ -15,6 +16,22 @@ export default function ziplamaKur(O) {
     const g = new THREE.Group(), a = bulutYap(0xffffff), b = bulutYap(0xffffff), c = bulutYap(0x9aa3ad);
     silL(b, R.kirmizi, 0, 0.55, 0, 0.16, 0.5, 0, 0, 8); kureL(b, R.sari, 0, 0.88, 0, 0.3, 0.12, 0.3, 8); kutu(c, 0x5d6672, -0.3, 0.45, 0.2, 0.7, 0.06, 0.06); kutu(c, 0x5d6672, 0.4, 0.4, -0.2, 0.06, 0.06, 0.7);
     const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; }); g.userData.ms = ms; return g;
+  }
+
+  // Zıplayan çocuk duruşu: bulut / yerden sekerken önce çömelir (inisT), yükselirken kollar yukarı dizler toplanır,
+  // inerken kollar yana açılır, bacaklar inişe uzanır. Gövdeyi yatırınca baş ve gövde o yana döner.
+  function ziplaDurus(k, s, D, dt) {
+    O.durusSifir(D);
+    s.inisT = Math.max(0, (s.inisT || 0) - (dt || 0));
+    const c = Math.min(1, s.inisT / INIS), h = 1 - c, y = sinirla(s.vy / V0, -1, 1), up = Math.max(0, y), dn = Math.max(0, -y);
+    D.kalcaY = -0.3 * c; D.govdeX = -0.4 * c; D.basX = 0.3 * c;
+    D.lKolX = D.rKolX = h * (up * 2.7 + dn * 0.5) - c * 0.5;
+    D.lKolZ = -(h * (0.25 + dn * 1.0) + c * 0.35); D.rKolZ = -D.lKolZ;
+    D.lDirX = D.rDirX = h * (0.25 + dn * 0.3) + c * 0.5;
+    D.lUst = h * (up * 1.1 + dn * 0.35) + c * 1.15; D.rUst = h * (up * 0.5 + dn * 0.25) + c * 1.15;
+    D.lAlt = -(h * (up * 1.6 + dn * 0.2) + c * 1.85); D.rAlt = -(h * (up * 1.0 + dn * 0.15) + c * 1.85);
+    D.basY = -s.dir * 0.3; D.govdeY = -s.dir * 0.15;
+    O.durusUygula(k, D);
   }
 
   function oyun(iki) {
@@ -45,8 +62,7 @@ export default function ziplamaKur(O) {
       });
     }
     function kuleKur(i) {
-      const s = oyuncuYeni(i); s.cx = iki ? (i ? 8 : -8) : 0; s.g = new THREE.Group(); grup.add(s.g);
-      const l = []; silL(l, i ? R.mavi : R.kirmizi, 0, 0.2, 0, 0.5, 0.4, 0, 0, 14); silL(l, R.gri, 0, 0.45, 0, 0.12, 0.2, 0, 0, 8); s.g.add(ag(l));
+      const s = oyuncuYeni(i); s.cx = iki ? (i ? 8 : -8) : 0; s.g = new THREE.Group(); grup.add(s.g);      // v5.171: altındaki kırmızı / mavi kaide yok, çocuk kendisi zıplar
       s.pl = []; for (let k = 0; k < SLOT; k++) { const sl = slotYap(); sl.visible = false; grup.add(sl); s.pl.push({ g: sl, x: 0, y: 0, w: 2.3, t: 0, ph: 0, a: false, hx: 0 }); }
       const zem = []; kutu(zem, R.gri, 0, 0.0, 0, 2 * YARI + 2.4, 0.04, 2); s.zem = ag(zem); s.zem.position.x = s.cx; grup.add(s.zem);
       return s;
@@ -83,7 +99,7 @@ export default function ziplamaKur(O) {
         s.g.position.set(s.cx + s.x, s.y, 0.9); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
         s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if ((q.kirik && q.kt>1) || q.y < s.camY - 11 || q.y > s.camY+26) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
       });
-      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].vy > 5 ? 1 : 0));
+      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => ziplaDurus(q, ks[i], i ? ks[i].D : O.D, dt));
       if (!iki) { const s = ks[0]; kamB[0].poz.set(s.x * 0.35, s.camY + 1.2, 11.5); kamB[0].bak.set(s.x * 0.35, s.camY + 1.6, 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }      // v5.154: kamera daha yakın
       else { ks.forEach((s, i) => { kamB[i].poz.set(s.cx + s.x * 0.3, s.camY + 1.2, 11); kamB[i].bak.set(s.cx + s.x * 0.3, s.camY + 1.6, 0); }); const my = Math.max(ks[0].camY, ks[1].camY); O.hPoz.set(0, my + 3, 30); O.hBak.set(0, my + 1.5, 0); O.ikiTakip({ x: ks[0].cx, z: 0 }, { x: ks[1].cx, z: 0 }, { y: 4, geri: 15, ileri: 0, hep: true, kameralar: kamB }); }
     }
@@ -100,7 +116,7 @@ export default function ziplamaKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => { Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, y: 1.0, vy: V0, enY: 0, camY: 4, oldu: false, px: 0, superT: 0, arm: true, gecmis: [], ny: 0.3, rng: tohum(4242), en: { onc: null, e: 0 } }); s.pl.forEach(q => { q.a = false; q.g.visible = false; q.kirik = false; q.kt = 0; }); s.pl[0].a = true; const q0 = s.pl[0]; q0.t = 0; q0.y = 0.2; q0.x = 0; q0.hx = 0; q0.mov = false; q0.w = 2.6; q0.g.visible = true; q0.g.userData.ms.forEach((m, k) => { m.visible = k === 0; }); uret(s); });
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.5, 0, 0.72, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, AYAK_Y, 0, BOY, PI));
         sure = 60; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; O.fov(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
@@ -115,18 +131,18 @@ export default function ziplamaKur(O) {
         ks.forEach((s, i) => {
           if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.yonY = (s.yonY || 0) + (s.yatH - (s.yonY || 0)) * us(dt, 5), s.dir = s.yonY; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön
           s.px = (s.px || 0) + s.dir * 9.5 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
-          if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
+          if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; s.inisT = INIS; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
           if (s.vy < 0) s.pl.forEach(q => {
             if (!q.a || q.kirik || s.vy>=0) return; const top = q.y + 0.35;
             if (oy >= top - 0.05 && s.y <= top && Math.abs(s.x - q.x) < q.w / 2 + 0.35) {
               if (q.t === 1) { s.vy = VYAY; O.cal("trambolin", 0.65); O.parAt(s.cx + s.x, top, 0, 10, R.kirmizi, 4, 0.12); mesaj = "🍄"; mesajT = 0.6; } else { s.vy = V0; O.cal("zipla", 0.3, 0.9 + Math.random() * 0.2); }
-              s.y = top; if (q.t === 2) { s.gecmis.find(k=>k.y===q.y).kirik=true; q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
+              s.y = top; s.inisT = INIS; if (q.t === 2) { s.gecmis.find(k=>k.y===q.y).kirik=true; q.kirik = true; q.kt = 0; O.cal("bulutPuf", 0.55); O.parAt(s.cx + q.x, q.y, 0, 6, 0x9aa3ad, 3, 0.1); }
             }
           });
           s.pl.forEach(q => { if (q.kirik) q.kt += dtc; });
           s.enY=s.y; uret(s);
-          if(s.y<=0){s.y=0;s.vy=V0;O.cal("zipla",0.35);}
+          if(s.y<=0){s.y=0;s.vy=V0;s.inisT=INIS;O.cal("zipla",0.35);}
         });
         if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); }
         sahne_(dt); yaz();

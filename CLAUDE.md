@@ -54,6 +54,9 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Kayak 2P (v5.169): eğilince (çömelme, `comelOku`) kayakçı eğilir ve hızlanır (`ikili.js` `comelHiz`).
 - v5.170 (2P ileri giden oyunlar): kimseye ayrı alan yok, ikisi de bütün alanda serbest. `ikili.js` (kayak, araba, motor) birbirini itme kaldırıldı (yan yana gelince içinden geçer). Sörf 2P tek ortak geniş pist (`ALAN` = 2×`SERIT`), ortak engel kaynağı `ort` (iki kat sık engel, 2×`SLOT`), tek ortak su (geride kalana göre).
 - Dinozordan Kaç 2P (v5.170): ikisi de 5 şeridin hepsinde; yatınca bir şerit kayar, yatık durdukça `AKMA_SN`'de bir şerit daha (dik = kalır). Omuza çıkma: aynı şerit + aynı hiza. Engele değen (omuzda ya da altta fark etmez; eğilen köprüden kurtulur) vurulur ve `GERI` (2) birim geri düşer, sersemlik bitince `YETIS` hızıyla yetişir. 3 kez vurulan kaybeder, oyun hemen biter (aynı anda ikisi: puan).
+- v5.171: Saklambaç hapşu oku kepçedeki gibi yatay düz ok (sarı üçgen uç). Saklambaç kamerada dönüş yatış açısı kadar (`YAT_DON` tam yatış = 90°, `s.yatRef` referans, `YAT_HIS` titreme payı): yatık bekleyince dönmeye devam etmez, dikleşince geri dönmez, yeniden yatınca yine döner (klavye eskisi gibi sürekli).
+- Dinozordan Kaç 2P omuz (v5.171, `EL_EL`): omuzdaki ile taşıyan el ele tutuşur (omuzdakinin kolları yana öne aşağı, taşıyanınki yana öne yukarı; gövde eğimi kol X'inden düşülür).
+- Bulut Zıplama (v5.171, ziplama.js `ziplaDurus`): çocuğun altındaki kırmızı/mavi kaide kalktı; sekerken çömelir (`INIS`), yükselirken kollar yukarı dizler toplu, inerken kollar yana; çocuk %15 büyük (`BOY`). Düşen oyuncu her iki modda da alttaki bulutlara iner (v5.164'ten beri, oyun düşmeyle bitmez).
 - Reklam (v5.169, `reklamAyari`): her yaşta `maxAdContentRating: "General"` (Aile politikası); çocuk/yaş etiketleri ve yaş sorusu aynen.
 
 ## Anlatım ekranı

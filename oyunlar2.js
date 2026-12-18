@@ -2054,6 +2054,8 @@ export default function oyunlar2Kur(O) {
   function kosuIkili() {
     const KO = O.KOSU, AD = O.oyuncuAdlari;
     const X5 = [-4, -2, 0, 2, 4], BLOK = ["kule", "kule2", "halka", "roket"], GENIS = 1.65;      // GENIS: boydan boya engeller 5 şeride yayılır
+    // el ele tutuşma: omuzdaki (ust) ve taşıyan (tas) kol açıları; eller iki omzun arasında, dışarıda ve biraz önde buluşur
+    const EL_EL = { ustX: 1.14, ustZ: 0.73, tasX: -0.18, tasZ: 2.42, dir: 0.25 };
     const OMUZ_Y = 1.45 - O.KALCA_Y, OMUZ_Z = 0.28, DINO_MES = [KO.DINO_BAS, 4.7, 2.7, KO.DINO_ISIR];
     const GERI = 2, YETIS = 0.4, AKMA_SN = 0.42;      // vurulunca geri düşme (birim), yetişme hızı (birim/sn), yatık dururken şerit kayma aralığı
     let grup, ks, pl, nesneler = [], havuz = {}, sure, mesafe, sonraki, zOlcek, ustI, bitisT, kazanan, sonuc;
@@ -2119,7 +2121,7 @@ export default function oyunlar2Kur(O) {
       s.oncekiFark = fark;
     }
 
-    // Duruş: tek kişilikteki koşu / zıplama / eğilme karışımı; omuzdaki oyuncu oturur, taşıyan onun bacaklarını tutar
+    // Duruş: tek kişilikteki koşu / zıplama / eğilme karışımı; omuzdaki oyuncu oturur, taşıyanla el ele tutuşurlar
     function durusYaz(s, k, Dd, tasi) {
       const ka = s.yakalandi ? 0 : Math.min(1, (1 - 0.62 * Math.min(1, s.sendele * 1.5)) * 1.4), sn = Math.sin(s.faz) * ka, c = Math.cos(s.faz) * ka;
       const wE = s.egikK, wH = s.havaK * (1 - wE), wK = 1 - wE - wH, u = s.ust, ko = 1 - u;
@@ -2129,11 +2131,14 @@ export default function oyunlar2Kur(O) {
       Dd.basX = wE * 0.75 + wH * -0.1; Dd.basY = ko * wK * -0.1 * sn;
       Dd.lUst = ko * (wK * 0.95 * sn + wH * 1.1 + wE * (1.25 + 0.3 * sn)) + u * 1.45; Dd.rUst = ko * (wK * -0.95 * sn + wH * 0.3 + wE * (1.25 - 0.3 * sn)) + u * 1.45;
       Dd.lAlt = -(ko * (wK * (0.25 + 1.15 * Math.max(0, c)) + wH * 1.6 + wE * (1.9 + 0.25 * c)) + u * (1.45 + 0.12 * Math.sin(s.faz))); Dd.rAlt = -(ko * (wK * (0.25 + 1.15 * Math.max(0, -c)) + wH * 1.2 + wE * (1.9 - 0.25 * c)) + u * (1.45 - 0.12 * Math.sin(s.faz)));
-      const t = tasi * (1 - wE);      // taşıyan: kollar öne yukarı, omzundakinin bacaklarını tutar
+      // v5.171 el ele: omuzdakinin kolları yana öne aşağı iner, taşıyanın kolları yana öne yukarı kalkar; eller başın yanında,
+      // biraz önde buluşur (EL_EL). Euler XYZ'de gövdenin X dönüşü kolun X'ine eklenir, o yüzden gövde eğimi düşülür.
+      const t = tasi * (1 - wE);
       const kolX = (wK * -0.85 * sn + wH * 2.6 + wE * -0.7), dirX = wK * 1.3 + wH * 0.3 + wE * 0.2;
-      Dd.lKolX = (1 - t) * (ko * kolX + u * 1.25) + t * 1.75; Dd.rKolX = (1 - t) * (ko * (wK * 0.85 * sn + wH * 2.6 + wE * -0.7) + u * 1.25) + t * 1.75;
-      Dd.lKolZ = ko * (wH * -0.3 + wE * -0.25) + u * -0.35 - t * 0.2; Dd.rKolZ = ko * (wH * 0.3 + wE * 0.25) + u * 0.35 + t * 0.2;
-      Dd.lDirX = (1 - t) * (ko * (dirX + wK * 0.25 * sn) + u * 1.1) + t * 0.55; Dd.rDirX = (1 - t) * (ko * (dirX - wK * 0.25 * sn) + u * 1.1) + t * 0.55;
+      const uX = EL_EL.ustX - Dd.govdeX, tX = EL_EL.tasX - Dd.govdeX;
+      Dd.lKolX = (1 - t) * (ko * kolX + u * uX) + t * tX; Dd.rKolX = (1 - t) * (ko * (wK * 0.85 * sn + wH * 2.6 + wE * -0.7) + u * uX) + t * tX;
+      Dd.lKolZ = ko * (wH * -0.3 + wE * -0.25) + u * -EL_EL.ustZ - t * EL_EL.tasZ; Dd.rKolZ = ko * (wH * 0.3 + wE * 0.25) + u * EL_EL.ustZ + t * EL_EL.tasZ;
+      Dd.lDirX = (1 - t) * (ko * (dirX + wK * 0.25 * sn) + u * EL_EL.dir) + t * EL_EL.dir; Dd.rDirX = (1 - t) * (ko * (dirX - wK * 0.25 * sn) + u * EL_EL.dir) + t * EL_EL.dir;
       k.solKalca.rotation.z = -0.5 * u; k.sagKalca.rotation.z = 0.5 * u;      // omuzda bacaklar iki yana açılır
       k.kok.position.set(s.ox, s.taban + s.py, s.zK + (pl[1 - s.i].zK - s.zK + OMUZ_Z) * u);
       k.kok.rotation.x = wH * -0.12 * ko; k.kok.rotation.z = sinirla(-s.vxY * 0.05, -0.35, 0.35) * ko;
