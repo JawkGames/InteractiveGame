@@ -471,7 +471,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.175";
+const SURUM = "5.176";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2462,93 +2462,107 @@ const KARAKTER = { kiz: cocukYerlestir(cocukId[0], () => cocukYerlestir("poncik"
 YUVA.forEach((y, i) => { if (KARAKTER[y].cocuk) cocukId[i] = KARAKTER[y].cocuk.id; });
 // Oyuncak dinozor (koşuda arkadan kovalar): detaylı T-Rex — pullu kuyruk, sırt dikenleri, parlak kehribar gözler, açılıp kapanan çene, dişler ve pençeler. Önü -z.
 function dinoYap() {
-  const yesil = 0x52c462, acik = 0xc5f2b6, koyu = 0x2a7d3e, benek = 0x3ba64d, beyaz = 0xffffff, siyah = 0x1a1624, kirmizi = 0xe63946, pembe = 0xff758f, kehribar = 0xffb703;
-  const kok = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group(), cene = new THREE.Group();
-  const ag = (l, e, m = mPlastik) => { const a = new THREE.Mesh(birlestir(l), m); a.castShadow = true; e.add(a); return a; };
-  govde.position.y = 1.25; kok.add(govde); bas.position.set(0, 0.62, -0.78); govde.add(bas); cene.position.set(0, -0.12, -0.05); bas.add(cene);
-  // Gövde, dilimli karın zırhı, boğumlu kuyruk, sırt plakaları ve küçük pençeli kollar
-  const gp = [
-    p(kure(22), yesil, 0, 0, 0, -0.25, 0, 0, 0.64, 0.64, 0.88),
-    p(kure(16), acik, 0, -0.14, -0.3, -0.25, 0, 0, 0.48, 0.46, 0.56),
-    p(kure(14), yesil, 0, 0.34, -0.56, -0.2, 0, 0, 0.32, 0.34, 0.36),
-    p(kure(12), acik, 0, 0.16, -0.72, 0.25, 0, 0, 0.2, 0.24, 0.14),
-    // Boğumlu kavisli kuyruk
-    p(kure(14), yesil, 0, -0.05, 0.72, 0, 0, 0, 0.42, 0.42, 0.46),
-    p(koni(14), yesil, 0, -0.02, 1.32, PI / 2 + 0.18, 0, 0, 0.36, 1.15, 0.32),
-    p(kure(10), benek, 0.48, 0.14, 0.15, 0, 0, 0, 0.16, 0.14, 0.22),
-    p(kure(10), benek, -0.48, 0.14, 0.15, 0, 0, 0, 0.16, 0.14, 0.22),
-    p(kure(8), benek, 0.42, -0.05, 0.55, 0, 0, 0, 0.12, 0.1, 0.16),
-    p(kure(8), benek, -0.42, -0.05, 0.55, 0, 0, 0, 0.12, 0.1, 0.16)
-  ];
-  for (let i = 0; i < 4; i++) gp.push(p(simit(0.38 - i * 0.03, 0.032, PI, 14), 0xa8e09a, 0, -0.34 + i * 0.14, -0.58 + i * 0.16, PI / 2 + 0.3, 0, PI));
-  for (let i = 0; i < 8; i++) {
-    const sy = 0.6 - i * 0.045 - (i > 4 ? (i - 4) * 0.03 : 0), sz = -0.52 + i * 0.28;
-    gp.push(p(koni(6), i % 2 ? koyu : 0x3b9c4e, 0, sy, sz, -0.22, 0, 0, 0.09 - i * 0.005, 0.26 - i * 0.02, 0.14));
+  const yesil = 0x568742, acik = 0xd3d985, koyu = 0x406b35, dis = 0xfff3d5;
+  const kok = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group(), cene = new THREE.Group(), bacak = [];
+  govde.position.y = 1.25; kok.add(govde);
+  bas.position.set(0, 0.62, -0.78); govde.add(bas);
+  cene.position.set(0, -0.105, -0.045); bas.add(cene);
+  // Deri kabartması tüm parçalar ve oyuncu kopyaları arasında paylaşılır.
+  const pul = dokuYap(256,256,c => {
+    c.fillStyle = "#555"; c.fillRect(0,0,256,256);
+    for (let i=-1;i<=16;i++) for (let j=-1;j<=16;j++) {
+      const x=i*16+(j&1)*8, y=j*16;
+      const g=c.createRadialGradient(x,y,1,x,y,8);
+      g.addColorStop(0,"#bbb"); g.addColorStop(.76,"#999"); g.addColorStop(1,"#555");
+      c.fillStyle=g; c.fillRect(x-8,y-8,16,16);
+    }
+  },.096,.096);
+  pul.colorSpace=THREE.NoColorSpace;
+  const deri=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,envMapIntensity:.38,bumpMap:pul,bumpScale:.012});
+  const ag=(l,e,m=deri)=>{
+    const a=new THREE.Mesh(birlestir(l,m===deri),m);
+    a.castShadow=true; e.add(a); return a;
+  };
+  const oval=(l,r,x,y,z,w,h,d,rx=0,ry=0,rz=0,n=18)=>l.push(p(kure(n),r,x,y,z,rx,ry,rz,w,h,d));
+  // Kesitler [ileri mesafe, merkez yüksekliği, yarı en, yarı boy].
+  // Ortak halkalar boyundan kuyruğa ve kalçadan bileğe kesintisiz normal üretir.
+  function form(kesit,n=32,adim=4) {
+    const cizgi=k=>new THREE.CatmullRomCurve3(kesit.map(v=>new THREE.Vector3(v[0],v[1],v[k])),false,"catmullrom",.42);
+    const en=cizgi(2), boy=cizgi(3), P=[], I=[], m=(kesit.length-1)*adim;
+    for(let i=0;i<=m;i++){
+      const v=en.getPoint(i/m), h=boy.getPoint(i/m).z;
+      for(let j=0;j<n;j++){
+        const a=j*2*PI/n;
+        P.push(v.z*Math.cos(a),v.y+h*Math.sin(a),v.x);
+        if(i<m){
+          const b=i*n+j, u=i*n+(j+1)%n;
+          I.push(b,u,b+n,u,u+n,b+n);
+        }
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();
+    return geo;
   }
-  const gpParlak = [];
-  for (const k of [-1, 1]) {
-    gp.push(
-      p(kure(10), yesil, k * 0.34, 0.0, -0.52, 0, 0, 0, 0.12),
-      p(kapsul(0.055, 0.18), yesil, k * 0.34, -0.06, -0.64, -0.95, 0, k * 0.25)
-    );
-    for (const c of [-0.035, 0.035]) gpParlak.push(p(koni(6), beyaz, k * 0.34 + c, -0.15, -0.78, -PI / 2 - 0.3, 0, 0, 0.025, 0.08, 0.025));
+  const sirt=form([[-.99,.49,0,0],[-.89,.45,.29,.32],[-.71,.25,.36,.45],[-.54,.01,.45,.55],[-.27,-.04,.55,.59],[.12,-.03,.615,.63],[.46,-.05,.55,.56],[.79,-.09,.39,.37],[1.14,-.04,.25,.23],[1.55,.036,.148,.137],[1.91,.026,.074,.077],[2.08,-.04,0,0]],48,7);
+  const diken=form([[-1,-.24,0,0],[-.82,-.18,.43,.42],[-.36,-.06,.83,.8],[0,0,1,1],[.28,0,0,0]],12,2);
+  const gov=[p(sirt,yesil)];
+  for(const [z,y,r] of [[-.43,.53,.087],[-.17,.555,.113],[.12,.59,.153],[.42,.51,.147],[.68,.35,.128],[.94,.225,.103],[1.22,.178,.085],[1.49,.155,.064]])
+    gov.push(p(diken,koyu,0,y-.032,z,PI/2,0,0,r*.74,r,r*1.25));
+  const kafa=[p(form([[-.84,-.023,0,0],[-.805,-.015,.19,.105],[-.72,.009,.285,.164],[-.52,.051,.31,.194],[-.36,.106,.354,.256],[-.17,.113,.405,.345],[.06,.104,.377,.331],[.235,.071,.245,.235],[.31,.055,0,0]],40),yesil)];
+  const goz=[], parilti=[], alt=[], mine=[];
+  oval(alt,acik,0,-.068,-.397,.311,.143,.406);
+  oval(mine,0x682638,0,.006,-.409,.282,.083,.375);
+  oval(mine,0xea8380,0,.062,-.48,.196,.04,.251);
+  oval(goz,0x461e22,0,-.109,-.505,.29,.056,.298);
+  for(const [z,y,r] of [[.03,.414,.085],[.2,.323,.087],[.295,.198,.075]])
+    kafa.push(p(diken,koyu,0,y,z,PI/2-.76,0,0,r,r,r*1.23));
+  const pazu=form([[-.09,0,0,0],[0,0,.11,.12],[.15,.03,.084,.087],[.26,.018,.071,.07],[.29,-.09,.062,.07],[.3,-.21,.05,.061],[.33,-.245,0,0]],16,3);
+  const but=form([[-.39,.09,0,0],[-.29,.07,.198,.235],[-.055,.017,.265,.36],[.165,-.059,.244,.307],[.35,-.107,.177,.205],[.49,-.03,.139,.159],[.67,.087,.134,.147],[.79,.072,.107,.119],[.904,.015,.127,.156],[.977,0,0,0]],32);
+  for(const s of [-1,1]){
+    oval(kafa,yesil,s*.278,.012,-.248,.15,.165,.212);
+    oval(kafa,0x5f8d44,s*.256,.331,-.299,.169,.082,.118,0,-s*.36,s*.25);
+    oval(goz,0x344f26,s*.274,.221,-.331,.123,.142,.096,0,-s*.48);
+    oval(goz,0xfff9e9,s*.277,.217,-.345,.114,.129,.102,0,-s*.48);
+    oval(goz,0x825220,s*.292,.213,-.426,.072,.091,.042,0,-s*.38);
+    oval(goz,0x171421,s*.296,.218,-.448,.051,.071,.031,0,-s*.38);
+    oval(parilti,0xffffff,s*.295+.016,.249,-.475,.016,.018,.011);
+    oval(kafa,0x79a64a,s*.161,.091,-.745,.068,.071,.069);
+    oval(goz,0x294324,s*.17,.111,-.802,.031,.042,.018,.36,-s*.31,-s*.3);
+    for(const [x,z,r] of [[.05,-.786,.034],[.148,-.76,.044],[.237,-.687,.037],[.271,-.583,.033],[.28,-.49,.026]])
+      goz.push(p(diken,dis,s*x,-.122,z,-PI/2,0,0,r,r,r*2.45));
+    gov.push(p(pazu,yesil,s*.469,.036,-.488,PI/2));
+    oval(gov,yesil,s*.469,-.276,-.724,.094,.069,.087);
+    for(const j of [-1,1]){
+      oval(gov,yesil,s*.469+j*.043,-.31,-.77,.042,.072,.042,.49);
+      gov.push(p(diken,dis,s*.469+j*.043,-.35,-.8,-1.1,0,0,.026,.027,.068));
+    }
+    const g=new THREE.Group();g.position.set(s*.432,1.05,.15);kok.add(g);bacak.push(g);
+    const jambe=[p(but,0x507f3b,0,0,0,PI/2)];
+    oval(jambe,yesil,0,-.931,-.081,.18,.115,.26);
+    for(const j of [-1,0,1]){
+      const z=-.295+.048*Math.abs(j);
+      oval(jambe,yesil,j*.121,-.967,z,.079,.083,.156);
+      oval(jambe,0xeadbb0,j*.121,-.99,z-.119,.055,.053,.088,.12);
+    }
+    for(const [y,z,r] of [[-.06,-.115,.068],[.04,.075,.054],[-.184,-.025,.044],[-.099,.11,.039]])
+      oval(jambe,koyu,s*(.254-.55*(z*z+y*y)),y,z,.02,r,r*.84,0,0,0,12);
+    ag(jambe,g);
   }
-  ag(gp, govde); ag(gpParlak, govde, mGoz);
-
-  // Kafa: kaslı çene üstü, burun sırtı, burun delikleri, kaş kemerleri, parlak kehribar gözler ve dişler
-  const bp = [
-    p(kure(20), yesil, 0, 0.06, 0, 0, 0, 0, 0.44, 0.38, 0.49),
-    p(yKutu(0.52, 0.27, 0.58, 0.11), yesil, 0, -0.01, -0.42),
-    p(yKutu(0.28, 0.08, 0.44, 0.035), benek, 0, 0.13, -0.42),
-    p(kure(10), yesil, -0.14, 0.08, -0.62, 0, 0, 0, 0.08, 0.065, 0.09),
-    p(kure(10), yesil, 0.14, 0.08, -0.62, 0, 0, 0, 0.08, 0.065, 0.09),
-    p(kure(8), koyu, -0.14, 0.08, -0.69, 0, 0, 0, 0.035), p(kure(8), koyu, 0.14, 0.08, -0.69, 0, 0, 0, 0.035),
-    p(yKutu(0.42, 0.04, 0.46, 0.015), pembe, 0, -0.13, -0.42)
-  ];
-  const bpGoz = [];
-  for (const k of [-1, 1]) {
-    bp.push(
-      p(kure(10), yesil, k * 0.24, 0.22, -0.18, 0, 0, 0, 0.14, 0.12, 0.15),
-      p(yKutu(0.2, 0.06, 0.08, 0.025), koyu, k * 0.22, 0.33, -0.24, 0, 0, k * 0.38)
-    );
-    bpGoz.push(
-      p(kure(14), beyaz, k * 0.24, 0.21, -0.24, 0, 0, 0, 0.105, 0.105, 0.085),
-      p(kure(10), kehribar, k * 0.25, 0.21, -0.305, 0, 0, 0, 0.068, 0.072, 0.035),
-      p(kure(8), siyah, k * 0.255, 0.21, -0.33, 0, 0, 0, 0.028, 0.055, 0.022),
-      p(kure(6), beyaz, k * 0.27, 0.24, -0.34, 0, 0, 0, 0.018)
-    );
+  const a=ag(gov,govde).geometry.attributes;
+  const krem=new THREE.Color(acik), benek=new THREE.Color(koyu), ton=new THREE.Color();
+  for(let i=0;i<sirt.attributes.position.count;i++){
+    const x=Math.abs(a.position.getX(i)), z=a.position.getZ(i), ny=a.normal.getY(i);
+    ton.fromBufferAttribute(a.color,i).lerp(krem,THREE.MathUtils.smoothstep(-ny + (z < -.25 ? Math.max(0,1-x*3.4)*.86 : 0),.43,.62));
+    if(ny>.12){
+      const u=(z+.15)*3.6, v=x*5.4;
+      const d=Math.hypot(u-Math.round(u),v-Math.round(v));
+      if(v>.5) ton.lerp(benek,.86*(1-THREE.MathUtils.smoothstep(d,.18,.34)));
+    }
+    a.color.setXYZ(i,ton.r,ton.g,ton.b);
   }
-  for (let i = 0; i < 6; i++) {
-    const tx = -0.21 + i * 0.084, disBoy = (i === 0 || i === 5) ? 0.115 : 0.088;
-    bpGoz.push(p(koni(8), beyaz, tx, -0.175, -0.63 + Math.abs(i - 2.5) * 0.035, PI, 0, 0, 0.034, disBoy, 0.034));
-  }
-  ag(bp, bas); ag(bpGoz, bas, mGoz);
-
-  // Alt çene, dil ve alt dişler
-  const cp = [
-    p(yKutu(0.46, 0.13, 0.52, 0.055), yesil, 0, -0.05, -0.33),
-    p(yKutu(0.36, 0.045, 0.42, 0.02), kirmizi, 0, 0.02, -0.33),
-    p(kure(12), pembe, 0, 0.045, -0.34, 0, 0, 0, 0.13, 0.04, 0.18)
-  ];
-  const cpDis = [];
-  for (let i = 0; i < 5; i++) cpDis.push(p(koni(8), beyaz, -0.17 + i * 0.085, 0.065, -0.54 + Math.abs(i - 2) * 0.025, 0, 0, 0, 0.028, 0.082, 0.028));
-  ag(cp, cene); ag(cpDis, cene, mGoz);
-
-  // Kaslı bacaklar ve 3 pençeli ayaklar
-  const bacak = [];
-  for (const k of [-1, 1]) {
-    const g = new THREE.Group(); g.position.set(k * 0.36, 1.05, 0.15); kok.add(g);
-    ag([
-      p(kure(14), yesil, 0, -0.1, 0, 0, 0, 0, 0.28, 0.38, 0.32),
-      p(kure(10), benek, k * 0.22, -0.08, 0.02, 0, 0, 0, 0.09, 0.16, 0.14),
-      p(kapsul(0.115, 0.42), yesil, 0, -0.56, 0.05),
-      p(kure(10), koyu, 0, -0.42, -0.05, 0, 0, 0, 0.11),
-      p(yKutu(0.32, 0.15, 0.48, 0.065), koyu, 0, -0.97, -0.1)
-    ], g);
-    ag([-1, 0, 1].map(j => p(koni(8), beyaz, j * 0.1, -0.98, -0.36, -PI / 2, 0, 0, 0.042, 0.11, 0.042)), g, mGoz);
-    bacak.push(g);
-  }
-  kok.visible = false; sahne.add(kok);
+  ag(kafa,bas);ag(goz,bas,mPlastik);ag(parilti,bas,mParlak);ag(alt,cene);ag(mine,cene,mPlastik);
+  kok.visible=false;sahne.add(kok);
   return { kok, govde, bas, cene, bacak, isir: 0 };
 }
 const dino = dinoYap();
@@ -2563,7 +2577,7 @@ function dinoGuncelle(dt) {
     dino.kok.position.set(dinoX, 0, DINO_ISIR - 0.2); dino.kok.rotation.y = 0;
     dino.bacak[0].rotation.x = dino.bacak[1].rotation.x = 0;
     dino.bas.position.z = -0.78 - atil * 0.55; dino.bas.rotation.set(-0.35 * geri + 0.6 * atil, 0, 0);
-    dino.cene.rotation.x = atil < 1 ? 0.2 + 0.7 * geri : 0.02;
+    dino.cene.rotation.x = atil < 1 ? -0.2 - 0.7 * geri : -0.02;
     if (atil >= 1 && !dino.isirdi) { dino.isirdi = true; cal("dinoIsir", 1); sarsinti = 0.5; flas(); parAt(ox, 1.4, 0.2, 16, 0xffffff, 5, 0.13); }
     return;
   }
@@ -2572,7 +2586,7 @@ function dinoGuncelle(dt) {
   dino.bacak[0].rotation.x = Math.sin(t * 9) * 0.6; dino.bacak[1].rotation.x = -Math.sin(t * 9) * 0.6;
   const adimNo = Math.floor(t * 9 / PI); if (adimNo !== dino.adimNo) { dino.adimNo = adimNo; cal("dinoAdim", 0.35 + yakin * 0.65); }      // her ayak basışında, yaklaştıkça yüksek
   dino.bas.rotation.set(-0.1 + Math.sin(t * 4.5) * 0.08, Math.sin(t * 3) * 0.15, 0);
-  dino.cene.rotation.x = 0.15 + Math.max(0, Math.sin(t * (6 + yakin * 10))) * (0.35 + yakin * 0.35);
+  dino.cene.rotation.x = -0.15 - Math.max(0, Math.sin(t * (6 + yakin * 10))) * (0.35 + yakin * 0.35);
 }
 let UCUNCU = null, ROBOT = null, KOTU = null;      // ROBOT: Dur-Kalk bekçisi, KOTU: boks rakibi (ilk kullanımda yapılır)      // 2 kişilik Dur-Kalk'ta bekçi (iki oyuncak da yarıştığı için)
 let secili = "kiz";      // 1 Player her zaman P1 ("kiz" yuvası); "erkek" yuvasına sadece geliştirici araçları geçer
