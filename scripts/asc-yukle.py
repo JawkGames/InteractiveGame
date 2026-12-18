@@ -1,5 +1,5 @@
 # App Store Connect'e ekran görüntülerini yükler (GitHub Actions çalıştırır)
-#   magaza/ios/0*.png  -> iOS 1.0 sürümü, en-US, 6.9" iPhone ekran görüntüleri
+#   magaza/ios/0*.png  -> düzenlenebilir iOS sürümü (ios.yml gönderirken de çağırır), en-US, 6.9" iPhone ekran görüntüleri
 #   magaza/ios/iap-kilit.png -> "tum_oyunlar" satın alma ürünü inceleme görüntüsü
 import os, sys, glob, hashlib, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
@@ -21,23 +21,26 @@ def yukle(tur, iliski, iliski_tur, iliski_id, dosya):
           "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(veri).hexdigest()}}})
     print("yüklendi:", os.path.basename(dosya))
 
-# 1) Uygulama ekran görüntüleri
-surumler = istek("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=5")["data"]
-surum = next(s for s in surumler if s["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))
-yerel = next(l for l in istek("GET", f"/v1/appStoreVersions/{surum['id']}/appStoreVersionLocalizations")["data"] if l["attributes"]["locale"] == "en-US")
-setler = istek("GET", f"/v1/appStoreVersionLocalizations/{yerel['id']}/appScreenshotSets")["data"]
-set_ = next((s for s in setler if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-if set_:      # eskileri sil, yenileri sırayla yükle
-    for g in istek("GET", f"/v1/appScreenshotSets/{set_['id']}/appScreenshots")["data"]:
-        istek("DELETE", f"/v1/appScreenshots/{g['id']}")
-else:
-    set_ = istek("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-           "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": yerel["id"]}}}}})["data"]
-for f in sorted(glob.glob(os.path.join(KAT, "0*.png"))):
-    yukle("appScreenshots", "appScreenshotSet", "appScreenshotSets", set_["id"], f)
+def gorseller(surum_id, iap=False):
+    "magaza/ios/0*.png -> verilen sürümün en-US 6.9\" iPhone ekran görüntüleri (eskiler silinir); iap=True ise satın alma görüntüsü de"
+    yerel = next(l for l in istek("GET", f"/v1/appStoreVersions/{surum_id}/appStoreVersionLocalizations")["data"] if l["attributes"]["locale"] == "en-US")
+    setler = istek("GET", f"/v1/appStoreVersionLocalizations/{yerel['id']}/appScreenshotSets")["data"]
+    set_ = next((s for s in setler if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+    if set_:      # eskileri sil, yenileri sırayla yükle
+        for g in istek("GET", f"/v1/appScreenshotSets/{set_['id']}/appScreenshots")["data"]:
+            istek("DELETE", f"/v1/appScreenshots/{g['id']}")
+    else:
+        set_ = istek("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+               "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": yerel["id"]}}}}})["data"]
+    for f in sorted(glob.glob(os.path.join(KAT, "0*.png"))):
+        yukle("appScreenshots", "appScreenshotSet", "appScreenshotSets", set_["id"], f)
+    # Satın alma ürünü inceleme görüntüsü
+    dosya = os.path.join(KAT, "iap-kilit.png")
+    if iap and os.path.exists(dosya):
+        yukle("inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseV2", "inAppPurchases", IAP_ID, dosya)
 
-# 2) Satın alma ürünü inceleme görüntüsü
-iap = os.path.join(KAT, "iap-kilit.png")
-if os.path.exists(iap):
-    yukle("inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseV2", "inAppPurchases", IAP_ID, iap)
-print("bitti")
+if __name__ == "__main__":      # elle (magaza-ios.yml): düzenlenebilir sürüme yükle
+    surumler = istek("GET", f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=5")["data"]
+    surum = next(s for s in surumler if s["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))
+    gorseller(surum["id"], iap=True)
+    print("bitti")

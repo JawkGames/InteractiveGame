@@ -64,6 +64,10 @@ def gonder(surum_no, derleme_no):
     istek("PATCH", f"/v1/appStoreVersions/{s['id']}/relationships/build", {"data": {"type": "builds", "id": derleme["id"]}})
     istek("PATCH", f"/v1/appStoreVersions/{s['id']}", {"data": {"type": "appStoreVersions", "id": s["id"], "attributes": {"releaseType": "AFTER_APPROVAL"}}}, dur=False)
     log("derleme sürüme bağlandı")
+    # 3) Mağaza ekran görüntüleri (magaza/ios/0*.png) bu sürüme
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("asc_yukle", os.path.join(os.path.dirname(__file__), "asc-yukle.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    m.gorseller(s["id"]); log("ekran görüntüleri yüklendi")
     incelemeye_gonder(s)
     log(f"GÖNDERİLDİ: {surum_no} ({derleme_no}) App Store incelemesinde; onaylanınca kendiliğinden yayına çıkar.")
 
