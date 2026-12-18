@@ -71,7 +71,27 @@ export default function cevreKur(O) {
   }
 
   // Organik çıkıntılar ve yassı kırık yüzeyler tek birer geometriyi tekrar kullanır.
-  const tacGeo = new THREE.IcosahedronGeometry(1, 2);
+  // Yaprak tacı UV kullanmıyor. Ortak köşelerle yumuşak ışık geçişi ve daha küçük ağaç tamponları.
+  function tacYap() {
+    const kaynak = new THREE.IcosahedronGeometry(1, 2);
+    const konum = kaynak.attributes.position, noktalar = [], indis = [], harita = new Map();
+    const v = new THREE.Vector3();
+    for (let i = 0; i < konum.count; i++) {
+      v.fromBufferAttribute(konum, i);
+      const id = [v.x, v.y, v.z].map(t => Math.round(t * 10000)).join("/");
+      if (!harita.has(id)) {
+        harita.set(id, noktalar.length / 3);
+        noktalar.push(v.x, v.y, v.z);
+      }
+      indis.push(harita.get(id));
+    }
+    kaynak.dispose();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(noktalar, 3));
+    g.setIndex(indis);
+    return g;
+  }
+  const tacGeo = tacYap();
   const tasGeo = new THREE.DodecahedronGeometry(1, 1);
   for (const [geo, genlik] of [[tacGeo, 0.13], [tasGeo, 0.16]]) {
     const konum = geo.attributes.position;
@@ -93,7 +113,7 @@ export default function cevreKur(O) {
       dal(l, 0x665342, x + dx * 0.55, 0.04 * s, z + dz * 0.55, x, 0.38 * s, z, 0.15 * s);
       const y = (2.22 + i * 0.22) * s;
       dal(l, govde, x, y - 0.92 * s, z, x + dx * 0.95, y, z + dz * 0.95, 0.115 * s);
-      const renk = [0x566b40, 0x687b4b, 0x6f8350, 0x718756, 0x85945f][i];
+      const renk = [0x325c45, 0x47704a, 0x5f8643, 0x729648, 0x96ac54][i];
       for (let j = 0; j < 3; j++) {
         const b = a + j * 2.39996;
         l.push(p(tacGeo, renk, x + dx * 0.85 + Math.cos(b) * 0.34 * s, y + (j % 2) * 0.42 * s,
@@ -101,7 +121,7 @@ export default function cevreKur(O) {
           (0.63 + j * 0.07) * s, 0.65 * s, (0.54 + j * 0.09) * s));
       }
     }
-    kureL(l, 0x798d54, x + 0.1 * s, 3.22 * s, z, 0.77 * s, 0.72 * s, 0.7 * s, 12);
+    l.push(p(tacGeo, 0x92a952, x + 0.1 * s, 3.22 * s, z, 0, faz, 0, 0.77 * s, 0.72 * s, 0.7 * s));
     if (meyve) {
       for (const [dx, dy, dz] of [[-0.65, 2.35, 0.65], [0.68, 2.55, 0.55], [0.15, 2.85, -0.72], [-0.45, 2.95, -0.45]]) {
         l.push(p(kure(6), R.kirmizi, x + dx * s, dy * s, z + dz * s, 0, 0, 0, 0.11 * s));

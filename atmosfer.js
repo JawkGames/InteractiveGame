@@ -33,7 +33,43 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
 
   const tonlar = new Map();
   const k = new THREE.Color();
+  let isik;
   let secim, derinVadi = false;
+  // Tüm gündüz temaları aynı kesintisiz yoğunluk alanını paylaşır.
+  let bulut;
+  function bulutKatmani() {
+    if (bulut) return bulut;
+    bulut = document.createElement("canvas");
+    const w = bulut.width = 1024, h = bulut.height = 256;
+    const c = bulut.getContext("2d"), img = c.createImageData(w, h);
+    let seed = 903;
+    const grid = Float32Array.from({length: 65536}, () =>
+      ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296));
+    const mix = (a,b,t) => a + (b-a)*t;
+    const yum = t => t*t*(3-2*t);
+    function noise(u,v,n) {
+      const x = u*n, y = v*n, ix = Math.floor(x), iy = Math.floor(y);
+      const a = yum(x-ix), b = yum(y-iy);
+      const i = ix & (n-1), j = (ix+1) & (n-1), k = (iy&255)*256, l = ((iy+1)&255)*256;
+      return mix(mix(grid[k+i],grid[k+j],a),mix(grid[l+i],grid[l+j],a),b);
+    }
+    const field = new Float32Array(w*h);
+    for (let y=36; y<h; y++) for (let x=0; x<w; x++) {
+      const u=x/w, v=y/520 + y*y/180000;
+      field[y*w+x] = noise(u,v,8)*0.46 + noise(u,v,16)*0.26 + noise(u,v,32)*0.14 +
+        noise(u,v,64)*0.08 + noise(u,v,128)*0.04 + noise(u,v,256)*0.02;
+    }
+    for (let y=42; y<h; y++) for (let x=0; x<w; x++) {
+      const i=y*w+x, d=field[i], dens=Math.min(1, Math.max(0,(d-0.49)*4.8));
+      if (!dens) continue;
+      const light=Math.max(0,Math.min(1,0.74 + 3.2*(d-field[(y-6)*w+((x+3)%w)]) - 0.25*dens));
+      img.data[i*4]=147+108*light; img.data[i*4+1]=174+79*light; img.data[i*4+2]=201+44*light;
+      img.data[i*4+3]=245*yum(dens)*Math.min(1,(y-42)/64,(h-y)/38);
+    }
+    c.putImageData(img,0,0);
+    return bulut;
+  }
+
   function gokDoku(tema) {
     return dokuYap(1024, 512, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h * 0.52);
@@ -60,31 +96,26 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
         return;
       }
       if (!tema.sirt) return;
-      // Bulutlar kürenin dokusunda kalır, farklı ekran yarılarında ve yükseltilerde süreklidir.
-      let tohum = 903;
-      const r = () => ((tohum = Math.imul(1664525, tohum) + 1013904223 >>> 0) / 4294967296);
-      c.save(); c.scale(1, 0.48);
-      for (let i = 0; i < 14; i++) {
-        const cx = r() * w, cy = 166 + r() * 312, en = 42 + r() * 72;
-        for (let j = 0; j < 60; j++) {
-          const x = cx + (r() - 0.5) * en, y = cy + (r() - 0.5) * en * 0.55;
-          const yaricap = 4 + r() * en * 0.3;
-          for (const ox of [-w, 0, w]) {
-            const dx = x + ox;
-            if (dx + yaricap < 0 || dx - yaricap > w) continue;
-            const sis = c.createRadialGradient(dx, y, 0, dx, y, yaricap);
-            sis.addColorStop(0, j < 27 ? "rgba(172,186,200,.15)" : "rgba(255,250,235,.24)");
-            sis.addColorStop(1, "rgba(230,237,241,0)");
-            c.fillStyle = sis; c.fillRect(dx - yaricap, y - yaricap, yaricap * 2, yaricap * 2);
-          }
-        }
-      }
+      // Güneş ve saçılma göğe bir kere işlenir. Küre dikişinde azimut sarılır.
+      c.save();
+      const x = w * (0.5 - Math.atan2(12, 14) / (2 * Math.PI));
+      const y = h * (0.5 - Math.atan2(26, Math.hypot(12, 14)) / Math.PI);
+      c.translate(x, y); c.scale(1.65, 1);
+      const hale = c.createRadialGradient(0, 0, 0, 0, 0, 180);
+      hale.addColorStop(0, "#fffef1"); hale.addColorStop(0.032, "#fffce6");
+      hale.addColorStop(0.045, "#fff4c6ca"); hale.addColorStop(0.16, "#ffeac472");
+      hale.addColorStop(0.55, "#ffeaca25"); hale.addColorStop(1, "#ffeed000");
+      c.fillStyle = hale; c.fillRect(-180,-180,360,360);
+      c.restore();
+      c.save();
+      c.globalAlpha = tema === TEMALAR.col ? 0.35 : 0.86;
+      c.drawImage(bulutKatmani(), 0, 0);
       c.restore();
     });
   }
 
   function sirtYap(tema) {
-    const konum = [], renk = [], yuz = [], dilim = 192;
+    const konum = [], renk = [], yuz = [], dilim = 256, sisRengi = new THREE.Color(tema.sis);
     for (let i = 0; i < dilim; i++) {
       const a = i * Math.PI * 2 / dilim;
       const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
@@ -99,7 +130,10 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
       for (let j = 0; j < yaricap.length; j++) {
         const r = yaricap[j] + (Math.sin(a * 7 + j) + 0.36 * Math.cos(a * 19 - j * 2)) * (j ? 7 : 0);
         konum.push(Math.sin(a) * r, yukseklik[j], Math.cos(a) * r);
-        k.set(renkler[j]).multiplyScalar(0.91 + 0.09 * Math.cos(a * 9 + j) + yarik * 0.055).toArray(renk, renk.length);
+        const gunesYonu = Math.cos(a - 0.86);
+        const sis = j === 0 || j === 3 || j === 7 ? 1 : j < 3 ? 0.13 : 0.32;
+        k.set(renkler[j]).multiplyScalar(0.89 + 0.14 * Math.cos(a * 9 + j) + yarik * 0.09 + gunesYonu * 0.15)
+          .lerp(sisRengi, sis).toArray(renk, renk.length);
         if (j + 1 < yaricap.length) {
           const n = i * yaricap.length + j, m = (i + 1) % dilim * yaricap.length + j;
           yuz.push(n, n + 1, m, m, n + 1, m + 1);
@@ -163,6 +197,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     const oncekiSirt = tonlar.get(secim)?.sirt;
     if (oncekiSirt) ufuk.remove(oncekiSirt);
     secim = ad;
+    isik?.(ad);
     const tema = TEMALAR[ad], { doku, sirt } = tonlar.get(ad);
     if (sirt) ufuk.add(sirt);
     gunduz.map = doku; gunduz.needsUpdate = true;
@@ -181,5 +216,5 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
   }
 
   sec("kosu");
-  return { sec, izle };
+  return { sec, izle, isikBagla(fn) { isik = fn; fn(secim); } };
 }

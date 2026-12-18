@@ -80,6 +80,8 @@
     background: #fff; color: #4a2a6b; text-align: center; box-shadow: 0 10px 0 rgba(74,42,107,.18); }
   #ayarPanel h2 { margin: 0 0 6px; color: #ff4f9a; font-size: 24px; }
   #ayarPanel p { margin: 10px 0 0; font-weight: 800; font-size: 15px; }
+  #grafikSec button { flex: 1; min-width: 0; padding: 9px 2px; font-size: 13px; }
+  #grafikSec { gap: 4px; flex-wrap: nowrap; }
   #ayarPanel .secim { margin: 6px 0 0; }
   #dilSecim { flex-wrap: wrap; gap: 6px; }
   #dilSecim .kart { flex: 1 1 28%; padding: 7px 4px; font-size: 13px; border-radius: 12px; }
@@ -383,6 +385,11 @@
   <p class="kucuk" id="ogIpucu"></p></div></div>
 <div id="ayarPanel"><div class="kutu"><h2 id="ayBaslik"></h2>
 
+  <p id="grafikBaslik"></p>
+  <div class="secim" id="grafikSec" role="group" aria-labelledby="grafikBaslik">
+    <button class="kart" data-q="auto">Auto</button><button class="kart" data-q="2">Low</button>
+    <button class="kart" data-q="1">Medium</button><button class="kart" data-q="0">High</button>
+  </div>
   <p id="ayDil"></p><div class="secim" id="dilSecim"></div>
   <div class="secim"><button class="kart" id="ayMuzik"></button></div>
   <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
@@ -464,7 +471,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.171";
+const SURUM = "5.172";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1190,7 +1197,7 @@ THREE.ShaderChunk.tonemapping_fragment += `
     vec3 ton = gl_FragColor.rgb;
     float parlaklik = dot(ton, vec3(0.2126, 0.7152, 0.0722));
     float kroma = max(ton.r, max(ton.g, ton.b)) - min(ton.r, min(ton.g, ton.b));
-    float doygunluk = 1.30 + 0.28 * smoothstep(0.015, 0.09, kroma) * (1.0 - smoothstep(0.29, 0.63, kroma));
+    float doygunluk = 1.12 + 0.16 * smoothstep(0.015, 0.09, kroma) * (1.0 - smoothstep(0.29, 0.63, kroma));
     gl_FragColor.rgb = clamp(mix(vec3(parlaklik), ton, doygunluk), 0.0, 1.0);
   #endif
 `;
@@ -1234,10 +1241,12 @@ const atmosfer = atmosferKur(THREE, sahne, dokuYap);
   dolgu.position.set(-24, 14, -10); dolgu.lookAt(0, 0, 0); os.add(dolgu);
   const pm = new THREE.PMREMGenerator(cizer);
   sahne.environment = pm.fromScene(os, 0.03).texture;
-  pm.dispose(); kg.dispose();
+  pm.dispose();
+  os.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
 }
 
-sahne.add(new THREE.HemisphereLight(0xcfe7ff, 0xa58a76, 0.65));
+const gokIsigi = new THREE.HemisphereLight();
+sahne.add(gokIsigi);
 const gunes = new THREE.DirectionalLight(0xffefdf, 2.04);
 gunes.position.set(14, 26, -2); gunes.target.position.set(0, 0, -14);
 gunes.castShadow = true;
@@ -1246,6 +1255,22 @@ Object.assign(gunes.shadow.camera, { left: -16, right: 16, top: 25, bottom: -25,
 gunes.shadow.camera.updateProjectionMatrix();
 gunes.shadow.bias = -0.0006; gunes.shadow.normalBias = 0.04;
 sahne.add(gunes, gunes.target);
+// Aynı iki ışıkla temaya özgü ana ışık ve zeminden yansıyan renk.
+const isikRenkleri = {
+  kir:    [0xffebcd, 2.30, 0xc4e2ff, 0xb59b71, 0.72],
+  sehir:  [0xffe1ba, 2.38, 0xc6e1ff, 0xb69e96, 0.77],
+  dag:    [0xfff1da, 2.16, 0xc3dcff, 0xcad8e4, 0.78],
+  col:    [0xffd19d, 2.57, 0xb6daff, 0xf3b378, 0.84],
+  deniz:  [0xfff3d9, 2.32, 0xb5eaff, 0x79c6c9, 0.81],
+  sualti: [0x96f4ff, 2.12, 0x7ceaff, 0x277097, 0.95],
+  uzay:   [0xdce7ff, 2.65, 0x909bff, 0x825483, 0.46],
+  salon:  [0xffdfbc, 2.18, 0xdbe6ff, 0xe9ad8f, 0.82]
+};
+atmosfer.isikBagla(ad => {
+  const [ana, guc, ust, alt, dolgu] = isikRenkleri[ad];
+  gunes.color.set(ana); gunes.intensity = guc;
+  gokIsigi.color.set(ust); gokIsigi.groundColor.set(alt); gokIsigi.intensity = dolgu;
+});
 
 // Malzemeler: tek "plastik" ve tek "kumaş" malzeme, renkler köşe rengiyle gelir (az çizim çağrısı)
 const kumasBump = dokuYap(64, 64, (c, w, h) => {
@@ -1257,7 +1282,7 @@ const kumasBump = dokuYap(64, 64, (c, w, h) => {
   }
 });
 kumasBump.colorSpace = THREE.NoColorSpace;
-const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.02, envMapIntensity: 0.57 });
+const mPlastik = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 0.51 });
 const mBoya = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.08, clearcoat: 0.92, clearcoatRoughness: 0.09, envMapIntensity: 1.25 });
 const mCam = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.05, metalness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.65 });
 const mKumas = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, envMapIntensity: 0.4 });
@@ -1267,6 +1292,22 @@ const mTen = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4
   sheen: 0.3, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffe2d0), clearcoat: 0.12, clearcoatRoughness: 0.52, envMapIntensity: 0.52 });
 const mGoz = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.04,
   clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.45 });
+// Üstten gelen yansıma silueti arka plandan ayırır. Ek ışık ya da ekran geçişi yok.
+const grafikDuzeyi = { value: 1 };
+for (const m of [mTen, mDokuma, mKumas]) {
+  m.onBeforeCompile = shader => {
+    shader.uniforms.grafikDuzeyi = grafikDuzeyi;
+    shader.fragmentShader = "uniform float grafikDuzeyi;\n" + shader.fragmentShader.replace(
+      "#include <opaque_fragment>", `
+      if (grafikDuzeyi < 1.5) {
+        float kenar = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+        float ustIsik = smoothstep(-0.35, 0.85, normal.y - 0.45 * normal.x);
+        float parlama = kenar * kenar * ustIsik * (grafikDuzeyi < 0.5 ? 0.28 : 0.14);
+        outgoingLight += parlama * (diffuseColor.rgb + vec3(0.22, 0.24, 0.29));
+      }
+      #include <opaque_fragment>`);
+  };
+}
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
 const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
@@ -1320,19 +1361,27 @@ function boyaGuncelle() {
   });
 }
 function birlestir(parcalar, dokulu = false) {
-  let toplam = 0; const hazir = [], boyalar=[];
-  for (const q of parcalar) {
-    const g = q.geo.index ? q.geo.toNonIndexed() : q.geo.clone();
-    _mat.compose(_poz.set(q.x, q.y, q.z), _kuat.setFromEuler(_eul.set(q.rx, q.ry, q.rz)), _olc.set(q.sx, q.sy, q.sz));
-    g.applyMatrix4(_mat); hazir.push(g); toplam += g.attributes.position.count;
+  // Paylaşılan köşeleri koru. Kaynak tamponları değiştirmeden doğrudan son tampona yaz.
+  let toplam = 0, adet = 0;
+  const boyalar = [];
+  for (const { geo } of parcalar) {
+    toplam += geo.attributes.position.count;
+    adet += geo.index?.count ?? geo.attributes.position.count;
   }
+  const I = toplam < 65536 ? new Uint16Array(adet) : new Uint32Array(adet);
   const P = new Float32Array(toplam * 3), N = new Float32Array(toplam * 3), C = new Float32Array(toplam * 3);
   const U = dokulu ? new Float32Array(toplam * 2) : null;
-  let o = 0;
-  hazir.forEach((g, i) => {
-    const n = g.attributes.position.count;
-    P.set(g.attributes.position.array.subarray(0, n * 3), o * 3);
-    N.set(g.attributes.normal.array.subarray(0, n * 3), o * 3);
+  const normalMat = new THREE.Matrix3(), v = new THREE.Vector3();
+  let o = 0, im = 0;
+  parcalar.forEach((q, i) => {
+    const { position, normal } = q.geo.attributes, n = position.count, ix = q.geo.index;
+    _mat.compose(_poz.set(q.x, q.y, q.z), _kuat.setFromEuler(_eul.set(q.rx, q.ry, q.rz)), _olc.set(q.sx, q.sy, q.sz));
+    normalMat.getNormalMatrix(_mat);
+    for (let j = 0; j < (ix ? ix.count : n); j++) I[im++] = o + (ix ? ix.getX(j) : j);
+    for (let j = 0; j < n; j++) {
+      v.fromBufferAttribute(position, j).applyMatrix4(_mat).toArray(P, (o + j) * 3);
+      v.fromBufferAttribute(normal, j).applyNormalMatrix(normalMat).toArray(N, (o + j) * 3);
+    }
     _renk.set(parcalar[i].renk);
     const oyuncu=parcalar[i].renk?.oyuncu;
     const tonlar=oyuncu===undefined?null:new Float32Array(n);
@@ -1343,7 +1392,7 @@ function birlestir(parcalar, dokulu = false) {
     const yBoy = Math.max(1e-4, yUst - yAlt), aoGuc = parcalar[i].ao === undefined ? 1 : parcalar[i].ao;
     for (let k = 0; k < n; k++) {
       const j = (o + k) * 3, ny = N[j + 1], t = (P[j + 1] - yAlt) / yBoy, alt = 1 - Math.min(1, t / 0.45);
-      const ao = 1 - aoGuc * (0.13 * alt * alt * (3 - 2 * alt) + 0.08 * Math.max(0, -ny) - 0.035 * Math.max(0, ny));
+      const ao = 1 - aoGuc * (0.19 * alt * alt * (3 - 2 * alt) + 0.105 * Math.max(0, -ny) - 0.035 * Math.max(0, ny));
       if(tonlar) tonlar[k]=ao; C[j] = _renk.r * ao; C[j + 1] = _renk.g * ao; C[j + 2] = _renk.b * ao;
       if (U) {
         const ax = Math.abs(N[j]), ay = Math.abs(N[j + 1]), az = Math.abs(N[j + 2]), u = (o + k) * 2;
@@ -1351,9 +1400,10 @@ function birlestir(parcalar, dokulu = false) {
         U[u + 1] = (ay > ax && ay > az ? P[j + 2] : P[j + 1]) * 18;
       }
     }
-    o += n; g.dispose();
+    o += n;
   });
   const cikti = new THREE.BufferGeometry();
+  cikti.setIndex(new THREE.BufferAttribute(I, 1));
   cikti.setAttribute("position", new THREE.BufferAttribute(P, 3));
   cikti.setAttribute("normal", new THREE.BufferAttribute(N, 3));
   cikti.setAttribute("color", new THREE.BufferAttribute(C, 3));
@@ -2548,7 +2598,12 @@ function durusYaz(K, D) {
 const yildizlar = new THREE.Group(); yildizlar.visible = false; sahne.add(yildizlar);
 const yildizGeo = birlestir(Array.from({ length: 5 }, (_, j) => { const a = j / 5 * PI * 2; return p(koni(4), 0, Math.cos(a) * 0.055, Math.sin(a) * 0.055, 0, 0, 0, a - PI / 2, 0.048, 0.13, 0.035); }));
 for (let i = 0; i < 4; i++) { const y = new THREE.Mesh(yildizGeo, mMetal); y.userData.aci = i * PI / 2; yildizlar.add(y); }
-const yuvarlakGolge = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false }));
+const temasDoku = dokuYap(64, 64, c => {
+  const g = c.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0, "#fff"); g.addColorStop(0.45, "#ffffff94"); g.addColorStop(1, "#ffffff00");
+  c.fillStyle = g; c.fillRect(0,0,64,64);
+});
+const yuvarlakGolge = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.12), new THREE.MeshBasicMaterial({ map: temasDoku, color: 0x21152e, transparent: true, opacity: 0.4, depthWrite: false }));
 yuvarlakGolge.rotation.x = -PI / 2; yuvarlakGolge.position.y = 0.03; yuvarlakGolge.visible = false; sahne.add(yuvarlakGolge);
 
 // =====================================================================================================
@@ -3837,9 +3892,36 @@ function olcumeGec(devam) {
 // =====================================================================================================
 //  KALİTE: kare hızı düşerse çözünürlük ve gölge kendiliğinden hafifler
 // =====================================================================================================
-const KALITE = [{ pr: 2, golge: 2048 }, { pr: 1.5, golge: 1024 }, { pr: 1.25, golge: 0 }, { pr: 1, golge: 0 }];
+// Son kademe yalnız otomatik koruma ve eski ?kalite=3 bağlantıları için.
+const KALITE = [
+  { pr: 2, piksel: 3700000, golge: 2048 },
+  { pr: 1.5, piksel: 1900000, golge: 1024 },
+  { pr: 1.15, piksel: 1100000, golge: 0 },
+  { pr: 1, piksel: 720000, golge: 0 }
+];
 const kaliteSabit = new URLSearchParams(location.search).get("kalite");
-let kalite = kaliteSabit !== null ? sinirla(parseInt(kaliteSabit) || 0, 0, 3) : (devicePixelRatio >= 2.5 || (navigator.hardwareConcurrency || 8) <= 4 || dokunmatik) ? 1 : 0;
+let tercih = "auto";
+try { tercih = localStorage.getItem("ig_grafik") || "auto"; } catch {}
+if (!["auto","0","1","2"].includes(tercih)) tercih = "auto";
+const ilkKalite = () => tercih !== "auto" ? Number(tercih) :
+  (devicePixelRatio >= 2.5 || (navigator.hardwareConcurrency || 8) <= 4 || dokunmatik) ? 1 : 0;
+let kalite = kaliteSabit === null ? ilkKalite() : sinirla(parseInt(kaliteSabit) || 0, 0, 3);
+function grafikYaz() {
+  $("grafikBaslik").textContent = dil === "tr" ? "Grafik kalitesi" : "Graphics";
+  for (const b of $("grafikSec").children) {
+    const secili = b.dataset.q === (kaliteSabit === null ? tercih : String(Math.min(2, kalite)));
+    b.classList.toggle("secili", secili);
+    b.setAttribute("aria-pressed", String(secili));
+    b.disabled = kaliteSabit !== null;
+  }
+}
+$("grafikSec").addEventListener("click", e => {
+  if (!e.target.dataset.q || kaliteSabit !== null) return;
+  tercih = e.target.dataset.q;
+  try { localStorage.setItem("ig_grafik", tercih); } catch {}
+  kalite = ilkKalite(); fpsSure = fpsSay = 0;
+  kaliteUygula(); grafikYaz();
+});
 let dar = false, fpsSay = 0, fpsSure = 0;
 let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun üstüne çizilir
 // Sahneyi tek kamerayla ya da (2 kişilik oyunda oyuncular açılınca) ikiye bölünmüş iki kamerayla çizer.
@@ -3898,8 +3980,11 @@ function ekranCiz(dt, kk) {
     const x0 = yer ? w - yari : 0, ofs = x0 + ((w - yari) / 2 - x0) * e;      // ortak görüntünün dilimi → kendi ortalanmış görüntüsü
     c.fov = kamera.fov; c.aspect = w / h; c.setViewOffset(w, h, ofs, 0, yari, h); c.updateProjectionMatrix();
     cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
+    // İkinci kamera aynı dünya ve güneşi kullanır.
+    cizer.shadowMap.autoUpdate = yer === 0;
     kameraCiz(c);
   }
+  cizer.shadowMap.autoUpdate = true;
   cizer.setScissorTest(false); cizer.setViewport(0, 0, w, h);
 }
 let bolucuSon = -1;
@@ -3909,16 +3994,21 @@ function bolucuYaz(e) {      // ortadaki ayırıcı çizgi ayrılırken belirir,
 }
 function boyutla() {
   const y = Math.max(1, innerHeight - altPx);
+  const k = KALITE[kalite];
+  const oran = Math.min(devicePixelRatio, k.pr, Math.sqrt(k.piksel / Math.max(1, innerWidth * y)));
+  if (oran !== cizer.getPixelRatio()) cizer.setPixelRatio(oran);
   cizer.setSize(innerWidth, y, false);
   kamera.aspect = innerWidth / y; dar = kamera.aspect < 1;
   kamera.updateProjectionMatrix();
 }
 function kaliteUygula() {
   const k = KALITE[kalite];
-  cizer.setPixelRatio(Math.min(devicePixelRatio, k.pr));
+  grafikDuzeyi.value = kalite;
+  gunes.shadow.normalBias = kalite === 0 ? 0.021 : 0.04;
+  gunes.shadow.bias = kalite === 0 ? -0.00028 : -0.0006;
   gunes.castShadow = k.golge > 0;
-  if (k.golge && gunes.shadow.mapSize.x !== k.golge) {
-    gunes.shadow.mapSize.set(k.golge, k.golge);
+  if (!k.golge || gunes.shadow.mapSize.x !== k.golge) {
+    if (k.golge) gunes.shadow.mapSize.set(k.golge, k.golge);
     if (gunes.shadow.map) { gunes.shadow.map.dispose(); gunes.shadow.map = null; }
   }
   boyutla();
@@ -4268,7 +4358,7 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { boya, aracRengi, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+const O = { grafikDuzeyi, boya, aracRengi, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
@@ -4337,6 +4427,7 @@ const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : (KARAKTER.kiz.tip ===
 function ikonlariYaz() { for (const o of OYUNLAR) if (o.kartResim) { const y = ikonYolu(o); if (o.kartResim.getAttribute("src") !== y) o.kartResim.src = y; } }
 function hasYaz() { $("ayarKaydir").value = hasDeger; $("ayarYazi").textContent = t("Hassasiyet") + " " + hasDeger.toFixed(1); }
 function dilUygula() {
+  grafikYaz();
   document.documentElement.lang = dil;
   $("kilitDugme").textContent = t("Tam ekran yap"); $("ayBaslik").textContent = t("Ayarlar"); $("ayZorluk").textContent = t("Zorluk");
   document.documentElement.dir = SAGDAN_SOLA.has(dil) ? "rtl" : "ltr";
@@ -4767,7 +4858,7 @@ function dongu(damga) {
   }
   elmasCiz();
   parGuncelle(dt, adim);
-  if (yuvarlakGolge.visible = !gunes.castShadow && aktif.yerlesik) { yuvarlakGolge.position.x = K.kok.position.x; yuvarlakGolge.position.z = K.kok.position.z; yuvarlakGolge.scale.setScalar(Math.max(0.45, 1 - py * 0.25)); }
+  if (yuvarlakGolge.visible = aktif.yerlesik) { yuvarlakGolge.material.opacity = (gunes.castShadow ? 0.24 : 0.46) * Math.max(0, 1 - py * 0.32); yuvarlakGolge.position.x = K.kok.position.x; yuvarlakGolge.position.z = K.kok.position.z; yuvarlakGolge.scale.setScalar(Math.max(0.45, 1 - py * 0.25)); }
 
   // Kamera
   const kk = 1 - Math.exp(-dt * kamHizD);
@@ -4782,7 +4873,7 @@ function dongu(damga) {
   fpsSay++; fpsSure += dt;
   if (fpsSure >= 2.5) {
     const fps = fpsSay / fpsSure; fpsSay = 0; fpsSure = 0;
-    if (kaliteSabit === null && durum === "oyun" && !duraklat && fps < 45 && kalite < KALITE.length - 1) { kalite += fps < 28 && kalite < KALITE.length - 2 ? 2 : 1; kaliteUygula(); }
+    if (kaliteSabit === null && tercih === "auto" && durum === "oyun" && !duraklat && fps < 45 && kalite < KALITE.length - 1) { kalite += fps < 28 && kalite < KALITE.length - 2 ? 2 : 1; kaliteUygula(); }
   }
 }
 

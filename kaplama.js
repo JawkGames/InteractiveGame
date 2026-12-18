@@ -76,23 +76,34 @@ export default function kaplamaKur(O) {
     m.customProgramCacheKey = () => program + "|yuzey:" + tur + ":" + eksen;
     m.onBeforeCompile = function (shader, renderer) {
       taban.call(this, shader, renderer);
+      shader.uniforms.grafikDuzeyi = O.grafikDuzeyi;
       shader.uniforms.yuzeyDetay = { value: doku };
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec2 yuzeyKonumu;")
         .replace("#include <project_vertex>", `#include <project_vertex>
           yuzeyKonumu = (modelMatrix * vec4(transformed, 1.0)).${eksen} / ${boy.toFixed(2)};`);
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 yuzeyKonumu;\nuniform sampler2D yuzeyDetay;")
+        .replace("#include <common>", "#include <common>\nvarying vec2 yuzeyKonumu;\nuniform sampler2D yuzeyDetay; uniform float grafikDuzeyi;")
         .replace("#include <map_fragment>", `#include <map_fragment>
           float detay = texture2D(yuzeyDetay, yuzeyKonumu).r - 0.5;
-          float alan = texture2D(yuzeyDetay, yuzeyKonumu * 0.21).r - 0.5;
+          float alan = 0.0;
+          if (grafikDuzeyi < 1.5) alan = texture2D(yuzeyDetay, yuzeyKonumu * 0.21).r - 0.5;
+          if (grafikDuzeyi < 0.5) {
+            vec2 inceUV = mat2(3.1, -2.3, 2.3, 3.1) * yuzeyKonumu;
+            float ince = texture2D(yuzeyDetay, inceUV).r - 0.5;
+            detay += ince * 0.38 * (1.0 - smoothstep(3.0, 19.0, vViewPosition.z));
+          }
           diffuseColor.rgb *= 1.0 + detay * ${etki.toFixed(2)} + alan * ${(etki * 0.73).toFixed(2)};`)
+        .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor - detay * 0.29 - alan * 0.18, 0.06, 1.0);`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+          if (grafikDuzeyi < 1.5) {
           vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition);
           vec3 rx = cross(dy, normal), ry = cross(normal, dx);
           float det = dot(dx, rx);
           vec3 gr = (dFdx(detay) * rx + dFdy(detay) * ry) * sign(det);
-          normal = normalize(max(abs(det), 0.000001) * normal + gr * ${kabarti.toFixed(3)});`);
+          normal = normalize(max(abs(det), 0.000001) * normal + gr * ${kabarti.toFixed(3)});
+          }`);
     };
     m.needsUpdate = true;
   }

@@ -161,7 +161,7 @@ export default function oyunlar2Kur(O) {
     paneller.setAttribute("color", new THREE.Float32BufferAttribute(renk, 3));
     paneller.setIndex(indeks);
     const dikis = p(kure(40), 0x7e858a, 0, 0, 0, 0, 0, 0, r * 0.994);
-    const taban = birlestir([dikis]);
+    const taban = birlestir([dikis]).toNonIndexed();
     const yuzey = paneller.toNonIndexed(), birlesik = new THREE.BufferGeometry();
     for (const ad of ["position", "normal", "color"]) {
       const a = taban.getAttribute(ad).array, b = yuzey.getAttribute(ad).array;
