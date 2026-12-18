@@ -323,7 +323,7 @@ export default function cocukKit(T) {
       }
       const irisAg = ag(lens, pivot, gozMat).geometry.attributes;
       const isik = new THREE.Color(0xffbe65);
-      for (let i = 0; i < iris.index.count; i++) {
+      for (let i = 0; i < iris.attributes.position.count; i++) {
         const u = (irisAg.position.getX(i) - ix) / irX, v = irisAg.position.getY(i) / irY;
         const r = Math.hypot(u, v), a = Math.atan2(v, u);
         const alt = Math.max(0, -v), lif = 0.12 * Math.cos(16 * a) + 0.08 * Math.sin(11 * a);
