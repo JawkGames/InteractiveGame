@@ -473,7 +473,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.182";
+const SURUM = "5.183";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -5059,6 +5059,7 @@ if (window.ikonCek) window.ikonCek.magaza = () => {      // mağaza ekran görü
   OYUNLAR.forEach((o, i) => { if (!o.ikiKisi) { const y = YILDIZ[o.id] || [200, 600, 1500]; lsYaz(rekorAnahtar(o), String(Math.round(y[i % 3 ? 2 : 1] * (1.05 + (i % 5) * 0.07)))); } });
   return OYUNLAR.map(o => ({ id: o.id, iki: !!o.ikiKisi }));
 };
+if (window.ikonCek) window.ikonCek.kalite = k => { kalite = k; kaliteUygula(); };      // çekimde: oynarken en düşük (yavaş tarayıcıda oyun zamanı ilerlesin), çekerken en yüksek
 window.oyunBilgi = () => ({ oyun: aktif && aktif.id, durum, kalite, pozDurum, pozMod, gecikme, hiz, mesafe, elmasSayi, cizim: cizer.info.render.calls, ucgen: cizer.info.render.triangles });
 // İkon ve mağaza görseli üretimi için (oyunda kullanılmaz): iki oyuncak yan yana, bize el sallar
 window.ikonCiz = (w, h, kamZ, kamY, bakY) => {

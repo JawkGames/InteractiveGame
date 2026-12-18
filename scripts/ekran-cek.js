@@ -5,10 +5,10 @@
 const { chromium } = require("playwright-core");
 const fs = require("fs"), path = require("path");
 const [ADRES = "http://localhost:8080/index.html", CIKIS = "ekran"] = process.argv.slice(2);
-const CEK = [      // [oyun id, oyunda bekleme sn] — liste sırası mağazadaki sıra
-  ["kosu", 9], ["uzay", 10], ["tekne", 10], ["kayak", 9], ["itfaiye", 10], ["ziplama", 9], ["tirmanis", 9], ["hokey2", 9], ["kosu2", 9]
+const CEK = [      // [oyun id, oyunda bekleme sn]: tarayıcıda WebGL yazılımla çizilir (yavaş), oyun zamanı ilerlesin diye uzun beklenir
+  ["kosu", 45], ["uzay", 45], ["tekne", 45], ["kayak", 40], ["itfaiye", 50], ["ziplama", 40], ["tirmanis", 40], ["hokey2", 40], ["kosu2", 45]
 ];
-const KAYIT = { igDil: "en", ig_cocuk1: "poncik", ig_cocuk2: "zipir", ig_dogum: "2014", ig_guvenlik: "1", ig_zSec: "1", ig_ilk: "1", ig_tum: "1", ig_muzik: "0" };
+const KAYIT = { igDil: "en", ig_cocuk1: "poncik", ig_cocuk2: "zipir", ig_dogum: "2014", ig_guvenlik: "1", ig_zSec: "1", ig_ilk: "1", ig_tum: "1", ig_muzik: "0", ig_grafik: "0" };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -35,7 +35,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   for (const [id, sn] of CEK) {
     if (!liste.some(o => o.id === id)) { console.log("yok:", id); continue; }
     await ac(liste.find(o => o.id === id).iki ? 2 : 1);
-    try { await sayfa.evaluate(id => window.oyunTest(id), id); } catch (e) { console.log("açılmadı:", id, e.message); continue; }
+    try { await sayfa.evaluate(id => { window.ikonCek.kalite(3); window.oyunTest(id); }, id); } catch (e) { console.log("açılmadı:", id, e.message); continue; }
     await sayfa.keyboard.down("ArrowUp");
     for (let t = 0; t < sn * 2; t++) {      // klavyeyle hafifçe oyna: sağa sola, ara sıra boşluk
       const y = t % 4 < 2 ? "ArrowLeft" : "ArrowRight";
@@ -43,6 +43,9 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
       if (t % 5 === 4) await sayfa.keyboard.press(" ");
     }
     await sayfa.keyboard.up("ArrowUp");
+    await sayfa.evaluate(() => { window.ikonCek.kalite(0); document.getElementById("durum").style.visibility = "hidden"; });      // en yüksek grafik, ipucu yazısı yok
+    await bekle(5000);
+    console.log(id, JSON.stringify(await sayfa.evaluate(() => window.oyunBilgi())));
     await cek("oyun-" + id);
   }
   await tarayici.close();
