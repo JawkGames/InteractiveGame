@@ -2148,8 +2148,8 @@ export default function oyunlar2Kur(O) {
     }
     function dinoCiz(s, f) {
       const d = s.dino; d.visible = s.dm < 9; if (!d.visible) return;
-      d.position.set(s.ox * (s.yakalandi ? 1 : 0.9), Math.abs(Math.sin(f)) * 0.08, s.zK + s.dm);
-      d.rotation.z = 0.045 * Math.sin(f);
+      d.position.set(s.ox * (s.yakalandi ? 1 : 0.9), 0, s.zK + s.dm);
+      O.dinoAdim(d, f, s.yakalandi);
     }
     function sahne_(dt) {
       const f = O.zaman() * 11, tasi = [pl[1].ust, pl[0].ust];
