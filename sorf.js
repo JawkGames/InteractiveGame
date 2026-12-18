@@ -1,6 +1,6 @@
 // Interactive Game — DALGA SÖRFÜ (1 kişi) ve SÖRF YARIŞI (2 kişi)
 // Sonsuz dalgalarda sörf tahtasıyla kay. Tahta kendi gider; gövdeni sağa sola yatırarak yön ver. Ellerini hızla kaldır: zıpla.
-// Kayaların, köpekbalığı yüzgeçlerinin ve şamandıraların üstünden atla, istiridyeleri topla. 2 kişi: ayrı şeritlerde aynı pist, süre bitince çok puan alan kazanır.
+// Kayaların, köpekbalığı yüzgeçlerinin ve şamandıraların üstünden atla, istiridyeleri topla. 2 kişi: tek ortak geniş pist, ikisi de her yerde serbest, süre bitince çok puan alan kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function sorfKur(O) {
   const K = ortakKur(O);
@@ -54,9 +54,13 @@ export default function sorfKur(O) {
   }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku;
-    // alan (eskisinden %25 dar). 2 kişi: iki şerit yan yana, arada boşluk / ağaç yok. Soldaki kişi (Ponçik) ekranın solunda: kamera +z'ye baktığı için sol = +x
-    const SERIT = iki ? 8.6 : 6.75, SU_EK = 10;
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku, ort;
+    // alan (eskisinden %25 dar). 2 kişi (v5.170): tek ortak geniş pist (ALAN), ikisi de her yerde serbest; engeller, elmaslar ve su ortak.
+    // Soldaki kişi (Ponçik) ekranın solunda başlar: kamera +z'ye baktığı için sol = +x
+    const SERIT = iki ? 8.6 : 6.75, ALAN = iki ? SERIT * 2 : SERIT, SU_EK = 10;
+    const kaynak = s => iki ? ort : s;      // engel kaynağı: 1 kişide oyuncunun kendisi, 2 kişide ortak
+    function slotlar(k, n) { k.slots = []; for (let q = 0; q < n; q++) { const sl = slotYap(); grup.add(sl); k.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); } }
+    function kaynakSifirla(k) { Object.assign(k, { nz: 25, slot: 0, rng: tohum(7777) }); k.slots.forEach(q => { q.tip = -1; q.g.userData.ms.forEach(m => { m.visible = false; }); }); }
     function dunya(g) {
       doku = K.cevre.suDoku(4, 6);
       const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), K.cevre.suMalzeme(K.cevre.suDoku(23, 31), { bumpScale: 0.035 })); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
@@ -86,18 +90,20 @@ export default function sorfKur(O) {
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? -SERIT : SERIT) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
       s.g = tahtaYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g);
-      s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? SERIT * 2 + SU_EK : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su);
-      s.suMat = s.su.material; s.slots = []; for (let q = 0; q < SLOT; q++) { const sl = slotYap(); grup.add(sl); s.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); }
+      if (!iki || !i) { s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? (ALAN + SU_EK) * 2 : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su); s.suMat = s.su.material; }      // 2 kişide tek ortak su
+      if (!iki) slotlar(s, SLOT);
       s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
       return s;
     }
-    function yerles(s) {
-      while (s.nz < s.z + 95) {
-        const sl = s.slots[s.slot++ % SLOT], r = s.rng(), tip = r < 0.34 ? 0 : r < 0.54 ? 1 : r < 0.68 ? 2 : 3;
-        sl.tip = tip; sl.x = s.cx + (s.rng() - 0.5) * 2 * (SERIT - 1); sl.z = s.nz; sl.alinan = false; sl.g.position.set(sl.x, 0, sl.z); sl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; });
-        s.nz += (5 + s.rng() * 6) / Math.sqrt(O.Z().yogun);
+    // k: engel kaynağı, z: en öndeki oyuncu. 2 kişide pist iki kat geniş: aynı yoğunluk için engeller iki kat sık dizilir
+    function yerles(k, z) {
+      while (k.nz < z + 95) {
+        const sl = k.slots[k.slot++ % k.slots.length], r = k.rng(), tip = r < 0.34 ? 0 : r < 0.54 ? 1 : r < 0.68 ? 2 : 3;
+        sl.tip = tip; sl.x = (k.rng() - 0.5) * 2 * (ALAN - 1); sl.z = k.nz; sl.alinan = false; sl.g.position.set(sl.x, 0, sl.z); sl.g.userData.ms.forEach((m, i) => { m.visible = i === tip; });
+        k.nz += (5 + k.rng() * 6) / Math.sqrt(O.Z().yogun) / (iki ? 2 : 1);
       }
     }
+    const yerlesHepsi = () => { if (iki) yerles(ort, Math.max(ks[0].z, ks[1].z)); else yerles(ks[0], ks[0].z); };
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure)), pu = k => Math.round(k.mesafe) + k.inci * 15;      // inci = toplanan elmas sayısı
       if (iki) { O.solYaz(AD[0] + " 🏄 " + pu(ks[0])); O.sagYaz(AD[1] + " 🏄 " + pu(ks[1])); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🏄 " + Math.round(ks[0].mesafe) + " m   💎 " + ks[0].inci);
@@ -106,7 +112,7 @@ export default function sorfKur(O) {
       const zm = O.zaman();
       ks.forEach((s, i) => {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
-        s.su.position.set(s.cx + Math.sign(s.cx) * SU_EK / 2, 0, s.z + 60); s.suMat.map.offset.y = -s.z / 36;      // 2 kişide su ortadan dışa doğru, üst üste binmez
+        if (s.su) { const zs = iki ? Math.min(ks[0].z, ks[1].z) : s.z; s.su.position.set(0, 0, zs + 60); s.suMat.map.offset.y = -zs / 36; }      // 2 kişide su geride kalana göre (öndeki de suyun içinde)
         s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = iki ? Math.sign(s.cx) : q % 2 ? 1 : -1; m.position.set(s.cx + side * (SERIT + 3.8 + (q % 3) * 2), 0, base); });      // ağaçlar yalnız dış kenarda
         if (dt > 0 && Math.abs(s.v) > 0.45 && s.y <= 0.22) {
           s.suT = (s.suT || 0) - dt;
@@ -124,7 +130,7 @@ export default function sorfKur(O) {
     }
     return {
       id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Sörf", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır" : "Tahta kendi gider: gövdeni sağa sola yatırarak kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
+      ipucu: iki ? "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Bütün pistte serbestsiniz: süre bitince çok puan alan kazanır" : "Tahta kendi gider: gövdeni sağa sola yatırarak kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
       ogretici: [
         { tr: "Gövdeni sağa ya da sola yatır", a: Object.assign({}, PZ.onde, { egim: -0.3 }), b: Object.assign({}, PZ.onde, { egim: 0.3 }), efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
         { tr: "Ellerini hızla kaldır: zıpla", a: PZ.yukari, b: PZ.duz, efekt: "⬆️🌊", sonuc: "Engellerin üstünden atla" },
@@ -132,10 +138,12 @@ export default function sorfKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(yeniSerit(i));
+        if (iki) { ort = {}; slotlar(ort, SLOT * 2); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
-        ks.forEach((s, i) => { Object.assign(s, { x: s.cx, z: 0, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, zipT: 0, mesafe: 0, inci: 0, nz: 25, slot: 0, rng: tohum(7777), en: { onc: null, e: 0 } }); s.slots.forEach(q => { q.tip = -1; q.g.userData.ms.forEach(m => { m.visible = false; }); }); yerles(s); });
+        ks.forEach((s, i) => { Object.assign(s, { x: s.cx, z: 0, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, zipT: 0, mesafe: 0, inci: 0, nz: 25, slot: 0, rng: tohum(7777), en: { onc: null, e: 0 } }); if (!iki) kaynakSifirla(s); });
+        if (iki) kaynakSifirla(ort); yerlesHepsi();
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.2, 0, 0.42, PI));
         const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(68); sahne_(0.016); yaz();
       },
@@ -153,11 +161,11 @@ export default function sorfKur(O) {
           s.sersem = Math.max(0, s.sersem - dt);
           const ox = s.x, oz = s.z; surus(s, dt, { vmax: 11, don: 0, kendi: 0.8 }, iki);
           s.a = 0; s.x = ox; s.z = oz + Math.max(s.v, 4.2) * (s.sersem > 0 ? 0.45 : 1) * dt;
-          s.x = sinirla(s.x - s.dir * 8 * dt, s.cx - SERIT, s.cx + SERIT); s.mesafe = s.z;
+          s.x = sinirla(s.x - s.dir * 8 * dt, -ALAN, ALAN); s.mesafe = s.z;
           s.zipT -= dt; if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.2; s.zipT = 0.5; O.cal("sorfZipla", 0.6); }
           if (s.y > 0 || s.vy > 0) { s.vy -= 15 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.cal("suyaInis", 0.45); O.parAt(s.x, 0.2, s.z, 5, 0xffffff, 2, 0.1); } }
-          yerles(s);
-          s.slots.forEach(q => {
+          yerlesHepsi();
+          kaynak(s).slots.forEach(q => {
             if (q.tip < 0 || q.alinan) return; const dx = s.x - q.x, dz = s.z - q.z;
             if (q.tip === 3) { if (dx * dx + dz * dz < 1.8 * 1.8 && s.y < 2.2) { q.alinan = true; q.g.userData.ms[3].visible = false; s.inci++; O.cal("sorfTopla", 0.65, 0.92 + Math.min(s.inci, 10) * 0.04); O.parAt(q.x, 1.2, q.z, 8, 0x8fe3ff, 3, 0.1); } }
             else if (s.sersem <= 0 && s.y < 0.7 && dx * dx + dz * dz < 1.35 * 1.35) { s.sersem = 1.0; s.v = 0; O.cal("dalgaCarp", 0.65); O.parAt(s.x, 0.4, s.z, 10, 0xffffff, 3, 0.12); }
@@ -174,7 +182,7 @@ export default function sorfKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); const a = ks[0]; a.z = 12; a.x = 1; a.y = 0.7; a.vy = 1.5; a.dir = 0.4; ks.forEach(s => { s.nz = s.z + 10; yerles(s); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); const a = ks[0]; a.z = 12; a.x = 1; a.y = 0.7; a.vy = 1.5; a.dir = 0.4; kaynak(a).nz = a.z + 10; yerlesHepsi(); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];

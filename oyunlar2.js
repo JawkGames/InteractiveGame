@@ -2045,15 +2045,17 @@ export default function oyunlar2Kur(O) {
   }
 
   // ===================================================================================================
-  //  2 KİŞİLİK DİNOZORDAN KAÇ (v5.169) — tek kişilik oyunun kurallarıyla, 5 şeritli yolda iki kişi birlikte kaçar.
-  //  Her oyuncu 3 şeritte gezer (P1: 0-1-2, P2: 2-3-4; orta şerit ortak). Sağa sola yatınca şerit değişir, zıplama ve eğilme
-  //  tek kişilikteki gibidir (yardımlı). Birbirlerine çarpmazlar: ikisi aynı şeride gelirse sonra gelen öndekinin omzuna çıkar,
-  //  şeritler ayrılınca iner. Üç çarpan yakalanır; ikisi de yakalanınca çok puan alan kazanır (mesafe + elmas).
+  //  2 KİŞİLİK DİNOZORDAN KAÇ (v5.170) — tek kişilik oyunun kurallarıyla, 5 şeritli yolda iki kişi birlikte kaçar.
+  //  İkisi de 5 şeridin hepsinde serbest: yatınca o yana akar (yatık durdukça şerit şerit kayar), dik durunca o şeritte kalır.
+  //  Zıplama ve eğilme tek kişilikteki gibidir (yardımlı). Birbirlerine çarpmazlar: ikisi aynı şeride gelirse sonra gelen öndekinin
+  //  omzuna çıkar, şeritler ayrılınca iner. Engele kim değerse (omuzda ya da altta) o vurulur ve GERI kadar geri düşer, sonra yavaşça
+  //  yetişir. Üç kez vurulan kaybeder, oyun hemen biter.
   // ===================================================================================================
   function kosuIkili() {
     const KO = O.KOSU, AD = O.oyuncuAdlari;
     const X5 = [-4, -2, 0, 2, 4], BLOK = ["kule", "kule2", "halka", "roket"], GENIS = 1.65;      // GENIS: boydan boya engeller 5 şeride yayılır
     const OMUZ_Y = 1.45 - O.KALCA_Y, OMUZ_Z = 0.28, DINO_MES = [KO.DINO_BAS, 4.7, 2.7, KO.DINO_ISIR];
+    const GERI = 2, YETIS = 0.4, AKMA_SN = 0.42;      // vurulunca geri düşme (birim), yetişme hızı (birim/sn), yatık dururken şerit kayma aralığı
     let grup, ks, pl, nesneler = [], havuz = {}, sure, mesafe, sonraki, zOlcek, ustI, bitisT, kazanan, sonuc;
     const D2 = O.yeniDurus(), Dx = () => [D, D2];
 
@@ -2066,7 +2068,7 @@ export default function oyunlar2Kur(O) {
       nesneler.push({ ag: m, tip, geo, x, z, yari, gec: [false, false], teh: [0, 0], aktif: true });
     }
     function birak(n) { n.aktif = false; n.ag.visible = false; havuz[n.geo].push(n.ag); }
-    // --- Satır üretimi: her iki oyuncunun da 3 şeridinde mutlaka bir kaçış yolu kalır ---
+    // --- Satır üretimi: yolun iki yanında da mutlaka bir kaçış yolu kalır ---
     function satirUret(z) {
       const tur = Math.random(), el = (x, y, zz) => O.elmasEkle(x, y, zz), dizi = (x, y, adet) => { for (let k = 1; k <= adet; k++) el(x, y, z + 3 + k * 2.4); };
       if (tur < 0.3) {                                   // her yanda tek boş şerit
@@ -2089,19 +2091,21 @@ export default function oyunlar2Kur(O) {
     }
 
     // --- Oyuncu durumu ---
-    const yeniOyuncu = i => ({ i, yerel: 1, serit: 1 + i * 2, secT: 0, ox: X5[1 + i * 2], vxY: 0, py: 0, vy: 0, yerc: 1, havada: false, zipla: false,
+    const yeniOyuncu = i => ({ i, serit: 1 + i * 2, secT: 0, ox: X5[1 + i * 2], geri: 0, yonHazir: true, yonT: 0, vxY: 0, py: 0, vy: 0, yerc: 1, havada: false, zipla: false,
       egil: false, egilTus: false, egilOnce: false, egilTutT: 0, egilHedef: null, egikK: 0, havaK: 0, sendele: 0, hata: 0, yakalandi: false, zK: 0,
       faz: i * 1.3, ust: 0, taban: 0, mesafe: 0, elmas: 0, dino: null, dm: KO.DINO_BAS,
       zHazir: true, zBekle: 0, kHazir: true, egilYasak: 0, oncekiFark: 0 });
     const puan = s => Math.floor(s.mesafe) + s.elmas * KO.ELMAS_PUAN;
     const yaz = () => { O.solYaz(AD[0] + " " + puan(pl[0]) + " " + kalp(3 - pl[0].hata)); O.sagYaz(AD[1] + " " + puan(pl[1]) + " " + kalp(3 - pl[1].hata)); };
-    const serit = (s, d) => { s.yerel = sinirla(s.yerel + d, 0, 2); };
+    const serit = (s, d) => { const g = sinirla(s.serit + d, 0, 4); if (g !== s.serit) { s.serit = g; s.secT = sure; } };
 
-    // Kamera girdisi: tek kişilikle aynı eşikler (şerit = omuzların yana kayması, zıplama = omuzların yükselmesi ya da iki kolu açmak, eğilme = omuzların alçalması)
+    // Kamera girdisi: tek kişilikle aynı eşikler (şerit = omuzların yana kayması, zıplama = omuzların yükselmesi ya da iki kolu açmak, eğilme = omuzların alçalması).
+    // Yatınca bir şerit kayar, yatık durdukça AKMA_SN'de bir şerit daha; dik durunca o şeritte kalır.
     function girdiOku(s, H) {
       const has = O.has(), simdi = performance.now(), sE = KO.SERIT_ESIK / has, zE = KO.ZIPLA_ESIK / has, eE = KO.EGIL_ESIK / has;
-      const kayma = (H.ox - H.tx) / Math.max(H.tgen, 0.03);
-      if (kayma > sE) s.yerel = 2; else if (kayma < -sE) s.yerel = 0; else if (Math.abs(kayma) < sE * 0.55) s.yerel = 1;
+      const kayma = (H.ox - H.tx) / Math.max(H.tgen, 0.03), yon = kayma > sE ? 1 : kayma < -sE ? -1 : 0;
+      if (yon && (s.yonHazir || simdi > s.yonT)) { serit(s, yon); s.yonHazir = false; s.yonT = simdi + AKMA_SN * 1000; }
+      else if (Math.abs(kayma) < sE * 0.55) s.yonHazir = true;
       const fark = (H.ty - H.oy) / Math.max(H.tgovde, 0.05);
       if (s.zHazir && simdi > s.zBekle && fark > zE) { s.zipla = true; s.zHazir = false; s.zBekle = simdi + 800; s.egilYasak = simdi + 750; }
       else if (!s.zHazir && fark < zE * 0.4) s.zHazir = true;
@@ -2131,7 +2135,7 @@ export default function oyunlar2Kur(O) {
       Dd.lKolZ = ko * (wH * -0.3 + wE * -0.25) + u * -0.35 - t * 0.2; Dd.rKolZ = ko * (wH * 0.3 + wE * 0.25) + u * 0.35 + t * 0.2;
       Dd.lDirX = (1 - t) * (ko * (dirX + wK * 0.25 * sn) + u * 1.1) + t * 0.55; Dd.rDirX = (1 - t) * (ko * (dirX - wK * 0.25 * sn) + u * 1.1) + t * 0.55;
       k.solKalca.rotation.z = -0.5 * u; k.sagKalca.rotation.z = 0.5 * u;      // omuzda bacaklar iki yana açılır
-      k.kok.position.set(s.ox, s.taban + s.py, s.zK + OMUZ_Z * u);
+      k.kok.position.set(s.ox, s.taban + s.py, s.zK + (pl[1 - s.i].zK - s.zK + OMUZ_Z) * u);
       k.kok.rotation.x = wH * -0.12 * ko; k.kok.rotation.z = sinirla(-s.vxY * 0.05, -0.35, 0.35) * ko;
       if (k.anahtar) k.anahtar.rotation.z += 0.15 * ka;
       for (let j = 0; j < k.orguler.length; j++) { const yon = j ? 1 : -1; k.orguler[j].rotation.x = 0.35 + 0.3 * Math.sin(s.faz * 2 + j) + wH * -0.8; k.orguler[j].rotation.z = yon * (0.12 + 0.12 * Math.abs(sn)) - s.vxY * 0.06; }
@@ -2145,21 +2149,21 @@ export default function oyunlar2Kur(O) {
     function sahne_(dt) {
       const f = O.zaman() * 11, tasi = [pl[1].ust, pl[0].ust];
       pl.forEach((s, i) => { durusYaz(s, ks[i], Dx()[i], s.yakalandi ? 0 : tasi[i]); ks[i].kok.visible = s.zK < 16 && (!s.sendele || s.yakalandi || Math.floor(s.sendele * 12) % 2 === 0); dinoCiz(s, f + i); });
-      const canli = pl.filter(s => !s.yakalandi), cx = (canli.length ? canli : pl).reduce((t, s) => t + s.ox, 0) / (canli.length || 2), ust = Math.max(pl[0].ust, pl[1].ust);
-      if (O.dar) { O.hPoz.set(cx * 0.2, 7.4 + ust * 0.8, 14.5); O.hBak.set(cx * 0.15, 1.6, -6); }
-      else { O.hPoz.set(cx * 0.35, 4.6 + ust * 0.7, 8.4 + ust * 0.6); O.hBak.set(cx * 0.3, 1.4 + ust * 0.3, -7); }
+      const cx = (pl[0].ox + pl[1].ox) / 2, ust = Math.max(pl[0].ust, pl[1].ust), gz = Math.min(4, Math.max(pl[0].zK, pl[1].zK)) * 0.6;      // geri düşen de kadrajda kalsın
+      if (O.dar) { O.hPoz.set(cx * 0.2, 7.4 + ust * 0.8, 14.5 + gz); O.hBak.set(cx * 0.15, 1.6, -6); }
+      else { O.hPoz.set(cx * 0.35, 4.6 + ust * 0.7 + gz * 0.3, 8.4 + ust * 0.6 + gz); O.hBak.set(cx * 0.3, 1.4 + ust * 0.3, -7); }
       O.fov(60 + Math.min(1, sure / KO.ZORLUK_SURE) * 6);
     }
 
     return {
       id: "kosu2", esi: "kosu", ad: "Dinozordan Kaç", ikiKisi: true, elSerbest: true, elGerek: false,
-      ipucu: "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç çarpan yakalanır!",
+      ipucu: "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç kez çarpan kaybeder!",
       ogretici: [
         { tr: "Sağa ya da sola adım at", a: Pz("duz", { x: -0.35 }), b: Pz("duz", { x: 0.35 }), efekt: "🏃↔️", sonuc: "Oyuncak şerit değiştirir" },
         { tr: "Zıpla: kalemlerin üstünden atla", a: Pz("duz"), b: Pz("duz", { y: 0.35 }), efekt: "✏️⤴️", sonuc: "" },
         { tr: "Eğil: köprülerin altından geç", a: Pz("duz"), b: Pz("duz", { cok: 0.9 }), efekt: "🌉⤵️", sonuc: "" },
         { tr: "Aynı şeride gelirsen arkadaşının omzuna çıkarsın", a: Pz("duz", { x: -0.35 }), b: Pz("duz"), efekt: "🧒⤴️🧒", sonuc: "" },
-        { tr: "En uzun dayanan kazanır", a: Pz("duz"), b: Pz("yukari"), efekt: "🦖🏆", sonuc: "" }
+        { tr: "Üç kez çarpan kaybeder", a: Pz("duz"), b: Pz("yukari"), efekt: "🦖🏆", sonuc: "" }
       ],
       kur() {
         grup = grupYap();
@@ -2182,9 +2186,9 @@ export default function oyunlar2Kur(O) {
       },
       bekle() { sahne_(0); },
       guncelle(dt) {
-        if (kazanan >= 0) {      // ikisi de yakalandı: kısa bekleme, sonra sonuç
+        if (kazanan >= 0) {      // biri yakalandı: dinozor onu yakalarken kısa bekleme, sonra sonuç
           const once = bitisT; bitisT += dt;
-          pl.forEach(s => { s.faz += dt * 3; });
+          pl.forEach(s => { if (s.yakalandi) { s.zK += dt * 4; s.dm += (KO.DINO_ISIR - s.dm) * us(dt, 6); } else s.faz += dt * 3; });
           if (once < 1.8 && bitisT >= 1.8) O.bitir(Math.max(puan(pl[0]), puan(pl[1])), sonuc);
           sahne_(dt); return 0;
         }
@@ -2194,10 +2198,10 @@ export default function oyunlar2Kur(O) {
         if (mesafe >= sonraki) { satirUret(KO.DOGMA_Z); sonraki = mesafe + hiz * (KO.ARALIK_BAS + (KO.ARALIK_SON - KO.ARALIK_BAS) * zorluk) / zr.yogun; }
         if (!O.kameraKontrol()) { pl[0].egilTus = !!(O.tus.s || O.tus.S); pl[1].egilTus = !!O.tus.ArrowDown; }
 
-        // Şeritler ve omuza çıkma: aynı şeride sonra gelen, öndekinin omzuna çıkar; şeritler ayrılınca iner
-        pl.forEach((s, i) => { const g = i * 2 + s.yerel; if (!s.yakalandi && g !== s.serit) { s.serit = g; s.secT = sure; } });
-        if (ustI >= 0 && (pl.some(s => s.yakalandi) || pl[0].serit !== pl[1].serit)) ustI = -1;
-        if (ustI < 0 && !pl.some(s => s.yakalandi) && pl[0].serit === pl[1].serit) { ustI = pl[0].secT > pl[1].secT ? 0 : 1; O.cal("zipla", 0.4); }
+        // Omuza çıkma: aynı şeride (ve aynı hizaya) sonra gelen, öndekinin omzuna çıkar; şeritler ayrılınca ya da biri geri düşünce iner
+        const yanyana = pl[0].serit === pl[1].serit && Math.abs(pl[0].zK - pl[1].zK) < 0.8 && Math.abs(pl[0].geri - pl[1].geri) < 0.5;
+        if (ustI >= 0 && !yanyana) ustI = -1;
+        if (ustI < 0 && yanyana) { ustI = pl[0].secT > pl[1].secT ? 0 : 1; O.cal("zipla", 0.4); }
         pl.forEach((s, i) => {
           s.ust += ((ustI === i ? 1 : 0) - s.ust) * us(dt, 7);
           if (s.ust < 0.002) s.ust = 0;
@@ -2208,8 +2212,9 @@ export default function oyunlar2Kur(O) {
         let tehlikeVar = false;
         const tolerans = O.kameraKontrol() ? KO.TOLERANS_KAMERA : KO.TOLERANS_TUS;
         pl.forEach((s, i) => {
-          if (s.yakalandi) { s.zK += adim; s.dm += (KO.DINO_ISIR - s.dm) * us(dt, 6); s.egikK *= 0.9; s.havaK *= 0.9; return; }
           s.sendele = Math.max(0, s.sendele - dt);
+          if (!s.sendele) s.geri = Math.max(0, s.geri - YETIS * dt);      // geri düşen yavaşça yetişir
+          s.zK += (s.geri - s.zK) * us(dt, 5);
           s.mesafe += adim;
           const onceX = s.ox; s.ox += (X5[s.serit] - s.ox) * us(dt, 14); s.vxY += ((s.ox - onceX) / Math.max(dt, 1e-3) - s.vxY) * Math.min(1, dt * 12);
           // Zıplama (yardımlı)
@@ -2217,19 +2222,19 @@ export default function oyunlar2Kur(O) {
             s.zipla = false;
             const kalan = s.havada ? (s.vy + Math.sqrt(Math.max(0, s.vy * s.vy + 2 * s.yerc * s.py))) / s.yerc : KO.ZIPLA_YARDIM_SN;
             let hedef = null;
-            for (const n of nesneler) { if (n.tip !== "alcak" || n.gec[i] || n.z > 0.5) continue; if (-n.z / hiz < kalan) { n.gec[i] = true; if (!hedef || n.z > hedef.z) hedef = n; } }
+            for (const n of nesneler) { if (n.tip !== "alcak" || n.gec[i] || n.z - s.zK > 0.5) continue; if ((s.zK - n.z) / hiz < kalan) { n.gec[i] = true; if (!hedef || n.z > hedef.z) hedef = n; } }
             if (!s.havada) {
-              const T_ = hedef ? sinirla(2 * Math.max(0, -hedef.z) / hiz, 0.8, 1.35) : KO.ZIPLA_SURE;
+              const T_ = hedef ? sinirla(2 * Math.max(0, s.zK - hedef.z) / hiz, 0.8, 1.35) : KO.ZIPLA_SURE;
               s.yerc = 8 * KO.ZIPLA_TEPE / (T_ * T_); s.vy = 4 * KO.ZIPLA_TEPE / T_; s.havada = true;
-              O.cal("kosuZipla", 0.7); O.parAt(s.ox, s.taban + 0.1, 0.2, 6, 0xfff2dc, 2.2, 0.1);
+              O.cal("kosuZipla", 0.7); O.parAt(s.ox, s.taban + 0.1, s.zK + 0.2, 6, 0xfff2dc, 2.2, 0.1);
             }
           }
           if (s.havada) { s.vy -= s.yerc * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.vy = 0; s.havada = false; O.cal("adim", 0.3); } }
           // Eğilme (yardımlı)
           const egilG = s.egil || s.egilTus;
-          if (egilG && !s.egilOnce) { s.egilTutT = sure + 0.45; s.egilHedef = null; for (const n of nesneler) if (n.tip === "yuksek" && n.z < 0.6 && -n.z / hiz < KO.EGIL_YARDIM_SN && (!s.egilHedef || n.z > s.egilHedef.z)) s.egilHedef = n; }
+          if (egilG && !s.egilOnce) { s.egilTutT = sure + 0.45; s.egilHedef = null; for (const n of nesneler) if (n.tip === "yuksek" && n.z - s.zK < 0.6 && (s.zK - n.z) / hiz < KO.EGIL_YARDIM_SN && (!s.egilHedef || n.z > s.egilHedef.z)) s.egilHedef = n; }
           s.egilOnce = egilG;
-          if (s.egilHedef && (!s.egilHedef.aktif || s.egilHedef.z >= 0.6)) s.egilHedef = null;
+          if (s.egilHedef && (!s.egilHedef.aktif || s.egilHedef.z - s.zK >= 0.6)) s.egilHedef = null;
           const egik = (egilG || sure < s.egilTutT || !!s.egilHedef) && !s.havada;
           s.egikK += ((egik ? 1 : 0) - s.egikK) * us(dt, 16); s.havaK += ((s.havada ? 1 : 0) - s.havaK) * us(dt, 14);
           const kosOran = 1 - 0.62 * Math.min(1, s.sendele * 1.5);
@@ -2237,22 +2242,24 @@ export default function oyunlar2Kur(O) {
           s.dm += (DINO_MES[s.hata] - s.dm) * us(dt, 3);
         });
 
-        // Engeller: her oyuncu kendi yüksekliği ve şeridiyle denetlenir; değmeden önce kısa ağır çekim "son şans"
+        // Engeller: her oyuncu kendi yüksekliği, şeridi ve hizasıyla denetlenir (omuzda ya da altta fark etmez: eğilen köprüden, yüksekteki
+        // kalemden kurtulur); değmeden önce kısa ağır çekim "son şans"
         for (let j = nesneler.length - 1; j >= 0; j--) {
           const n = nesneler[j];
           n.z += adim; n.ag.position.z = n.z;
           const on = n.tip === "blok" ? -0.85 : -0.45, arka = n.tip === "blok" ? 0.85 : 0.5;
           pl.forEach((s, i) => {
             if (s.yakalandi || n.gec[i]) return;
-            if (n.z > arka) { n.gec[i] = true; return; }
-            if (n.z < on) return;
+            const rz = n.z - s.zK;
+            if (rz > arka) { n.gec[i] = true; return; }
+            if (rz < on) return;
             const y = s.taban + s.py, guvenli = n.tip === "alcak" ? y > 0.6 || s.ust > 0.5 : n.tip === "yuksek" ? s.egikK > 0.7 : Math.abs(n.x - s.ox) > n.yari + 0.27;
             if (guvenli) return;
             n.teh[i] += dt; tehlikeVar = true;
             if (n.teh[i] > tolerans && !s.sendele) {
-              n.gec[i] = true; s.hata++; O.cal("kosuCarp"); O.parAt(s.ox, y + 1, 0, 16, 0xffb832, 5, 0.13); O.oyuncuYaz(i, "🦖 " + s.hata + "/3");
+              n.gec[i] = true; s.hata++; O.cal("kosuCarp"); O.parAt(s.ox, y + 1, s.zK, 16, 0xffb832, 5, 0.13); O.oyuncuYaz(i, "🦖 " + s.hata + "/3");
               if (s.hata >= 3) { s.yakalandi = true; s.havada = false; s.py = 0; s.vy = 0; s.ust = 0; s.taban = 0; s.dm = Math.min(s.dm, 2.7); O.cal("kaybet", 0.6); }
-              else s.sendele = 1.6;
+              else { s.sendele = 1.6; s.geri += GERI; }      // geri düşer: öteki öne geçer
               yaz();
             }
           });
@@ -2270,9 +2277,10 @@ export default function oyunlar2Kur(O) {
         }
         if (yeni || Math.floor(mesafe) !== Math.floor(mesafe - adim)) yaz();
 
-        if (pl.every(s => s.yakalandi)) {
+        if (pl.some(s => s.yakalandi)) {      // üç kez vurulan kaybeder, oyun hemen biter (ikisi aynı anda: çok puan alan kazanır)
           const p0 = puan(pl[0]), p1 = puan(pl[1]);
-          kazanan = p0 === p1 ? 2 : p0 > p1 ? 0 : 1;
+          kazanan = pl.every(s => s.yakalandi) ? (p0 === p1 ? 2 : p0 > p1 ? 0 : 1) : pl[0].yakalandi ? 1 : 0;
+          ustI = -1; pl.forEach(s => { s.ust = 0; s.taban = 0; });
           sonuc = { baslik: kazanan === 2 ? T("Berabere") : "🏆 " + AD[kazanan] + " " + T("kazandı!"), satir: AD[0] + " " + p0 + " · " + AD[1] + " " + p1 };
           if (kazanan !== 2) O.durumYaz("🏆 " + AD[kazanan] + " " + T("kazandı!"));
         }

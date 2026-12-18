@@ -72,7 +72,6 @@ export default function yarisIkili(O, c) {
         if (c.comelHiz && Math.random() < s.comel * 0.6) O.parAt(s.x + (Math.random() - 0.5) * 0.4, 0.1, s.z + 0.8, 1, 0xffffff, 1.5, 0.07);      // çömelince kar tozu
         if (s.havada) { s.vy -= 22 * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.havada = false; } }
       });
-      if (Math.abs(pl[0].x - pl[1].x) < 1.5 && Math.abs(pl[0].z - pl[1].z) < 2.2) { const it = pl[0].x < pl[1].x ? -1 : 1; pl[0].x += it * dt * 3; pl[1].x -= it * dt * 3; }      // birbirinin içinden geçmesinler
       dRef = Math.min(pl[0].d, pl[1].d); const adim = dRef - eski;      // dünya geride kalana göre: geride kalanın altındaki yol hiç bitmez
       if (c.dongu) O.sesDongu(c.dongu, 0.45, 0.85 + 0.45 * sinirla((taban - c.hiz0) / (c.hiz1 - c.hiz0), 0, 1));
       pl.forEach(s => { s.z = -(s.d - dRef); });

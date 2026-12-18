@@ -464,7 +464,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.169";
+const SURUM = "5.170";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -584,7 +584,7 @@ const EN = {
   "Bebek arkasını dönünce koşun, size baktığında donun. Bitişe ilk varan kazanır": "Run when the doll turns away, freeze when it looks at you. First to the finish wins",
   "Bebek arkasını dönünce yerinde koş. Sana döndüğünde kıpırdama!": "Run in place when the doll turns away. Don't move when it turns to you!",
   "Tam yerinde durunca puanı alırsın": "Stop right on the spot to get the points",
-  "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Ayrı şeritlerde aynı pist: süre bitince çok puan alan kazanır": "The board moves by itself: lean left and right to ride, raise your hands fast to jump. Same course in separate lanes: highest score when time runs out wins",
+  "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Bütün pistte serbestsiniz: süre bitince çok puan alan kazanır": "The board moves by itself: lean your bodies left and right to glide, raise your hands fast to jump. You're both free on the whole course: whoever scores more when time is up wins",
   "Tahta kendi gider: gövdeni sağa sola yatırarak kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla": "The board moves by itself: lean left and right to ride. Raise your hands fast: jump. Jump over rocks and fins, collect the oysters",
   "Dinozor peşinde! Engellere çarpmadan ilerle. Her çarpmada yavaşlarsın, üçüncüde yakalanırsın.": "Run automatically. Dodge obstacles. Three hits and the dinosaur catches you!",
   "Engellerden zıplayarak kaçın. Üç kez çarpmadan bitişe ilk varan kazanır.": "Jump over the obstacles. Three hits and you’re caught!",
@@ -804,10 +804,10 @@ const EN = {
   "Ana menüde kollarını göğsünde çaprazla (çarpı): karakter seçimi": "In the main menu, cross your arms on your chest (X): character select",
   "Karakter seçiminde sağ kolunu yana aç: sağdaki çocuk, sol kolunu aç: soldaki": "In character select, raise your right arm to the side: next child on the right; left arm: the one on the left",
   "Karakter seçiminde taç pozu: çocuğu seç": "In character select, crown pose: pick the child",
-  "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç çarpan yakalanır!": "You run by yourselves. Lean left and right, jump or duck. Whoever reaches the same lane climbs onto their friend's shoulders. Three hits and you're caught!",
-  "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. En uzun dayanan kazanır.": "Escape the dinosaur together: lean left and right, jump and duck on the five-lane road. Whoever lasts longest wins.",
+  "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç kez çarpan kaybeder!": "You run by yourselves. Lean left and right, jump or duck. Whoever reaches the same lane climbs onto their friend's shoulders. Whoever hits three times loses!",
+  "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. Üç kez çarpan kaybeder.": "Escape the dinosaur together: lean left and right, jump and duck on the five-lane road. Whoever hits three times loses.",
   "Aynı şeride gelirsen arkadaşının omzuna çıkarsın": "Reach the same lane and you climb onto your friend's shoulders",
-  "En uzun dayanan kazanır": "Whoever lasts longest wins"
+  "Üç kez çarpan kaybeder": "Whoever hits three times loses"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -3577,7 +3577,7 @@ const OG_ESKI = {
 // Anlatım kartının üstündeki tek cümlelik amaç (şimdilik yalnız Türkçe; AAB'den önce onaylanınca diğer dillere çevrilir)
 const AMAC = {
   kosu: "Dinozor peşinde! Engellere çarpmadan ilerle. Her çarpmada yavaşlarsın, üçüncüde yakalanırsın.",
-  kosu2: "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. En uzun dayanan kazanır.",
+  kosu2: "Dinozordan birlikte kaçın: beş şeritli yolda sağa sola yatın, zıplayın, eğilin. Üç kez çarpan kaybeder.",
   araba: "Yumruklarını direksiyon gibi çevirerek arabanı sür; trafikten kaç, elmas ve kalp topla.",
   araba2: "İkiniz de yumruklarınızı direksiyon gibi çevirerek arabanızı sürün; trafikten kaçın, elmasları kapın.",
   motor: "Gidonu tutar gibi dur, gövdeni sağa sola yatırarak motoru sür; trafikten kaç, elmasları topla.",
