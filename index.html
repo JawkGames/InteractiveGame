@@ -471,7 +471,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "5.174";
+const SURUM = "5.175";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2892,6 +2892,10 @@ function isciSonuc(e) {
   gecikme += ((performance.now() - m.zaman) / 1000 - gecikme) * 0.1;
   pozIsle(kisiAyir(m.veri), m.zaman / 1000);
 }
+// Aranan kişi sayısı: 2 kişilikte 3 (arkadan biri girse de iki oyuncu kaybolmaz), 1 kişilikte 2 (yabancı girince asıl oyuncu
+// önceki karedeki yerinden tanınır, 2 kişi kol kaldırma jesti de çalışır). Az kişi = algılama daha hafif.
+const kisiHedef = () => (oyuncuModu === 2 || (aktif && aktif.ikiKisi) || (SEC && SEC.paneller.length > 1)) ? 3 : 2;
+let anaKisi = 3, anaAyar = false;
 function kareIsle() {
   if (pozDurum !== "hazir" || engel || document.hidden || video.readyState < 2) return;
   const t = performance.now();
@@ -2901,10 +2905,14 @@ function kareIsle() {
     isciMesgul = true; isciGonderT = t;
     const el = elIste() && (++elKare % 2 === 0);
     if (el && !elIstendi) { elIstendi = true; isci.postMessage({ tip: "elKur", model: EL_MODEL }); }
-    createImageBitmap(video).then(bmp => isci.postMessage({ tip: "kare", bmp, zaman: t, el }, [bmp])).catch(() => { isciMesgul = false; });
+    const kisi = kisiHedef();
+    createImageBitmap(video).then(bmp => isci.postMessage({ tip: "kare", bmp, zaman: t, el, kisi }, [bmp])).catch(() => { isciMesgul = false; });
   } else if (pozMod === "ana") {
     if (t - sonAnaT < 45) return;                 // ana iş parçacığında çizimi korumak için saniyede en çok ~22 kare
     sonAnaT = t;
+    const kisi = kisiHedef();
+    if (anaAyar) return;      // ayar değişirken algılama beklenir
+    if (kisi !== anaKisi) { anaKisi = kisi; anaAyar = true; anaAlg.setOptions({ numPoses: kisi }).catch(() => {}).finally(() => { anaAyar = false; }); return; }
     let veri = null;
     try {
       const l = anaAlg.detectForVideo(video, t).landmarks;

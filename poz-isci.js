@@ -1,7 +1,7 @@
 // Hareket algılama iş parçacığı (modül worker).
 // Kamera karesini ana sayfadan alır, vücut noktalarını bulur, sadece gereken 13 noktayı geri yollar.
 // Böylece algılama oyunun çizimini hiç bekletmez.
-let alg = null, elAlg = null, elKuruluyor = false, kurulum = null;      // elAlg: el modeli (21 nokta), sadece isteyen oyunda kurulur
+let alg = null, elAlg = null, elKuruluyor = false, kurulum = null, kisiSay = 3;      // elAlg: el modeli (21 nokta), sadece isteyen oyunda kurulur
 // burun, omuzlar, dirsekler, bilekler, kalçalar | dizler, ayak bilekleri
 const NOKTA = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 
@@ -39,7 +39,7 @@ self.onmessage = async (e) => {
       const v = await import(m.kutuphane);
       const ayar = (delege) => ({
         baseOptions: { modelAssetPath: m.model, delegate: delege },
-        runningMode: "VIDEO", numPoses: 3,      // 3: arkadan biri girse de iki oyuncu kaybolmaz (en büyük ikisi seçilir)
+        runningMode: "VIDEO", numPoses: kisiSay,      // ilk değer 3; sonra sayfanın istediği sayı (kare mesajındaki kisi)
         minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
       });
       let delege = "GPU";
@@ -64,6 +64,7 @@ self.onmessage = async (e) => {
     elKuruluyor = false;
   } else if (m.tip === "kare") {
     let veri = null, hata = null, el = null;
+    if (m.kisi && m.kisi !== kisiSay) { kisiSay = m.kisi; try { await alg.setOptions({ numPoses: kisiSay }); } catch (h) {} }      // 1 kişilikte 2, 2 kişilikte 3 kişi aranır
     try { veri = paketle(alg.detectForVideo(m.bmp, m.zaman)); } catch (h) { hata = String((h && h.message) || h); }
     if (m.el && elAlg) { try { el = elPaketle(elAlg.detectForVideo(m.bmp, m.zaman)); } catch (h) {} }
     try { m.bmp.close(); } catch (h) {}
