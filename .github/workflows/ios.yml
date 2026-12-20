@@ -14,7 +14,7 @@ concurrency:
 jobs:
   ios:
     name: iOS (App Store Connect / TestFlight)
-    runs-on: macos-15
+    runs-on: xcode-27   # v5.187: Xcode 27 / iOS 27 SDK (Apple, Nisan 2027 zorunluluğu; ITMS-90725)
     outputs:
       surum: ${{ steps.surum.outputs.surum }}
     env:
@@ -39,6 +39,12 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
+      - name: Xcode 27 (iOS 27 SDK) denetimi
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+          ana=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          if [ "$ana" -lt 27 ]; then echo "::error::Xcode 27 gerekli, bulunan: $ana"; exit 1; fi
 
       - name: Paketleri kur
         run: npm ci
