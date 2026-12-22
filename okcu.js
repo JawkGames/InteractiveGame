@@ -670,6 +670,7 @@ export default function okcuKur(O, Y) {
         sokHalkalar.push({ m, aktif: false, t: 0, omur: 0.3, boy: 1 });
       }
 
+      const kuleCati = (x, y, z, r, h, renk) => { const o = [p(koni(28), renk, x, y + h / 2, z, 0, 0, 0, r * 0.95, h, r * 0.95)], c = new THREE.Color(); for (let j = 0; j < 9; j++) { const t = j / 9, q = r * (1 - t) * 1.0, n = Math.max(7, Math.round(q * 20)); for (let i = 0; i < n; i++) { const a = (i + (j % 2) * 0.5) / n * PI * 2; o.push(...O.yuz("tas", p(new THREE.BoxGeometry(1, 1, 1), c.set(renk).multiplyScalar(0.8 + ((i * 7 + j * 3) % 9) * 0.045).getHex(), x + Math.sin(a) * q * 0.98, y + h * (t + 0.05), z + Math.cos(a) * q * 0.98, 0, 0, 0, 0.01))); const e = o[o.length - 1]; const u = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.atan2(r, h), a, 0, "YXZ"))); e.rx = u.x; e.ry = u.y; e.rz = u.z; e.sx = PI * 2 * q / n * 0.96; e.sy = h / 9 * 1.45; e.sz = 0.045; } } o.push(p(kure(12), R.sari, x, y + h + 0.03, z, 0, 0, 0, 0.07)); return o; };      // kiremit pullu kule çatısı
       const l = [], parlakL = [], kaba = [], TAS = 0xb9bfcc, TAS_K = 0x8a92a4, TAS_A = 0xd2d7e3;
       // Kule: kaide, taş gövde, taş kabartmaları, mazgallar, kemerli ahşap+demir kapı, fenerler, pencere, bayrak direği
       l.push(
@@ -724,7 +725,7 @@ export default function okcuKur(O, Y) {
         l.push(
           p(sil(20), TAS, s * 5.75, 1.48, -0.6, 0, 0, 0, 0.8, 2.95, 0.8),
           p(sil(20), TAS_K, s * 5.75, 2.94, -0.6, 0, 0, 0, 0.88, 0.14, 0.88),
-          p(koni(20), R.kirmizi, s * 5.75, 3.6, -0.6, 0, 0, 0, 1.02, 1.25, 1.02),
+          ...kuleCati(s * 5.75, 2.98, -0.6, 1.04, 1.3, 0xc8402c),
           p(yKutu(0.26, 0.38, 0.1, 0.06), 0x262233, s * 5.75, 2.1, 0.16),
           p(sil(6), 0x6e4426, s * 5.75, 4.42, -0.6, 0, 0, 0, 0.03, 0.6, 0.03)
         );
@@ -736,14 +737,13 @@ export default function okcuKur(O, Y) {
       }
       // Ön planda sevimli çiçek ve çalı öbekleri
       for (const [cx, cz, rn] of [[-2.4, 0.8, R.pembe], [-3.2, 1.2, R.sari], [2.5, 0.9, R.sari], [3.4, 1.1, R.pembe], [-4.8, 0.7, R.beyaz], [4.9, 0.8, R.beyaz]]) {
-        l.push(p(kure(8), R.yesil, cx, 0.12, cz, 0, 0, 0, 0.24, 0.16, 0.24), p(kure(8), rn, cx, 0.24, cz, 0, 0, 0, 0.09));
+        O.cevre.caliL(l, cx, cz, 0.42); for (let k = 0; k < 5; k++) O.cevre.cicekL(l, cx + Math.cos(k * 2.4) * 0.42, cz + 0.2 + Math.sin(k * 2.4) * 0.25, 0.9, k % 2 ? rn : null);
       }
       for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = s * (8.5 + Math.random() * 10), z = -4 - Math.random() * 14, m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik); m.position.set(x, 0, z); m.scale.setScalar(0.9 + Math.random() * 0.6); m.castShadow = true; grup.add(m); }
-      for (let i = 0; i < 8; i++) kaba.push(p(kure(16), [0x6cbd62, 0x5fae58, 0x7ac86c][i % 3], -42 + i * 12 + Math.random() * 4, -3, -36 - Math.random() * 10, 0, 0, 0, 11 + Math.random() * 5, 8 + Math.random() * 4, 7));
+      for (let i = 0; i < 9; i++) O.cevre.tepeL(kaba, -48 + i * 12 + (i % 2) * 3, -33 - (i % 3) * 5, 12 + (i % 3) * 3, 5 + (i * 0.618 % 1) * 4, 8, [0x74b548, 0x66a742, 0x84c053][i % 3], 4);
       // Süzülen bulutlar (ayrı mesh'ler ki gökyüzünde yavaşça aksınlar)
       for (let i = 0; i < 6; i++) {
-        const bp = [];
-        for (let k = 0; k < 4; k++) bp.push(p(kure(12), 0xffffff, k * 1.2 - 1.8, Math.sin(k * 2) * 0.35, 0, 0, 0, 0, 1.2 + (k % 2) * 0.45, 0.85 + (k % 2) * 0.25, 0.95));
+        const bp = []; O.cevre.bulutL(bp, 0, 0, 0, 1.15 + (i % 3) * 0.2);
         const bm = new THREE.Mesh(O.birlestir(bp), mPlastik);
         bm.position.set(-28 + i * 11, 12.2 + (i % 3) * 1.3, -18 - (i % 2) * 6);
         grup.add(bm); bulutlar.push({ m: bm, hiz: 0.35 + (i % 3) * 0.16 });

@@ -21,6 +21,8 @@ export const YUZ = {
   cam: [0.05, 0.25, 0],
   mat: [0.8, 0, 1],
   vernik: [0.14, 0.12, 0],   // araba boyası (tek ağlı arabalar)
+  tugla: [0.88, 0, 13],      // sıralı tuğla (renk = tuğla rengi)
+  cayir: [0.95, 0, 14],      // uzaktan görünen çimenlik (tepe, set)
   isik: [0.3, 0, 12],        // kendi ışığı: far, stop, neon, ekran
   deri: [0.5, 0, 0]
 };
@@ -91,13 +93,21 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
               yzYuk = d.b * 0.5; yzPur = -d.b * 0.34;
             } else if (yzTur < 3.5) {
               vec3 e = textureGrad(yzDoku, uv * 0.19, dx * 0.19, dy * 0.19).rgb - 0.5;
-              diffuseColor.rgb *= 1.0 + d.r * 0.42 + d.g * 0.2 + e.r * 0.34; yzYuk = d.r * 0.9 + d.g * 0.34; yzPur = d.r * 0.12;
+              diffuseColor.rgb *= 1.0 + d.r * 0.44 + d.g * 0.2 + e.r * 0.42; yzYuk = d.r * 1.25 + e.r * 1.6 + d.g * 0.34; yzPur = d.r * 0.12;
             } else if (yzTur < 4.5) { diffuseColor.rgb *= 1.0 + d.r * 0.14 + d.b * 0.1; yzYuk = d.b * 0.09; yzPur = d.b * 0.2 + d.r * 0.28; }
             else if (yzTur < 5.5) { diffuseColor.rgb *= 1.0 + d.r * 0.22 + d.g * 0.12; yzYuk = d.g * 0.25; yzPur = d.r * 0.2; }
             else if (yzTur < 6.5) { vec2 k = sin(uv * 260.0); float or = k.x * k.y * uzak * smoothstep(9.0, 3.0, vViewPosition.z); diffuseColor.rgb *= 1.0 + d.r * 0.2 + or * 0.09; yzYuk = or * 0.05 + d.r * 0.3; }
             else if (yzTur < 7.5) { vec3 e = textureGrad(yzDoku, uv * 3.1, dx * 3.1, dy * 3.1).rgb - 0.5; diffuseColor.rgb *= 1.0 + d.r * 0.34 + e.b * 0.42 + e.g * 0.2; yzYuk = e.b * 0.34 + d.r * 0.5; }
             else if (yzTur < 9.5) { diffuseColor.rgb *= 1.0 + d.r * 0.3; yzPur = d.r * 0.2; }
             else if (yzTur < 10.5) { diffuseColor.rgb *= 1.0 + d.r * 0.07; yzYuk = d.r * 0.7 + d.g * 0.1; yzPur = d.g * 0.3; }
+            else if (yzTur > 12.5 && yzTur < 13.5) {      // tuğla: 24 x 8 cm, derz açık, her tuğla ayrı ton
+              vec3 bn = abs(vYN); vec2 bu = vec2(bn.x > bn.z ? vYP.z : vYP.x, vYP.y) / vec2(0.26, 0.09); if (bn.y > 0.7) bu = vYP.xz / vec2(0.26, 0.09);
+              float sr = floor(bu.y); bu.x += 0.5 * mod(sr, 2.0); vec2 bf = fract(bu), bw = fwidth(bu) + 1e-4;
+              float dz = smoothstep(0.03, 0.03 + bw.x + 0.02, bf.x) * smoothstep(0.97, 0.97 - bw.x - 0.02, bf.x) * smoothstep(0.08, 0.08 + bw.y + 0.05, bf.y) * smoothstep(0.92, 0.92 - bw.y - 0.05, bf.y); dz = mix(dz, 0.82, smoothstep(0.3, 1.0, bw.y));
+              float bt = fract(sin(dot(vec2(floor(bu.x), sr), vec2(12.99, 78.23))) * 43758.5);
+              diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.78, 0.74, 0.68), 0.72), diffuseColor.rgb * (0.80 + 0.34 * bt) * (1.0 + d.r * 0.3 + d.g * 0.2), dz); yzYuk = dz * 0.5 + d.g * 0.2;
+            }
+            else if (yzTur > 13.5) { vec3 e = textureGrad(yzDoku, uv * 0.07, dx * 0.07, dy * 0.07).rgb - 0.5; vec3 e2 = textureGrad(yzDoku, uv * 1.9, dx * 1.9, dy * 1.9).rgb - 0.5; diffuseColor.rgb *= 1.0 + e.r * vec3(0.75, 0.45, 0.4) + d.r * 0.4 + (e2.r + e2.g) * 0.45 * uzak; yzYuk = d.r * 0.9 + e2.r * 0.5; }
             else if (yzTur < 11.5) { diffuseColor.rgb *= 1.0 + d.r * 0.12; yzYuk = d.r * 1.9; }
             yzYuk *= uzak;
           }`)
@@ -115,6 +125,7 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
             float yzK = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
             if (yzTur < 7.5) outgoingLight += diffuseColor.rgb * yzK * yzK * 0.55;                         // peluş: kenarda tüy ışıltısı
             else if (yzTur < 9.5) outgoingLight += diffuseColor.rgb * diffuseColor.rgb * vec3(1.0, 1.05, 0.35) * 0.55 + diffuseColor.rgb * 0.06;      // yaprak: arkadan geçen ışık
+            else if (yzTur > 12.5) outgoingLight += vec3(0.0);
             else if (yzTur > 11.5) outgoingLight = outgoingLight * 0.35 + diffuseColor.rgb * 1.55;                       // ışık
             else if (yzTur > 10.5) outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(0.93, 0.97, 1.04), 0.42 + 0.3 * yzK);      // bulut: içinde saçılan ışık
             else outgoingLight += vec3(0.05, 0.08, 0.13) * (0.4 + yzK);                                    // kar: mavi iç ışık

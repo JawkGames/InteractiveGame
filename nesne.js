@@ -46,8 +46,8 @@ export function nesneKur(A) {
     const k = new THREE.BufferGeometry(); k.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); k.setIndex(I); return k;
   }
   // Kaya: rastgele düzlemlerle yontulmuş kütle (düz kırık yüzler, yuvarlanmış sırtlar) + ince pürüz; çukurlarda koyu, üstte açık
-  const kayaGeo = (() => {
-    const g = kaynastir(new THREE.IcosahedronGeometry(1, 6)), P = g.attributes.position; let t = 77; const r = () => (t = (t * 16807) % 2147483647) / 2147483647;
+  const kayaYap = bol => {
+    const g = kaynastir(new THREE.IcosahedronGeometry(1, bol)), P = g.attributes.position; let t = 77; const r = () => (t = (t * 16807) % 2147483647) / 2147483647;
     const D = Array.from({ length: 17 }, () => { const y = r() * 2 - 1, a = r() * 6.283, q = Math.sqrt(1 - y * y); return [Math.cos(a) * q, y, Math.sin(a) * q, 0.7 + r() * 0.24]; });
     for (let i = 0; i < P.count; i++) {
       const x = P.getX(i), y = P.getY(i), z = P.getZ(i); let k = 1.06, k2 = 1.06;
@@ -57,7 +57,8 @@ export function nesneKur(A) {
     }
     g.computeVertexNormals(); g.userData.yuz = "tas";
     return tonla(g, (x, y, z, nx, ny) => { const v = (0.74 + 0.28 * gurultu(x * 0.8, y * 0.8, z * 0.8)) * (0.84 + 0.2 * Math.max(0, ny)); return [v * 1.01, v, v * 0.97]; });
-  })();
+  };
+  const kayaGeo = kayaYap(6), kayaKaba = kayaYap(3);
   // Kesme taş (duvar, sütun, kemer): hafif pürüzlü kutu, kenarları kırık
   const tasBlokGeo = tonla(puruzle(new THREE.BoxGeometry(1, 1, 1, 4, 4, 4), [[0.035, 5], [0.02, 13]]), (x, y, z) => gri(0.78 + 0.3 * gurultu(x * 3, y * 3, z * 3)));
   // Ağaç kabuğu silindiri: boyuna oluklar, düğüm lekeleri
@@ -315,5 +316,5 @@ export function nesneKur(A) {
     sandikYigin: () => hazir("sandikYigin", l => { sandikL(l, 0, 0, 0, 1.2, 0.2); sandikL(l, 1.3, 0, 0.1, 1.2, -0.1, 0x7a5d3e); sandikL(l, 0.6, 1.2, 0.05, 1.1, 0.4); varilL(l, -1.0, 0, 0.6, 0x3d5a35); })
   };
 
-  return { GEO, kaynastir, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL, mankenYap };
+  return { GEO, kayaKaba, kaynastir, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL, mankenYap };
 }

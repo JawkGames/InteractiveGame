@@ -57,7 +57,7 @@ export function dogaKur(THREE, { ince = true } = {}) {
     }
     return a.bit(kar ? "kar" : "yaprak");
   }
-  const camKatGeo = camKat(ince ? 24 : 15, 33), camKarGeo = camKat(15, 55, true);
+  const camKatGeo = camKat(ince ? 24 : 15, 33), camKarGeo = camKat(15, 55, true), camKaba = camKat(11, 21);
 
   // Palmiye yaprağı: +x yönünde uzar (boy 1), iki yanda sarkan ince yaprakçıklar
   const palmiyeYaprakGeo = (() => {
@@ -111,5 +111,5 @@ export function dogaKur(THREE, { ince = true } = {}) {
     return g;
   }
   const bulutGeo = bulut(17), bulutKucuk = bulut(43, 5);
-  return { tacGeo, tacKaba, camKatGeo, camKarGeo, palmiyeYaprakGeo, cimenGeo, papatyaGeo, laleGeo, bulutGeo, bulutKucuk, yap, rast };
+  return { camKaba, tacGeo, tacKaba, camKatGeo, camKarGeo, palmiyeYaprakGeo, cimenGeo, papatyaGeo, laleGeo, bulutGeo, bulutKucuk, yap, rast };
 }

@@ -284,7 +284,7 @@ export function gercekCimDoku(dokuYap, tx, ty) {
     };
     const img = c.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = x / w, v = y / h, leke = 0.55 * gur(u, v, 4) + 0.3 * gur(u, v, 9) + 0.15 * gur(u, v, 23), kuru = Math.max(0, gur(u + 0.37, v + 0.11, 6) - 0.55) * 2.2;
+      const u = x / w, v = y / h, leke = 0.24 * gur(u, v, 5) + 0.4 * gur(u, v, 13) + 0.36 * gur(u, v, 31), kuru = Math.max(0, gur(u + 0.37, v + 0.11, 11) - 0.62) * 1.3;
       const ton = 0.72 + leke * 0.5 + (r() - 0.5) * 0.18, o = (y * w + x) * 4;
       img.data[o] = (84 + kuru * 58) * ton; img.data[o + 1] = (138 + kuru * 22) * ton; img.data[o + 2] = (48 + kuru * 14) * ton; img.data[o + 3] = 255;
     }

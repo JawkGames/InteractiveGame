@@ -14,15 +14,21 @@ export default function balonKur(O) {
   const yukH = (x, z) => { let h = 0; for (const [tx, tz, r, th] of TEPE) { const d = Math.hypot(x - tx, z - tz); if (d < r) h = Math.max(h, th * (1 - d / r)); } return h; };
 
   const ZARF = [[0.5, 2.5], [0.95, 2.95], [1.5, 3.55], [1.98, 4.25], [2.28, 5.0], [2.38, 5.75], [2.26, 6.45], [1.92, 7.05], [1.34, 7.5], [0.64, 7.75], [0.001, 7.82]].map(([r, y]) => new THREE.Vector2(r, y));
+  const kapG = new THREE.CapsuleGeometry(0.036, 0.13, 3, 8);
+  const zarfEgri = new THREE.SplineCurve(ZARF).getPoints(34);
+  function zarfDilim(i) {      // dikişler arasında şişen kumaş dilim: dilim ortası dışa bombeli
+    const g = new THREE.LatheGeometry(zarfEgri, 8, i / 12 * PI * 2, PI / 6), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const u = Math.floor(k / zarfEgri.length) / 8, s = 1 + 0.045 * Math.sin(u * PI); P.setXYZ(k, P.getX(k) * s, P.getY(k), P.getZ(k) * s); } g.computeVertexNormals(); return g;
+  }
   function balonYap(renk, renk2) {
     const g = new THREE.Group(), l = [], par = [];
     // Kapadokya balonu: geniş yuvarlak tepe, ağza doğru daralan armut gövde; 12 dilim iki renk şeritli
-    for (let i = 0; i < 12; i++) l.push(p(new THREE.LatheGeometry(ZARF, 4, i / 12 * PI * 2, PI / 6), i % 2 ? renk2 : renk));
+    for (let i = 0; i < 12; i++) l.push(p(zarfDilim(i), i % 2 ? renk2 : renk));
     l.push(p(sil(12), 0x3a2a2a, 0, 2.52, 0, 0, 0, 0, 0.5, 0.02, 0.5)); koniL(l, renk2, 0, 2.0, 0, 0.45, 0.6, 8);
-    kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
+    for (let j = 0; j < 9; j++) for (const [ax, az] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) for (let k = 0; k < 7; k++) { const u = (k - 3) * 0.168, d = 0.56 + ((k + j) % 2) * 0.022; l.push(...O.yuz("ahsap", p(kapG, (k + j) % 2 ? 0xc08a4e : 0xa8743c, ax ? ax * d : u, 0.09 + j * 0.078, az ? az * d : u, 0, 0, ax ? 0 : PI / 2, 1, 1, 1))); if (ax) l[l.length - 1].rx = PI / 2; }      // hasır örgü sepet
+    kutu(l, 0x8a5a30, 0, 0.36, 0, 1.08, 0.66, 1.08); for (const s of [-1, 1]) { l.push(...O.yuz("deri", p(new THREE.CapsuleGeometry(0.06, 1.14, 5, 12), 0x6b3d20, 0, 0.79, s * 0.58, 0, 0, PI / 2), p(new THREE.CapsuleGeometry(0.06, 1.14, 5, 12), 0x6b3d20, s * 0.58, 0.79, 0, PI / 2, 0, 0))); } for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
-    g.add(ag(l, true, O.mBoya), alev); return g;
+    const sepet = l.slice(14), zarf = l.slice(0, 12); g.add(ag(O.yuz("kumas", zarf), true), ag([...l.slice(12, 14), ...sepet], true), alev); return g;
   }
   function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xffc83a, emissive: 0xc88a00, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.5 })); return m; }
   const kusYap = () => K.cevre.kusYap(0xaab1bd, 0xf1eee1);
@@ -34,7 +40,7 @@ export default function balonKur(O) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
       for (const [x, z, r, h, tur] of TEPE) {
-        const tepe = new THREE.PlaneGeometry(r * 2, r * 2, 36, 36);
+        const tepe = new THREE.PlaneGeometry(r * 2, r * 2, 56, 56);
         tepe.rotateX(-PI / 2);
         const pos = tepe.attributes.position, renkler = [], renk = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
@@ -43,11 +49,12 @@ export default function balonKur(O) {
           const yuk = h * k * dalga;
           pos.setY(i, yuk - 0.06);
           const damar = Math.sin(dx * 0.38 + dz * 0.51 + yuk * 0.83);
-          renk.set(tur === 0 ? (damar > 0.1 ? 0x58864a : 0x47764b)
-            : yuk > h * (0.62 + damar * 0.10) ? 0xc2d9ec : damar > 0.24 ? 0x8d8890 : 0x677c83);
+          renk.set(tur === 0 ? (damar > 0.1 ? 0x7cba4e : 0x68a644)
+            : yuk > h * (0.62 + damar * 0.10) ? 0xf2f7fc : damar > 0.24 ? 0xa39e98 : 0x878a8c);
           renk.multiplyScalar(0.89 + 0.11 * dalga).toArray(renkler, renkler.length);
         }
         tepe.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); tepe.computeVertexNormals();
+        { const yz = new Uint8Array(pos.count * 4), [ru, me, kd] = tur === 0 ? [242, 0, 14] : [220, 0, 3]; for (let i = 0; i < pos.count; i++) { yz[i * 4] = ru; yz[i * 4 + 1] = me; yz[i * 4 + 2] = kd; yz[i * 4 + 3] = 127; } tepe.setAttribute("yuz", new THREE.BufferAttribute(yz, 4, true)); }
         const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
       silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl

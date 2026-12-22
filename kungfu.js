@@ -208,9 +208,8 @@ export default function kungfuKur(O, Y) {
       // Antrenman kuklaları (dekor), taş fenerler, kiraz ağaçları, dağlar
       for (const [x, z] of [[4.3, -10.2], [5.2, -7.8]]) l.push(p(sil(10), 0x8a5a2a, x, 0.8, z, 0, 0, 0, 0.16, 1.6, 0.16), p(sil(8), 0x8a5a2a, x, 1.3, z, 0, 0, PI / 2, 0.06, 0.9, 0.06), p(sil(8), 0x8a5a2a, x, 1.0, z, PI / 2, 0, 0, 0.06, 0.7, 0.06), p(kure(10), 0x8a5a2a, x, 1.8, z, 0, 0, 0, 0.2));
       for (const s of [-1, 1]) for (const z of [-1.5, -7]) l.push(p(yKutu(0.5, 0.15, 0.5, 0.04), 0xa0a4ae, s * 7.4, 0.08, z), p(sil(8), 0xa0a4ae, s * 7.4, 0.55, z, 0, 0, 0, 0.12, 0.8, 0.12), p(yKutu(0.55, 0.45, 0.55, 0.06), 0xa0a4ae, s * 7.4, 1.15, z), p(koni(4), 0x8a8e98, s * 7.4, 1.6, z, 0, PI / 4, 0, 0.6, 0.4, 0.6), p(yKutu(0.3, 0.22, 0.57, 0.02), 0xfff1a8, s * 7.4, 1.15, z));
-      const kiraz = (x, z, b) => { l.push(p(sil(8), 0x6e4426, x, 1.1 * b, z, 0, 0, 0.1, 0.16 * b, 2.2 * b, 0.16 * b)); for (let i = 0; i < 6; i++) l.push(p(kure(12), [0xffb3cf, 0xff9ec2, 0xffc8dc][i % 3], x + (Math.random() - 0.5) * 2 * b, (2.3 + Math.random() * 1.1) * b, z + (Math.random() - 0.5) * 1.6 * b, 0, 0, 0, (0.7 + Math.random() * 0.4) * b)); };
-      for (const [x, z, b] of [[-9.5, -6, 1.2], [9.8, -9, 1.3], [-10, 2, 1], [10.5, 1.5, 1.1], [-8, -16, 1.4], [8, -17, 1.2]]) kiraz(x, z, b);
-      for (let i = 0; i < 7; i++) kaba.push(p(koni(8), [0x7f93b8, 0x93a6c8, 0x6d82a8][i % 3], -36 + i * 12 + Math.random() * 4, 6, -60 - Math.random() * 10, 0, Math.random(), 0, 9 + Math.random() * 4, 14 + Math.random() * 6, 9), p(koni(8), R.beyaz, -36 + i * 12, 15.5, -60, 0, 0, 0, 2.6, 3, 2.6));
+for (const [x, z, b] of [[-9.5, -6, 1.2], [9.8, -9, 1.3], [-10, 2, 1], [10.5, 1.5, 1.1], [-8, -16, 1.4], [8, -17, 1.2], [-14, -11, 1.5], [14.5, -14, 1.6]]) O.cevre.yaprakAgacParca(l, x, z, b, false, "cicek");      // kiraz ağaçları
+      for (let i = 0; i < 7; i++) O.cevre.tepeL(kaba, -42 + i * 14, -40 - (i % 3) * 6, 12 + (i % 3) * 3, 5 + (i * 0.618 % 1) * 4, 9, [0x6fa848, 0x7fb552, 0x5f9a45][i % 3], 3);
       grup.add(ag(l), ag(kaba, false));
       // asılı kâğıt fenerler (kendi ışığıyla parlar, hafifçe sallanır)
       for (const s of [-1, 1]) for (const z of [1.5, -4, -9.5]) {
