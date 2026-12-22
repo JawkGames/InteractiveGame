@@ -417,7 +417,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import atmosferKur from "./atmosfer.js";
 import sekilKur from "./sekil.js";
-import { yuzeyKur } from "./yuzey.js";
+import { yuzeyKur, yuzBul } from "./yuzey.js";
 import { hdrYukle, govdeOr, asfaltCiz, yolCizgi } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
@@ -4435,7 +4435,7 @@ const oyuncuAdlari = {
 };
 const O = { N, geoInce, PZ: OG_PZ, grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
-  oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, yuz, yuzeyli, yuzeyZaman, yuzeyDoku, govde: (ist, a) => govdeOr(THREE, ist, a), kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mPelus, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
+  oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, yuz, yuzeyli, yuzBul, yuzeyZaman, yuzeyDoku, govde: (ist, a) => govdeOr(THREE, ist, a), kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mPelus, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,

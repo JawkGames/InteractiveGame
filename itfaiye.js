@@ -8,11 +8,11 @@
 import ortakKur from "./yeniOrtak.js";
 export default function itfaiyeKur(O) {
   const K = ortakKur(O);
-  const { THREE, R, PI, sinirla } = O;
+  const { THREE, R, PI, p, sinirla } = O;
   const { us, kutu, silL, kureL, ag, grupYap, agacL, caliL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const YOLW = 5.4, KENAR = YOLW - 1.35, ARA = 20, SLOT_N = 8, EV_X = 15.5;      // yol yarı genişliği, aracın kenar sınırı, ev aralığı
-  const PAL = [[0xff9a8a, 0xb5483a], [0x8ac4ff, 0x4a6fb0], [0xffd86e, 0xc2603a], [0x9be39b, 0x4f7f5a], [0xd7a8ff, 0x7a55b0], [0xfff0d2, 0x8a4a3a]];
+  const PAL = [[0xf2a48f, 0xb5483a], [0x9cc4e4, 0x4d6a94], [0xf6d88a, 0xc2603a], [0xaed6a4, 0x55795a], [0xcdb5e2, 0x75609a], [0xfbf0da, 0x9a5240]];
   const BW = 7.2, FH = 3.0, BD = 6.2;      // apartman bloğu: en, kat yüksekliği, derinlik (her katta iki pencere)
   const BINA = [[1, 3], [1, 4], [2, 4], [2, 5], [3, 5], [3, 6], [4, 6], [4, 7], [4, 8]];      // bina sırası: [yan yana blok, kat]
   const MAX_PEN = 4 * 8 * 2, PX = 0, PZ_ = 2.2;
@@ -66,7 +66,8 @@ export default function itfaiyeKur(O) {
   }
   function itfaiyeYap() {
     const g = new THREE.Group(), l = [], cam = [], par = [];
-    kutu(l, 0xe51930, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, 0xe51930, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, R.beyaz, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
+    kutu(l, 0xe51930, 0, 0.9, -0.5, 2.1, 0.9, 4.3); l.push(p(O.govde([{ z: 1.35, w: 1.05, h: 0.68, y: 1.12 }, { z: 1.8, w: 1.07, h: 0.71, y: 1.15 }, { z: 2.6, w: 1.06, h: 0.69, y: 1.13 }, { z: 2.93, w: 0.99, h: 0.58, y: 1.06 }], { n: 6, adim: 14, seg: 36 }), 0xe51930, 0, 0, 0)); kutu(l, 0x2a2d33, 0, 0.92, 2.93, 1.3, 0.34, 0.08); for (let i = 0; i < 5; i++) kutu(l, 0xdfe5ec, 0, 0.79 + i * 0.066, 2.98, 1.24, 0.026, 0.03); l.push(p(O.yKutu(2.16, 0.24, 0.24, 0.08), 0xdfe5ec, 0, 0.52, 2.92));      // yuvarlak kabin, krom ızgara ve tampon
+     kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
     kutu(l, 0xffc526, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xffc526, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, R.sari, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.07, 0.85, -0.5, 0.06, 0.55, 3.8); for (let i = 0; i < 3; i++) kutu(l, R.gri, sx * 1.1, 0.85, -1.9 + i * 1.4, 0.04, 0.5, 0.9); kutu(l, R.siyah, sx * 0.9, 1.65, 2.3, 0.07, 0.8, 0.07); }
     for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) K.cevre.tekerTak(g, sx * 1.1, 0.62, z, 0.62, 0.42, 0xfac038);

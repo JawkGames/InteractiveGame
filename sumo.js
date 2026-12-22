@@ -14,7 +14,7 @@ export default function sumoKur(O) {
   const PALET_UC = 1.50, PALET_R = 0.437;
   const PALET_BOY = PALET_UC * 4 + 2 * PI * PALET_R, PALET_N = 32;
   const paletPulu = new THREE.BoxGeometry(0.78, 0.105, 0.22);
-  const paletM = new THREE.MeshStandardMaterial({ color: 0x34364d, metalness: 0.20, roughness: 0.67 });
+  const paletM = new THREE.MeshStandardMaterial({ color: 0x34364d, metalness: 0.75, roughness: 0.42 });
   const paletMatris = new THREE.Matrix4();
 
   function paletDondur(arac, mesafe) {
@@ -53,7 +53,8 @@ export default function sumoKur(O) {
       g.add(palet); g.userData.palet.push(palet);
     }
     paletDondur(g, 0);
-    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); kutu(l, renk, 0, 1.55, 0.7, 1.7, 0.6, 1.1); kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
+    l.push(p(O.govde([{ z: -1.42, w: 0.88, h: 0.32, y: 0.98 }, { z: -1.1, w: 0.94, h: 0.36, y: 0.98 }, { z: 0.9, w: 0.94, h: 0.36, y: 0.95 }, { z: 1.22, w: 0.86, h: 0.3, y: 0.95 }], { n: 6, adim: 12, seg: 32 }), renk, 0, 0, 0), p(O.govde([{ z: 0.12, w: 0.84, h: 0.31, y: 1.55 }, { z: 0.5, w: 0.86, h: 0.34, y: 1.57 }, { z: 1.05, w: 0.83, h: 0.31, y: 1.53 }, { z: 1.27, w: 0.76, h: 0.25, y: 1.48 }], { n: 4.5, adim: 14, seg: 32 }), renk, 0, 0, 0));      // yuvarlak gövde ve kaput
+     kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
     kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.siyah, sx * 0.72, 2.0, -0.9 + (sz > 0 ? 0 : -0.1) - 0.1 + sz * 0.5 + 0.5, 0.07, 1.0, 0.07);      // kabin direkleri
     l.push(p(O.yKutu(1.76, 0.19, 1.51, 0.08), renk, 0, 2.55, -0.85)); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);

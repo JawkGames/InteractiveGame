@@ -56,12 +56,18 @@ export default function ipKur(O) {
       const dere = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 260), K.cevre.suMalzeme(K.cevre.suDoku(1, 14)));
       dere.rotation.x = -PI / 2; dere.rotation.z = 0.12; dere.position.set(0, -38.94, 50); g.add(dere);
       for (let i = 0; i < 16; i++) bulutL(o, (i % 2 ? 1 : -1) * (22 + i % 5 * 4.7), -15 - i % 3 * 3, i * 7.7, 1.5);
-      const zemin = []; kutu(zemin, 0x88806f, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); g.add(ag(zemin, false, kayaMalzeme));
+      const orgu = (l, cx, ust, cz, w, h, d) => {      // kesme taş örgü blok: ön / arka / yan yüzde şaşırtmalı taşlar, üstte ahşap platform
+        kutu(l, 0x6b6558, cx, ust - h / 2, cz, w - 0.3, h, d - 0.3); const sat = Math.round(h / 0.9), sh = h / sat;
+        for (let j = 0; j < sat; j++) { const y = ust - (j + 0.5) * sh; for (const [en, yer] of [[w, (u, e) => [[cx + u, cz + d / 2, e, 0.4], [cx + u, cz - d / 2, e, 0.4]]], [d, (u, e) => [[cx + w / 2, cz + u, 0.4, e], [cx - w / 2, cz + u, 0.4, e]]]]) { const n = Math.max(2, Math.round(en / 1.5)), e = en / n; for (let i = -(j % 2); i < n; i++) { const a = Math.max(-en / 2, -en / 2 + (i + (j % 2) * 0.5) * e), b = Math.min(en / 2, -en / 2 + (i + 1 + (j % 2) * 0.5) * e); if (b - a < 0.2) continue; for (const [x, z, ww, dd] of yer((a + b) / 2, b - a - 0.05)) l.push(p(O.N.tasBlokGeo, [0xb8ad96, 0xa79c86, 0xc4baa4, 0x9b917c][(i * 3 + j * 5 + 40) % 4], x, y, z, 0, 0, 0, ww, sh * 0.95, dd)); } } }
+        for (let i = 0; i < w / 0.5; i++) l.push(p(O.N.tahtaGeo, i % 2 ? 0xb98a55 : 0xa97b48, cx - w / 2 + 0.25 + i * 0.5, ust - 0.02, cz, 0, 0, 0, 0.47, 0.09, d + 0.3));
+      };
+      const zemin = []; orgu(zemin, 0, 0, -2.5, iki ? 16 : 10, 5, 6); g.add(ag(zemin, true, O.mPlastik));
       g.add(ag(o));
       // karşı kule: bölüme göre ipin ucuna taşınır
       kule = new THREE.Group(); const kz = [], kk = [];
-      kutu(kz, 0x88806f, 0, -2.5, 0, iki ? 16 : 10, 5, 6); for (let i = 0; i < 9; i++) kutu(kz, dokular[i % 4], 0, -6 - i * 3.5, 0.5, 9 + i * 0.5, 3.6, 5 + i * 0.5);
-      kutu(kk, R.sari, iki ? -4.5 : -2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, R.sari, iki ? 4.5 : 2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, R.sari, 0, 4.3, -1.8, iki ? 9.3 : 4.3, 0.5, 0.3);
+      orgu(kz, 0, 0, 0, iki ? 16 : 10, 5, 6); for (let i = 0; i < 9; i++) kz.push(p(K.cevre.tasGeo, dokular[i % 4], 0, -6 - i * 3.5, 0.5, i * 0.3, i * 0.7, 0, 6.2 + i * 0.4, 3.2, 4.2 + i * 0.4));
+      { const X = iki ? 4.5 : 2; for (const q of [-X, X]) { silL(kk, 0xd8322f, q, 2.2, -1.8, 0.15, 4.4); for (let i = 0; i < 6; i++) silL(kk, 0xffffff, q, 0.45 + i * 0.72, -1.8, 0.155, 0.34); kureL(kk, R.sari, q, 4.52, -1.8, 0.22, 0.22, 0.22); }      // sirk kapısı: kırmızı beyaz direkler, flamalar, BİTİŞ takı
+        kk.push(p(O.yKutu(X * 2 + 0.3, 0.62, 0.22, 0.1), 0x2456c8, 0, 4.15, -1.8)); for (let i = -3; i <= 3; i++) K.cevre.yildizL(kk, 0xffd23a, i * X * 0.27, 4.15, -1.66, 0.17); for (let i = 0; i < Math.round(X * 4); i++) kk.push(p(O.koni(3), [R.kirmizi, R.sari, R.yesil, R.pembe][i % 4], -X + 0.25 + i * 0.5, 3.66, -1.8, PI, 0, 0, 0.17, 0.34, 0.03)); }
       kule.add(ag(kz, false, kayaMalzeme)); kule.add(ag(kk)); g.add(kule);
       kuslar = [0, 1, 2].map(i => { const kus = K.cevre.kusYap(0x8b7968, 0xddd1b4); kus.scale.setScalar(0.78 + i * 0.11); g.add(kus); return kus; });
     }

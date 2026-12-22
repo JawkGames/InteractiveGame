@@ -15,10 +15,11 @@ export default function trenKur(O) {
 
   function lokoYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
-    silL(l, renk, 0, 0.95, 0.35, 0.52, 1.55, PI / 2, 0, 14); kutu(l, renk, 0, 1.0, -0.85, 1.04, 1.32, 0.92); kutu(l, renk, 0, 1.75, -0.85, 1.2, 0.14, 1.08);
-    silL(l, 0x26242e, 0, 1.72, 0.95, 0.19, 0.54, 0, 0, 10); silL(l, R.sari, 0, 2.0, 0.95, 0.27, 0.1, 0, 0, 10);
+    silL(l, renk, 0, 0.95, 0.35, 0.52, 1.55, PI / 2, 0, 14); kutu(l, renk, 0, 1.0, -0.85, 1.04, 1.32, 0.92); l.push(p(new THREE.CylinderGeometry(0.72, 0.72, 1.16, 28, 1, false, -0.98, 1.96).rotateX(-PI / 2), 0x2f3b54, 0, 1.24, -0.85));      // kavisli kabin çatısı
+    l.push(p(new THREE.LatheGeometry([[0.2, 1.42], [0.16, 1.5], [0.15, 1.72], [0.2, 1.88], [0.29, 1.98], [0.3, 2.04], [0.25, 2.05], [0.2, 1.95]].map(([a, b]) => new THREE.Vector2(a, b)), 32), 0x2a2830, 0, 0, 0.95), p(O.simit(0.285, 0.03), R.sari, 0, 2.02, 0.95, PI / 2));      // lale baca
+    for (const z of [1.13]) { l.push(p(kure(28), 0x2f2d36, 0, 0.95, z, 0, 0, 0, 0.5, 0.5, 0.1)); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; l.push(p(kure(8), 0xd8a53a, Math.cos(a) * 0.44, 0.95 + Math.sin(a) * 0.44, z + 0.05, 0, 0, 0, 0.022)); } }
     silL(l, R.sari, 0, 0.95, 0.72, 0.54, 0.08, PI / 2, 0, 14); silL(l, R.sari, 0, 0.95, 0.0, 0.54, 0.08, PI / 2, 0, 14);
-    kutu(l, 0x4b5563, 0, 0.3, 0, 1.14, 0.22, 2.86); koniL(l, R.sari, 0, 0.35, 1.72, 0.42, 0.44, 4);
+    kutu(l, 0x4b5563, 0, 0.3, 0, 1.14, 0.22, 2.86); for (let i = -4; i <= 4; i++) K.cevre.boruL(l, i % 2 ? R.sari : 0xc9382c, i * 0.055, 0.42, 1.5, i * 0.13, 0.08, 1.82 - Math.abs(i) * 0.05, 0.032); l.push(p(O.yKutu(1.2, 0.1, 0.12, 0.04), 0xc9382c, 0, 0.09, 1.72));      // mahmuz
     for (const sx of [-1, 1]) {
       for (const [z, r] of [[0.9, 0.35], [-0.15, 0.35], [-1, 0.44]]) C.tekerTak(g, sx * 0.58, r, z, r, 0.23, 0xffbc22);
       kutu(l, 0x174f7c, sx * 0.537, 1.28, -0.85, 0.04, 0.48, 0.51);
@@ -42,7 +43,7 @@ export default function trenKur(O) {
     const g = new THREE.Group(), l = [], camL = [];
     const r = new THREE.Color(renk).multiplyScalar(0.68).getHex();
     kutu(l, 0x22344c, 0, 0.3, 0, 1.15, 0.22, 2.05);
-    kutu(l, renk, 0, 0.92, 0, 1.29, 0.96, 1.91);
+    l.push(p(O.yKutu(1.29, 0.96, 1.91, 0.09), renk, 0, 0.92, 0));
     l.push(p(O.yKutu(1.47, 0.28, 2.04, 0.13), renk, 0, 1.46, 0));
     kutu(l, r, 0, 1.33, 0, 1.44, 0.081, 2.01);
     for (const sx of [-1, 1]) {

@@ -13,16 +13,15 @@ export default function uzayKur(O) {
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
     const BEYAZ = 0x273971, LACI = 0x080e38, KOYU = 0x12132b, ALTIN = 0xffc23a;
-    l.push(p(kure(24), BEYAZ, 0, 0.3, 0.1, 0, 0, 0, 0.62, 0.42, 2.1));      // gövde
-    l.push(p(kure(20), renk, 0, 0.36, 0.55, 0, 0, 0, 0.5, 0.36, 1.55));      // renkli sırt
-    l.push(p(koni(20), renk, 0, 0.3, 2.35, PI / 2, 0, 0, 0.36, 0.9, 0.3));      // burun
-    l.push(p(kure(12), ALTIN, 0, 0.3, 2.82, 0, 0, 0, 0.09, 0.09, 0.12));
-    cam.push(p(kure(20), 0x1f7fd6, 0, 0.66, 0.75, 0, 0, 0, 0.34, 0.25, 0.72));      // kokpit camı
+    const AK = 0xf1f4f8;      // beyaz seramik gövde + oyuncu rengi kanat, lacivert panel
+    l.push(p(O.govde([{ z: -1.95, w: 0.36, h: 0.26, y: 0.3 }, { z: -1.0, w: 0.6, h: 0.39, y: 0.31 }, { z: 0.5, w: 0.55, h: 0.41, y: 0.35 }, { z: 1.6, w: 0.36, h: 0.29, y: 0.33 }, { z: 2.4, w: 0.16, h: 0.14, y: 0.3 }, { z: 2.85, w: 0.03, h: 0.03, y: 0.29 }], { n: 2.6, adim: 48, seg: 40 }), AK, 0, 0, 0));
+    l.push(p(O.govde([{ z: 1.75, w: 0.335, h: 0.27, y: 0.327 }, { z: 2.4, w: 0.167, h: 0.147, y: 0.3 }, { z: 2.88, w: 0.035, h: 0.035, y: 0.29 }], { n: 2.6, adim: 16, seg: 40 }), renk, 0, 0, 0), p(O.govde([{ z: -1.75, w: 0.1, h: 0.07, y: 0.67 }, { z: -0.6, w: 0.22, h: 0.12, y: 0.72 }, { z: 0.1, w: 0.18, h: 0.1, y: 0.73 }, { z: 0.45, w: 0.07, h: 0.05, y: 0.72 }], { n: 2.4, adim: 20, seg: 20 }), renk, 0, 0, 0));
+    cam.push(p(O.govde([{ z: 0.3, w: 0.06, h: 0.05, y: 0.68 }, { z: 0.65, w: 0.29, h: 0.23, y: 0.69 }, { z: 1.1, w: 0.25, h: 0.18, y: 0.65 }, { z: 1.5, w: 0.05, h: 0.04, y: 0.57 }], { n: 2.2, adim: 22, seg: 28 }), 0x3aa8f0, 0, 0, 0));      // kabarcık kokpit
+    l.push(p(O.simit(0.29, 0.022), ALTIN, 0, 0.66, 0.62, 0.35, 0, 0, 1, 0.8, 1));
     kutu(l, LACI, 0, 0.62, 0.05, 0.42, 0.06, 0.3);
+    const kanatGeo = (sn, n, k) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape((sn > 0 ? n : [...n].reverse()).map(([x, z]) => new THREE.Vector2(x * sn, -z))), { depth: k, bevelEnabled: true, bevelThickness: k * 0.4, bevelSize: k * 0.4, bevelSegments: 2 }); g.rotateX(-PI / 2); return g; };
     for (const sn of [-1, 1]) {
-      kutu(l, renk, sn * 1.05, 0.22, -0.35, 1.7, 0.1, 1.5, sn * 0.38);      // ok kanat
-      kutu(l, BEYAZ, sn * 1.2, 0.28, -0.55, 1.2, 0.04, 0.35, sn * 0.38);      // kanat şeridi
-      kutu(l, LACI, sn * 1.25, 0.28, -0.15, 1.1, 0.04, 0.12, sn * 0.38);
+      l.push(p(kanatGeo(sn, [[0.35, 0.75], [1.95, -0.3], [1.95, -1.0], [0.35, -1.2]], 0.07), renk, 0, 0.2, 0), p(kanatGeo(sn, [[0.6, 0.38], [1.8, -0.4], [1.8, -0.62], [0.6, 0.1]], 0.02), AK, 0, 0.275, 0), p(kanatGeo(sn, [[0.6, -0.75], [1.85, -0.78], [1.85, -0.94], [0.6, -1.05]], 0.02), LACI, 0, 0.275, 0));      // delta kanat: beyaz şerit, lacivert flap
       kutu(l, BEYAZ, sn * 1.92, 0.24, -0.6, 0.16, 0.36, 0.9);      // kanat ucu
       silL(l, KOYU, sn * 1.92, 0.3, 0.05, 0.06, 0.9, PI / 2, 0, 10);      // kanat topu
       kureL(isik, sn > 0 ? 0x3dffa8 : 0xff3d5a, sn * 1.92, 0.48, -0.6, 0.08, 0.08, 0.12, 10);
@@ -35,8 +34,8 @@ export default function uzayKur(O) {
       // Kanatların katmanlı üst panelleri, hava girişleri ve türbin kuşakları.
       for (let j = 0; j < 3; j++) {
         const x = sn * (0.98 + 0.26 * j);
-        kutu(l, LACI, x, 0.31, 0.18 - j * 0.103, 0.175, 0.04, 0.24, sn * 0.38);
-        kutu(isik, 0x6afafa, x, 0.335, 0.18 - j * 0.103, 0.117, 0.016, 0.064, sn * 0.38);
+        kutu(l, LACI, x, 0.29, -0.36 - j * 0.1, 0.2, 0.025, 0.26, 0);
+        kutu(isik, 0x6afafa, x, 0.307, -0.36 - j * 0.1, 0.12, 0.014, 0.06, 0);
       }
       for (const z of [-1.63,-1.41,-1.18]) {
         l.push(p(O.simit(0.263,0.034,PI*2,18), z === -1.41 ? ALTIN : LACI, sn*0.7,0.245,z));
@@ -54,8 +53,8 @@ export default function uzayKur(O) {
   // Uçan daire düşman
   function ufoYap() {
     const g = new THREE.Group(), l = [], cam = [], isik = [];
-    l.push(p(kure(20), 0x352488, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
-    l.push(p(kure(16), 0x171539, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
+    l.push(p(kure(20), 0xb9c4d6, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
+    l.push(p(kure(16), 0x4a3f8f, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
     cam.push(p(kure(16), 0x0095e9, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
     for (const r of [0.62,1.18]) l.push(p(O.simit(r,0.055,PI*2,32),0x442f85,0,0.15,0,PI/2));
     for (let j=0; j<12; j++) {
@@ -163,7 +162,7 @@ export default function uzayKur(O) {
       ay.position.set(39,-48,57); ay.rotation.z = 0.62; g.add(ay);
       enkaz = [];
       for (let i = 0; i < 16; i++) {
-        const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x2c2b3a, 0x262a3c, 0x33302e][i % 3], roughness: 1, flatShading: true }));      // arka plan enkazı: koyu, uzakta (düşmanla karışmasın)
+        const m = new THREE.Mesh(K.cevre.tasGeo, new THREE.MeshStandardMaterial({ color: [0x2c2b3a, 0x262a3c, 0x33302e][i % 3], roughness: 1 }));      // arka plan enkazı: koyu, uzakta (düşmanla karışmasın)
         const b = 1.2 + (i % 5) * 0.7; m.scale.set(b, b * 0.8, b * 1.2); m.position.set((i % 2 ? 1 : -1) * (XL + 10 + (i * 7) % 18), -26 - (i % 4) * 4, ALT + (i * 23) % (UST - ALT + 20));
         m.userData.dn = 0.2 + (i % 3) * 0.15; g.add(m); enkaz.push(m);
       }

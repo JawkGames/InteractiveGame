@@ -30,8 +30,7 @@ export default function tekneKur(O) {
     const hullMat = O.mBoya.clone(); hullMat.side = THREE.DoubleSide;
     const govde = new THREE.Mesh(geo, hullMat); govde.castShadow = govde.receiveShadow = true; g.add(govde);
     for (let i = -5; i <= 5; i++) kutu(l, i % 2 ? 0xc49468 : 0xb28456, i * 0.133, 0.61, -0.09, 0.125, 0.087, 3.53 - Math.abs(i) * 0.115);
-    kutu(l, 0xe9dfc9, 0, 1.19, -0.12, 1.47, 1.13, 1.48);
-    kutu(l, 0xb13735, 0, 1.78, -0.12, 1.63, 0.14, 1.59);
+    l.push(p(O.govde([{ z: -0.86, w: 0.72, h: 0.56, y: 1.19 }, { z: -0.55, w: 0.74, h: 0.58, y: 1.2 }, { z: 0.4, w: 0.74, h: 0.57, y: 1.19 }, { z: 0.63, w: 0.7, h: 0.5, y: 1.14 }], { n: 6, adim: 14, seg: 32 }), 0xf6efdc, 0, 0, 0), p(O.yKutu(1.7, 0.15, 1.68, 0.07), 0xd8322f, 0, 1.79, -0.12));      // yuvarlak köprüüstü
     for (const x of [-0.746, 0.746]) for (const z of [-0.55, 0.19]) kutu(cam, 0x31516b, x, 1.38, z, 0.049, 0.45, 0.51);
     for (const x of [-0.43, 0, 0.43]) kutu(cam, 0x274b63, x, 1.37, 0.635, 0.385, 0.46, 0.042);
     for (const x of [-0.81, 0.81]) {

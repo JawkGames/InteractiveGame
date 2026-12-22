@@ -13,31 +13,26 @@ export default function denizaltiKur(O) {
 
   function denizaltiYap(renk) {
     const g = new THREE.Group(), l = [], kas = [], cam = [], isik = [];
-    kureL(l, renk, 0, 0, 0, 1.08, 0.94, 2.58, 24);
-    kureL(l, 0x35485d, 0, -0.32, -0.12, 1.06, 0.63, 2.4, 24);
-    kureL(l, renk, 0, 0.86, 0.23, 0.63, 0.57, 1.05, 18);
-    silL(l, 0xd2b453, 0, 1.52, 0.28, 0.073, 0.65);
-    kutu(l, 0x454b4f, 0, 1.84, 0.43, 0.17, 0.15, 0.42);
-    const vizor = p(kure(24), 0x2d6885, 0, 0.14, 1.91, 0, 0, 0, 0.79, 0.69, 0.67);
-    cam.push(vizor);
+    // Sevimli araştırma denizaltısı: örgü gövde, kaynaklı panel çizgileri, pirinç halkalı büyük kubbe cam, kule, dümenler, kafesli pervane
+    const PIR = 0xe0b04a, KOYU = 0x35485d, gov = [{ z: -2.62, w: 0.3, h: 0.3, y: 0 }, { z: -2.15, w: 0.66, h: 0.6, y: 0 }, { z: -1.1, w: 1.04, h: 0.94, y: 0 }, { z: 0.5, w: 1.1, h: 1.0, y: 0 }, { z: 1.4, w: 1.0, h: 0.93, y: 0 }, { z: 1.8, w: 0.86, h: 0.8, y: 0 }], G = O.govde(gov, { n: 2.15, adim: 44, seg: 44 });
+    l.push(p(G, renk, 0, 0, 0), p(G, KOYU, 0, -0.05, 0, 0, 0, 0, 1.012, 0.58, 1.004), p(G, 0xfdfaf0, 0, -0.035, 0, 0, 0, 0, 1.007, 0.68, 1.002));
+    for (const [z, r, q] of [[-1.35, 1.0, 0.91], [-0.35, 1.1, 0.99], [0.75, 1.1, 1.0]]) { const h = O.simit(1, 0.012, PI * 2, 56); kas.push(p(h, 0x9aa7b2, 0, 0, z, 0, 0, 0, r, q, 1.6)); for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; kas.push(p(kure(8), 0xc9d2da, Math.cos(a) * r * 1.005, Math.sin(a) * q * 1.005, z + 0.07, 0, 0, 0, 0.018)); } }
+    l.push(p(O.govde([{ z: -0.62, w: 0.12, h: 0.4, y: 1.14 }, { z: -0.35, w: 0.36, h: 0.46, y: 1.2 }, { z: 0.3, w: 0.38, h: 0.47, y: 1.21 }, { z: 0.72, w: 0.2, h: 0.4, y: 1.14 }], { n: 2.8, adim: 18, seg: 28 }), renk, 0, 0, 0)); kas.push(p(O.simit(0.27, 0.035), PIR, 0, 1.67, 0.02, PI / 2), p(sil(24), 0x8f6a2c, 0, 1.68, 0.02, 0, 0, 0, 0.25, 0.05, 0.25));      // kule + kapak
+    kas.push(p(sil(16), PIR, 0.2, 1.95, -0.22, 0, 0, 0, 0.045, 0.72, 0.045), p(new THREE.TorusGeometry(0.09, 0.045, 12, 16, PI / 2), PIR, 0.2, 2.31, -0.13, 0, -PI / 2, 0), p(sil(18), PIR, 0.2, 2.4, -0.06, PI / 2, 0, 0, 0.075, 0.16, 0.075)); isik.push(p(sil(16), 0xbfeaff, 0.2, 2.4, 0.025, PI / 2, 0, 0, 0.06, 0.02, 0.06));      // periskop
+    cam.push(p(kure(36), 0x7fd0ee, 0, 0.02, 1.72, 0, 0, 0, 0.84, 0.78, 0.78)); kas.push(p(O.simit(0.845, 0.06, PI * 2, 48), PIR, 0, 0.0, 1.8, 0, 0, 0, 1, 0.93, 1)); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; kas.push(p(kure(10), 0x8f6a2c, Math.cos(a) * 0.85, Math.sin(a) * 0.79, 1.86, 0, 0, 0, 0.032)); }
     for (const s of [-1, 1]) {
-      kutu(l, renk, s * 0.98, -0.13, -1.2, 1.4, 0.12, 0.75, s * 0.32);
-      kureL(l, 0x4c5758, s * 1.02, -0.18, 0.34, 0.18, 0.22, 1.32, 16);
-      for (const z of [-1.08, 0, 1.04]) {
-        kas.push(p(O.simit(0.217, 0.04, PI * 2, 20), 0xa1abb1, s * 0.92, 0.15, z, 0, PI / 2, 0));
-        kas.push(p(sil(16), 0x172c3b, s * 0.955, 0.15, z, 0, 0, PI / 2, 0.178, 0.09, 0.178));
-      }
-      for (let i = 0; i < 9; i++) kutu(kas, 0x2c3b42, s * 0.68, 0.73, -0.67 + i * 0.15, 0.13, 0.07, 0.055);
-      kureL(kas, 0x575e60, s * 0.66, -0.25, 1.87, 0.27, 0.26, 0.27, 14);
-      kureL(isik, 0xfff4ba, s * 0.66, -0.25, 2.09, 0.18, 0.175, 0.09, 12);
+      l.push(p(O.govde([{ z: -0.3, w: 0.42, h: 0.03, y: 0 }, { z: -0.1, w: 0.46, h: 0.06, y: 0 }, { z: 0.2, w: 0.42, h: 0.05, y: 0 }, { z: 0.34, w: 0.34, h: 0.015, y: 0 }], { n: 3, adim: 10, seg: 24 }), renk, s * 1.32, -0.12, 0.35, 0.05, 0, s * -0.12), p(O.govde([{ z: -0.36, w: 0.4, h: 0.02, y: 0 }, { z: -0.1, w: 0.44, h: 0.05, y: 0 }, { z: 0.25, w: 0.3, h: 0.04, y: 0 }, { z: 0.4, w: 0.2, h: 0.012, y: 0 }], { n: 3, adim: 10, seg: 24 }), renk, s * 0.72, 0, -2.2));      // dümen kanatları
+      l.push(p(O.govde([{ z: -0.36, w: 0.4, h: 0.02, y: 0 }, { z: -0.1, w: 0.44, h: 0.05, y: 0 }, { z: 0.25, w: 0.3, h: 0.04, y: 0 }, { z: 0.4, w: 0.2, h: 0.012, y: 0 }], { n: 3, adim: 10, seg: 24 }), renk, 0, s * 0.68, -2.2, 0, 0, PI / 2));
+      l.push(p(new THREE.CapsuleGeometry(0.15, 1.9, 8, 20).rotateX(PI / 2), KOYU, s * 0.86, -0.72, 0)); for (const z of [-0.7, 0.7]) K.cevre.boruL(l, 0x596977, s * 0.86, -0.72, z, s * 0.6, -0.55, z, 0.05);      // kızak
+      for (const z of [-1.0, 0.2, 1.1]) { const x = z > 1 ? 1.0 : z < -0.5 ? 1.02 : 1.07; kas.push(p(O.simit(0.2, 0.042), PIR, s * x, 0.24, z, 0, PI / 2, 0)); cam.push(p(kure(20), 0x7fd0ee, s * (x - 0.03), 0.24, z, 0, 0, 0, 0.07, 0.185, 0.185)); }
+      kas.push(p(new THREE.CylinderGeometry(0.17, 0.11, 0.26, 20), 0x596977, s * 0.74, -0.52, 1.66, PI / 2)); isik.push(p(kure(18), 0xfff6cf, s * 0.74, -0.52, 1.79, 0, 0, 0, 0.145, 0.145, 0.05));
     }
-    silL(kas, 0x596977, 0, 0, -2.44, 0.45, 0.46, PI / 2, 0, 18);
-    kas.push(p(O.simit(0.45, 0.058, PI * 2, 24), 0xb1a578, 0, 0, -2.68));
-    const kanat = []; for (let i = 0; i < 4; i++) kutu(kanat, 0xc4b283, 0, 0, 0, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
-    const perv = ag(kanat); perv.position.z = -2.67; g.userData.perv = perv;      // v5.154: pervane ayrı parça, hıza göre döner
+    kas.push(p(new THREE.CylinderGeometry(0.56, 0.62, 0.36, 36, 1, true), PIR, 0, 0, -2.72, PI / 2), p(new THREE.CylinderGeometry(0.54, 0.6, 0.36, 36, 1, true).scale(-1, 1, 1), 0x8f6a2c, 0, 0, -2.72, PI / 2), p(O.simit(0.56, 0.03), PIR, 0, 0, -2.9), p(O.simit(0.62, 0.03), PIR, 0, 0, -2.54));
+    const kanat = [p(kure(18), PIR, 0, 0, -0.02, 0, 0, 0, 0.12, 0.12, 0.18)]; for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5; kanat.push(p(kure(18), 0xd4a43c, Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0, 0.55 * Math.cos(a), 0.55 * Math.sin(a), a, 0.24, 0.12, 0.026)); }
+    const perv = ag(kanat); perv.position.z = -2.72; g.userData.perv = perv;      // v5.154: pervane ayrı parça, hıza göre döner
     g.add(K.cevre.kaportaAg(l), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), perv); return g;
   }
-  function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
+  function mayinYap() { const l = []; l.push(p(kure(28), 0x3c424c, 0, 0, 0, 0, 0, 0, 0.8)); l.push(...O.yuz("metal", p(O.simit(0.81, 0.035), 0x5c6472, 0, 0, 0, PI / 2))); for (let i = 0; i < 14; i++) { const a = i * 2.39996, y = 1 - 2 * (i + 0.5) / 14, q = Math.sqrt(1 - y * y), x = Math.cos(a) * q, z = Math.sin(a) * q; K.cevre.boruL(l, 0x6b7280, x * 0.74, y * 0.74, z * 0.74, x * 0.98, y * 0.98, z * 0.98, 0.075); l.push(...O.yuz("parlak", p(kure(14), R.kirmizi, x * 1.0, y * 1.0, z * 1.0, 0, 0, 0, 0.12))); } for (let i = 0; i < 5; i++) l.push(...O.yuz("metal", p(O.simit(0.07, 0.02), 0x7a828e, 0, -0.9 - i * 0.11, 0, 0, i % 2 ? PI / 2 : 0, 0))); return ag(l); }
 
   function oyun(iki) {
     let balina, baliklar, mola, hedefNo;
@@ -99,35 +94,28 @@ export default function denizaltiKur(O) {
         new THREE.MeshBasicMaterial({ map: yuzeyDoku, color: 0xa2cfcc, transparent: true, opacity: 0.66, depthWrite: false }));
       yuzey.rotation.x = PI / 2; yuzey.position.y = YMAX + 9; g.add(yuzey);
       const o = [];
-      const kayalik = new THREE.ConeGeometry(1, 1, 24, 6);
-      const konum = kayalik.attributes.position;
+      // Deniz dağı: koni sınırı içinde kalan, oluklu ve basamaklı kaya (çarpışma yüksekliği aynı: h * (1 - d / r))
+      const kayalik = new THREE.ConeGeometry(1, 1, 64, 26, true), konum = kayalik.attributes.position, tonD = [];
       for (let i = 0; i < konum.count; i++) {
-        const x = konum.getX(i), z = konum.getZ(i), y = konum.getY(i);
-        const kirik = 0.96 + 0.07 * Math.sin(x * 17 + z * 11) * Math.sin(y * 12);
-        konum.setXYZ(i, x * kirik, y, z * kirik);
+        const x = konum.getX(i), z = konum.getZ(i), y = konum.getY(i), a = Math.atan2(z, x), t = y + 0.5;
+        const kirik = 0.95 + 0.07 * Math.sin(a * 5 + t * 4) * Math.sin(a * 3 - 1) + 0.045 * Math.sin(a * 13 + t * 9) + 0.035 * Math.sin(t * 46 + Math.sin(a * 4) * 2);
+        konum.setXYZ(i, x * kirik, y, z * kirik); const v = 0.7 + 0.4 * O.N.gurultu(x * 2, y * 5, z * 2) + 0.12 * Math.sin(t * 46 + Math.sin(a * 4) * 2); tonD.push(v, v, v * 1.02);
       }
-      kayalik.computeVertexNormals();
+      kayalik.computeVertexNormals(); kayalik.setAttribute("color", new THREE.Float32BufferAttribute(tonD, 3)); kayalik.userData.ton = true; kayalik.userData.yuz = "tas";
       for (const [x, z, r, h] of KAYA) {
-        o.push(p(kayalik, 0x3a6675, x, h / 2, z, 0, x, 0, r, h, r));
+        o.push(p(kayalik, 0x8a9a94, x, h / 2, z, 0, x, 0, r, h, r));
         for (let j = 0; j < 9; j++) {
           const a = j * 2.39996 + x;
           const cx = x + Math.cos(a) * r * (0.52 + (j % 4) * 0.1), cz = z + Math.sin(a) * r * (0.52 + (j % 4) * 0.1);
           const y = yukH(cx, cz), renk = [0xde594a, 0xe6a43a, 0xa45aca][j % 3], boy = 0.8 + j % 4 * 0.35;
-          silL(o, renk, cx, y + boy * 0.5, cz, 0.18, boy, 0.1, 0.12, 7);
-          for (let k = 0; k < 4; k++) {
-            const a = k * PI / 2;
-            silL(o, renk, cx + Math.cos(a) * 0.24, y + boy * 0.81, cz + Math.sin(a) * 0.24, 0.1, boy * 0.62, Math.sin(a) * 0.58, -Math.cos(a) * 0.58, 6);
-          }
+          K.cevre.mercanL(o, cx, y - 0.1, cz, 0.9 + boy * 0.55, j % 4, [0xff6f5e, 0xffb23e, 0xc77dff, 0xff8fc0, 0x4fd1c5][(j + Math.abs(Math.round(x))) % 5]);
         }
       }
       for (let i = 0; i < 60; i++) {
         const a = i * 2.39996, r = 6 + (i * 5.17 % 1) * (SINIR + 20), x = Math.cos(a) * r, z = Math.sin(a) * r;
         if (yukH(x, z) > 0.5) continue;
         K.cevre.kayaL(o, x, z, 0.48 + i % 3 * 0.21, 0, false);
-        for (let j = -2; j <= 2; j++) {
-          const boy = 1.1 + (i + j + 2) % 4 * 0.46;
-          kureL(o, j % 2 ? 0x157764 : 0x4f9957, x + 1 + j * 0.18, boy * 0.47, z, 0.13, boy * 0.61, 0.08, 8);
-        }
+        K.cevre.denizYosunuL(o, x + 1, 0, z, 0.9 + (i % 3) * 0.25, [0x3f9a4a, 0x2f8a63, 0x86a83a][i % 3]); if (i % 2) K.cevre.mercanL(o, x - 0.9, 0, z + 0.7, 0.9 + (i % 4) * 0.2, i % 4, [0xff6f5e, 0xffb23e, 0xc77dff, 0xff8fc0, 0x4fd1c5][i % 5]);
       }
       // Batığın kırık omurgası, kaburgaları ve güvertede kalan yük.
       kutu(o, 0x544c40, 20, 0.6, -6, 2.8, 0.65, 9.6);

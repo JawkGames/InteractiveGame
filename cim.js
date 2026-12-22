@@ -15,18 +15,17 @@ export default function cimKur(O) {
 
   function traktorYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
-    kutu(l, renk, 0, 0.62, -0.3, 1.4, 0.5, 1.9); kutu(l, renk, 0, 0.82, 0.85, 1.1, 0.5, 1.0); kutu(l, R.beyaz, 0, 0.7, 1.4, 0.8, 0.28, 0.06); kutu(l, R.siyah, 0, 1.12, -0.55, 0.9, 0.12, 0.8);
-    kutu(l, R.siyah, 0, 1.35, -0.85, 0.9, 0.5, 0.14); silL(l, R.siyah, 0, 1.15, 0.45, 0.04, 0.9, PI / 2 - 0.7, 0, 8); silL(l, R.siyah, 0, 1.45, 0.2, 0.3, 0.05, PI / 2 - 0.7, 0, 14);
+    l.push(p(O.govde([{ z: -1.22, w: 0.62, h: 0.22, y: 0.64 }, { z: -0.9, w: 0.7, h: 0.26, y: 0.63 }, { z: 0.4, w: 0.66, h: 0.24, y: 0.6 }, { z: 0.65, w: 0.5, h: 0.2, y: 0.6 }], { n: 5, adim: 12, seg: 28 }), renk, 0, 0, 0), p(O.govde([{ z: 0.2, w: 0.5, h: 0.24, y: 0.9 }, { z: 0.55, w: 0.56, h: 0.3, y: 0.88 }, { z: 1.15, w: 0.53, h: 0.27, y: 0.84 }, { z: 1.42, w: 0.42, h: 0.18, y: 0.77 }], { n: 3.4, adim: 16, seg: 32 }), renk, 0, 0, 0));      // yuvarlak gövde ve kaput
+     kutu(l, R.siyah, 0, 1.12, -0.55, 0.9, 0.12, 0.8);
+    l.push(...O.yuz("deri", p(O.yKutu(0.86, 0.5, 0.16, 0.07), 0x2a2c33, 0, 1.38, -0.88, -0.12))); silL(l, R.siyah, 0, 1.15, 0.45, 0.04, 0.9, PI / 2 - 0.7, 0, 8); silL(l, R.siyah, 0, 1.45, 0.2, 0.3, 0.05, PI / 2 - 0.7, 0, 14);
     silL(l, R.gri, 0.45, 1.3, 1.0, 0.07, 0.6, 0, 0, 8);
     for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 0.85, 0.55, -0.9, 0.55, 0.4, 0xffcd2a, "arazi"); K.cevre.tekerTak(g, sx * 0.7, 0.32, 0.95, 0.32, 0.26, 0xffcd2a, "arazi"); kureL(par, 0xfff6c0, sx * 0.4, 0.88, 1.38, 0.13, 0.13, 0.06, 8); }
     kutu(l, R.gri, 0, 0.32, 1.7, 2.3, 0.2, 1.1); kutu(l, R.sari, 0, 0.45, 1.7, 2.3, 0.1, 1.1);
     for (const sx of [-1, 1]) silL(l, R.gri, sx * 0.9, 0.58, 1.0, 0.04, 0.6, PI / 2, 0, 6);
-    l.push(p(O.yKutu(1.12, 0.24, 1.02, 0.10), renk, 0, 1.04, 0.87));
-    kutu(l, 0xffbc1c, 0, 1.174, 0.85, 0.26, 0.033, 0.85);
     kutu(l, 0x20374e, 0, 0.835, 1.405, 0.69, 0.32, 0.059);
     for (let i = 0; i < 6; i++) kutu(l, 0x8296b3, (i - 2.5) * 0.108, 0.83, 1.444, 0.041, 0.25, 0.038);
     for (const yan of [-1, 1]) {
-      l.push(p(O.yKutu(0.45, 0.16, 0.99, 0.058), renk, yan * 0.8, 1.115, -0.86));
+      l.push(p(new THREE.TorusGeometry(0.62, 0.05, 10, 28, PI * 0.8).rotateZ(PI * 0.1).rotateY(PI / 2).scale(4.4, 1, 1), renk, yan * 0.84, 0.55, -0.9));
       kutu(l, 0x202d46, yan * 0.72, 0.63, -0.23, 0.42, 0.09, 0.68);
       kutu(l, 0xf6901c, yan * 1.01, 0.44, 1.68, 0.23, 0.11, 1.16);
       kutu(par, 0xff4530, yan * 0.66, 0.86, -1.28, 0.22, 0.12, 0.06);
