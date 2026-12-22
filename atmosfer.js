@@ -5,7 +5,7 @@ const TEMALAR = {
   dag: { sis: 0xb2ccdf, uzak: [87, 206], gok: ["#135aaf", "#69b2e4", "#b2ccdf"], sirt: [0x406681, 0x6b9ebb] },
   col: { sis: 0xd6ae83, uzak: [67, 175], gok: ["#356cb1", "#87bed7", "#e4bb86"], sirt: [0xa26147, 0xb38668] },
   deniz: { sis: 0x8dc7d5, uzak: [78, 182], gok: ["#115da7", "#50b4df", "#8dc7d5"], sirt: [0x448c83, 0x72adbb] },
-  sualti: { sis: 0x126881, uzak: [25, 102], gok: ["#62bfcc", "#207eaa", "#0d4b6f"] },
+  sualti: { sis: 0x126881, uzak: [25, 102], gok: ["#62bfcc", "#1b7795", "#126881"] },
   uzay: { sis: 0x12182c, uzak: [48, 210], gok: ["#080d1c", "#151e38", "#12182c"] },
   salon: { sis: 0x5c656a, uzak: [35, 105], gok: ["#343d45", "#69747d", "#5c656a"] }
 };
@@ -120,26 +120,26 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
   function sirtYap(tema) {
     const T = new Float32Array(4096); let t = 40961; for (let i = 0; i < 4096; i++) T[i] = (t = (Math.imul(t, 1664525) + 1013904223) >>> 0) / 4294967296;
     const nz = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), a = x - ix, b = y - iy, A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b), v = (i, j) => T[((iy + j) * 61 + (ix + i)) & 4095]; return (v(0, 0) * (1 - A) + v(1, 0) * A) * (1 - B) + (v(0, 1) * (1 - A) + v(1, 1) * A) * B; };
-    const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz, col = tema === TEMALAR.col, YUK = kar ? 78 : col ? 40 : sahil ? 24 : 46;
+    const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz, col = tema === TEMALAR.col, YUK = kar ? 92 : col ? 48 : sahil ? 29 : 56, IC = tema.uzak[1] * 0.8;      // IC: dağ eteği burada başlar; zemin o uzaklıkta sise karışmış olur, ufukta keskin çizgi kalmaz
     const yum = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
     const H = (x, z) => {
       const r = Math.hypot(x, z); let h = 0, g = 0.5, f = 0.012, on = 1;
       for (let o = 0; o < 6; o++) { const n = 1 - Math.abs(2 * nz(x * f + 37 + o * 7, z * f + 19 - o * 5) - 1), m = n * n * on; h += m * g; on = Math.min(1, m * 1.6); g *= 0.52; f *= 2.05; }
       const buyuk = nz(x * 0.0075 + 80, z * 0.0075 + 50); h = Math.pow(h * (0.45 + buyuk * 0.95), 1.15) * 1.5;
       if (col) { const k = h * 6, q = Math.floor(k); h = (q + yum(0.55, 0.95, k - q)) / 6; }
-      return YUK * h * yum(98, 168, r) * (1 - 0.55 * yum(235, 300, r)) - 2.2 + (sahil ? -5 : 0);
+      return YUK * h * yum(IC, IC + 72, r) * (1 - 0.5 * yum(260, 325, r)) - 2.2 + (sahil ? -5 : 0);
     };
     const dilim = 300, kat = 26, konum = [], renk = [], yuz = [], sis = new THREE.Color(tema.sis), c = new THREE.Color(), d = new THREE.Color(), gunes = new THREE.Vector3(12, 26, 14).normalize(), n = new THREE.Vector3();
     const orman = new THREE.Color(tema.sirt[0]), uzak = new THREE.Color(tema.sirt[1]), kaya = new THREE.Color(col ? 0xc9845a : 0x8d8a86), karR = new THREE.Color(0xf6faff), cay = new THREE.Color(col ? 0xb8794e : 0x7fae56);
     for (let i = 0; i <= dilim; i++) for (let j = 0; j < kat; j++) {
-      const a = i / dilim * Math.PI * 2, r = 100 + 200 * Math.pow(j / (kat - 1), 1.1), x = Math.sin(a) * r, z = Math.cos(a) * r, y = H(x, z), e = 2.2;
+      const a = i / dilim * Math.PI * 2, r = IC - 6 + (331 - IC) * Math.pow(j / (kat - 1), 1.1), x = Math.sin(a) * r, z = Math.cos(a) * r, y = H(x, z), e = 2.2;
       n.set(H(x - e, z) - H(x + e, z), 2 * e, H(x, z - e) - H(x, z + e)).normalize(); konum.push(x, y, z);
       const o = nz(x * 0.11, z * 0.11), dik = yum(0.62, 0.82, n.y), yk = y / YUK;
       c.copy(cay).lerp(orman, yum(0.02, 0.2, yk + o * 0.12)).lerp(kaya, (1 - dik) * (kar ? 0.85 : col ? 0.6 : 0.55) + yum(0.55, 0.85, yk) * 0.5);
       if (kar) c.lerp(karR, yum(0.34, 0.52, yk + (o - 0.5) * 0.22) * yum(0.5, 0.72, n.y + 0.08));
       if (!kar && !col) c.multiplyScalar(0.86 + 0.3 * nz(x * 0.4, z * 0.4));
       const isik = 0.42 + 0.85 * Math.max(0, n.dot(gunes)); c.multiplyScalar(isik); d.setRGB(0.10, 0.17, 0.27).multiplyScalar(Math.max(0, 1 - isik)); c.add(d);
-      c.lerp(uzak, 0.18).lerp(sis, Math.min(0.96, 0.24 + 0.36 * yum(110, 290, r) + 0.6 * Math.exp(-Math.max(0, y + 1.5) / (YUK * 0.10)))); renk.push(c.r, c.g, c.b);
+      c.lerp(uzak, 0.18).lerp(sis, Math.min(0.96, 0.24 + 0.36 * yum(130, 315, r) + 0.6 * Math.exp(-Math.max(0, y + 1.5) / (YUK * 0.10)))); renk.push(c.r, c.g, c.b);
       if (i < dilim && j < kat - 1) { const q = i * kat + j, w = q + kat; yuz.push(q, q + 1, w, w, q + 1, w + 1); }
     }
     const geo = new THREE.BufferGeometry();

@@ -35,7 +35,8 @@ export default function ucurtmaKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       O.cimenYol = [7, 4.5, 0.29 / ADIM, 1.35];      // çimen patikada büyümez (cimen.js)
       const uzunluk = N * ADIM + 170;
       const zemin = new THREE.Mesh(new THREE.PlaneGeometry(200, uzunluk), K.cevre.yuzey("cim", 200, uzunluk, 0xb2be9b));
@@ -60,12 +61,13 @@ export default function ucurtmaKur(O) {
       for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1, tx = sx * (10 + (i * 5 % 11)), tz = i * 6.5; agacL(o, tx, tz, 1.15 + (i % 3) * 0.25); if (i % 3 === 0) caliL(o, sx * 7.5, tz + 2, 1.0); }
       for (let i = 0; i < 18; i++) bulutL(o, (i % 2 ? 1 : -1) * (9 + (i * 7 % 16)), 14 + (i % 4) * 2.2, i * 13, 1.35 + (i % 2) * 0.3);
       kutu(o, R.kirmizi, 0, 0.1, N * ADIM + 6, 14, 0.2, 2);
-      g.add(ag(o));
+      g.add(K.cevre.parcaliAg(o, false, K.cevre.dogal));
     }
     function nesneler() {
       halk = []; kus = [];
       const sk = []; for (let i = 0; i < (iki ? 2 : 1); i++) sk.push(i);
-      const yap = s => { const g = new THREE.Group(); const l = []; for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; kureL(l, R.sari, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0, 0.28, 0.28, 0.28, 6); } g.add(ag(l)); return g; };
+      const boncuk = new THREE.SphereGeometry(1, 14, 9); boncuk.userData.sabit = true;      // halkalar çok sayıda: az bölüntülü küre
+      const yap = s => { const g = new THREE.Group(); const l = []; for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; l.push(p(boncuk, R.sari, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0, 0, 0, 0, 0.28, 0.28, 0.28)); } g.add(ag(l, false)); return g; };
       for (let i = 1; i <= N; i++) for (let s = 0; s < (iki ? 2 : 1); s++) {
         const g = yap(); grup.add(g); const rx = ((i * 37 + s * 11) % 100) / 100 * 2 - 1, ry = ((i * 53 + s * 29) % 100) / 100;
         halk.push({ s, g, z: i * ADIM, x: rx * (XMAX - 1.5), y: 2.5 + ry * (YMAX - 4.5), al: false });

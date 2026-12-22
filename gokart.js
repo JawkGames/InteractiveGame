@@ -23,7 +23,8 @@ export default function gokartKur(O) {
 
   function oyun(iki) {
     let grup, karts = [], kamB = [kamYeni(), kamYeni()], geri, bitis, bitisT, bitirildi, sira = [], t0, kritik = [];
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), K.cevre.yuzey("cim", 500, 500, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       // yol şeridi + kerpiç
       const poz = [], ren = [], idx = []; let vi = 0;
@@ -60,7 +61,7 @@ export default function gokartKur(O) {
         cayirL(o, x - dz * 10.6, z + dx * 10.6, 0.65);
         if (j % 10 === 0) cayirL(o, x + dz * 10.4, z - dx * 10.4, 0.9);
       }
-      g.add(ag(o)); ufukDekor(g, 74, "park");
+      g.add(K.cevre.parcaliAg(o)); ufukDekor(g, 74, "park");
     }
     function enYakin(k) {
       let bi = k.idx, bd = 1e9; for (let d = -14; d <= 14; d++) { const i = (k.idx + d + N) % N, dx = k.x - YOL[i][0], dz = k.z - YOL[i][1], q = dx * dx + dz * dz; if (q < bd) { bd = q; bi = i; } }

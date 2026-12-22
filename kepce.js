@@ -126,7 +126,8 @@ export default function kepceKur(O) {
     const DOKUM = { x: 0, z: -YARI + 5 };      // 1 kişi: kamyonun kumu döktüğü alan
     const SURE1 = () => { const z = O.Z(); return z.kolay ? 220 : z.zor ? 150 : 180; };      // bölüm süresi (eskinin 2 katı)
     const VKEP = 9.5 * 0.75;      // kepçe en yüksek hızı: diğer araçlardan %25 yavaş
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       g.add(zeminYap(YARI * 4, (c, w, h) => {
         c.fillStyle = "#a37645"; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "225,195,140" : "120,88,52"},${0.06 + Math.random() * 0.1})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 50, 8 + Math.random() * 30, Math.random() * 3, 0, 7); c.fill(); }
@@ -136,7 +137,7 @@ export default function kepceKur(O) {
       g.add(citYap(YARI + 1, R.beyaz, R.turuncu));
       const d = [], yesil = [];
       for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(yesil, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); }
-      g.add(ag(yesil, false)); ufukDekor(g, YARI + 12, "park");
+      g.add(K.cevre.parcaliAg(yesil, false)); ufukDekor(g, YARI + 12, "park");
       for (const [x, z] of [[-26, 24], [26, 24], [-28, -4], [27, -24]]) if (!iki || z < 20) konL(d, x, z);
       for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) if (!iki) K.cevre.varilL(d, x, z, 0x287a9c);
       // konteyner ofisi + vinç

@@ -1353,7 +1353,9 @@ const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x3cc6ff, roughness: 0.04
 const _mat = new THREE.Matrix4(), _poz = new THREE.Vector3(), _kuat = new THREE.Quaternion(), _olc = new THREE.Vector3(1, 1, 1);
 const _eul = new THREE.Euler(), _renk = new THREE.Color(), PI = Math.PI;
 const geoInce = (() => { try { return new URLSearchParams(location.search).get("kalite") === null ? localStorage.getItem("ig_grafik") !== "2" : true; } catch { return true; } })();      // Low: kaynak bölüntü, High / Medium / Auto: uyarlamalı yuvarlaklık
-const { kure, sil, koni, kapsul, simit, yKutu, p, y: yuz, birlestir } = sekilKur(THREE, { ince: geoInce });      // sekil.js
+const dogaInce = (() => { const q = new URLSearchParams(location.search).get("kalite"); let g = "auto"; try { g = localStorage.getItem("ig_grafik") || "auto"; } catch {}      // yaprak / iğne sıklığı: yalnız High (telefonda Auto = Medium: hafif taç)
+  return q !== null ? q === "0" : g === "0" || (g === "auto" && devicePixelRatio < 2.5 && (navigator.hardwareConcurrency || 8) > 4 && !("ontouchstart" in window)); })();
+const { kure, sil, koni, kapsul, simit, yKutu, p, y: yuz, sade, birlestir } = sekilKur(THREE, { ince: geoInce });      // sekil.js
 // Oyuncunun rengi değiştiğinde önceden oluşturulan araçların sadece boyalı yüzlerini yenile.
 function aracRengi(i) {
   const kiz = (i ? KARAKTER.erkek : KARAKTER.kiz).tip === "kiz";
@@ -4002,7 +4004,7 @@ let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun
 // ekran ortadan ikiye ayrılır. Ayrılırken her yarı ortak kameranın aynı açısıyla başlar (setViewOffset: iki yarı birlikte tam ortak görüntüyü verir),
 // sonra yavaşça kendi oyuncusuna yaklaşır. BOL_SURE saniye yakın kalırlarsa iki kamera ortak kameraya döner ve aynı açıda tek görüntüde birleşir.
 const ciz2 = new THREE.Vector2();
-function kameraCiz(k) { atmosfer.izle(k); O.cevre.cimen.izle(k); cizer.render(sahne, k); }
+function kameraCiz(k) { atmosfer.izle(k); O.cevre.cimen.izle(k); O.cevre.karelerIzle(k); cizer.render(sahne, k); }
 const bolV = new THREE.Vector3(), bolD = new THREE.Vector3(), bolF = new THREE.Vector3(), bolP = new THREE.Vector3(), bolB = new THREE.Vector3();
 const yumusak = x => x * x * (3 - 2 * x);
 function ikiKamGuncelle(ist, dt, kk, w, h) {
@@ -4436,7 +4438,7 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { N, geoInce, PZ: OG_PZ, grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+const O = { N, sade, geoInce, dogaInce, PZ: OG_PZ, grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, yuz, yuzeyli, yuzBul, yuzeyZaman, yuzeyDoku, govde: (ist, a) => govdeOr(THREE, ist, a), kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mPelus, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],

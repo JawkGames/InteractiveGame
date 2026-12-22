@@ -36,7 +36,7 @@ export function dogaKur(THREE, { ince = true } = {}) {
     }
     return a.bit(yuz);
   }
-  const tacGeo = tac(ince ? 124 : 80, ince ? 0.45 : 0.54, 71), tacKaba = tac(56, 0.62, 19);
+  const tacGeo = tac(ince ? 124 : 80, ince ? 0.45 : 0.54, 71), tacKaba = tac(ince ? 52 : 40, ince ? 0.64 : 0.72, 19), tacMini = (() => { const a = yap(), r = rast(3); for (let i = 0; i < 20; i++) { const y = 1 - 1.5 * (i + 0.5) / 20, q = Math.sqrt(Math.max(0, 1 - y * y)), f = i * 2.4, d = V(Math.cos(f) * q, y, Math.sin(f) * q); yaprak(a, d.clone().multiplyScalar(0.35), V(d.z, 0.3, -d.x).normalize().addScaledVector(d, 0.6).normalize(), d, 0.95, 0.34, [0.8 + r() * 0.35, 0.8 + r() * 0.35, 0.8 + r() * 0.3]); } return a.bit("yaprak"); })();      // tacMini: pencere çiçekliği
 
   // Çam katı: yarıçap 1, boy 1 (merkez y=0): aşağı sarkan iğneli dallar + koyu iç koni
   function camKat(dal, tohum, kar = false) {
@@ -87,11 +87,15 @@ export function dogaKur(THREE, { ince = true } = {}) {
     for (let k = 0; k < kat; k++) for (let i = 0; i < adet; i++) {
       const f = (i + k * 0.5) / adet * PI * 2, cs = Math.cos(f), sn = Math.sin(f), R = 1 - k * 0.3, e = 2.5 / adet * R, yk = 0.1 + k * 0.16, q = (t, s, y) => V(cs * t * R - sn * s, y + yk, sn * t * R + cs * s), N = V(cs * -0.2, 1, sn * -0.2).normalize();
       const A = a.k(q(0.12, 0, 0), N, 0.72), B = a.k(q(0.62, e, 0.1), N, 0.97), C = a.k(q(0.62, -e, 0.1), N, 0.97), D = a.k(q(0.62, 0, 0.03), N, 0.88), U = a.k(q(1, e * 0.45, 0.06), N, 1.08), W = a.k(q(1, -e * 0.45, 0.06), N, 1.08);
-      a.u(A, B, D, true); a.u(A, D, C, true); a.u(D, B, U, true); a.u(D, U, W, true); a.u(D, W, C, true);
+      a.u(A, B, U, true); a.u(A, U, W, true); a.u(A, W, C, true);
     }
     return a.bit("boya");
   }
-  const papatyaGeo = cicekTac(11), laleGeo = (() => { const g = new THREE.SphereGeometry(1, 18, 10, 0, PI * 2, 0, PI * 0.72); g.rotateX(PI); const p = g.attributes.position, a = [];
+  // Çiçek sapı + iki yaprak (birim boy) ve düşük bölüntülü göbek
+  const sapGeo = (() => { const a = yap(), N = V(0.2, 1, 0.2).normalize(), S = (b, u, w, t) => { const y = V(-(u.z - b.z), 0, u.x - b.x); if (y.length() < 1e-4) y.set(1, 0, 0); y.normalize().multiplyScalar(w); const A = a.k(b.clone().add(y), N, t * 0.8), B = a.k(b.clone().sub(y), N, t * 0.8), C = a.k(u, N, t * 1.1); a.u(A, B, C, true); };
+    S(V(-0.02, 0, 0), V(0, 1, 0), 0.03, 0.9); S(V(0, 0, -0.02), V(0, 1, 0.001), 0.03, 0.9); for (const [x, z, h] of [[0.34, 0.12, 0.55], [-0.3, 0.2, 0.46], [0.06, -0.34, 0.5]]) S(V(0, 0, 0), V(x, h, z), 0.055, 1); return a.bit("cimen"); })();
+  const gobekGeo = new THREE.SphereGeometry(1, 8, 4, 0, PI * 2, 0, PI / 2); gobekGeo.userData.sabit = true;
+  const papatyaGeo = cicekTac(9), laleGeo = (() => { const g = new THREE.SphereGeometry(1, 12, 6, 0, PI * 2, 0, PI * 0.72); g.rotateX(PI); const p = g.attributes.position, a = [];
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = Math.atan2(z, x), k = 1 + 0.1 * Math.cos(f * 6) * Math.max(0, y + 0.4), u = y > 0.5 ? 0.35 * Math.abs(Math.cos(f * 3)) : 0; p.setXYZ(i, x * k, y * 1.35 + u, z * k); const v = 0.78 + 0.26 * (y + 1) / 1.7; a.push(v, v, v); }
     g.computeVertexNormals(); g.setAttribute("color", new THREE.Float32BufferAttribute(a, 3)); g.userData.ton = true; g.userData.yuz = "boya"; return g; })();
 
@@ -111,5 +115,5 @@ export function dogaKur(THREE, { ince = true } = {}) {
     return g;
   }
   const bulutGeo = bulut(17), bulutKucuk = bulut(43, 5);
-  return { camKaba, tacGeo, tacKaba, camKatGeo, camKarGeo, palmiyeYaprakGeo, cimenGeo, papatyaGeo, laleGeo, bulutGeo, bulutKucuk, yap, rast };
+  return { sapGeo, gobekGeo, tacMini, camKaba, tacGeo, tacKaba, camKatGeo, camKarGeo, palmiyeYaprakGeo, cimenGeo, papatyaGeo, laleGeo, bulutGeo, bulutKucuk, yap, rast };
 }

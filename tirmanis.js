@@ -158,7 +158,8 @@ export default function tirmanisKur(O) {
   function oyun(iki) {
     let yuzey, grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, sonuc, mesaj, mesajT;
     const YAN_MAX = iki ? 3.6 : 4.6;      // bitiş şeridinin içinde kalır
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       // Katmanlı kumtaşı. Aynı yatay damar iki kenarda birleşir.
       const doku = O.dokuYap(1024,1024,(c,w,h) => {
         c.fillStyle="#8d7b6a"; c.fillRect(0,0,w,h);

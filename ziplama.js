@@ -36,12 +36,13 @@ export default function ziplamaKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
-    function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("cim", 220, 160, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("cim", 220, 160, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.1, 6); g.add(yer);
       const o = [];
       for (let i = 0; i < 14; i++) bulutL(o, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 1.8 + (i % 2) * 0.5);
       for (let i = 0; i < 12; i++) { const tx = -36 + i * 6.5; agacL(o, tx, -12 - (i % 3) * 4, 1.2); if (i % 2 === 0) caliL(o, tx + 2, -8, 1.0); }
-      kutu(o, 0xb0a084, 0, -0.16, -11, 82, 0.08, 2.4);
+      kutu(o, 0xb0a084, 0, -0.07, -11, 82, 0.1, 2.4);
       for (let i = 0; i < 9; i++) {
         const x = -34 + i * 8.5, z = -16 - i % 3 * 3;
         K.cevre.evL(o, x, z, 3.4 + i % 2, 2.5, 3.3, [0xd0b995, 0xbdb2a5, 0xc1bfaa][i % 3], i % 3 ? 0x9b624b : 0x788275);
@@ -55,7 +56,7 @@ export default function ziplamaKur(O) {
         const x = (i - 4.5) * 13 + Math.sin(kat * 1.4 + i) * 8;
         bulutL(o, x, 26 + kat * 10 + i % 3 * 3, -24 - (i % 5) * 9, 2.2 + (i % 4) * 0.47);
       }
-      g.add(ag(o, false));
+      g.add(K.cevre.parcaliAg(o, false, O.mPlastik, 34));
       kuslar = [0, 1, 2].map(i => {
         const kus = K.cevre.kusYap(i === 1 ? 0x6a7187 : 0xa9a8ad, 0xf0e8d6);
         kus.scale.setScalar(0.8 + i * 0.14); g.add(kus); return kus;

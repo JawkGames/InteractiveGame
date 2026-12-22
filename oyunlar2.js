@@ -525,20 +525,11 @@ export default function oyunlar2Kur(O) {
         for (let d = 25; d <= 475; d += 25) citP.push(p(yKutu(0.16, 0.025, 11.5, 0.01), 0xf6fff6, d, 0.02, -0.2));
         grup.add(ag(citP, false));
         // İki katmanlı arka plan ormanı: dolgun elma ağaçları + katmanlı çam ağaçları
-        agaclar = new THREE.InstancedMesh(C.kabaIle(() => { const q = []; C.yaprakAgacParca(q, 0, 0, 1, true); return birlestir(q); })(), mPlastik, 75); agaclar.castShadow = true;
-        const camlar = new THREE.InstancedMesh(C.kabaIle(() => { const q = []; C.camAgacParca(q, 0, 0, 1); return birlestir(q); })(), mPlastik, 85); camlar.castShadow = true;
-        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
-        for (let i = 0; i < 75; i++) {
-          const sc = 1.25 + Math.random() * 1.15; e3.set(0, Math.random() * 6, 0); q.setFromEuler(e3);
-          m4.compose(new THREE.Vector3(-24 + i * 8.2 + Math.random() * 4, 0, -9.5 - Math.random() * 7.5), q, new THREE.Vector3(sc, sc, sc));
-          agaclar.setMatrixAt(i, m4);
-        }
-        for (let i = 0; i < 85; i++) {
-          const sc = 1.3 + Math.random() * 1.35; e3.set(0, Math.random() * 6, 0); q.setFromEuler(e3);
-          m4.compose(new THREE.Vector3(-22 + i * 7.2 + Math.random() * 4, 0, -13.5 - Math.random() * 11), q, new THREE.Vector3(sc, sc, sc));
-          camlar.setMatrixAt(i, m4);
-        }
-        grup.add(agaclar, camlar);
+        const orman = [];
+        for (let i = 0; i < 75; i++) (i < 6 ? C.yaprakAgacParca : C.kabaIle(C.yaprakAgacParca))(orman, -24 + i * 8.2 + Math.random() * 4, -9.5 - Math.random() * 7.5, 1.25 + Math.random() * 1.15, i % 4 === 0);
+        for (let i = 0; i < 85; i++) (i < 6 ? C.camAgacParca : C.kabaIle(C.camAgacParca))(orman, -22 + i * 7.2 + Math.random() * 4, -13.5 - Math.random() * 11, 1.3 + Math.random() * 1.35);
+        agaclar = C.parcaliAg(orman, false, mPlastik, 40);
+        grup.add(agaclar);
         // Arka vadi tepeleri, sevimli köy evleri ve yel değirmenleri (uzak manzara zenginliği)
         const vadi = [];
         for (let i = 0; i < 24; i++) {
@@ -560,7 +551,7 @@ export default function oyunlar2Kur(O) {
             C.evL(vadi, ex, ez, 3.9, 2.8, 3.3, evRenk[i % 4], i % 2 ? 0x9e5f49 : 0x9c7857);
           }
         }
-        grup.add(ag(vadi, false));
+        grup.add(C.parcaliAg(vadi, false, mPlastik, 60));
         // Çim şeridinin dışında taş bordürlü tarhlar ve ortak yapraklı çalılar.
         const cl = [];
         for (let i = 0; i < 24; i++) {
@@ -570,7 +561,7 @@ export default function oyunlar2Kur(O) {
           C.cayirL(cl, x + 1.15, z + 0.45, 0.8);
           for (let j = -1; j <= 1; j++) cl.push(p(yKutu(0.46, 0.12, 0.26, 0.035), 0x9da5a5, x + j * 0.49, 0.06, z + 0.79));
         }
-        grup.add(ag(cl, false));
+        grup.add(C.parcaliAg(cl, false, mPlastik, 60));
       },
       ac() {
         grup.visible = true; O.zeminGoster(false);
@@ -2128,7 +2119,7 @@ export default function oyunlar2Kur(O) {
         nesneler.forEach(birak); nesneler = [];
       },
       ac() {
-        grup.visible = true; O.kosuYol(true, 5); O.zeminHarita(null);
+        grup.visible = true; O.kosuYol(true, 5);
         nesneler.forEach(birak); nesneler = []; O.elmasListe().length = 0;
         const dinolar = pl.map(s => s.dino); pl = [yeniOyuncu(0), yeniOyuncu(1)]; pl.forEach((s, i) => { s.dino = dinolar[i]; });
         ks = O.oyuncular(); ks.forEach((k, i) => O.karakterTak(k, grup, pl[i].ox, 0, 0, 1, 0));

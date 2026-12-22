@@ -16,7 +16,8 @@ export default function parkKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], konilar = [], yer, sure, sureTam = 1, bitti, bitisT, bitirildi, mesaj, mesajT, rng, bayrak, parkSay;
     const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#4b5360"; c.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); } c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([22, 18]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 4);
       const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; K.cevre.kaplama.uygula(asf.material, "asfalt"); g.add(asf);

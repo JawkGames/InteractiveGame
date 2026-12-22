@@ -90,7 +90,7 @@ export default function sekilKur(THREE, { ince = true } = {}) {
   const temiz = (g, x, y, z) => { const a = g.attributes.position; return Math.abs(a.getX(0) - x) < 1e-5 && Math.abs(a.getY(0) - y) < 1e-5 && Math.abs(a.getZ(0) - z) < 1e-5; };
   // Parçanın çizilecek şeklini seç: { n, I, P(i), N(i) } (ölçeklenmiş yerel) ya da null (kaynak geometri aynen kullanılır)
   function donustur(q) {
-    const g = q.geo, o = g.parameters; if (!o || g.userData.ton || g.userData.sabit) return null;
+    const g = q.geo, o = g.parameters; if (!o || q.sade || g.userData.ton || g.userData.sabit) return null;
     if (g.type === "BoxGeometry" && o.widthSegments * o.heightSegments * o.depthSegments === 1 && temiz(g, o.width / 2, o.height / 2, o.depth / 2)) {
       const w = o.width * q.sx, h = o.height * q.sy, d = o.depth * q.sz;
       return Math.min(Math.abs(w), Math.abs(h), Math.abs(d)) < 0.012 || w * h * d < 0 ? null : pahKutu(w, h, d);
@@ -115,6 +115,8 @@ export default function sekilKur(THREE, { ince = true } = {}) {
   function p(geo, renk, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy, sz) {
     return { geo, renk, x, y, z, rx, ry, rz, sx, sy: sy === undefined ? sx : sy, sz: sz === undefined ? sx : sz };
   }
+  // sade: çok sayıda kopyası olan küçük nesnelerde (kuş, süs) ek yuvarlatma yapılmaz
+  const sade = l => { for (const q of l) q.sade = true; return l; };
   const y = (tur, ...parcalar) => { for (const q of parcalar.flat()) q.yuz = tur; return parcalar.flat(); };
 
   const M = new THREE.Matrix4(), poz = new THREE.Vector3(), kuat = new THREE.Quaternion(), olc = new THREE.Vector3(), eul = new THREE.Euler(), renkC = new THREE.Color(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), BIR = new THREE.Vector3(1, 1, 1);
@@ -145,7 +147,8 @@ export default function sekilKur(THREE, { ince = true } = {}) {
       const oyuncu = q.renk?.oyuncu, tonlar = oyuncu === undefined ? null : new Float32Array(n);
       if (tonlar) boyalar.push({ i: oyuncu, ilk: o, ao: tonlar });
       // Yüzey türü + lif yönü (parçanın en uzun ekseni: ahşap damarı ve fırça izi boyuna gitsin)
-      const tur = q.yuz || geo.userData.yuz || yuzBul(renkC, oyuncu !== undefined), [ruz, met, kod] = YUZ[tur] || YUZ.boya;
+      let tur = q.yuz || geo.userData.yuz || yuzBul(renkC, oyuncu !== undefined); if (tur === "metal" && !q.yuz && !geo.userData.yuz && geo.type !== "CylinderGeometry" && Math.max(Math.abs(q.sx), Math.abs(q.sz)) > 5) tur = "tas";      // dev gri kütle: çelik değil taş / beton
+      const [ruz, met, kod] = YUZ[tur] || YUZ.boya;
       if (!geo.boundingBox) geo.computeBoundingBox();
       const bb = q.geo.boundingBox || (q.geo.computeBoundingBox(), q.geo.boundingBox), bx = (bb.max.x - bb.min.x) * Math.abs(q.sx), by = (bb.max.y - bb.min.y) * Math.abs(q.sy), bz = (bb.max.z - bb.min.z) * Math.abs(q.sz);
       v.set(0, 0, 0)[bx >= by && bx >= bz ? "x" : by >= bz ? "y" : "z"] = 1; v.applyQuaternion(kuat);
@@ -172,5 +175,5 @@ export default function sekilKur(THREE, { ince = true } = {}) {
     g.computeBoundingSphere();
     return g;
   }
-  return { kure, sil, koni, kapsul, simit, yKutu, p, y, birlestir };
+  return { kure, sil, koni, kapsul, simit, yKutu, p, y, sade, birlestir };
 }

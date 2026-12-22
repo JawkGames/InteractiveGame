@@ -26,7 +26,8 @@ export default function taksiKur(O) {
   let bolum, adimlar, adimI, icerde, insanlar = [];
   let grup, s, taksi, ok, kamB = kamYeni(), trafik = [], yolcu, hedef, isaretM, isaretY, insan, bayrak, sure, kazanc, teslim, bitti, bitisT, bitirildi, durum, yolcuT, mesajT, sonYaz, kornaT, sersem;
 
-  function dunya(g) {
+  const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+  function dunyaKur(g) {
     const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("asfalt", 600, 600, 0x777a80)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
     const o = [];
     // şeritler
@@ -64,7 +65,7 @@ export default function taksiKur(O) {
         }
       }
     }
-    g.add(ag(o)); ufukDekor(g, KENAR + 12, "sehir");
+    g.add(K.cevre.parcaliAg(o, true, O.mPlastik, 34)); ufukDekor(g, KENAR + 12, "sehir");
   }
   function mesaj(y) { sonYaz = y; mesajT = 1.3; }
   function rastgeleNokta(minUz = 0, maxUz = 1e9) {

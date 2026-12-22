@@ -87,3 +87,15 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - App Store ülke ve dil (v5.186): Actions → "App Store Ülke ve Dil" (`ulke-dil-ios.yml`, `scripts/asc-ulke-dil.py`). `ulke`: uygulama ve tum_oyunlar satın alması Çin anakarası (CHN, oyun lisansı ister) dışında tüm ülkelerde açılır, dil durumu yazdırılır; incelemedeki sürümü etkilemez.
 
 - v5.187: iOS derlemesi `runs-on: xcode-27` (GitHub'ın Xcode 27 / macOS 27 makinesi, en yeni kararlı Xcode 27.x seçilir); `Xcode 27 (iOS 27 SDK) denetimi` adımı Xcode 27'den eskiyse derlemeyi durdurur. Apple Nisan 2027'den sonra iOS 27 SDK ister (ITMS-90725).
+
+## Grafik sistemi (v6.0): gerçekçi ama çocuklara uygun
+- Kural: yeni nesne önce ortak kütüphaneye (`cevre.js`, `nesne.js`, `doga.js`) yazılır, oyunlar oradan alır. Aynı taş / ağaç / araba / bina bütün oyunlarda aynıdır. Low poly görünen, düz tek renk büyük yüzey bırakılmaz.
+- `sekil.js`: şekiller ve `p()` → `birlestir()`. Kutu ve silindir kenarları kendiliğinden pahlanır, yuvarlaklar boyuna göre bölünür (`geoInce`; Low'da kapalı). `sade(liste)`: çok kopyalı küçük nesnede ek bölüntü yapılmaz; hazır geometride `userData.sabit = true` aynı işi görür.
+- `yuzey.js`: tek malzemede parça başına yüzey türü (`yuz` özniteliği; `YUZ` tablosu: boya, parlak, ahsap, tas, metal, krom, kaucuk, kumas, pelus, yaprak, cimen, toprak, kar, tugla, cam, deri…). Tür verilmezse renkten bulunur (`yuzBul`); elle: `y("ahsap", p(...))`.
+- `doga.js`: yaprak taçları, çam katları, palmiye, çiçek, bulut. `cevre.kabaIle(fn)`: fn içindeki ağaç / çalı / kaya hafif sürümle kurulur (uzak süsler, telefon).
+- `cimen.js`: kameranın çevresinde sarılan örnekli çimen; oyun başına ayar `TABLO`. Yeni çimli oyun buraya eklenir.
+- `nesne.js` / `gercekci.js`: kaya, sandık, varil, araba gövdesi, asfalt (`asfaltCiz`), yol çizgisi, zemin dokuları.
+- `cevre.parcaliAg(liste, golge, malzeme, boy)`: dünya boyu süs listesi karelere bölünür, görünmeyen ve sisin arkasındaki kare çizilmez. Dünya büyüklüğündeki liste `ag()` ile tek parça yapılmaz.
+- `cevre.golYap(l, x, z, r)`: kumlu kıyılı göl. Su yüzeyi her yerde `cevre.suMalzeme`.
+- Işık: `assets/hdr/gunduz.hdr` (Poly Haven "Quarry 01", CC0). Dağlar `atmosfer.js` `sirtYap`: etek, sisin %80'inden sonra başlar (ufukta keskin çizgi olmaz).
+- Oyun kartı resimleri (`assets/ikon`) çizim görselleridir, sahneden çekilmez; değiştirilmez.

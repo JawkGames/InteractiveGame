@@ -112,6 +112,7 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
             else if (yzTur > 13.5) { vec3 e = textureGrad(yzDoku, uv * 0.07, dx * 0.07, dy * 0.07).rgb - 0.5; vec3 e2 = textureGrad(yzDoku, uv * 1.9, dx * 1.9, dy * 1.9).rgb - 0.5; diffuseColor.rgb *= 1.0 + e.r * vec3(0.75, 0.45, 0.4) + d.r * 0.4 + (e2.r + e2.g) * 0.45 * uzak; yzYuk = d.r * 0.9 + e2.r * 0.5; }
             else if (yzTur < 11.5) { diffuseColor.rgb *= 1.0 + d.r * 0.12; yzYuk = d.r * 1.9; }
             if (yzTur < 2.5 || yzTur > 3.5) yzYuk *= uzak;
+            { float b = max(an.x, max(an.y, an.z)), k = min(an.x, min(an.y, an.z)); yzYuk *= smoothstep(0.0, 0.05, b * 2.0 + k - an.x - an.y - an.z); }      // doku yönü değişen çizgide kabartma sıfırlanır: dikiş izi kalmaz
           }`)
         .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
           if (yzTur > 0.5 || vYuz.x > 0.0) roughnessFactor = clamp(vYuz.x + yzPur, 0.05, 1.0);`)

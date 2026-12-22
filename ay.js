@@ -86,7 +86,7 @@ export default function ayKur(O) {
       silL(o, 0xb3b7ba, ux - 5.6, 4.5, uz, 0.08, 2.75, 0, 0, 8);
       kureL(o, 0xcacac2, ux - 5.6, 5.62, uz, 0.85, 0.16, 0.85, 16);
 
-      g.add(ag(o)); ufukDekor(g, SINIR + 14, "uzay");
+      g.add(K.cevre.parcaliAg(o)); ufukDekor(g, SINIR + 14, "uzay");
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

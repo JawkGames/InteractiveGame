@@ -35,7 +35,8 @@ export default function kuleKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     const palet = [0xf74339, 0xffab09, 0x06b85e, 0x1677ef, 0x8e42ec, 0xeb3686, 0x02b4b1];
     const renkAl = n => new THREE.Color(palet[n % palet.length]);
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const o = [];
       for (let i = 0; i < 18; i++) {
@@ -56,7 +57,7 @@ export default function kuleKur(O) {
           for (const dz of [-1.45, 1.45]) kutu(o, 0x737b7b, x, y + 0.78, -15 + dz, 4.48, 0.105, 0.1);
         }
       }
-      g.add(ag(o));
+      g.add(K.cevre.parcaliAg(o, false, O.mPlastik, 26));
     }
     function kuleYap(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7 : -7) : 0; s.g = vincYap(); grup.add(s.g);

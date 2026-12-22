@@ -136,7 +136,7 @@ export default function denizaltiKur(O) {
           K.cevre.boruL(o, renk, x + j * 0.17, y + h * 0.39, z + 0.07, x + j * 0.45, y + h * 0.74, z + 0.37, 0.073);
         }
       }
-      g.add(ag(o, true, K.cevre.dogal));
+      g.add(K.cevre.parcaliAg(o, true, K.cevre.dogal, 30));
       const k = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(k, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.6, Math.sin(a) * (SINIR + 3), 0.4, 1.2, 0, 0, 6); } g.add(ag(k));
     }
     function yaz() { const sn = Math.max(0, Math.ceil(sure)); if (iki) { O.solYaz(AD[0] + " 💎 " + puan[0]); O.sagYaz(AD[1] + " 💎 " + puan[1]); hud("⏱ " + sn); } else hud("⏱ " + sn + "   💎 " + puan[0] + "   ⬇ " + Math.round(YMAX - subs[0].y) + " m"); }

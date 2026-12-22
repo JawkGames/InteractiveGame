@@ -36,9 +36,10 @@ export default function balonKur(O) {
   function oyun(iki) {
     let grup, balonlar = [], kamB = [kamYeni(), kamYeni()], halkalar = [], kuslar = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, kombo = [0, 0], komboT = [0, 0];
     const rastgele = () => { for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = 10 + Math.random() * (SINIR - 16), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 6 + Math.random() * 28; if (y > yukH(x, z) + 4) return [x, y, z]; } return [0, 20, 10]; };
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
-      const o = [];
+      const o = [], karada = (x, z) => Math.hypot(x + 2, z + 2) > 11;      // göle ağaç dikilmez
       for (const [x, z, r, h, tur] of TEPE) {
         const tepe = new THREE.PlaneGeometry(r * 2, r * 2, 56, 56);
         tepe.rotateX(-PI / 2);
@@ -57,7 +58,7 @@ export default function balonKur(O) {
         { const yz = new Uint8Array(pos.count * 4), [ru, me, kd] = tur === 0 ? [242, 0, 14] : [220, 0, 3]; for (let i = 0; i < pos.count; i++) { yz[i * 4] = ru; yz[i * 4 + 1] = me; yz[i * 4 + 2] = kd; yz[i * 4 + 3] = 127; } tepe.setAttribute("yuz", new THREE.BufferAttribute(yz, 4, true)); }
         const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
-      silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
+      g.add(K.cevre.golYap(o, -2, -2, 8.6)); // göl
       for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], [R.kirmizi, R.mavi, R.turuncu][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
       // Havadan okunabilecek tarlalar, bahçeler ve köy patikaları.
@@ -66,17 +67,18 @@ export default function balonKur(O) {
         for (let j = -4; j <= 4; j++) kutu(o, [0xa89539, 0x55863a, 0xa46b3a][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
           z - Math.sin(ry) * j * 1.45, 1.22, 0.069, 10.8, ry);
         K.cevre.evL(o, x + 8, z - 6.2, 3.9, 2.8, 3.3, 0xc3ab8b, 0xa45e41, -ry);
-        for (let j = 0; j < 4; j++) agacL(o, x - 7, z - 4.2 + j * 2.2, 0.83);
+        for (let j = 0; j < 4; j++) if (karada(x - 7, z - 4.2 + j * 2.2)) agacL(o, x - 7, z - 4.2 + j * 2.2, 0.83);
       }
       for (const [cx, cz, r, h] of TEPE) {
         for (let i = 0; i < 6; i++) {
           const a = i * PI / 3 + cx * 0.2, x = cx + Math.sin(a) * r * 0.87, z = cz + Math.cos(a) * r * 0.87;
+          if (!karada(x, z)) continue;
           const dal = [];
           K.cevre.camAgacParca(dal, x, z, 0.72 + (i % 3) * 0.2);
           const m = ag(dal, false, K.cevre.dogal); m.position.y = h * 0.105; g.add(m);
         }
       }
-      g.add(ag(o));
+      g.add(K.cevre.parcaliAg(o, true, O.mPlastik, 36));
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

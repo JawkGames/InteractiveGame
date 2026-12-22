@@ -113,7 +113,8 @@ export default function trenKur(O) {
   function oyun(iki) {
     let grup, trenler = [], kamB = [kamYeni(), kamYeni()], yolcular = [], sure, bitti, bitisT, bitirildi, kaybeden = -1;
     const rastgele = () => { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * (SINIR - 5); return [Math.cos(a) * r, Math.sin(a) * r]; };
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("cim", 600, 600, 0xb2be9b));
       yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
@@ -144,7 +145,7 @@ export default function trenKur(O) {
         const x = (i % 2 ? -1 : 1) * (9 + (i % 12) * 1.91), z = -33 - (i % 3) * 1.15;
         K.cevre.cayirL(o, x, z, 0.85);
       }
-      g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
+      g.add(K.cevre.parcaliAg(o)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i) {
       const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0xe51127); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0xe51127); m.visible = false; grup.add(m); t.vag.push(m); }

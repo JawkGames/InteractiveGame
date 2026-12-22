@@ -111,7 +111,8 @@ export default function yilanKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], yumurtalar = [], sure, bitti, bitisT, bitirildi, kaybeden = -1, mesaj = "", mesajT = 0;
     const citCali = (c, ax, az) => { const n = Math.round((YARI * 2 + 6) / 0.95); kutu(c, 0x2a6a2c, ax * (YARI + 2), 0.6, az * (YARI + 2), ax ? 0.8 : YARI * 2 + 5.4, 1.15, ax ? YARI * 2 + 5.4 : 0.8); for (let i = 0; i < n; i++) for (const y of [0.4, 1.05]) { const t = -YARI - 2.6 + i * 0.95; c.push(O.p(K.cevre.doga.tacKaba, [0x3f8f31, 0x55a338, 0x2f7a2c, 0x69b03f][(i * 3 + (y > 1 ? 1 : 0)) % 4], ax ? ax * (YARI + 2) : t, y, az ? az * (YARI + 2) : t, 0, i * 1.7, 0, ax ? 0.62 : 0.72, 0.56, ax ? 0.72 : 0.62)); } };      // budanmış yapraklı çit
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0xccdd93)); cim.rotation.x = -PI / 2; cim.position.y = 0.02; cim.receiveShadow = true; g.add(cim);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = [];
@@ -130,8 +131,8 @@ export default function yilanKur(O) {
           }
         }
       }
-      g.add(ag(c, false));
-      const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
+      g.add(K.cevre.parcaliAg(c, false, O.mPlastik, 20));
+      const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(K.cevre.parcaliAg(t, false, O.mPlastik, 24));
       ufukDekor(g, YARI + 12, "park");
       const e = []; K.cevre.evL(e, 0, -YARI - 14, 15, 5.7, 8.5, 0xd7bd9a, 0x9d624b); g.add(ag(e, true, K.cevre.dogal));
     }

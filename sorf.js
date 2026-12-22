@@ -61,7 +61,8 @@ export default function sorfKur(O) {
     const kaynak = s => iki ? ort : s;      // engel kaynağı: 1 kişide oyuncunun kendisi, 2 kişide ortak
     function slotlar(k, n) { k.slots = []; for (let q = 0; q < n; q++) { const sl = slotYap(); grup.add(sl); k.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); } }
     function kaynakSifirla(k) { Object.assign(k, { nz: 25, slot: 0, rng: tohum(7777) }); k.slots.forEach(q => { q.tip = -1; q.g.userData.ms.forEach(m => { m.visible = false; }); }); }
-    function dunya(g) {
+    const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
+    function dunyaKur(g) {
       doku = K.cevre.suDoku(4, 6);
       const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), K.cevre.suMalzeme(K.cevre.suDoku(23, 31), { bumpScale: 0.035 })); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
       const sahil = [];
@@ -85,7 +86,7 @@ export default function sorfKur(O) {
           for (const dd of [-2.7, -0.87, 0.87, 2.7]) for (const dz of [-0.81, 0.81]) silL(sahil, 0x714127, x - yan * 11.2 + dd, 0.32, z + dz, 0.13, 1.1);
         }
       }
-      g.add(ag(sahil, false, cevre.dogal));
+      g.add(cevre.parcaliAg(sahil, false, cevre.dogal));
     }
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? -SERIT : SERIT) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
