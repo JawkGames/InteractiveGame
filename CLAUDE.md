@@ -69,7 +69,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Çeviri bekleyen yazı yok (v5.153: yeni yazılar 14 dile çevrildi). Yeni Türkçe anlatım eklenince EN sözlüğünün sonuna ve tüm `dil/*.js` dizilerinin sonuna aynı sırayla eklenir.
 
 ## Oyuncu çocuklar ve seçim ekranı (v5.139)
-- Oyuncular `cocuk.js` (ortak gövde, yüz, kıyafet) + `karakterler/<id>.js` tanımlarıyla çizilen 12 çocuktur; liste `karakterler/hepsi.js`. Kurallar ve ölçüler `karakterler/STIL.md`.
+- Oyuncular `insan.js` (yapım araçları) + `cocuk.js` (gövde, yüz, kıyafet) + `karakterler/<id>.js` tanımlarıyla çizilen 12 çocuktur (v6.1: gerçekçi); liste `karakterler/hepsi.js`. Kurallar ve ölçüler `karakterler/STIL.md`.
 - Görünen adlar `hepsi.js`'teki `ad` alanındadır (Ponçik/Zıpır tarzı: Karamel, Cimcime, Lokum, Şeker, Minnoş, Haylaz, Leblebi, Havuç, Fişek, Pıtır). `id` ve dosya adları eski kalır (localStorage `ig_cocuk1/2` bu id'leri tutar).
 - `KARAKTER.kiz` yuvası = Player 1, `KARAKTER.erkek` yuvası = Player 2 (adlar eski koddan); `K.tip` çocuğun cinsiyeti. Seçim değişince aynı K `kit.giydir` ile yeniden giydirilir. Seçimler localStorage `ig_cocuk1` / `ig_cocuk2`.
 - Seçim ekranı (`secimAc`, `secimCiz`): açılışta, 2 Player'a geçince, hub'daki P1/P2 kafalarına dokununca ve menüde çarpı jestiyle açılır. Oda ayrı sahnedir (`secimOdaKur`).
@@ -99,3 +99,4 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - `cevre.golYap(l, x, z, r)`: kumlu kıyılı göl. Su yüzeyi her yerde `cevre.suMalzeme`.
 - Işık: `assets/hdr/gunduz.hdr` (Poly Haven "Quarry 01", CC0). Dağlar `atmosfer.js` `sirtYap`: etek, sisin %80'inden sonra başlar (ufukta keskin çizgi olmaz).
 - Oyun kartı resimleri (`assets/ikon`) çizim görselleridir, sahneden çekilmez; değiştirilmez.
+- Çocuklar (v6.1): kol, bacak, etek ve giysi `SkinnedMesh`; kemikler = eski eklem grupları (dinlenme duruşu `iskelet` içinde sabit, poz verirken giydirmek bozmaz). `bas` grubu 0.86 ölçekli: oyunların başa taktığı şapka / bant birlikte küçülür. Göz kırpma `K.kapaklar` şekil geçişi. Gövde ağları `govde` / `bas` altında, kol-bacak ağları `kok` altındadır (tırmanışın ön nokta hesabı buna dayanır). Ayrıntı kademesi `ayrinti` (2 High, 1 Medium, 0 Low). Yeni çocuk: `karakterler/STIL.md`.

@@ -1,92 +1,28 @@
-// Cimcime — kapak ve ikon görselindeki sıcak esmer tenli, büyük kehribar-kahve gözlü, neşeli kız.
-// Başının iki yanında yukarıda pembe-sarı çift lastik tokalı iki büyük kabarık kıvırcık afro topuz ve alnında tatlı bukleler.
-// Karpuz kollu nane yeşili tişört (önünde dolgun pembe kalp), beyaz kenar şeritli turuncu şort, uzun beyaz çorap ve mor spor ayakkabı.
-const PI = Math.PI;
-
-function yonle(dx, dy, dz) {
-  const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
-  return [Math.atan2(-dy, dz), Math.asin(dx)];
-}
-function noktalar(n) {
-  const a = [], g = PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 2, r = Math.sqrt(1 - y * y), t = g * i; a.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
-  return a;
-}
-
+// Cimcime — esmer tenli, kehribar-kahve gözlü kız: başın iki yanında iri kıvırcık topuzlar (pembe-sarı lastikler), alnında bebek bukleleri;
+// karpuz kollu nane yeşili tişört (pembe kalp), beyaz kenarlı turuncu şort, uzun beyaz çorap, mor spor ayakkabı.
+import { kalpYol, yolCiz, doldur } from "./ortak.js";
 export default {
   id: "defne", ad: "Cimcime", cinsiyet: "kiz",
-  ust: "tisort", alt: "sort",
+  ust: "tisort", pufKol: true, alt: "sort", corapY: -0.445,
+  baski: (x, R) => { doldur(x, R.ust); yolCiz(x, kalpYol(0.062), 0xe8508c, 0, 0.335, 0xffd9e6, 0.004); },
   renk: {
-    ten: 0x8e5638, tenGolge: 0x6b3d24, yanak: 0xc96258, dudak: 0x943b38, agizIc: 0x5c1822,
-    goz: 0x472814, kirpik: 0x140c09, kas: 0x19100b,
-    sac: 0x221814, sacAcik: 0x473329, sacKoyu: 0x110b09,
-    ust: 0x84e3c2, yaka: 0x60c9a6, alt: 0xff8224, kemer: 0xffffff,
-    tayt: 0xfafafa, corap: 0xfafafa, ayakkabi: 0x8549d6, taban: 0xffffff, bagcik: 0xffffff
+    ten: 0x80533a, tenGolge: 0x553524, yanak: 0x984f42, dudak: 0x8a3e38, agizIc: 0x47141a, goz: 0x5a3316, kirpik: 0x0e0806, kas: 0x18100b,
+    sac: 0x1d1410, sacAcik: 0x3d2a1f, sacKoyu: 0x0f0a08,
+    ust: 0x7fd9b9, yaka: 0x58bd99, alt: 0xec7a20, kemer: 0xf6f3ea, paca: 0xf6f3ea, corap: 0xf6f4ee, corapUst: 0x8a5cd6, ayakkabi: 0x7a44c4, bagcik: 0xffffff
   },
   sac(B) {
-    const { p, kure, simit, R, bas } = B;
-    const renk3 = i => [R.sac, R.sacAcik, R.sacKoyu][i % 3];
-    const KY = 0.09, KZ = 0.048, SX = 0.320, SY = 0.284, SZ = 0.312;
-    const s = [p(kure(24), R.sac, 0, KY, KZ, 0, 0, 0, SX, SY, SZ)];
-
-    // Kafa üzerinde dolgun kıvırcık bukle dokusu
-    let i = 0;
-    for (const [nx, ny, nz] of noktalar(64)) {
-      const x = nx * SX, y = KY + ny * SY, z = KZ + nz * SZ;
-      if ((z < 0.02 && y < 0.175) || (Math.abs(x) > 0.2 && y < 0.06) || y < -0.16) continue;
-      s.push(p(kure(8), renk3(i++), x * 1.015, y, z * 1.015, 0, 0, 0, 0.036, 0.032, 0.036));
+    const { R, dok, tel, rast = B.I.rast, V3, PI } = B, h = B.yeniAg(), r0 = rast(99), ren = r => [R.sac, R.sac, R.sacAcik, R.sacKoyu][Math.floor(r() * 4)];
+    B.sacTaban(h, { renk: R.sacKoyu, kat: 0.012 });
+    // topuzlara taranmış kıvırcık dip saçı
+    for (const s of [-1, 1]) for (const [e0, e1, a0, a1, n] of [[0.50, 0.70, 0.02, 1.15, 11], [0.80, 1.15, 0.02, 1.2, 9], [0.2, 0.5, 1.2, 2.2, 10], [-0.3, 0.15, 1.75, 3.1, 11], [0.3, 0.8, 2.0, 3.12, 11], [-0.8, -0.4, 2.0, 3.1, 9]]) dok(h, { n, az: [s * a0, s * a1], el: a => Math.max(B.sacCizgi(a) + 0.02, e0 + (e1 - e0) * r0()), tohum: 5 + s + n + e0 * 10, ayar: (u, az, r) => ({ varis: [s * 1.62, 0.78], kat: 0.020, kabar: 0.7, en: 0.046, kal: 0.014, uc: 0.6, adim: 14, dalga: [0.006, 6, r() * 6], renk: ren(r) }) });
+    // alın ve şakakta minik bukleler
+    for (let i = 0; i < 9; i++) { const a = -0.85 + i * 0.2125; tel(h, { kok: [a, B.sacCizgi(a) + 0.015], yon: [Math.sign(a || 1) * 0.8, -0.5, -0.4], boy: 0.10 + r0() * 0.03, kat: 0.012, en: 0.013, kal: 0.006, bukle: [0.012, 1.4, i], adim: 14, dilim: 3, renk: R.sac, uk: i * 0.2 }); }
+    // topuzlar: koyu çekirdek + yüzeyden fırlayan yaylı bukleler
+    for (const s of [-1, 1]) {
+      const m = new V3(s * 0.315, 0.335, 0.040), r = 0.128, q = B.boru({ kesit: [[m.y + r, m.x, m.z, 0.002, 0.002], [m.y + r * 0.9, m.x, m.z, r * 0.45, r * 0.45], [m.y + r * 0.55, m.x, m.z, r * 0.84, r * 0.84], [m.y, m.x, m.z, r, r], [m.y - r * 0.55, m.x, m.z, r * 0.84, r * 0.84], [m.y - r * 0.9, m.x, m.z, r * 0.45, r * 0.45], [m.y - r, m.x, m.z, 0.002, 0.002]], seg: 18, hal: 12, renk: R.sacKoyu }); for (let i = 0; i < q.n; i++) { q.T.push(0, 1, 0); q.U[i * 2 + 1] = -5; } q.Y.length = 0; B.agEkle(h, q);
+      const n = B.adet(118, 84, 46), ga = PI * (3 - Math.sqrt(5)); for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 2, k = Math.sqrt(1 - y * y), a = i * ga, d = new V3(Math.cos(a) * k, y, Math.sin(a) * k); tel(h, { kok: m.clone().addScaledVector(d, r * 0.80), serbest: true, yon: [d.x + (r0() - 0.5) * 0.8, d.y + (r0() - 0.5) * 0.8, d.z + (r0() - 0.5) * 0.8], boy: 0.066 + r0() * 0.030, en: 0.026, kal: 0.010, uc: 0.3, yer: 0.25, bukle: [0.017, 1.35 + r0() * 0.5, r0() * 6], adim: B.adet(12, 10, 8), dilim: B.adet(3, 2, 2), renk: ren(r0), uk: r0(), uclu: false }); }
     }
-
-    // Alın çizgisinde ve şakaklarda kapaktaki gibi sevimli kıvrık bukleler (baby hairs)
-    for (let k = -5; k <= 5; k++) {
-      const x = k * 0.042, y = 0.184 + Math.abs(k) * 0.005 + (k % 2 ? 0.010 : 0);
-      const q = 1 - (x / SX) ** 2 - ((y - KY) / SY) ** 2;
-      const z = KZ - SZ * Math.sqrt(Math.max(0, q)) - 0.008;
-      s.push(p(kure(8), renk3(k + 6), x, y, z, 0, 0, 0, 0.036, 0.034, 0.030));
-    }
-    for (const k of [-1, 1]) {
-      s.push(
-        p(simit(0.026, 0.007, PI * 1.25, 14), R.sac, k * 0.15, 0.168, -0.244, 0.2, -k * 0.4, k > 0 ? 0.2 : 1.9),
-        p(kure(8), R.sacAcik, k * 0.264, 0.105, -0.122, 0, 0, 0, 0.035, 0.042, 0.032)
-      );
-    }
-
-    // İki büyük, bulut gibi kabarık kıvırcık afro topuz + çift renkli (pembe & sarı) lastik tokalar
-    for (const k of [-1, 1]) {
-      const d = [k * 0.63, 0.77, 0.06], dl = Math.hypot(...d); d[0] /= dl; d[1] /= dl; d[2] /= dl;
-      let t = 0.2;
-      while (((t * d[0]) / SX) ** 2 + ((t * d[1] - KY) / SY) ** 2 + ((t * d[2] - KZ) / SZ) ** 2 < 1) t += 0.005;
-      const tx = d[0] * (t + 0.01), ty = d[1] * (t + 0.01), tz = d[2] * (t + 0.01);
-      const r = 0.162, cx = tx + d[0] * r * 0.84, cy = ty + d[1] * r * 0.84, cz = tz + d[2] * r * 0.84;
-      s.push(p(kure(18), R.sac, cx, cy, cz, 0, 0, 0, r, r * 0.96, r));
-      let j = 0;
-      for (const [nx, ny, nz] of noktalar(34)) {
-        if (nx * d[0] + ny * d[1] + nz * d[2] < -0.58) continue;
-        s.push(p(kure(8), renk3(j++ + (k > 0 ? 1 : 0)), cx + nx * r * 0.94, cy + ny * r * 0.91, cz + nz * r * 0.94, 0, 0, 0, 0.058, 0.055, 0.058));
-      }
-      const [rx, ry] = yonle(...d);
-      B.ag([
-        p(simit(0.064, 0.022, PI * 2, 18), 0xff4f9a, tx, ty, tz, rx, ry, 0),
-        p(simit(0.068, 0.020, PI * 2, 18), 0xffd23a, tx + d[0] * 0.024, ty + d[1] * 0.024, tz + d[2] * 0.024, rx, ry, 0)
-      ], bas, B.M.goz);
-    }
-    B.ag(s, bas);
-  },
-  ekle(B) {
-    const { p, kure, koni, kapsul, simit, govde, K } = B;
-    // Göğüste dolgun pembe kalp
-    B.ag([
-      p(kure(14), 0xff5fa0, -0.030, 0.340, -0.184, 0, 0, 0, 0.038, 0.036, 0.014),
-      p(kure(14), 0xff5fa0, 0.030, 0.340, -0.184, 0, 0, 0, 0.038, 0.036, 0.014),
-      p(koni(16), 0xff5fa0, 0, 0.302, -0.182, 0, 0, PI, 0.062, 0.064, 0.014)
-    ], govde);
-    // Kapaktaki gibi beyaz kenar şeritli turuncu şort ve mor çizgili uzun beyaz çorap
-    for (const [ub, k] of [[K.solKalca, -1], [K.sagKalca, 1]]) B.ag([
-      p(simit(0.095, 0.015, PI * 2, 18), 0xffffff, 0, -0.168, 0, PI / 2, 0, 0),
-      p(kapsul(0.011, 0.14), 0xffffff, k * 0.093, -0.08, 0)
-    ], ub);
-    for (const diz of [K.solDiz, K.sagDiz]) B.ag([
-      p(simit(0.069, 0.013, PI * 2, 16), 0x9b6cf2, 0, -0.04, 0, PI / 2, 0, 0)
-    ], diz);
+    B.sacAg(h);
+    B.ag([-1, 1].flatMap(s => [[0xe84a8c, 0], [0xf4c22e, 0.022]].map(([c, d]) => B.p(B.simit(0.066, 0.015, PI * 2, 24), c, s * (0.232 + d * 0.72), 0.252 + d * 0.70, 0.036, PI / 2, -s * 0.76, 0))), B.bas);
   }
 };

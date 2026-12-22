@@ -1,79 +1,36 @@
-// Leblebi — kapak görselindeki gokart süren sevimli sarışın erkek çocuk: hacimli yana taranmış altın sarısı saç,
-// mavi gözlerini çevreleyen büyük yuvarlak lacivert gözlük (parıltılı camlı), beyaz gömlek yakalı zümrüt yeşili kazak,
-// bej pantolon ve kahverengi spor ayakkabı.
-const PI = Math.PI;
-
-function arasi(a, b) {
-  const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...v);
-  const vx = v[0] / L, vy = v[1] / L, vz = v[2] / L;
-  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.atan2(vz, vy), 0, Math.asin(-vx), L];
-}
-
+// Leblebi — sarışın, mavi gözlü, yuvarlak lacivert gözlüklü oğlan: yana taranmış dolgun saç;
+// beyaz gömlek yakalı zümrüt yeşili örgü kazak, bej pantolon, kahverengi spor ayakkabı.
 export default {
   id: "mert", ad: "Leblebi", cinsiyet: "erkek",
-  ust: "kazak", alt: "pantolon",
+  ust: "kazak", alt: "pantolon", yaka: "yok",
   renk: {
-    ten: 0xfadbc2, tenGolge: 0xeab594, yanak: 0xff9f9a, dudak: 0xc95249,
-    goz: 0x2c7be0, kirpik: 0x45301c, kas: 0xb58638,
-    sac: 0xebc35a, sacAcik: 0xf9de84, sacKoyu: 0xc79a38,
-    ust: 0x2f9450, ust2: 0x23783e, yaka: 0xffffff,
-    alt: 0xcdb88a, kemer: 0x7a5636,
-    corap: 0xeae4d8, ayakkabi: 0x7b4a2b, taban: 0xf5ecd9, bagcik: 0xefe0c2
+    ten: 0xf4c9ac, tenGolge: 0xdc9a78, yanak: 0xe8806e, dudak: 0xc4695c, goz: 0x3f7fbe, kirpik: 0x5a3f24, kas: 0x9a7030,
+    sac: 0xc4923a, sacAcik: 0xe3bb66, sacKoyu: 0x936822,
+    ust: 0x2c7d47, ust2: 0x215f36, yaka: 0xf6f3ea, alt: 0xbfa676, kemer: 0x6b4527, corap: 0xe6dfd0, ayakkabi: 0x74482a, bagcik: 0xe9dabd
   },
   sac(B) {
-    const { p, kure, kapsul, R, bas } = B;
-    const KY = 0.085, KZ = 0.032, SX = 0.316, SY = 0.282, SZ = 0.296;
-    const s = [
-      p(kure(24), R.sac, 0, KY, KZ, 0, 0, 0, SX, SY, SZ),
-      p(kure(20), R.sac, 0.045, 0.235, -0.01, -0.1, 0, -0.22, 0.255, 0.155, 0.265),
-      p(kure(18), R.sacAcik, -0.175, 0.205, 0.01, 0, 0, 0.52, 0.135, 0.105, 0.255)
-    ];
-
-    // Kapaktaki gibi kabarık, yana taranmış yumuşak sarışın ön ve tepe tutamları
-    const tutamlar = [
-      [-0.14, 0.235, -0.205, 0.068, 0.125, 0.45],
-      [-0.06, 0.265, -0.215, 0.078, 0.145, 0.15],
-      [0.03, 0.275, -0.212, 0.082, 0.150, -0.18],
-      [0.12, 0.258, -0.195, 0.076, 0.140, -0.45],
-      [0.195, 0.222, -0.160, 0.065, 0.120, -0.75],
-      [-0.03, 0.325, -0.06, 0.085, 0.14, -0.25],
-      [0.08, 0.320, -0.05, 0.085, 0.14, -0.45]
-    ];
-    tutamlar.forEach(([x, y, z, w, l, rz], k) => {
-      s.push(p(B.tutam, k % 2 ? R.sacAcik : R.sac, x, y, z, -0.45, 0, rz, w, l, 0.062));
-    });
-
-    for (const k of [-1, 1]) {
-      s.push(
-        p(kure(10), R.sacKoyu, k * 0.276, 0.065, -0.075, 0, 0, k * 0.15, 0.034, 0.068, 0.044),
-        p(B.tutam, R.sac, k * 0.255, 0.185, -0.07, -0.2, 0, -k * 0.85, 0.050, 0.095, 0.042)
-      );
-    }
-    for (let k = -1; k <= 1; k++) s.push(p(kure(10), R.sacKoyu, k * 0.08, -0.15 + Math.abs(k) * 0.015, 0.18 - Math.abs(k) * 0.02, 0.6, 0, 0, 0.058, 0.045, 0.032));
-    B.ag(s, bas);
+    const { R, dok, kar } = B, h = B.yeniAg(), ren = r => [R.sac, R.sacAcik, R.sac, R.sacKoyu][Math.floor(r() * 3.4)], ay = -0.62;
+    B.sacTaban(h, { renk: R.sacKoyu, kat: 0.014 });
+    // yan ayrımdan karşıya kabararak taranan üst saç (üç kat)
+    for (const [e0, e1, n, kb, el1] of [[0.66, 0.74, 9, 2.0, 0.42], [0.82, 0.98, 11, 2.0, 0.50], [1.05, 1.25, 11, 1.7, 0.62]]) dok(h, { n, az: [ay - 0.02, ay + 0.30], el: [e0, e1], tohum: 3 + e0 * 10, ayar: (u, az, r) => ({ varis: [kar(0.72, 1.55, u) + r() * 0.1, el1 + (r() - 0.5) * 0.15 - u * 0.12], kat: 0.034, kabar: kb, sarkma: -0.10, en: 0.080, kal: 0.022, uc: 0.16, adim: 13, renk: ren(r), renkUc: R.sacAcik }) });
+    dok(h, { n: 11, az: [-0.60, 0.70], el: a => B.sacCizgi(a) + 0.07, tohum: 8, ayar: (u, az, r) => ({ yon: [1, 0.35, -0.5], boy: 0.21, kat: 0.040, kalk: 1.5, yer: 1.1, en: 0.062, kal: 0.020, uc: 0.08, adim: 11, renk: ren(r), renkUc: R.sacAcik }) });
+    dok(h, { n: 9, az: [ay - 0.08, -1.5], el: [0.55, 0.85], tohum: 12, ayar: (u, az, r) => ({ yon: [-0.7, -1, 0.4], boy: 0.22, kat: 0.026, kalk: 0.6, en: 0.058, kal: 0.016, uc: 0.1, renk: ren(r) }) });
+    for (const s of [-1, 1]) dok(h, { n: 13, az: [s * 1.0, s * 2.0], el: a => Math.max(B.sacCizgi(a) + 0.10, 0.12), tohum: 17 + s, ayar: (u, az, r) => ({ yon: [0, -1, 0.6], boy: 0.13 + r() * 0.03, kat: 0.018, en: 0.050, kal: 0.012, uc: 0.1, renk: ren(r) }) });
+    for (const [e0, b, n] of [[1.15, 0.30, 11], [0.75, 0.27, 17], [0.35, 0.24, 19], [-0.05, 0.20, 19], [-0.42, 0.16, 17], [-0.70, 0.10, 13]]) dok(h, { n, az: [1.6, 4.7], el: [e0, e0 + 0.16], tohum: 25 + e0 * 10, ayar: (u, az, r) => ({ yon: [Math.sin(az) * 0.3 + 0.2, -1, -Math.cos(az) * 0.5], boy: b + r() * 0.03, kat: 0.026, kalk: 0.4, en: 0.064, kal: 0.016, uc: 0.1, renk: ren(r) }) });
+    B.sacAg(h);
   },
   ekle(B) {
-    const { p, kure, kapsul, simit, koni, R, bas, govde } = B;
-    // Kapaktaki gibi büyük, net yuvarlak lacivert gözlük çerçevesi + hafif cam parıltısı
-    const C = 0x1e2d6b, z = -0.312;
-    const g = [];
-    for (const k of [-1, 1]) {
-      const x = k * 0.109;
-      g.push(p(simit(0.088, 0.0125, PI * 2, 26), C, x, -0.014, z));
-      g.push(p(kapsul(0.006, 0.034), 0xffffff, x + k * 0.040, 0.032, z - 0.005, 0, 0, -k * 0.68));
-      const [mx, my, mz, rx, ry, rz, L] = arasi([k * 0.196, -0.002, z + 0.012], [k * 0.302, 0.022, -0.025]);
-      g.push(
-        p(kure(8), C, k * 0.197, -0.002, z + 0.006, 0, 0, 0, 0.015),
-        p(kapsul(0.0085, L), C, mx, my, mz, rx, ry, rz),
-        p(kure(8), C, k * 0.304, 0.010, -0.008, 0, 0, 0, 0.012, 0.028, 0.025)
-      );
+    const { p, simit, kapsul, V3, PI } = B, C = 0x1c2a5e, z = -0.318, y = -0.026, l = [], h = B.yeniAg();
+    // gözlük: ince çerçeve, köprü, burunluk, kulağa giden saplar, camlar
+    for (const s of [-1, 1]) {
+      l.push(p(simit(0.083, 0.0066, PI * 2, 40), C, s * 0.108, y, z, 0, -s * 0.20, 0, 1, 0.94, 1));
+      const n = new V3(s, 0.1, 0); B.agEkle(h, B.serit([[0.190, 0.012, z + 0.022], [0.232, 0.012, -0.20], [0.262, 0.006, -0.08], [0.272, -0.006, 0.02]].map(([a, b, c]) => ({ x: s * a, y: b, z: c, n })), 0.013, 0.007, C, "mat"));
     }
-    g.push(p(simit(0.025, 0.0105, PI, 14), C, 0, -0.006, z + 0.002));
-    B.ag(g, bas, B.M.goz);
-
-    // Beyaz gömlek yakası + koyu yeşil örgü kazak yakası
-    const y = [p(simit(0.114, 0.026, PI * 2, 22), R.ust2, 0, 0.52, 0.005, PI / 2, 0, 0, 1, 0.95, 1)];
-    for (const k of [-1, 1]) y.push(p(koni(12), 0xffffff, k * 0.056, 0.516, -0.162, PI / 4, 0, PI - k * 0.58, 0.056, 0.095, 0.016));
-    B.ag(y, govde);
+    B.agEkle(h, B.serit([-1, -0.5, 0, 0.5, 1].map(u => ({ x: u * 0.027, y: y + 0.024 - u * u * 0.010, z: z - 0.006 * (1 - u * u), n: new V3(0, 0, -1) })), 0.009, 0.008, C, "parlak"));
+    B.ag(l, B.bas, B.M.goz); B.hamAg(h, B.bas);
+    const cam = B.ag([-1, 1].map(s => p(B.kure(20), 0xdfeeff, s * 0.108, y, z + 0.002, 0, -s * 0.20, 0, 0.081, 0.076, 0.006)), B.bas, B.camMal()); cam.castShadow = false;
+    // gömlek yakası + kazak V yakası ribanası
+    const g = B.yeniAg(); for (const s of [-1, 1]) B.agEkle(g, B.yakaKanat(s, { a0: 0.10, a1: 3.05, renk: 0xf8f6f0, en: (a, u) => 0.050 + 0.040 * B.can(u - 0.14, 0.14), kose: 26, d: 0.010, dik: 0.75, yUst: 0.592 }));
+    B.agEkle(g, B.serit(Array.from({ length: 25 }, (_, i) => { const a = i / 24 * PI * 2, on = Math.max(0, Math.cos(a)), yy = 0.560 - 0.030 * on, q = B.govYuzey(Math.sin(a) * 0.112, yy, 0.004, Math.cos(a) < 0); return { x: q.x, y: q.y, z: q.z, n: q.n }; }), 0.030, 0.013, B.R.ust2, "triko")); B.hamAg(g, B.govde);
   }
 };

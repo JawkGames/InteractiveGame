@@ -25,7 +25,11 @@ export const YUZ = {
   cayir: [0.95, 0, 14],      // uzaktan görünen çimenlik (tepe, set)
   sac: [0.46, 0, 15],        // saç: tel tel, boyuna parıltı
   isik: [0.3, 0, 12],        // kendi ışığı: far, stop, neon, ekran
-  deri: [0.5, 0, 0]
+  deri: [0.5, 0, 0],
+  triko: [0.9, 0, 16],       // ince tişört / elbise kumaşı: yumuşak kırışık, yakından ilmek
+  orgu: [0.96, 0, 17],       // kazak, bere, ribana: V ilmekli örgü
+  kot: [0.88, 0, 18],        // kot: çapraz dokuma, yıpranmış açık iplik
+  muslin: [0.34, 0, 19]      // yağmurluk, mont: su geçirmez parlak kumaş
 };
 // Yüzey verilmemiş parçalarda renkten tahmin: nötr koyu = kauçuk, soğuk gri = metal, kahverengi = ahşap, sıcak gri = taş, kalan = boya
 const hsl = {};
@@ -85,7 +89,7 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
             if (lif < 0.25) { q = q.yxz; gx = gx.yxz; gy = gy.yxz; an = an.yxz; } else if (lif > 0.75) { q = q.xzy; gx = gx.xzy; gy = gy.xzy; an = an.xzy; }
             vec2 uv, dx, dy;
             if (an.x > an.y && an.x > an.z) { uv = q.zy; dx = gx.zy; dy = gy.zy; } else if (an.z > an.y) { uv = q.xy; dx = gx.xy; dy = gy.xy; } else { uv = q.xz; dx = gx.xz; dy = gy.xz; }
-            float kat = yzTur < 1.5 ? 1.6 : yzTur < 2.5 ? 0.62 : yzTur < 3.5 ? 0.75 : yzTur < 4.5 ? 1.4 : yzTur < 5.5 ? 1.8 : yzTur < 7.5 ? 1.1 : yzTur > 10.5 ? 0.13 : 0.5;
+            float kat = yzTur < 1.5 ? 1.6 : yzTur < 2.5 ? 0.62 : yzTur < 3.5 ? 0.75 : yzTur < 4.5 ? 1.4 : yzTur < 5.5 ? 1.8 : yzTur < 7.5 ? 1.1 : yzTur > 15.5 ? 1.0 : yzTur > 10.5 ? 0.13 : 0.5;
             vec3 d = textureGrad(yzDoku, uv * kat, dx * kat, dy * kat).rgb - 0.5;
             float uzak = 1.0 - smoothstep(14.0, 42.0, vViewPosition.z);
             if (yzTur < 1.5) { diffuseColor.rgb *= 1.0 + d.r * 0.04 + d.g * 0.025; yzYuk = d.r * 0.05 + d.g * 0.04; yzPur = d.r * 0.2; }
@@ -108,11 +112,18 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
               float bt = fract(sin(dot(vec2(floor(bu.x), sr), vec2(12.99, 78.23))) * 43758.5);
               diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.78, 0.74, 0.68), 0.72), diffuseColor.rgb * (0.80 + 0.34 * bt) * (1.0 + d.r * 0.3 + d.g * 0.2), dz); yzYuk = dz * 0.5 + d.g * 0.2;
             }
+            else if (yzTur > 15.5) {      // giysiler: hepsinde yumuşak geniş kırışık, üstüne dokunun kendi ilmeği (uzaklaşınca söner)
+              vec3 e = textureGrad(yzDoku, uv * 1.15, dx * 1.15, dy * 1.15).rgb - 0.5; float yk = smoothstep(5.5, 1.6, vViewPosition.z), or = 0.0; diffuseColor.rgb *= 1.0 + e.r * 0.10; yzYuk = e.r * 0.36;
+              if (yzTur < 16.5) { vec2 k = sin(uv * vec2(1150.0, 900.0)); yk *= 1.0 - smoothstep(0.6, 1.6, fwidth(uv.x) * 1150.0 + fwidth(uv.y) * 900.0); or = k.x * k.y; diffuseColor.rgb *= 1.0 + or * 0.05 * yk + d.g * 0.10; yzYuk += or * 0.018 * yk + d.g * 0.05; }
+              else if (yzTur < 17.5) { vec2 q2 = uv * vec2(78.0, 92.0); yk = 1.0 - smoothstep(0.12, 0.42, fwidth(q2.x) + fwidth(q2.y)); float fx = abs(fract(q2.x) - 0.5); q2.y += fx * 1.3; float il = abs(fract(q2.y) - 0.5) * 2.0, kn = smoothstep(0.0, 0.16, fx) * smoothstep(0.5, 0.40, fx); or = (1.0 - il * il) * kn; diffuseColor.rgb *= mix(0.94, 0.70 + 0.40 * or, yk); yzYuk += or * 0.34 * yk; yzPur = 0.03; }
+              else if (yzTur < 18.5) { yk *= 1.0 - smoothstep(0.6, 1.6, fwidth(uv.x + uv.y * 0.62) * 1050.0); or = sin((uv.x + uv.y * 0.62) * 1050.0); vec3 g2 = textureGrad(yzDoku, uv * vec2(4.0, 1.2), dx * vec2(4.0, 1.2), dy * vec2(4.0, 1.2)).rgb - 0.5; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + vec3(0.035), clamp(0.18 + or * 0.13 * yk + g2.b * 0.5 + e.r * 0.45, 0.0, 0.75)); yzYuk += or * 0.045 * yk; }
+              else { yzYuk = e.r * 0.6; yzPur = e.r * 0.15; }
+            }
             else if (yzTur > 14.5) { vec3 e = textureGrad(yzDoku, uv * vec2(2.6, 1.1), dx * vec2(2.6, 1.1), dy * vec2(2.6, 1.1)).rgb - 0.5; float t = e.b * 0.9 + d.b * 0.5; diffuseColor.rgb *= 1.0 + t * 0.62; yzYuk = e.b * 0.42; yzPur = -e.b * 0.3; }
             else if (yzTur > 13.5) { vec3 e = textureGrad(yzDoku, uv * 0.07, dx * 0.07, dy * 0.07).rgb - 0.5; vec3 e2 = textureGrad(yzDoku, uv * 1.9, dx * 1.9, dy * 1.9).rgb - 0.5; diffuseColor.rgb *= 1.0 + e.r * vec3(0.75, 0.45, 0.4) + d.r * 0.4 + (e2.r + e2.g) * 0.45 * uzak; yzYuk = d.r * 0.9 + e2.r * 0.5; }
             else if (yzTur < 11.5) { diffuseColor.rgb *= 1.0 + d.r * 0.12; yzYuk = d.r * 1.9; }
             if (yzTur < 2.5 || yzTur > 3.5) yzYuk *= uzak;
-            { float b = max(an.x, max(an.y, an.z)), k = min(an.x, min(an.y, an.z)); yzYuk *= smoothstep(0.0, 0.05, b * 2.0 + k - an.x - an.y - an.z); }      // doku yönü değişen çizgide kabartma sıfırlanır: dikiş izi kalmaz
+            { float b = max(an.x, max(an.y, an.z)), k = min(an.x, min(an.y, an.z)); yzYuk *= smoothstep(0.0, yzTur > 15.5 ? 0.42 : 0.05, b * 2.0 + k - an.x - an.y - an.z); }      // doku yönü değişen çizgide kabartma sıfırlanır: dikiş izi kalmaz
           }`)
         .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
           if (yzTur > 0.5 || vYuz.x > 0.0) roughnessFactor = clamp(vYuz.x + yzPur, 0.05, 1.0);`)

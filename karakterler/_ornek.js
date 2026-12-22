@@ -1,17 +1,12 @@
-// ÖRNEK tanım (oyunda kullanılmaz): yeni çocuk eklerken bu dosyayı kopyala.
+// Örnek çocuk tanımı (listede yok). Kopyalayıp karakterler/<id>.js yapın, hepsi.js'e ekleyin. Kurallar: STIL.md
 export default {
-  id: "ornek", ad: "Örnek", cinsiyet: "kiz",
-  ust: "tisort", alt: "etek",
-  renk: { ten: 0xf6cfae, sac: 0x5b3420, sacAcik: 0x7a4a2c, sacKoyu: 0x3a2012, goz: 0x3d6e3a, ust: 0xffb5d0, yaka: 0xff7fae, alt: 0x7c5cff, kemer: 0x5a3fd6, ayakkabi: 0xff5c8a, bagcik: 0xffffff, corap: 0xffffff },
+  id: "ornek", ad: "Örnek", cinsiyet: "erkek", ust: "tisort", alt: "pantolon", kumas: { alt: "kot" },
+  yuz: { gozEn: 0.060, gozUst: 0.040, burun: 1, agizEn: 0.064 },
+  renk: { ten: 0xf3c19c, tenGolge: 0xdc946c, goz: 0x5a3a22, sac: 0x5a3218, sacAcik: 0x7a4824, sacKoyu: 0x3c200e, ust: 0x3aa0ff, alt: 0x2b416b },
   sac(B) {
-    const { p, kure, kapsul, R, bas } = B;
-    const s = [p(kure(24), R.sac, 0, 0.07, 0.035, 0, 0, 0, 0.315, 0.295, 0.305)];
-    for (let i = -3; i <= 3; i++) s.push(p(kure(10), i % 2 ? R.sacAcik : R.sac, i * 0.06, 0.2 - Math.abs(i) * 0.012, -0.235 + Math.abs(i) * 0.02, 0.5, 0, i * 0.2, 0.055, 0.07, 0.05));
-    B.ag(s, bas);
-    for (const k of [-1, 1]) {       // iki at kuyruğu (sallanır)
-      const g = B.orguEkle(B.grup(bas, k * 0.27, 0.12, 0.08));
-      B.ag([p(kure(12), R.sac, k * 0.04, -0.12, 0, 0, 0, k * 0.3, 0.075, 0.16, 0.075), p(B.simit(0.04, 0.014), R.ust, 0, 0, 0, 0, PI2, 0)], g);
-    }
+    const { R, dok } = B, h = B.yeniAg(); B.sacTaban(h, { renk: R.sacKoyu });
+    dok(h, { n: 17, az: [-0.95, 0.95], el: a => B.sacCizgi(a) + 0.10, ayar: (u, az, r) => ({ yon: [0.4, -1, -0.3], boy: 0.16, kat: 0.026, en: 0.05, renk: R.sac }) });      // ön
+    for (const e of [1.0, 0.6, 0.2, -0.2, -0.6]) dok(h, { n: 21, az: [1.0, 5.28], el: [e, e + 0.2], ayar: (u, az, r) => ({ yon: [0, -1, 0], boy: 0.2, kat: 0.026, en: 0.06, renk: r() < 0.3 ? R.sacAcik : R.sac }) });
+    B.sacAg(h);
   }
 };
-const PI2 = Math.PI / 2;

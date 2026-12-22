@@ -1,110 +1,43 @@
-// Zıpır — kapak ve ikon görselindeki başrol oğlan: parlak gök mavisi büyük gözler, neşeli geniş çocuk gülüşü,
-// kırmızı beyzbol şapkasının (beyaz daire içinde sarı yıldız armalı) altından alnına ve şakaklarına dökülen dolgun kahverengi saç tutamları,
-// sarı tişört, altın düğmeli ve göğüs cepli mavi kot tulum, kıvrık paçalar ve turuncu-beyaz spor ayakkabı.
-const PI = Math.PI, PI2 = PI / 2;
-const KIRMIZI = 0xe6353f, KIRMIZI_KOYU = 0xbe1f2b, BEYAZ = 0xffffff, YILDIZ = 0xffcf33;
-const TULUM = 0x2f6fde, TULUM_KOYU = 0x2252b0, TULUM_ACIK = 0x80b2ff, DIKIS = 0xffba38;
+// Zıpır — başrol oğlan: gök mavisi gözler, geniş gülüş; kırmızı beyzbol şapkası (beyaz daire içinde sarı yıldız), altından taşan kahverengi saç;
+// sarı tişört, altın düğmeli, göğüs cepli mavi kot tulum, kıvrık paça, turuncu-beyaz spor ayakkabı.
+import { sapka, levha, yildizYol } from "./ortak.js";
+const BEYAZ = 0xf8f6f0, TULUM = 0x3268b4, DIKIS = 0xe2a13c;
 
 export default {
   id: "zipir", ad: "Zıpır", cinsiyet: "erkek",
-  ust: "tisort", alt: "pantolon",
+  ust: "tisort", alt: "pantolon", kumas: { alt: "kot" }, kemersiz: true, altBol: 0.018, ustBoy: 0.20,
   renk: {
-    ten: 0xfdcba6, tenGolge: 0xeba57c, yanak: 0xff9a8b,
-    goz: 0x2172d4, kirpik: 0x281810, kas: 0x4e2b12,
-    sac: 0x693c1b, sacAcik: 0x865028, sacKoyu: 0x4b2910,
-    ust: 0xffca38, ust2: BEYAZ, yaka: 0xe6a919,
-    alt: TULUM, kemer: TULUM_KOYU,
-    corap: BEYAZ, ayakkabi: 0xff7417, taban: BEYAZ, bagcik: BEYAZ
+    ten: 0xf3c19c, tenGolge: 0xdc946c, yanak: 0xe87a6a, dudak: 0xc06a5c, goz: 0x3a78c0, kirpik: 0x2c1a10, kas: 0x4c2d17,
+    sac: 0x5a3218, sacAcik: 0x7a4824, sacKoyu: 0x3c200e,
+    ust: 0xf5bf34, yaka: 0xdba31f, alt: TULUM, kemer: TULUM, paca: 0x86a9d8, corap: BEYAZ, ayakkabi: 0xe8681c, bagcik: BEYAZ
   },
-
   sac(B) {
-    const { p, kure, koni, R, bas } = B;
-    const s = [
-      p(kure(24), R.sac, 0, 0.072, 0.036, 0, 0, 0, 0.318, 0.298, 0.308),
-      p(kure(16), R.sacKoyu, 0, -0.02, 0.132, 0, 0, 0, 0.272, 0.222, 0.192)
-    ];
-    for (let i = 0; i < 7; i++) {
-      const a = i / 7 * PI * 2;
-      s.push(p(kure(10), i % 2 ? R.sacAcik : R.sac, Math.sin(a) * 0.14, 0.30, 0.03 + Math.cos(a) * 0.14, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5, 0.09, 0.07, 0.09));
+    const { R, dok, tel, kar } = B, h = B.yeniAg(), ren = r => r() < 0.35 ? R.sacAcik : R.sac;
+    B.sacTaban(h, { renk: R.sacKoyu });
+    // şapkanın altından öne dökülen perçem, şakak ve ense tutamları
+    dok(h, { n: 17, az: [-0.95, 0.95], el: a => B.sacCizgi(a) + 0.01, tohum: 2, ayar: (u, az, r) => ({ yon: [kar(-0.1, 1.0, u) - 0.15, -1, -0.3], boy: 0.125 + r() * 0.04, kat: 0.022, kalk: 0.5, yer: 0.7, en: 0.052, kal: 0.014, uc: 0.06, renk: ren(r), renkUc: R.sacAcik }) });
+    for (const s of [-1, 1]) {
+      dok(h, { n: 7, az: [s * 0.98, s * 1.42], el: [0.22, 0.42], tohum: 5 + s, ayar: (u, az, r) => ({ yon: [s * 0.1, -1, 0.15], boy: kar(0.17, 0.22, r()), kat: 0.022, en: 0.046, kal: 0.013, uc: 0.08, renk: ren(r) }) });
+      dok(h, { n: 9, az: [s * 1.62, s * 2.2], el: [0.10, 0.30], tohum: 9 + s, ayar: (u, az, r) => ({ yon: [0, -1, 0.35], boy: 0.20 + r() * 0.05, kat: 0.026, en: 0.055, kal: 0.015, uc: 0.1, renk: ren(r) }) });
     }
-
-    // Kapak ve ikondaki gibi şapka siperliğinin altından yana doğru akan dolgun, yumuşak kahverengi tutamlar (kaşların üstünde temiz)
-    const per = [[-0.185, 0.168, 0.42], [-0.115, 0.184, 0.32], [-0.04, 0.192, 0.24], [0.035, 0.190, 0.16], [0.108, 0.182, -0.18], [0.178, 0.168, -0.35]];
-    per.forEach(([x, y, rz], i) => {
-      const z = -0.260 + Math.abs(x) * 0.22;
-      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, x, y, z, -2.55, 0, rz, 0.062, 0.105, 0.046));
-    });
-
-    // Şakaklarda dolgun yan tutamlar ve favoriler
-    for (const k of [-1, 1]) {
-      s.push(
-        p(kure(12), R.sac, k * 0.286, 0.065, -0.068, 0, 0, k * 0.18, 0.056, 0.112, 0.068),
-        p(B.tutam, R.sacAcik, k * 0.282, 0.005, -0.105, 2.85, 0, -k * 0.28, 0.042, 0.092, 0.038),
-        p(B.tutam, R.sac, k * 0.298, 0.10, 0.055, 0.3, 0, -k * 2.1, 0.046, 0.09, 0.044)
-      );
-    }
-    for (let i = -2; i <= 2; i++) {
-      s.push(p(B.tutam, i % 2 ? R.sacAcik : R.sac, i * 0.07, 0.0, 0.29 - Math.abs(i) * 0.03, -2.5, i * 0.2, i * 0.25, 0.052, 0.105, 0.045));
-    }
-    B.ag(s, bas);
-
-    // Kırmızı beyzbol şapkası: önü hafif kalkık, kavisli modern siperlik + önde büyük beyaz daire ve sarı yıldız arma
-    const kep = B.grup(bas, 0, 0.125, 0.028);
-    kep.rotation.x = 0.19;
-    const k = [
-      p(B.yarimKure(28), KIRMIZI, 0, 0, 0, 0, 0, 0, 0.338, 0.292, 0.334),
-      p(B.simit(0.333, 0.015), KIRMIZI_KOYU, 0, 0.005, 0, PI2, 0, 0, 1.015, 1, 1),
-      p(kure(12), KIRMIZI, 0, 0.29, 0, 0, 0, 0, 0.042, 0.026, 0.042)
-    ];
-    for (let i = 0; i < 6; i++) {
-      const a = i * PI / 3;
-      k.push(p(B.simit(1, 0.016, PI / 2), KIRMIZI_KOYU, 0, 0, 0, 0, a + PI2, 0, 0.34, 0.294, 0.336));
-    }
-    for (let i = -3; i <= 3; i++) {
-      const u = i / 3, kavis = (1 - u * u) * 0.036;
-      k.push(
-        p(B.yKutu(0.104, 0.026, 0.265 - Math.abs(u) * 0.07, 0.012), KIRMIZI, u * 0.202, 0.004 + kavis, -0.382 + Math.abs(u) * 0.076, -0.10, -u * 0.32, -u * 0.34),
-        p(B.yKutu(0.10, 0.010, 0.258 - Math.abs(u) * 0.07, 0.004), KIRMIZI_KOYU, u * 0.202, -0.010 + kavis, -0.380 + Math.abs(u) * 0.076, -0.10, -u * 0.32, -u * 0.34)
-      );
-    }
-    B.kepEkle(B.ag(k, kep));
-
-    const arma = B.grup(kep, 0, 0.158, -0.28); arma.rotation.x = 0.66;
-    const ar = [p(kure(18), BEYAZ, 0, 0, 0, 0, 0, 0, 0.094, 0.094, 0.022)];
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * PI * 2 - PI2;
-      ar.push(p(koni(6), YILDIZ, Math.cos(a) * 0.034, -Math.sin(a) * 0.034, -0.017, 0, 0, -a - PI2, 0.027, 0.068, 0.013));
-    }
-    ar.push(p(kure(8), YILDIZ, 0, 0, -0.017, 0, 0, 0, 0.036, 0.036, 0.013));
-    B.kepEkle(B.ag(ar, arma, B.M.goz));
+    for (const [e0, b] of [[-0.05, 0.22], [-0.40, 0.14]]) dok(h, { n: 21, az: [2.05, 4.23], el: [e0, e0 + 0.2], tohum: 14 + e0 * 10, ayar: (u, az, r) => ({ yon: [(r() - 0.5) * 0.5, -1, 0], boy: b + r() * 0.05, kat: 0.030, en: 0.060, kal: 0.016, uc: 0.08, renk: ren(r) }) });
+    B.sacAg(h);
+    const g = sapka(B, { renk: 0xc9242e, koyu: 0x8f1720, egim: 0.20 }), q = g.userData.yuzey(0, 0.105), a = B.grup(g, q.p.x, q.p.y, q.p.z - 0.002); a.rotation.x = Math.atan2(q.n.y, -q.n.z);
+    B.kepEkle(B.ag([B.p(B.sil(32), BEYAZ, 0, 0, 0, Math.PI / 2, 0, 0, 0.072, 0.010, 0.072)], a)); const y = B.hamAg(levha(B, yildizYol(0.056), 0.008, 0xf2b91e), a); y.position.z = -0.004; B.kepEkle(y);
   },
-
   ekle(B) {
-    const { p, kure, sil, simit, yKutu, kapsul, govde, K } = B;
-    const t = [
-      p(B.lathe([[0.195, -0.1], [0.242, -0.035], [0.256, 0.05], [0.258, 0.18], [0.244, 0.265], [0.205, 0.29]], 28), TULUM, 0, 0, 0, 0, 0, 0, 1, 1, 0.84),
-      p(yKutu(0.274, 0.22, 0.036, 0.03), TULUM, 0, 0.325, -0.189, 0.1, 0, 0),
-      p(yKutu(0.25, 0.2, 0.034, 0.03), TULUM, 0, 0.33, 0.186, -0.1, 0, 0),
-      p(yKutu(0.152, 0.108, 0.02, 0.014), TULUM_KOYU, 0, 0.32, -0.208, 0.1, 0, 0),
-      p(yKutu(0.156, 0.022, 0.024, 0.008), TULUM, 0, 0.366, -0.211, 0.1, 0, 0)
-    ];
-    for (const k of [-1, 1]) {
-      t.push(p(simit(1, 0.072, PI), TULUM, k * 0.118, 0.418, 0, 0, PI2, 0, 0.184, 0.164, 0.44));
+    const h = B.yeniAg(), { PI, V3 } = B, ek = B.bol + 0.008, kot = { tur: "kot", renk: TULUM, ek };
+    // tulum: belden göğsün altına çıkan kumaş + göğüslük + cep + omuz askıları (önden arkaya)
+    const t = B.katman({ y0: 0.235, y1: -0.075, agiz: 0, ...kot, kir: 0.0016 }); for (let i = 1; i < t.P.length; i += 3) t.P[i] -= B.KY; t.S.length = t.W.length = 0; B.agEkle(h, t);
+    B.agEkle(h, B.yama({ x0: -0.128, x1: 0.128, y0: 0.20, y1: 0.405, d: 0.002, kal: 0.008, r: 0.018, dikis: DIKIS, ...kot, bic: (u, v) => 1.10 - 0.16 * v }));
+    B.agEkle(h, B.yama({ x0: -0.120, x1: 0.120, y0: 0.20, y1: 0.36, d: 0.002, kal: 0.008, r: 0.02, dikis: DIKIS, arka: true, ...kot, bic: (u, v) => 1.15 - 0.5 * v }));
+    B.agEkle(h, B.yama({ x0: -0.068, x1: 0.068, y0: 0.255, y1: 0.348, d: 0.011, kal: 0.006, r: 0.014, dikis: DIKIS, ...kot }));
+    for (const s of [-1, 1]) {
+      const yol = []; for (let i = 0; i <= 12; i++) { const f = i / 12; let q; if (f < 0.42) { const g = B.govYuzey(s * B.kar(0.100, 0.150, f / 0.42), B.kar(0.375, 0.500, f / 0.42), 0.013); q = { x: g.x, y: g.y, z: g.z, n: g.n }; } else if (f > 0.60) { const e = (f - 0.60) / 0.40, g = B.govYuzey(s * B.kar(0.150, 0.045, e), B.kar(0.505, 0.340, e), 0.012, true); q = { x: g.x, y: g.y, z: g.z, n: g.n }; } else { const e = (f - 0.42) / 0.18 * PI; q = { x: s * 0.152, y: 0.512 + 0.012 * Math.sin(e), z: -0.055 * Math.cos(e) + 0.006, n: new V3(s * 0.35, 1, -0.4 * Math.cos(e)).normalize() }; } yol.push(q); }
+      B.agEkle(h, B.serit(yol, 0.044, 0.008, TULUM, "kot"));
+      B.agEkle(h, B.yama({ x0: s * 0.125 - 0.045, x1: s * 0.125 + 0.045, y0: 0.045, y1: 0.052, d: 0.002, kal: 0.003, r: 0.003, renk: DIKIS, ek }));
     }
-    for (let i = -3; i <= 3; i++) t.push(p(kapsul(0.0035, 0.02), DIKIS, i * 0.034, 0.235, -0.201, 0, 0, PI2));
-    for (let i = 0; i < 3; i++) for (const k of [-1, 1]) t.push(p(kapsul(0.0035, 0.018), DIKIS, k * 0.122, 0.27 + i * 0.04, -0.20 - i * 0.003));
-    B.ag(t, govde);
-    const d = [];
-    for (const k of [-1, 1]) d.push(
-      p(sil(14), 0, k * 0.106, 0.412, -0.206, PI2 - 0.1, 0, 0, 0.032, 0.022, 0.032),
-      p(simit(0.028, 0.005), 0, k * 0.106, 0.412, -0.217, -0.1, 0, 0)
-    );
-    B.ag(d, govde, B.M.metal);
-    for (const diz of [K.solDiz, K.sagDiz]) {
-      B.ag([
-        p(simit(0.08, 0.026), TULUM_ACIK, 0, -0.262, 0, PI2, 0, 0),
-        p(simit(0.083, 0.006), DIKIS, 0, -0.238, 0, PI2, 0, 0)
-      ], diz);
-    }
+    B.hamAg(h, B.govde);
+    B.ag([-1, 1].flatMap(s => { const g = B.govYuzey(s * 0.101, 0.382, 0.020); return [B.p(B.sil(20), 0, g.x, g.y, g.z, PI / 2 - g.rx, 0, 0, 0.019, 0.008, 0.019), B.p(B.simit(0.014, 0.0025), 0, g.x, g.y, g.z - 0.004, -g.rx, 0, 0)]; }), B.govde, B.M.metal);
   }
 };

@@ -28,8 +28,8 @@ export default function tirmanisKur(O) {
   }
   // v5.166 duruş: dağa yalnız parmak uçları (hafifçe içeri), diz ucu ve ayak ucu değer; gövde, etek ve kafa değmez.
   const PAY = 0.05, PARMAK_GIR = 0.03, DIZ_GIR = 0.01, AYAK_GIR = 0.015;      // dünya birimi
-  const UST_KOL = 0.3, ON_KOL = Math.hypot(0.37, 0.016), PARMAK_ACI = Math.atan2(0.016, 0.37);
-  const DIZ_UC = new THREE.Vector3(0, -0.02, -0.085), AYAK_UC = new THREE.Vector3(0, -0.4, -0.262);
+  const UST_KOL = 0.3, ON_KOL = Math.hypot(0.352, 0.016), PARMAK_ACI = Math.atan2(0.016, 0.352);
+  const DIZ_UC = new THREE.Vector3(0, -0.005, -0.076), AYAK_UC = new THREE.Vector3(0, -0.4, -0.210);
   const v1=new THREE.Vector3(), v2=new THREE.Vector3(), S=new THREE.Vector3(), F=new THREE.Vector3(), E=new THREE.Vector3(), Pl=new THREE.Vector3(), u=new THREE.Vector3(), w=new THREE.Vector3();
   const nokta=new THREE.Vector3(), gTers=new THREE.Matrix4(), mm=new THREE.Matrix4(), mb=new THREE.Matrix4(), acilar=new THREE.Euler();
   // Gövde ve başın öne (duvara) en çok çıkan noktaları, eklem yerelinde; her çocuk için bir kez hesaplanır.
