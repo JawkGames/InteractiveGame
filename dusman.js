@@ -291,9 +291,9 @@ export default function dusmanKur(O, Y) {
       toprakM = new THREE.Mesh(new THREE.PlaneGeometry(gen, 70), new THREE.MeshStandardMaterial({ map: toprakDk, roughness: 0.95 }));
       toprakM.rotation.x = -PI / 2; toprakM.position.set(0, 0.012, -27); toprakM.receiveShadow = true; grup.add(toprakM);
       const l = [], kaba = [];
-      const kum = (x, z, ry) => { for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) l.push(p(kapsul(0.13, 0.32), 0xb79a62, x + (i - 2) * 0.5 * Math.cos(ry) + (k ? 0.25 : 0), 0.14 + k * 0.24, z + (i - 2) * 0.5 * Math.sin(ry), 0, ry, PI / 2)); };
+      const kum = (x, z, ry) => O.N.siperL(l, x, z, ry, 5, 2, 0xc9ac78);
       const kirpi = (x, z, r) => { for (let i = 0; i < 3; i++) l.push(p(yKutu(0.09, 1.15, 0.09, 0.02), 0x6b6f7a, x, 0.4, z, i === 0 ? 0.8 : i === 1 ? -0.8 : 0, r + i * 1.05, i === 2 ? 0.8 : 0)); };
-      const varil = (x, z, renk) => l.push(p(sil(14), renk, x, 0.38, z, 0, 0, 0, 0.28, 0.76, 0.28), p(sil(14), 0x3a3a44, x, 0.58, z, 0, 0, 0, 0.29, 0.05, 0.29), p(sil(14), 0x3a3a44, x, 0.18, z, 0, 0, 0, 0.29, 0.05, 0.29));
+      const varil = (x, z, renk) => O.N.varilL(l, x, 0, z, renk, 0.92);
       for (const s of [-1, 1]) {
         kum(s * (gen / 2 + 1.2), -2.5, s * 0.25); kum(s * (gen / 2 + 1.6), -14, -s * 0.2);
         for (let z = -6; z > -48; z -= 9 + Math.random() * 4) kirpi(s * (gen / 2 + 0.6 + Math.random() * 1.5), z, Math.random());
@@ -320,8 +320,8 @@ export default function dusmanKur(O, Y) {
       kaba.push(p(yKutu(4.28, 2.0, 0.3, 0.39), 0x5d6072, 0, 1, KZ + 0.79),
         p(yKutu(3.67, 1.79, 0.3, 0.35), 0x2b2833, 0, 0.895, KZ + 0.93));
       for (let i = -4; i <= 4; i++) kaba.push(p(yKutu(0.09, 1.49, 0.06, 0.012), 0x777889, i * 0.365, 0.79, KZ + 1.09));
-      for (let i = 0; i < 9; i++) kaba.push(p(kure(14), [0x5fae58, 0x6cbd62, 0x52a04e][i % 3], -40 + i * 10 + Math.random() * 4, -2, -80 - Math.random() * 10, 0, 0, 0, 9 + Math.random() * 5, 6 + Math.random() * 3, 6));
-      for (let i = 0; i < 7; i++) { const x = -30 + i * 10 + Math.random() * 5, y = 13 + Math.random() * 6, z = -50 - Math.random() * 30; for (let k = 0; k < 4; k++) kaba.push(p(kure(12), 0xffffff, x + k * 1.3 - 2, y + Math.sin(k * 2) * 0.4, z, 0, 0, 0, 1.3 + Math.random(), 0.9 + Math.random() * 0.5, 1.2)); }
+      for (let i = 0; i < 9; i++) O.cevre.tepeL(kaba, -48 + i * 12, -76 - (i % 3) * 6, 13 + (i % 3) * 3, 6 + (i * 0.618 % 1) * 4, 9, [0x74b548, 0x66a742, 0x84c053][i % 3], 4);
+      for (let i = 0; i < 7; i++) O.cevre.bulutL(kaba, -30 + i * 10 + Math.random() * 5, 14 + Math.random() * 6, -50 - Math.random() * 30, 1.2 + (i % 3) * 0.3);
       grup.add(ag(l), ag(kaba, false));
     }
     let agacGeo, camGeo, kayaGeo;

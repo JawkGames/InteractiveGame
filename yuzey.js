@@ -23,6 +23,7 @@ export const YUZ = {
   vernik: [0.14, 0.12, 0],   // araba boyası (tek ağlı arabalar)
   tugla: [0.88, 0, 13],      // sıralı tuğla (renk = tuğla rengi)
   cayir: [0.95, 0, 14],      // uzaktan görünen çimenlik (tepe, set)
+  sac: [0.46, 0, 15],        // saç: tel tel, boyuna parıltı
   isik: [0.3, 0, 12],        // kendi ışığı: far, stop, neon, ekran
   deri: [0.5, 0, 0]
 };
@@ -92,11 +93,11 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
               float ha = d.b * 1.15 + d.r * 0.35; diffuseColor.rgb *= 1.0 + ha * vec3(0.52, 0.62, 0.72);
               yzYuk = d.b * 0.5; yzPur = -d.b * 0.34;
             } else if (yzTur < 3.5) {
-              vec3 e = textureGrad(yzDoku, uv * 0.19, dx * 0.19, dy * 0.19).rgb - 0.5;
-              diffuseColor.rgb *= 1.0 + d.r * 0.44 + d.g * 0.2 + e.r * 0.42; yzYuk = d.r * 1.25 + e.r * 1.6 + d.g * 0.34; yzPur = d.r * 0.12;
+              vec3 e = textureGrad(yzDoku, uv * 0.16, dx * 0.16, dy * 0.16).rgb - 0.5; float cat = smoothstep(0.055, 0.0, abs(e.r - 0.02)) ;
+              diffuseColor.rgb *= (1.0 + d.r * 0.44 + d.g * 0.2 + e.r * 0.55) * (1.0 - 0.22 * cat); yzYuk = d.r * 1.25 + e.r * 5.0 + d.g * 0.34 - cat * 0.5; yzPur = d.r * 0.12;
             } else if (yzTur < 4.5) { diffuseColor.rgb *= 1.0 + d.r * 0.14 + d.b * 0.1; yzYuk = d.b * 0.09; yzPur = d.b * 0.2 + d.r * 0.28; }
             else if (yzTur < 5.5) { diffuseColor.rgb *= 1.0 + d.r * 0.22 + d.g * 0.12; yzYuk = d.g * 0.25; yzPur = d.r * 0.2; }
-            else if (yzTur < 6.5) { vec2 k = sin(uv * 260.0); float or = k.x * k.y * uzak * smoothstep(9.0, 3.0, vViewPosition.z); diffuseColor.rgb *= 1.0 + d.r * 0.2 + or * 0.09; yzYuk = or * 0.05 + d.r * 0.3; }
+            else if (yzTur < 6.5) { vec2 k = sin(uv * 560.0); float or = k.x * k.y * uzak * smoothstep(8.0, 2.5, vViewPosition.z); diffuseColor.rgb *= 1.0 + d.r * 0.2 + or * 0.09; yzYuk = or * 0.05 + d.r * 0.3; }
             else if (yzTur < 7.5) { vec3 e = textureGrad(yzDoku, uv * 3.1, dx * 3.1, dy * 3.1).rgb - 0.5; diffuseColor.rgb *= 1.0 + d.r * 0.34 + e.b * 0.42 + e.g * 0.2; yzYuk = e.b * 0.34 + d.r * 0.5; }
             else if (yzTur < 9.5) { diffuseColor.rgb *= 1.0 + d.r * 0.3; yzPur = d.r * 0.2; }
             else if (yzTur < 10.5) { diffuseColor.rgb *= 1.0 + d.r * 0.07; yzYuk = d.r * 0.7 + d.g * 0.1; yzPur = d.g * 0.3; }
@@ -107,9 +108,10 @@ export function yuzeyKur(THREE, dokuYap, grafikDuzeyi) {
               float bt = fract(sin(dot(vec2(floor(bu.x), sr), vec2(12.99, 78.23))) * 43758.5);
               diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.78, 0.74, 0.68), 0.72), diffuseColor.rgb * (0.80 + 0.34 * bt) * (1.0 + d.r * 0.3 + d.g * 0.2), dz); yzYuk = dz * 0.5 + d.g * 0.2;
             }
+            else if (yzTur > 14.5) { vec3 e = textureGrad(yzDoku, uv * vec2(2.6, 1.1), dx * vec2(2.6, 1.1), dy * vec2(2.6, 1.1)).rgb - 0.5; float t = e.b * 0.9 + d.b * 0.5; diffuseColor.rgb *= 1.0 + t * 0.62; yzYuk = e.b * 0.42; yzPur = -e.b * 0.3; }
             else if (yzTur > 13.5) { vec3 e = textureGrad(yzDoku, uv * 0.07, dx * 0.07, dy * 0.07).rgb - 0.5; vec3 e2 = textureGrad(yzDoku, uv * 1.9, dx * 1.9, dy * 1.9).rgb - 0.5; diffuseColor.rgb *= 1.0 + e.r * vec3(0.75, 0.45, 0.4) + d.r * 0.4 + (e2.r + e2.g) * 0.45 * uzak; yzYuk = d.r * 0.9 + e2.r * 0.5; }
             else if (yzTur < 11.5) { diffuseColor.rgb *= 1.0 + d.r * 0.12; yzYuk = d.r * 1.9; }
-            yzYuk *= uzak;
+            if (yzTur < 2.5 || yzTur > 3.5) yzYuk *= uzak;
           }`)
         .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
           if (yzTur > 0.5 || vYuz.x > 0.0) roughnessFactor = clamp(vYuz.x + yzPur, 0.05, 1.0);`)

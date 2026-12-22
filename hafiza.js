@@ -42,14 +42,14 @@ export default function hafizaKur(O) {
     f.push(p(O.simit(0.15,0.018,PI,20),0x651e21,0,-0.193,0.674,0.37,0,PI,1,0.68,1));
     for (let j=-1;j<2;j++) f.push(p(kure(16),0x733218,j*0.13,0.59-Math.abs(j)*0.043,0.138,0.18,0,-0.39,0.105,0.18,0.1));
     kureL(l,0xfcc319,0,2.02,0.553,0.09,0.09,0.082);
-    g.add(ag(l,false,O.mKumas)); kafa.add(ag(f,true,O.mKumas));
+    g.add(ag(l,false,O.mPelus)); kafa.add(ag(f.map(q => { if ([0xffffff, 0xfffcf1, 0x36182a, 0x472331].includes(q.renk)) q.yuz = "parlak"; return q; }).filter(q => q.yuz !== "parlak"),true,O.mPelus), ag(f.filter(q => q.yuz === "parlak")));
     const uzuv = (x, y, uzun, kalin, el) => {      // omuzdan / kalçadan dönen kol / bacak
       const piv = new THREE.Group(); piv.position.set(x, y, 0); g.add(piv);
       const q = []; kureL(q, KAH, 0, -uzun / 2, 0, kalin, uzun / 2, kalin, 8); kureL(q, el, 0, -uzun, 0.03, kalin * 1.25, kalin * 1.1, kalin * 1.25, 8);
       silL(q,0x078a9c,0,-uzun*0.81,0,kalin*1.02,0.098);
       silL(q,0xffb812,0,-uzun*0.84,0,kalin*1.03,0.032);
       for (let j=-1;j<=1;j++) kureL(q,el,j*0.081,-uzun-0.035,0.164,0.054,0.071,0.081);
-      piv.add(ag(q)); return piv;
+      piv.add(ag(q, true, O.mPelus)); return piv;
     };
     const kolS = uzuv(-0.62, 1.95, 1.05, 0.14, ACIK), kolD = uzuv(0.62, 1.95, 1.05, 0.14, ACIK);      // S: ekranda sol, D: ekranda sağ
     const bacS = uzuv(-0.3, 1.0, 0.9, 0.16, ACIK), bacD = uzuv(0.3, 1.0, 0.9, 0.16, ACIK);

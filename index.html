@@ -1340,6 +1340,7 @@ for (const m of [mTen, mDokuma]) {
       #include <opaque_fragment>`);
   };
 }
+yuzeyli(mDokuma);
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
 const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
@@ -1556,11 +1557,12 @@ function ayicikGeo() {
     p(yKutu(0.08, 0.2, 0.03, 0.01), R.kirmizi, -0.08, 1.44, 0.62, 0.15, 0, -0.25), p(yKutu(0.08, 0.2, 0.03, 0.01), R.kirmizi, 0.08, 1.44, 0.62, 0.15, 0, 0.25)
   ];
   for (const sx of [-1, 1]) for (let t = -1; t <= 1; t++) l.push(p(kure(6), koyu, sx * 0.48 + t * 0.09, 0.46, 1.11, 0, 0, 0, 0.042));
+  for (const q of l) if ([k, a, koyu].includes(q.renk)) q.yuz = "pelus";      // peluş
   return birlestir(l);
 }
 function ordekGeo() {
   const sr = 0xffd60a, acik = 0xffe454, koyu = 0xf4b400;
-  return birlestir([
+  return birlestir(yuz("parlak", [
     p(kure(18), sr, 0, 0.72, 0, 0, 0, 0, 0.92, 0.74, 1.15), p(kure(18), sr, 0, 1.56, 0.58, 0, 0, 0, 0.56),
     p(kure(12), acik, 0, 0.7, 0.75, 0, 0, 0, 0.52, 0.42, 0.52),
     // Tepe tüyü
@@ -1577,7 +1579,7 @@ function ordekGeo() {
     p(koni(10), sr, 0, 1.15, -1.02, -0.95, 0, 0, 0.32, 0.65, 0.22),
     p(kure(12), koyu, -0.84, 0.8, -0.05, 0.1, 0, 0.15, 0.17, 0.44, 0.68), p(kure(12), koyu, 0.84, 0.8, -0.05, 0.1, 0, -0.15, 0.17, 0.44, 0.68),
     p(kure(10), acik, -0.86, 0.88, -0.2, 0.15, 0, 0.15, 0.12, 0.28, 0.42), p(kure(10), acik, 0.86, 0.88, -0.2, 0.15, 0, -0.15, 0.12, 0.28, 0.42)
-  ]);
+  ]));
 }
 function kitapYiginGeo() {
   const l = [], renkler = [R.mor, R.yesil, R.kirmizi]; let y = 0;
@@ -1713,11 +1715,12 @@ for (let i = 0; i < SUS_ADET; i++) {
 // =====================================================================================================
 //  KARAKTERLER: Ponçik (bez bebek) ve Zıpır (kurmalı oyuncak) — eklemli, tamamı kodla çizilir
 // =====================================================================================================
+const SAC_TON = new Set([0x42241c, 0x745036, 0x2d1a16, 0xff7130, 0xff8a4d, 0xdc5b22, 0xc0182a, 0xe6293d, 0x6b3f1d, 0x835129]);      // saç renkleri: yüzey "sac"
 function karakterYap(tip) {
   const bekci = tip === "bekci", kiz = tip === "kiz" || bekci, mal = kiz ? mKumas : mPlastik;
   const kok = new THREE.Group(), kalca = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group();
   kalca.position.y = KALCA_Y; bas.position.y = 0.88; kok.add(kalca); kalca.add(govde); govde.add(bas);
-  const ag = (parcalar, ebeveyn, m = mal) => { const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; ebeveyn.add(a); return a; };
+  const ag = (parcalar, ebeveyn, m = mal) => { if (m === mDokuma) for (const q of parcalar) q.yuz ||= SAC_TON.has(q.renk) ? "sac" : "kumas"; const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; ebeveyn.add(a); return a; };
   const grup = (ebeveyn, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); ebeveyn.add(g); return g; };
   const K = { tip, kok, kalca, govde, bas, anahtar: null, orguler: [] };
   const gulus = (renk, r) => p(simit(r, 0.013, PI, 12), renk, 0, -0.085, -0.297, 0.25, 0, PI);

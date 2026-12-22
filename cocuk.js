@@ -159,6 +159,7 @@ export default function cocukKit(T) {
     K.cocuk = tanim; K.cinsiyet = tanim.cinsiyet; K.ad = tanim.ad;
     const ag = (parcalar, ebeveyn, m = M.dokuma) => {
       if (!parcalar.length) return null;
+      if (m === M.dokuma) for (const q of parcalar) q.yuz ||= q.renk === R.sac || q.renk === R.sacAcik || q.renk === R.sacKoyu ? "sac" : "kumas";      // yüzey sistemi: tel tel saç, dokuma kıyafet
       const a = new THREE.Mesh(birlestir(parcalar, m === M.dokuma), m); a.castShadow = true; a.userData.cocuk = true; ebeveyn.add(a); return a;
     };
     const grup = (ebeveyn, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.userData.cocuk = true; ebeveyn.add(g); return g; };

@@ -110,12 +110,13 @@ export default function yilanKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], yumurtalar = [], sure, bitti, bitisT, bitirildi, kaybeden = -1, mesaj = "", mesajT = 0;
+    const citCali = (c, ax, az) => { const n = Math.round((YARI * 2 + 6) / 0.95); kutu(c, 0x2a6a2c, ax * (YARI + 2), 0.6, az * (YARI + 2), ax ? 0.8 : YARI * 2 + 5.4, 1.15, ax ? YARI * 2 + 5.4 : 0.8); for (let i = 0; i < n; i++) for (const y of [0.4, 1.05]) { const t = -YARI - 2.6 + i * 0.95; c.push(O.p(K.cevre.doga.tacKaba, [0x3f8f31, 0x55a338, 0x2f7a2c, 0x69b03f][(i * 3 + (y > 1 ? 1 : 0)) % 4], ax ? ax * (YARI + 2) : t, y, az ? az * (YARI + 2) : t, 0, i * 1.7, 0, ax ? 0.62 : 0.72, 0.56, ax ? 0.72 : 0.62)); } };      // budanmış yapraklı çit
     function dunya(g) {
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0xccdd93)); cim.rotation.x = -PI / 2; cim.position.y = 0.02; cim.receiveShadow = true; g.add(cim);
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = [];
       for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 3, 1.4], [0, 1, YARI * 2 + 3, 1.4], [-1, 0, 1.4, YARI * 2 + 3], [1, 0, 1.4, YARI * 2 + 3]]) kutu(c, 0xd8cdb7, ax * (YARI + 0.75), 0.06, az * (YARI + 0.75), w, 0.12, d);
-      for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) { kutu(c, 0x2f8f43, ax * (YARI + 2), 0.7, az * (YARI + 2), w, 1.4, d); for (let i = 0; i < 18; i++) { const t = -YARI - 2 + i * 2.4; kureL(c, i % 2 ? 0x3da251 : 0x2b8a40, ax ? ax * (YARI + 2) : t, 1.45, az ? az * (YARI + 2) : t, 0.85, 0.5, 0.85, 8); } }
+      for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) K.cevre.kabaIle(citCali)(c, ax, az);
       // Çiçekli çit ve taş bordür oyun alanının dışında.
       for (const yan of [-1,1]) for (const dikey of [true,false]) {
         for (let j=0;j<24;j++) {
@@ -123,14 +124,9 @@ export default function yilanKur(O) {
           const x=dikey?yan*(YARI+1.43):t, z=dikey?t:yan*(YARI+1.43);
           kutu(c,j%2?0xbb8856:0xd09861,dikey?yan*(YARI+0.72):t,0.137,dikey?t:yan*(YARI+0.72),dikey?1.24:1.46,0.106,dikey?1.46:1.24);
           if (j%3===1) {
-            kutu(c,0x74391e,x,1,z,0.26,2,0.26);
-            kureL(c,0xffc23c,x,2.02,z,0.216,0.226,0.216);
+            kutu(c,0xf4efe2,x,0.75,z,0.2,1.5,0.2); kureL(c,0xffc23c,x,1.6,z,0.15,0.15,0.15);
           } else {
-            for (let k=0;k<5;k++) {
-              const a=k*PI*0.4, u=0.135*Math.sin(a);
-              kureL(c,[0xff5b54,0xffb916,0xf95997][j%3],x+(dikey?0:u),1.46+0.135*Math.cos(a),z+(dikey?u:0),0.104,0.108,0.11,8);
-            }
-            kureL(c,0xffed77,x-(dikey?yan*0.09:0),1.46,z-(dikey?0:yan*0.09),0.112,0.112,0.114,8);
+            K.cevre.cicekL(c, x, z, 2.1, [0xff5b54,0xffb916,0xf95997][j%3]); K.cevre.cicekL(c, x + 0.25, z + 0.2, 1.6);
           }
         }
       }

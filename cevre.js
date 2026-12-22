@@ -598,7 +598,7 @@ export default function cevreKur(O) {
   }
   function suMalzeme(doku, ayar = {}, maske) {
     const { bumpScale, derin = 0x07628f, sig = 0x1fa3bd, dalga = 0.42, ...kalan } = ayar, olcek = { value: new THREE.Vector2(10, 10) };
-    const m = new THREE.MeshStandardMaterial({ map: doku, roughness: 0.1, metalness: 0, envMapIntensity: 1.0, ...kalan });
+    const m = new THREE.MeshStandardMaterial({ map: doku, roughness: 0.14, metalness: 0, envMapIntensity: 0.62, ...kalan });
     m.onBeforeRender = (r, sh, k, g) => { const o = g.parameters; if (o && o.width && m.map) olcek.value.set(o.width / m.map.repeat.x, o.height / m.map.repeat.y); };
     m.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, { suN: { value: suNormalDoku() }, suOlcek: olcek, suZaman: O.yuzeyZaman, suDerin: { value: new THREE.Color(derin) }, suSig: { value: new THREE.Color(sig) } });
@@ -614,7 +614,7 @@ export default function cevreKur(O) {
           diffuseColor.rgb = mix(suDerin, suSig, clamp((suH - 0.34) * 1.45, 0.0, 1.0)) * diffuse;
           float kopuk = smoothstep(0.80, 0.98, suA.b * 0.62 + suB.b * 0.5) * suUzak;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.97, 1.0), kopuk * 0.22);`)
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness + 0.12, roughness, suUzak);")
+        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness + 0.3, roughness, suUzak);")
         .replace("#include <normal_fragment_maps>", `
           vec2 suG = ((suA.rg - 0.5) * 0.55 + (suB.rg - 0.5) * 0.4 + (suC.rg - 0.5) * 0.35) * ${(0.95 * dalga).toFixed(2)} * (0.22 + 0.78 * suUzak);
           normal = normalize((viewMatrix * vec4(suG.x, 1.0, -suG.y, 0.0)).xyz);`)

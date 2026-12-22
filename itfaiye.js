@@ -21,19 +21,20 @@ export default function itfaiyeKur(O) {
   // Apartman: evL evlerinin cephe dili (tahta kaplama çizgileri, çerçeveli pencere, kepenk, denizlik) ile kat kat, blok blok; en üstte evL'in çatısı
   function binaGeo(B, F, ofs) {
     const l = [], cam = [], pen = [], ton = new THREE.Color();
-    const kursun = 0x70695b, cerceve = 0xd9d0b8, kaplama = 0x9c8d79, f = BD / 2;
+    const kursun = 0xf6f1e4, cerceve = 0xfdfaf2, kaplama = 0x3f7f8c, f = BD / 2;
     for (let b = 0; b < B; b++) {
       const [renk, cati] = PAL[(b + ofs) % PAL.length], cx = (b - (B - 1) / 2) * BW;
       kutu(l, kaplama, cx, 0.13, 0, BW + 0.16, 0.26, BD + 0.16);
       for (let k = 0; k < F; k++) {
         const y0 = 0.26 + k * FH;
-        kutu(l, renk, cx, y0 + FH / 2, 0, BW - 0.03, FH, BD);
-        for (let j = 0; j < 4; j++) {
+        kutu(l, renk, cx, y0 + FH / 2, 0, BW - 0.03, FH, BD); l[l.length - 1].yuz = "tugla";
+        for (const sx of [-1, 1]) for (let j = 0; j < 7; j++) { kutu(l, 0xf0e8d8, cx + sx * (BW / 2 - (j % 2 ? 0.2 : 0.28)), y0 + (j + 0.5) * FH / 7, f + 0.02, j % 2 ? 0.4 : 0.56, FH / 7 - 0.03, 0.08); l[l.length - 1].yuz = "tas"; }      // köşe taşları
+        for (let j = 0; j < 0; j++) {
           const y = y0 + (j + 1) * FH / 5, r = ton.set(renk).multiplyScalar(j % 3 ? 0.87 : 0.79).getHex();
           kutu(l, r, cx, y, f + 0.011, BW - 0.03, 0.033, 0.025);
           for (const sx of [-1, 1]) kutu(l, r, cx + sx * (BW / 2 - 0.005), y, 0, 0.026, 0.033, BD);
         }
-        kutu(l, ton.set(renk).multiplyScalar(0.7).getHex(), cx, y0 + FH - 0.05, 0, BW + 0.06, 0.16, BD + 0.14);      // kat silmesi
+        kutu(l, 0xf3ecdc, cx, y0 + FH - 0.05, 0, BW + 0.06, 0.16, BD + 0.14);      // kat silmesi
         for (const sx of [-1, 1]) {
           const wx = cx + sx * BW * 0.25, wy = y0 + FH * 0.55, en = 1.35, yuk = 1.4;
           kutu(l, kursun, wx, wy, f + 0.025, en + 0.12, yuk + 0.11, 0.12);

@@ -73,7 +73,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
   }
 
   function gokDoku(tema) {
-    return dokuYap(1024, 512, (c, w, h) => {
+    return dokuYap(tema === TEMALAR.uzay ? 2048 : 1024, tema === TEMALAR.uzay ? 1024 : 512, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h * 0.52);
       g.addColorStop(0, tema.gok[0]); g.addColorStop(0.64, tema.gok[1]); g.addColorStop(1, tema.gok[2]);
       c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -91,9 +91,9 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
           }
         }
         for (let i = 0; i < 2100; i++) {
-          const x = rast() * w, y = rast() * h, b = 0.55 + rast() ** 5 * 1.9;
+          const x = rast() * w, y = rast() * h, b = 0.5 + rast() ** 6 * 1.5;
           c.fillStyle = i % 6 ? "rgba(221,233,255,.62)" : "rgba(255,213,171,.81)";
-          c.fillRect(x, y, b, b);
+          c.beginPath(); c.arc(x, y, b, 0, 7); c.fill();
         }
         return;
       }

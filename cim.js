@@ -55,6 +55,7 @@ export default function cimKur(O) {
       cimAg.setColorAt(i, cimRenk.set(k < 0 ? UZUN[i % 5] : iki ? O.aracRengi(k) : BICILI[k]));
     }
     const cimBoy = new THREE.Vector3();
+    const citCali = (c, ax, az) => { const n = Math.round((YARI * 2 + 6) / 0.95); kutu(c, 0x2a6a2c, ax * (YARI + 2), 0.6, az * (YARI + 2), ax ? 0.8 : YARI * 2 + 5.4, 1.15, ax ? YARI * 2 + 5.4 : 0.8); for (let i = 0; i < n; i++) for (const y of [0.4, 1.05]) { const t = -YARI - 2.6 + i * 0.95; c.push(p(K.cevre.doga.tacKaba, [0x3f8f31, 0x55a338, 0x2f7a2c, 0x69b03f][(i * 3 + (y > 1 ? 1 : 0)) % 4], ax ? ax * (YARI + 2) : t, y, az ? az * (YARI + 2) : t, 0, i * 1.7, 0, ax ? 0.62 : 0.72, 0.56, ax ? 0.72 : 0.62)); } };      // budanmış yapraklı çit
     function dunya(g) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(YARI * 2, YARI * 2), K.cevre.yuzey("cim", YARI * 2, YARI * 2, 0x829760));
       m.rotation.x = -PI / 2; m.position.y = 0.02; m.receiveShadow = true; g.add(m);
@@ -74,7 +75,7 @@ export default function cimKur(O) {
       // dış zemin + taş yol çerçevesi + çalı çiti
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = []; for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 3, 1.4], [0, 1, YARI * 2 + 3, 1.4], [-1, 0, 1.4, YARI * 2 + 3], [1, 0, 1.4, YARI * 2 + 3]]) kutu(c, 0xd8cdb7, ax * (YARI + 0.75), 0.06, az * (YARI + 0.75), w, 0.12, d);
-      for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) { kutu(c, 0x2f8f43, ax * (YARI + 2), 0.7, az * (YARI + 2), w, 1.4, d); for (let i = 0; i < 18; i++) { const t = -YARI - 2 + i * 2.4; kureL(c, i % 2 ? 0x3da251 : 0x2b8a40, ax ? ax * (YARI + 2) : t, 1.45, az ? az * (YARI + 2) : t, 0.85, 0.5, 0.85, 8); } }
+      for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) K.cevre.kabaIle(citCali)(c, ax, az);
       g.add(ag(c, false));
       const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
       ufukDekor(g, YARI + 12, "park");
@@ -86,7 +87,10 @@ export default function cimKur(O) {
       const o = [], gg = [];
       for (const [x, z, r, tip] of ENGEL) {
         if (tip === "agac") { agacL(o, x, z, 1.1); }
-        else if (tip === "havuz") { silL(o, 0xd8cdb7, x, 0.3, z, 2.1, 0.6, 0, 0, 22); silL(o, 0x57b7ff, x, 0.61, z, 1.8, 0.05, 0, 0, 22); silL(o, R.gri, x, 0.9, z, 0.3, 1.3, 0, 0, 10); silL(o, 0x9fdcff, x, 1.6, z, 0.9, 0.12, 0, 0, 12); }
+        else if (tip === "havuz") {      // taş çeşme: iki katlı, akan su
+          o.push(p(new THREE.LatheGeometry([[0.01, 0.16], [1.78, 0.16], [1.82, 0.62], [1.86, 0.68], [2.06, 0.7], [2.12, 0.64], [2.06, 0.5], [2.02, 0.12], [2.16, 0.06], [2.16, 0]].map(([a, b]) => new THREE.Vector2(a, b)).reverse(), 56), 0xe2d9c6, x, 0, z), p(new THREE.LatheGeometry([[0.4, 0.1], [0.3, 0.3], [0.17, 0.5], [0.16, 1.1], [0.26, 1.3], [0.9, 1.5], [1.0, 1.6], [0.94, 1.63], [0.3, 1.5], [0.12, 1.5], [0.1, 1.95], [0.36, 2.06], [0.42, 2.13], [0.01, 2.1]].map(([a, b]) => new THREE.Vector2(a, b)), 44), 0xd6ccb8, x, 0, z)); for (const q of o.slice(-2)) q.yuz = "tas";
+          const sud = K.cevre.suDoku(1, 1), su = new THREE.Mesh(new THREE.PlaneGeometry(3.68, 3.68), K.cevre.suMalzeme(sud, { dalga: 0.6, derin: 0x2f9fc4, sig: 0x8fe0ee })), su2 = su.clone(); su.geometry = new THREE.CircleGeometry(1.84, 40); su.rotation.x = su2.rotation.x = -PI / 2; su.position.set(x, 0.55, z); su2.geometry = new THREE.CircleGeometry(0.93, 32); su2.position.set(x, 1.6, z); g.add(su, su2);
+          const damla = []; for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; damla.push(...O.yuz("cam", p(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(Math.cos(a) * 0.95, 1.6, Math.sin(a) * 0.95), new THREE.Vector3(Math.cos(a) * 1.22, 1.55, Math.sin(a) * 1.22), new THREE.Vector3(Math.cos(a) * 1.32, 0.56, Math.sin(a) * 1.32)), 10, 0.022, 6), 0xd8f4ff, x, 0, z))); } g.add(ag(damla, false)); }
         else if (tip === "cicek") {
           silL(o, 0x785642, x, 0.16, z, 1.67, 0.32, 0, 0, 24);
           silL(o, 0x463d2d, x, 0.332, z, 1.53, 0.056, 0, 0, 24);
