@@ -48,7 +48,7 @@ export function levha(B, yol, kal, renk, tur = "triko") {
 }
 // Kolsuz üst için kol oyuğu biyesi; y0: oyuğun ortası, r: yarı yükseklik, ek: kumaş payı
 export function kolBiye(B, h, renk, { y0 = 0.420, r = 0.082, ek = 0.012, en = 0.022, tur = "triko" } = {}) {
-  const X = 0.238 * (1 + (B.GG - 1)), z0 = 0.086 * (1 + (B.KG - 1) * 0.6);
+  const X = 0.208 * (1 + (B.GG - 1)), z0 = 0.086 * (1 + (B.KG - 1) * 0.6);
   for (const s of [-1, 1]) B.agEkle(h, B.serit(Array.from({ length: 21 }, (_, i) => { const a = i / 20 * Math.PI * 2, c = Math.cos(a); return { x: s * (X - 0.030 * Math.max(0, c) + ek), y: y0 + r * c, z: Math.sin(a) * z0 + 0.004, n: new B.V3(s, 0.25 * c, 0.3 * Math.sin(a)).normalize() }; }), en, 0.012, renk, tur));
 }
 // Şort yan şeridi (bacakla birlikte döner); uc: şortun alt ucu

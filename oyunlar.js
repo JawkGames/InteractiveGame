@@ -685,7 +685,7 @@ export default function oyunlariKur(O) {
   //  KIR GEÇ — oyuncak ortada, sağında solunda nesneler havaya fırlar; elinle vur kır, bombaya dokunma
   // ===================================================================================================
   function kirma() {
-    const OLCEK = 1.8, UZAT = 1.25, OMUZ_X = 0.33 * OLCEK, OMUZ_Y = 0.1 + (0.84 + 0.47) * OLCEK, KOL1 = 0.3 * OLCEK * UZAT, KOL2 = 0.27 * OLCEK * UZAT;
+    const OLCEK = 1.8, UZAT = 1.25, OMUZ_X = 0.258 * OLCEK, OMUZ_Y = 0.1 + (0.84 + 0.47) * OLCEK, KOL1 = 0.3 * OLCEK * UZAT, KOL2 = 0.27 * OLCEK * UZAT;
     const MENZIL = 1.9, VURUS = 0.95;                 // nesne omuzdan bu kadar uzakta belirir; eldiven bu kadar yaklaşınca kırılır
     const SAAT = [8, 9, 10, 11, 12, 1, 2, 3, 4];      // 5-6-7 yok: gövdeye/bacaklara denk gelmesin
     const mSaydamCam = new THREE.MeshPhysicalMaterial({

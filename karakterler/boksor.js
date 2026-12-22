@@ -4,9 +4,9 @@ import { doldur, css, kolBiye, yanSerit, yildizYol, levha } from "./ortak.js";
 const KIRMIZI = 0xc92230;
 export default {
   id: "boksor", ad: "Boksör", cinsiyet: "erkek",
-  beden: { omuz: 0.350, kalca: 0.155, govde: 1.27, kol: 1.50, bacak: 1.22, bas: 0.83 },
+  beden: { omuz: 0.335, kalca: 0.155, govde: 1.42, kol: 1.50, bacak: 1.22, bas: 0.83 },
   ust: "tisort", kolsuz: true, alt: "sort", bol: 0.014, ustBoy: 0.05, sortY: -0.255, corapY: -0.70, bot: -0.150, kemersiz: true,
-  yuz: { gozEn: 0.053, gozUst: 0.029, gozAlt: 0.017, gozEgim: 0.20, kivrim: 1.3, burun: 1.45, burunBoy: 1.25, yanak: 0.2, al: 0.35, cene: 2.0, uzun: 1, sakal: 0.60, agizEn: 0.060, agizAc: 0.006, gulus: -0.017, dudakUst: 0.0085, dudakAlt: 0.0125, kasKal: 0.021, kasEn: 0.066, kasEgim: 0.40, kasKavis: 0.004, kasY: 0.070 },
+  yuz: { iri: 0, gozEn: 0.053, gozUst: 0.029, gozAlt: 0.017, gozEgim: 0.20, kivrim: 1.3, burun: 1.45, burunBoy: 1.25, yanak: 0.2, al: 0.35, cene: 2.0, uzun: 1, sakal: 0.60, agizEn: 0.060, agizAc: 0.006, gulus: -0.017, dudakUst: 0.0085, dudakAlt: 0.0125, kasKal: 0.021, kasEn: 0.066, kasEgim: 0.40, kasKavis: 0.004, kasY: 0.070 },
   baski: (x, R) => {      // kuru kafa + çapraz kemik
     doldur(x, R.ust); x.fillStyle = "#f3efe6"; x.save(); x.translate(0, 0.345); x.lineCap = "round"; x.strokeStyle = "#f3efe6"; x.lineWidth = 0.017;
     for (const s of [-1, 1]) { x.beginPath(); x.moveTo(-0.088 * s, -0.082); x.lineTo(0.088 * s, 0.030); x.stroke(); for (const e of [-1, 1]) for (const k of [-1, 1]) { x.beginPath(); x.arc(e * 0.092 * s + k * 0.006, (e < 0 ? -0.084 : 0.032) + k * 0.010 * -s * e, 0.0125, 0, 7); x.fill(); } }

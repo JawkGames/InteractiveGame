@@ -1,11 +1,11 @@
-// Interactive Game — çocuk karakterler (v6.1: gerçekçi gövde, yüz ve saç; çocuklara uygun)
+// Interactive Game — çocuk karakterler (v6.1, oranlar v6.4: gerçekçi gövde, yüz ve saç; çocuklara uygun)
 // Her çocuk karakterler/ klasöründe bir dosyadır (tanım). Bu dosya iskeleti, bedeni, giysi kalıplarını ve yüzü kurar (araçlar: insan.js);
 // tanım renkleri, giysi türünü ve kumaşını, baskısını, saçını (sac) ve eklerini (ekle) verir.
 // İskelet bütün oyunlarla aynıdır (aynı eklem yerleri). Kol, bacak ve giysi tek parçadır; eklemde kemik ağırlığıyla bükülür.
 // Önü -z. Boy ≈ 2.0, kalça yüksekliği KALCA_Y (0.84). Bas uzayı BAS_OLCEK ile küçülür: saç / şapka / gözlük eski kafa ölçüleriyle yazılır.
 import insanKur, { KEMIK, KALCA, GOVDE, BAS, OMUZ_L, OMUZ_R, DIR_L, DIR_R, KAL_L, KAL_R, DIZ_L, DIZ_R } from "./insan.js";
 
-const BAS_Y = 0.868, BAS_OLCEK = 0.86;
+const BAS_Y = 0.853, BAS_OLCEK = 0.96, OMUZ_X = 0.258;
 
 // Yüz profilleri: göz (en, üst, alt, eğim, tepe), kaş, burun, ağız. "kivrim" 0 = tek kapak.
 const YUZ_PROFIL = {
@@ -13,7 +13,7 @@ const YUZ_PROFIL = {
   zipir:  { gozEn: 0.059, gozUst: 0.041, gozAlt: 0.026, gozEgim: 0.02, burun: 1.06, burunBoy: 1.04, yanak: 0.5, al: 0.55, agizEn: 0.068, agizAc: 0.026, gulus: 0.020, kasKal: 0.0135 },
   elif:   { gozEn: 0.061, gozUst: 0.038, gozAlt: 0.022, gozEgim: 0.09, burun: 0.96, burunBoy: 0.96, yanak: 0.6, al: 0.55, agizEn: 0.062, agizAc: 0.018, gulus: 0.019, kasKal: 0.0112 },
   can:    { gozEn: 0.060, gozUst: 0.031, gozAlt: 0.019, gozEgim: 0.13, kivrim: 0.35, burun: 1.0, burunBoy: 0.86, yanak: 0.5, al: 0.45, agizEn: 0.066, agizAc: 0.021, gulus: 0.021, gulusEgim: -0.004, kasKal: 0.0140 },
-  defne:  { gozEn: 0.061, gozUst: 0.050, gozAlt: 0.025, gozEgim: 0.06, burun: 1.22, burunBoy: 0.94, yanak: 0.7, al: 0.5, agizEn: 0.066, agizAc: 0.027, gulus: 0.020, dudakUst: 0.0145, dudakAlt: 0.0200, kasKal: 0.0112 },
+  defne:  { gozEn: 0.061, gozUst: 0.043, gozAlt: 0.025, gozEgim: 0.06, burun: 1.22, burunBoy: 0.94, yanak: 0.7, al: 0.5, agizEn: 0.066, agizAc: 0.027, gulus: 0.020, dudakUst: 0.0145, dudakAlt: 0.0200, kasKal: 0.0112 },
   mert:   { gozEn: 0.057, gozUst: 0.039, gozAlt: 0.024, gozEgim: 0.02, burun: 0.95, burunBoy: 0.98, yanak: 0.6, al: 0.62, agizEn: 0.058, agizAc: 0.013, gulus: 0.017, kasKal: 0.0120 },
   zeynep: { gozEn: 0.061, gozUst: 0.036, gozAlt: 0.022, gozEgim: 0.11, burun: 0.96, burunBoy: 0.95, yanak: 0.6, al: 0.5, agizEn: 0.061, agizAc: 0.019, gulus: 0.020, kasKal: 0.0118 },
   emir:   { gozEn: 0.058, gozUst: 0.040, gozAlt: 0.025, gozEgim: 0.03, burun: 1.02, burunBoy: 1.0, yanak: 0.7, al: 0.66, agizEn: 0.066, agizAc: 0.024, gulus: 0.020, kasKal: 0.0130 },
@@ -25,8 +25,8 @@ const YUZ_PROFIL = {
 
 // Beden kesitleri (govde uzayı): y → [rx, rz ön, rz arka, üs]
 const BEDEN = [
-  [0.640, 0.070, 0.066, 0.070, 2], [0.590, 0.073, 0.067, 0.074, 2], [0.562, 0.088, 0.072, 0.086, 2], [0.535, 0.148, 0.082, 0.101, 2], [0.508, 0.216, 0.092, 0.113, 2.05], [0.475, 0.252, 0.104, 0.126, 2.1],
-  [0.430, 0.250, 0.126, 0.142, 2.25], [0.370, 0.238, 0.142, 0.149, 2.3], [0.300, 0.225, 0.147, 0.145, 2.3], [0.225, 0.208, 0.146, 0.136, 2.25], [0.155, 0.199, 0.147, 0.136, 2.2], [0.080, 0.207, 0.150, 0.152, 2.2],
+  [0.640, 0.070, 0.066, 0.070, 2], [0.590, 0.073, 0.067, 0.074, 2], [0.562, 0.086, 0.072, 0.086, 2], [0.540, 0.130, 0.080, 0.098, 2], [0.520, 0.170, 0.088, 0.108, 2], [0.500, 0.200, 0.096, 0.116, 2.05], [0.478, 0.219, 0.106, 0.124, 2.1],
+  [0.440, 0.220, 0.122, 0.136, 2.2], [0.370, 0.211, 0.139, 0.143, 2.25], [0.300, 0.204, 0.146, 0.140, 2.25], [0.225, 0.196, 0.148, 0.134, 2.2], [0.155, 0.194, 0.149, 0.136, 2.2], [0.080, 0.204, 0.150, 0.152, 2.2],
   [0.000, 0.219, 0.150, 0.170, 2.2], [-0.080, 0.214, 0.140, 0.170, 2.2], [-0.130, 0.190, 0.115, 0.145, 2.2]
 ];
 function bedenHam(y) {
@@ -53,7 +53,7 @@ export default function cocukKit(T) {
 
   // olcu: yetişkin / iri beden oranları (oyuncu çocuklarda boş): omuz, kalca (eklem x), govde, kol, bacak (kalınlık katı), bas (kafa ölçeği)
   function iskelet(tip, olcu = {}) {
-    const OX = olcu.omuz ?? 0.315, LX = olcu.kalca ?? 0.14, BO = olcu.bas ?? BAS_OLCEK;
+    const OX = olcu.omuz ?? OMUZ_X, LX = olcu.kalca ?? 0.14, BO = olcu.bas ?? BAS_OLCEK;
     const kok = new THREE.Group(), kalca = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group();
     kalca.position.y = T.KALCA_Y; bas.position.y = BAS_Y; bas.scale.setScalar(BO); kok.add(kalca); kalca.add(govde); govde.add(bas);
     const K = { tip, olcu, kok, kalca, govde, bas, anahtar: null, orguler: [], kep: null, cocuk: null };
@@ -103,7 +103,7 @@ export default function cocukKit(T) {
     const kum = Object.assign({ ust: ust === "kazak" ? "orgu" : "triko", alt: "triko" }, tanim.kumas), bol = tanim.bol ?? (ust === "kapusonlu" || ust === "kazak" ? 0.024 : uzunKol ? 0.016 : 0.012), KY = T.KALCA_Y;
     const altRenk = elbise ? R.ust : R.alt, baskiMal = (ciz, en, boy, yUst, yan = THREE.FrontSide) => { const m = I.giysi({ side: yan, map: I.baski(en, boy, (x, e, b) => { x.translate(e / 2, yUst); x.scale(1, -1); ciz(x, R, e, b); }) }); return m; };
 
-    const OL = K.olcu || {}, OX = OL.omuz ?? 0.315, LX = OL.kalca ?? 0.14, KG = OL.kol ?? 1, BG = OL.bacak ?? 1, GG = OL.govde ?? 1;
+    const OL = K.olcu || {}, OX = OL.omuz ?? OMUZ_X, LX = OL.kalca ?? 0.14, KG = OL.kol ?? 1, BG = OL.bacak ?? 1, GG = OL.govde ?? 1;
     const beden = GG === 1 ? bedenHam : y => { const q = bedenHam(y), k = kar(1 + (GG - 1) * 0.7, GG, yum(0.10, 0.34, y)); return [q[0] * k, q[1] * k, q[2] * k, q[3]]; };
     const kalin = (q, k) => { if (k !== 1) for (let i = 3; i < 6; i++) if (q[i] !== undefined) q[i] *= k; return q; };
 
@@ -191,23 +191,25 @@ export default function cocukKit(T) {
 
     // ==================== KOLLAR ====================
     const kolKesit = [[0, 0.0585, 0.0585], [-0.06, 0.0565, 0.057], [-0.14, 0.052, 0.054], [-0.22, 0.0475, 0.049], [-0.285, 0.0445, 0.046], [-0.325, 0.0445, 0.046], [-0.375, 0.0465, 0.0485], [-0.43, 0.041, 0.044], [-0.475, 0.0335, 0.038], [-0.492, 0.0312, 0.0362]];
+    // Omuz başı: gövdenin omuz çizgisine teğet inen, içe yatık kubbe (kol takma durmasın)
+    const omuzBasi = (ic, rx, rz, y = -0.060, boy = 0.085, n = 7) => Array.from({ length: n }, (_, i) => { const a = i / n * PI / 2, c = Math.cos(a), q = Math.sin(a); return [y + boy * c, ic * (0.013 + 0.055 * c), 0, Math.max(0.0004, rx * q), Math.max(0.0004, rz * q)]; });
     for (const s of [-1, 1]) {
       const om = s < 0 ? OMUZ_L : OMUZ_R, di = s < 0 ? DIR_L : DIR_R, X = s * OX, Y0 = KY + 0.47, ic = -s;
       const kolAgr = P => { const y = P.y - Y0, d = yum(-0.235, -0.365, y); return [[om, 1 - d], [di, d]]; };
       // çıplak kol: omuz başından bileğe
-      if (!uzunKol) agEkle(ten, boru({ kesit: [...I.kubbe(tanim.kolsuz ? -0.022 : -0.115, 0.058, 1, 5, 0.062, ic * 0.014).map(q => { q[1] = tanim.kolsuz ? ic * 0.016 + ic * 0.026 * (q[0] + 0.022) / 0.058 : 0; return q; }), ...kolKesit.filter(q => tanim.kolsuz || q[0] < -0.13).map(([y, a, b], i) => tanim.kolsuz && !i ? [-0.030, ic * 0.014, 0, 0.062, 0.066] : [y, 0, 0, a, b])].map(q => { q = kalin(q.slice(), KG); q[0] += Y0; q[1] += X; return q; }), seg: adet(22, 18, 12), hal: adet(40, 30, 20), tur: "deri", renk: tenUzuv(R, (P) => can(P.y - (Y0 - 0.30), 0.035) * (P.z > 0 ? 1 : 0.35)), kivrim: (a, t, y) => 0.0035 * can(y - (Y0 - 0.305), 0.022) * Math.max(0, -Math.cos(a + PI)), agirlik: kolAgr }));
+      if (!uzunKol) agEkle(ten, boru({ kesit: [...(tanim.kolsuz ? omuzBasi(ic, 0.0605, 0.064) : I.kubbe(-0.115, 0.058, 1, 5, 0.062)), ...kolKesit.filter(q => q[0] < (tanim.kolsuz ? -0.05 : -0.13)).map(([y, a, b], i) => tanim.kolsuz && !i ? [-0.075, ic * 0.009, 0, 0.0595, 0.063] : [y, 0, 0, a, b])].map(q => { q = kalin(q.slice(), KG); q[0] += Y0; q[1] += X; return q; }), seg: adet(22, 18, 12), hal: adet(40, 30, 20), tur: "deri", renk: tenUzuv(R, (P) => can(P.y - (Y0 - 0.30), 0.035) * (P.z > 0 ? 1 : 0.35)), kivrim: (a, t, y) => 0.0035 * can(y - (Y0 - 0.305), 0.022) * Math.max(0, -Math.cos(a + PI)), agirlik: kolAgr }));
       // omuz dolgusu: kol havaya kalkınca koltukaltı ve omuz boş kalmaz (dinlenirken kumaşın içinde)
       { const r = tanim.kolsuz ? 0.052 * KG : 0.052 + bol * 0.45, q = boru({ kesit: [[1, 0, 0, 0.001, 0.001], [0.86, 0, 0, 0.5, 0.5], [0.5, 0, 0, 0.866, 0.866], [0, 0, 0, 1, 1], [-0.5, 0, 0, 0.866, 0.866], [-0.86, 0, 0, 0.5, 0.5], [-1, 0, 0, 0.001, 0.001]], seg: 14, hal: 10, olcek: r, tur: tanim.kolsuz ? "deri" : kum.ust, renk: tanim.kolsuz ? R.ten : tanim.kolBoya ? R.ust : tanim.kolRenk ?? R.ust }); I.tasi(q, s * (OX - 0.047), Y0 - 0.052, 0); agirlikHepsi(q, GOVDE); agEkle(tanim.kolsuz ? ten : uzuvKumas, q); }
       if (!tanim.kolsuz) {
         const k = bol, puf = tanim.pufKol, uc = uzunKol ? -0.478 : tanim.kolBoy ?? -0.165, kes = [];
-        const bas_ = I.kubbe(-0.045, (puf ? 0.074 : 0.054) + k * 0.5, 1, 6, 0.066 + k * 0.6).map(q => { q[1] = ic * (0.018 + 0.066 * Math.max(0, q[0] + 0.045) / 0.07); return q; }); kes.push(...bas_);
-        if (puf) kes.push([-0.050, ic * 0.010, 0, 0.092, 0.095], [-0.06, 0, 0, 0.102, 0.104], [-0.105, 0, 0, 0.096, 0.098], [-0.138, 0, 0, 0.069, 0.071], [-0.150, 0, 0, 0.0665, 0.0685], [-0.160, 0, 0, 0.069, 0.071]);
-        else if (uzunKol) kes.push([-0.058, ic * 0.013, 0, 0.065 + k * 0.85, 0.069 + k * 0.85], [-0.12, ic * 0.003, 0, 0.060 + k, 0.062 + k], [-0.20, 0, 0, 0.052 + k, 0.054 + k], [-0.30, 0, 0, 0.048 + k, 0.050 + k], [-0.38, 0, 0, 0.048 + k, 0.050 + k], [-0.435, 0, 0, 0.044 + k, 0.047 + k], [-0.462, 0, 0, 0.040 + k * 0.55, 0.044 + k * 0.55]);
-        else kes.push([-0.058, ic * 0.013, 0, 0.066 + k * 0.8, 0.070 + k * 0.8], [-0.10, ic * 0.004, 0, 0.065 + k * 1.1, 0.068 + k * 1.1], [uc, 0, 0, 0.064 + k * 1.3, 0.066 + k * 1.3]);
+        kes.push(...omuzBasi(ic, puf ? 0.082 : 0.0615 + k * 0.45, puf ? 0.084 : 0.066 + k * 0.5));
+        if (puf) kes.push([-0.070, ic * 0.010, 0, 0.085, 0.088], [-0.095, ic * 0.004, 0, 0.087, 0.090], [-0.118, 0, 0, 0.081, 0.084], [-0.140, 0, 0, 0.064, 0.067], [-0.150, 0, 0, 0.0625, 0.0655], [-0.160, 0, 0, 0.065, 0.068]);
+        else if (uzunKol) kes.push([-0.075, ic * 0.010, 0, 0.061 + k * 0.5, 0.066 + k * 0.55], [-0.12, ic * 0.003, 0, 0.057 + k * 0.55, 0.060 + k * 0.6], [-0.20, 0, 0, 0.051 + k * 0.6, 0.053 + k * 0.6], [-0.30, 0, 0, 0.046 + k * 0.6, 0.048 + k * 0.6], [-0.38, 0, 0, 0.0455 + k * 0.6, 0.048 + k * 0.6], [-0.435, 0, 0, 0.043 + k * 0.7, 0.046 + k * 0.7], [-0.462, 0, 0, 0.040 + k * 0.45, 0.044 + k * 0.45]);
+        else kes.push([-0.075, ic * 0.010, 0, 0.0625 + k * 0.6, 0.067 + k * 0.7], [-0.11, ic * 0.004, 0, 0.0625 + k * 0.9, 0.066 + k * 0.9], [uc, 0, 0, 0.0615 + k * 1.2, 0.064 + k * 1.2]);
         const kolR = tanim.kolRenk ?? R.ust;
         agEkle(uzuvKumas, boru({ kesit: kes.map(q => { q = q.slice(); q[0] += Y0; q[1] += X; return q; }), seg: adet(puf ? 36 : 26, puf ? 28 : 20, 14), hal: adet(uzunKol ? 42 : 22, uzunKol ? 32 : 17, uzunKol ? 22 : 12), tur: kum.ust, renk: tanim.kolBoya ? (a, t, P) => _r.set(tanim.kolBoya(P.y - Y0, R)) : kolR, agiz: 0.005,
           kivrim: (a, t, y) => { const q = y - Y0; return puf ? 0.0045 * Math.cos(15 * a) * yum(0.02, -0.02, q) + 0.004 * Math.cos(15 * a) * can(q, 0.03) : uzunKol ? kirisik(0.0022, s)(a, t, y) + 0.0040 * Math.sin(q * 150 + 1.5 * Math.cos(a)) * can(q + 0.305, 0.055) * (0.6 - 0.4 * Math.cos(a)) + 0.0045 * Math.sin(q * 190) * can(q + 0.43, 0.035) : kirisik(0.0022, s)(a, t, y) * yum(0.05, -0.05, q); }, agirlik: kolAgr }));
-        if (uzunKol || puf || R.yaka !== R.ust) { const y = uzunKol ? uc : puf ? -0.150 : uc, r = uzunKol ? 0.0405 + k * 0.4 : puf ? 0.071 : 0.066 + k * 1.3; agEkle(uzuvKumas, boru({ kesit: [[y + (uzunKol ? 0.026 : 0.008), 0, 0, r, r + 0.003], [y - 0.003, 0, 0, r + 0.0015, r + 0.0045], [y - (uzunKol ? 0.012 : 0.012), 0, 0, r - 0.0005, r + 0.0025]].map(q => { q[0] += Y0; q[1] += X; return q; }), seg: adet(26, 20, 14), hal: 6, tur: uzunKol ? "orgu" : "triko", renk: uzunKol ? R.ust2 : R.yaka, agiz: 0.005, agirlik: kolAgr })); }
+        if (uzunKol || puf || R.yaka !== R.ust) { const y = uzunKol ? uc : puf ? -0.150 : uc, r = uzunKol ? 0.0405 + k * 0.4 : puf ? 0.067 : 0.0635 + k * 1.2; agEkle(uzuvKumas, boru({ kesit: [[y + (uzunKol ? 0.026 : 0.008), 0, 0, r, r + 0.003], [y - 0.003, 0, 0, r + 0.0015, r + 0.0045], [y - (uzunKol ? 0.012 : 0.012), 0, 0, r - 0.0005, r + 0.0025]].map(q => { q[0] += Y0; q[1] += X; return q; }), seg: adet(26, 20, 14), hal: 6, tur: uzunKol ? "orgu" : "triko", renk: uzunKol ? R.ust2 : R.yaka, agiz: 0.005, agirlik: kolAgr })); }
       }
       // el: iki biçim (tutan / açık); oyun hangisini isterse o görünür
       const dirsek = s < 0 ? K.solDirsek : K.sagDirsek, elR = R.eldiven === undefined ? R : { ...R, ten: R.eldiven, tenGolge: R.eldiven, yanak: R.eldiven }, elYap = k => { const h = I.el(elR, s, k); return KG === 1 ? h : I.tasi(h, 0, 0.188 * (kar(1, KG, 0.8) - 1), 0, 0, 0, 0, kar(1, KG, 0.8)); }, kapali = hamAg(elYap(true), dirsek, M.ten), parmak = hamAg(elYap(false), dirsek, M.ten); parmak.visible = false; K.eller.push({ kapali, parmak });
@@ -230,7 +232,7 @@ export default function cocukKit(T) {
         if (R.paca !== undefined) { const r = sortlu ? 0.116 : 0.040 + k * 1.75; agEkle(uzuvKumas, boru({ kesit: [[uc + (sortlu ? 0.018 : 0.034), 0, 0, r + 0.003, r + 0.006, r + (sortlu ? 0.006 : 0.008)], [uc + 0.008, 0, 0, r + 0.0045, r + 0.0075, r + 0.009], [uc - 0.006, 0, 0, r + 0.003, r + 0.006, r + 0.008]].map(yer), seg: adet(28, 22, 14), hal: 6, tur: kum.alt, renk: R.paca, agiz: 0.006, agirlik: bacAgr })); }
       }
       // çorap
-      const cy = tanim.corapY ?? -0.665; if (!pantolon) agEkle(uzuvKumas, boru({ kesit: [[cy + 0.012, 0, 0, ...corapR(cy, 0.006)], [cy - 0.012, 0, 0, ...corapR(cy - 0.012, 0.007)], [cy - 0.03, 0, 0, ...corapR(cy - 0.03, 0.004)], ...(cy > -0.55 ? [[-0.58, 0, 0, ...corapR(-0.58, 0.004)], [-0.66, 0, 0, ...corapR(-0.66, 0.004)]] : []), [-0.725, 0, 0, 0.043, 0.045, 0.048], [-0.765, 0, 0, 0.045, 0.052, 0.050]].map(yer), seg: adet(24, 18, 12), hal: adet(18, 14, 9), tur: "orgu", renk: R.corapUst !== undefined ? (a, t, P) => _r.set(P.y - KY > cy - 0.022 ? R.corapUst : R.corap) : R.corap, kivrim: (a, t, y) => 0.0018 * Math.sin((y - KY) * 260), agirlik: () => [[dz, 1]] }));
+      const cy = tanim.corapY ?? -0.665; if (!pantolon) agEkle(uzuvKumas, boru({ kesit: [[cy + 0.012, 0, 0, ...corapR(cy, 0.006)], [cy - 0.012, 0, 0, ...corapR(cy - 0.012, 0.007)], [cy - 0.03, 0, 0, ...corapR(cy - 0.03, 0.004)], ...(cy > -0.55 ? [...[-0.50, -0.54].filter(y => y < cy - 0.04).map(y => [y, 0, 0, ...corapR(y, 0.005)]), [-0.58, 0, 0, ...corapR(-0.58, 0.004)], [-0.66, 0, 0, ...corapR(-0.66, 0.004)]] : []), [-0.725, 0, 0, 0.043, 0.045, 0.048], [-0.765, 0, 0, 0.045, 0.052, 0.050]].map(yer), seg: adet(24, 18, 12), hal: adet(18, 14, 9), tur: "orgu", renk: R.corapUst !== undefined ? (a, t, P) => _r.set(P.y - KY > cy - 0.022 ? R.corapUst : R.corap) : R.corap, kivrim: (a, t, y) => 0.0018 * Math.sin((y - KY) * 260), agirlik: () => [[dz, 1]] }));
       else agEkle(uzuvKumas, boru({ kesit: [[-0.69, 0, 0, 0.040, 0.043, 0.045], [-0.765, 0, 0, 0.045, 0.052, 0.050]].map(yer), seg: 14, hal: 4, tur: "orgu", renk: R.corap, agirlik: () => [[dz, 1]] }));
       ayakkabi(s < 0 ? K.solDiz : K.sagDiz, s);
     }

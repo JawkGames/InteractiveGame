@@ -23,6 +23,6 @@ Tanıdık bir film, oyun ya da markanın karakterine benzemezler.
 - Kaş açık kalsın; şapkalı çocukta perçem kökü şapka kenarının altında başlasın.
 
 ## Ölçüler (önü -z, solu -x)
-- Bas uzayı: kafatası merkezi (0, 0.05, 0.026), yarıçap 0.266 × 0.258 × 0.290; göz (±0.107, -0.022), ağız y -0.166. `bas` grubu 0.86 ölçekli.
+- Bas uzayı: kafatası merkezi (0, 0.05, 0.026), yarıçap 0.266 × 0.258 × 0.290; göz (±0.107, -0.022), ağız y -0.156, çene ucu ≈ -0.25. `bas` grubu 0.96 ölçekli.
 - Gövde uzayı: `B.govYuzey(x, y, d)` yüzey noktası ve normali; cep / pat `B.yama`, askı / ip `B.serit`, yaka `B.yakaKanat`, ek giysi katı `B.katGov`, kol oyuğu biyesi `kolBiye`, şort şeridi `yanSerit`.
-- Eklem yerleri değişmez: omuz (±0.315, 0.47), dirsek -0.30, kalça ±0.14, diz -0.40, taban -0.435.
+- Eklem yerleri değişmez: omuz (±0.258, 0.47), dirsek -0.30, kalça ±0.14, diz -0.40, taban -0.435.
