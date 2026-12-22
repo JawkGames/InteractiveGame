@@ -100,3 +100,5 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Işık: `assets/hdr/gunduz.hdr` (Poly Haven "Quarry 01", CC0). Dağlar `atmosfer.js` `sirtYap`: etek, sisin %80'inden sonra başlar (ufukta keskin çizgi olmaz).
 - Oyun kartı resimleri (`assets/ikon`) çizim görselleridir, sahneden çekilmez; değiştirilmez.
 - Çocuklar (v6.1): kol, bacak, etek ve giysi `SkinnedMesh`; kemikler = eski eklem grupları (dinlenme duruşu `iskelet` içinde sabit, poz verirken giydirmek bozmaz). `bas` grubu 0.86 ölçekli: oyunların başa taktığı şapka / bant birlikte küçülür. Göz kırpma `K.kapaklar` şekil geçişi. Gövde ağları `govde` / `bas` altında, kol-bacak ağları `kok` altındadır (tırmanışın ön nokta hesabı buna dayanır). Ayrıntı kademesi `ayrinti` (2 High, 1 Medium, 0 Low). Yeni çocuk: `karakterler/STIL.md`.
+
+- v6.3: Saklambaç meydan eşyaları ayrı kuruculara ayrıldı (görünüm aynı): `siperKur`, `cesmeKur` + `cesmeDetay`, `lambaKur` + `lambaDetay`, `tezgahKur`, `masaKur` (+ `masaDetay`), `bankKur`. JawkGames/3DModeller arşivi modelleri bu adlarla alır; ad değişirse arşivin `kaynaklar.json` tarifi de değişmeli.
