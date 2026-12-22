@@ -36,6 +36,7 @@ export default function ucurtmaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
     function dunya(g) {
+      O.cimenYol = [7, 4.5, 0.29 / ADIM, 1.35];      // çimen patikada büyümez (cimen.js)
       const uzunluk = N * ADIM + 170;
       const zemin = new THREE.Mesh(new THREE.PlaneGeometry(200, uzunluk), K.cevre.yuzey("cim", 200, uzunluk, 0xb2be9b));
       zemin.rotation.x = -PI / 2; zemin.position.z = N * ADIM / 2; zemin.receiveShadow = true; g.add(zemin);

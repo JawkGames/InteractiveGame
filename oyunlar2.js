@@ -50,27 +50,7 @@ export default function oyunlar2Kur(O) {
 
   // Ortak dokular (keskin 512x512, yüksek detay)
   const suDoku = () => C.suDoku(3.5, 26);
-  const cimDoku = () => O.dokuYap(512, 512, (c, w, h) => {
-    c.fillStyle = "#76cc58"; c.fillRect(0, 0, w, h);
-    c.fillStyle = "#66bc4a"; c.fillRect(0, 0, w, h / 2);
-    for (let i = 0; i < 6500; i++) {
-      const x = Math.random() * w, y = Math.random() * h, acik = Math.random() > 0.48;
-      c.fillStyle = acik ? `rgba(196,248,148,${0.16 + Math.random() * 0.22})` : `rgba(34,106,42,${0.14 + Math.random() * 0.2})`;
-      c.fillRect(x, y, 2, 5 + Math.random() * 6);
-    }
-    c.lineWidth = 1.4; c.lineCap = "round";
-    for (let i = 0; i < 420; i++) {
-      const x = Math.random() * w, y = Math.random() * h;
-      c.strokeStyle = i % 2 ? "rgba(210,255,165,.34)" : "rgba(38,118,46,.32)";
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y - 6); c.moveTo(x, y); c.lineTo(x + 2, y - 5); c.stroke();
-    }
-    for (let i = 0; i < 24; i++) {
-      const fx = 8 + Math.random() * (w - 16), fy = 8 + Math.random() * (h - 16);
-      c.fillStyle = "#ffffff";
-      for (let k = 0; k < 5; k++) { const a = k * 1.256; c.beginPath(); c.arc(fx + Math.cos(a) * 2.6, fy + Math.sin(a) * 2.6, 1.5, 0, 7); c.fill(); }
-      c.fillStyle = "#ffd633"; c.beginPath(); c.arc(fx, fy, 1.6, 0, 7); c.fill();
-    }
-  }, O.ZEMIN_EN / 8, O.ZEMIN_BOY / 8);
+  const cimDoku = () => cimD ||= C.cimDoku(O.ZEMIN_EN / 9, O.ZEMIN_BOY / 9); let cimD = null;      // ortak çim (gercekci.js)
   const karDoku = () => O.dokuYap(512, 512, (c, w, h) => {
     c.fillStyle = "#f2f7fe"; c.fillRect(0, 0, w, h);
     const leke = (x, y, r, renk) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); g.addColorStop(0, renk); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } };
@@ -1887,7 +1867,7 @@ export default function oyunlar2Kur(O) {
         su.rotation.x = -PI / 2; su.position.set(0, 0.03, O.zeminZ); grup.add(su);
 
         const kiyiEn = O.ZEMIN_EN / 2 - GEN;
-        kiyiDk = cimDoku(); kiyiDk.repeat.set(kiyiEn / 8, O.ZEMIN_BOY / 8);
+        kiyiDk = C.cimDoku(1, 1); kiyiDk.repeat.set(kiyiEn / 8, O.ZEMIN_BOY / 8);
         const kiyiMalzeme = new THREE.MeshStandardMaterial({ map: kiyiDk, bumpMap: kiyiDk, bumpScale: 0.04, roughness: 0.92 });
         for (const yan of [-1, 1]) {
           const kiyilik = new THREE.Mesh(new THREE.PlaneGeometry(kiyiEn, O.ZEMIN_BOY), kiyiMalzeme);

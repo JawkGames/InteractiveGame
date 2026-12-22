@@ -13,6 +13,7 @@ export default function gokartKur(O) {
   const YOL = []; (function () { const n = KP.length; for (let i = 0; i < N; i++) { const t = i / N * n, k = Math.floor(t), f = t - k, a = KP[(k + n - 1) % n], b = KP[k % n], c = KP[(k + 1) % n], d = KP[(k + 2) % n]; const cr = j => 0.5 * ((2 * b[j]) + (-a[j] + c[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * f * f * f); YOL.push([cr(0), cr(1)]); } })();
   const TEG = YOL.map((q, i) => { const a = YOL[(i + N - 1) % N], b = YOL[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; });
 
+  (O.cimenMaske ||= {}).gokart = (c, w, h) => { const q = v => (v / 90 * 0.5 + 0.5) * w; c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.strokeStyle = "#000"; c.lineJoin = "round"; c.lineWidth = (YOLW + 1.3) / 90 * w; c.beginPath(); YOL.forEach(([x, z], i) => i ? c.lineTo(q(x), q(z)) : c.moveTo(q(x), q(z))); c.closePath(); c.stroke(); };      // çimen pistte büyümez (cimen.js)
   function kartYap(renk, i) {
     const g = K.cevre.arabaYap(renk, ["kart", "kulup", "ralli", "spor"][i % 4]);
     g.rotation.y = PI; g.scale.set(0.94, 0.76, i === 1 ? 0.79 : 0.85);
@@ -39,7 +40,7 @@ export default function gokartKur(O) {
       sade(YOLW, YOLW + 0.9, 0.05, i => rg(Math.floor(i / 3) % 2 ? 0xe23b3b : 0xffffff)); sade(-YOLW - 0.9, -YOLW, 0.05, i => rg(Math.floor(i / 3) % 2 ? 0xe23b3b : 0xffffff));
       sade(-0.12, 0.12, 0.045, i => rg(Math.floor(i / 4) % 2 ? 0xffe27a : 0x50535e));
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(ren, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-      const yol = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })); yol.receiveShadow = true; K.cevre.kaplama.uygula(yol.material, "asfalt"); g.add(yol);
+      const yol = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide })); yol.receiveShadow = true; K.cevre.kaplama.uygula(yol.material, "asfalt"); g.add(yol);
       // başlangıç çizgisi (damalı) + kemer
       const o = []; const s0 = YOL[0], t0_ = TEG[0], ry = Math.atan2(t0_[0], t0_[1]);
       for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) kutu(o, (i + j) % 2 ? R.siyah : R.beyaz, s0[0] + (-t0_[1]) * (-YOLW + 0.8 + i * 1.5) + t0_[0] * (j - 0.5) * 0.7, 0.07, s0[1] + t0_[0] * (-YOLW + 0.8 + i * 1.5) + t0_[1] * (j - 0.5) * 0.7, 1.5, 0.02, 0.7, ry);

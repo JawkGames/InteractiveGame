@@ -116,37 +116,35 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     });
   }
 
+  // Dağlar (v6.0): kutupsal ızgarada sırtlı gürültü yükseklik alanı. Eğim, yükseklik ve güneşe göre orman / kaya / kar; pus uzaklıkla pişirilir.
   function sirtYap(tema) {
-    const konum = [], renk = [], yuz = [], dilim = 256, sisRengi = new THREE.Color(tema.sis);
-    for (let i = 0; i < dilim; i++) {
-      const a = i * Math.PI * 2 / dilim;
-      const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
-      const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz;
-      const yuk = kar ? 42 : sahil ? 15 : 27;
-      const yaricap = [108, 127, 149, 170, 202, 229, 249, 278];
-      const yarik = Math.sin(a * 19 + 1.2) * 0.95 + Math.cos(a * 33) * 0.26;
-      const yukseklik = [-2, yuk * (0.25 + sirti * 0.11 + yarik * 0.07), yuk * (0.51 + sirti * 0.19), -3,
-        yuk * (0.57 + sirti * 0.12 - yarik * 0.10), yuk * (0.89 + sirti * 0.33), yuk * (1 + sirti * 0.45), -3];
-      const renkler = [tema.sis, tema.sirt[0], tema.sirt[0], tema.sis,
-        tema.sirt[1], kar ? 0x7799b9 : tema.sirt[1], kar ? 0xd3edff : tema.sirt[1], tema.sis];
-      for (let j = 0; j < yaricap.length; j++) {
-        const r = yaricap[j] + (Math.sin(a * 7 + j) + 0.36 * Math.cos(a * 19 - j * 2)) * (j ? 7 : 0);
-        konum.push(Math.sin(a) * r, yukseklik[j], Math.cos(a) * r);
-        const gunesYonu = Math.cos(a - 0.86);
-        const sis = j === 0 || j === 3 || j === 7 ? 1 : j < 3 ? 0.13 : 0.32;
-        k.set(renkler[j]).multiplyScalar(0.89 + 0.14 * Math.cos(a * 9 + j) + yarik * 0.09 + gunesYonu * 0.15)
-          .lerp(sisRengi, sis).toArray(renk, renk.length);
-        if (j + 1 < yaricap.length) {
-          const n = i * yaricap.length + j, m = (i + 1) % dilim * yaricap.length + j;
-          yuz.push(n, n + 1, m, m, n + 1, m + 1);
-        }
-      }
+    const T = new Float32Array(4096); let t = 40961; for (let i = 0; i < 4096; i++) T[i] = (t = (Math.imul(t, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const nz = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), a = x - ix, b = y - iy, A = a * a * (3 - 2 * a), B = b * b * (3 - 2 * b), v = (i, j) => T[((iy + j) * 61 + (ix + i)) & 4095]; return (v(0, 0) * (1 - A) + v(1, 0) * A) * (1 - B) + (v(0, 1) * (1 - A) + v(1, 1) * A) * B; };
+    const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz, col = tema === TEMALAR.col, YUK = kar ? 78 : col ? 40 : sahil ? 24 : 46;
+    const yum = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+    const H = (x, z) => {
+      const r = Math.hypot(x, z); let h = 0, g = 0.5, f = 0.012, on = 1;
+      for (let o = 0; o < 6; o++) { const n = 1 - Math.abs(2 * nz(x * f + 37 + o * 7, z * f + 19 - o * 5) - 1), m = n * n * on; h += m * g; on = Math.min(1, m * 1.6); g *= 0.52; f *= 2.05; }
+      const buyuk = nz(x * 0.0075 + 80, z * 0.0075 + 50); h = Math.pow(h * (0.45 + buyuk * 0.95), 1.15) * 1.5;
+      if (col) { const k = h * 6, q = Math.floor(k); h = (q + yum(0.55, 0.95, k - q)) / 6; }
+      return YUK * h * yum(98, 168, r) * (1 - 0.55 * yum(235, 300, r)) - 2.2 + (sahil ? -5 : 0);
+    };
+    const dilim = 300, kat = 26, konum = [], renk = [], yuz = [], sis = new THREE.Color(tema.sis), c = new THREE.Color(), d = new THREE.Color(), gunes = new THREE.Vector3(12, 26, 14).normalize(), n = new THREE.Vector3();
+    const orman = new THREE.Color(tema.sirt[0]), uzak = new THREE.Color(tema.sirt[1]), kaya = new THREE.Color(col ? 0xc9845a : 0x8d8a86), karR = new THREE.Color(0xf6faff), cay = new THREE.Color(col ? 0xb8794e : 0x7fae56);
+    for (let i = 0; i <= dilim; i++) for (let j = 0; j < kat; j++) {
+      const a = i / dilim * Math.PI * 2, r = 100 + 200 * Math.pow(j / (kat - 1), 1.1), x = Math.sin(a) * r, z = Math.cos(a) * r, y = H(x, z), e = 2.2;
+      n.set(H(x - e, z) - H(x + e, z), 2 * e, H(x, z - e) - H(x, z + e)).normalize(); konum.push(x, y, z);
+      const o = nz(x * 0.11, z * 0.11), dik = yum(0.62, 0.82, n.y), yk = y / YUK;
+      c.copy(cay).lerp(orman, yum(0.02, 0.2, yk + o * 0.12)).lerp(kaya, (1 - dik) * (kar ? 0.85 : col ? 0.6 : 0.55) + yum(0.55, 0.85, yk) * 0.5);
+      if (kar) c.lerp(karR, yum(0.34, 0.52, yk + (o - 0.5) * 0.22) * yum(0.5, 0.72, n.y + 0.08));
+      if (!kar && !col) c.multiplyScalar(0.86 + 0.3 * nz(x * 0.4, z * 0.4));
+      const isik = 0.42 + 0.85 * Math.max(0, n.dot(gunes)); c.multiplyScalar(isik); d.setRGB(0.10, 0.17, 0.27).multiplyScalar(Math.max(0, 1 - isik)); c.add(d);
+      c.lerp(uzak, 0.18).lerp(sis, Math.min(0.96, 0.24 + 0.36 * yum(110, 290, r) + 0.6 * Math.exp(-Math.max(0, y + 1.5) / (YUK * 0.10)))); renk.push(c.r, c.g, c.b);
+      if (i < dilim && j < kat - 1) { const q = i * kat + j, w = q + kat; yuz.push(q, q + 1, w, w, q + 1, w + 1); }
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(konum, 3));
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(renk, 3));
-    geo.setIndex(yuz);
-    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(konum, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(renk, 3)); geo.setIndex(yuz);
+    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide }));
   }
 
   const gunduz = gok.material;
