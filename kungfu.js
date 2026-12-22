@@ -53,7 +53,7 @@ export default function kungfuKur(O, Y) {
     return O.birlestir(l);
   }
   function bandGeo() {      // oyuncağın kırmızı alın bandı ve arkada uçuşan iki ucu
-    return O.birlestir([p(simit(0.33, 0.035, PI * 2, 28), R.kirmizi, 0, 0, 0, PI / 2, 0, 0, 1, 1, 0.9), p(kapsul(0.03, 0.22), R.kirmizi, 0.06, -0.05, 0.38, 1.2, 0, 0.3), p(kapsul(0.03, 0.18), R.kirmizi, -0.06, -0.08, 0.36, 1.3, 0, -0.3), p(kure(8), 0xd93a48, 0, 0, 0.31, 0, 0, 0, 0.06)]);
+    return O.birlestir([p(new THREE.LatheGeometry([[0.296, -0.042], [0.312, -0.034], [0.317, 0], [0.312, 0.034], [0.296, 0.042]].map(([x, y]) => new THREE.Vector2(x, y)), 48), R.kirmizi, 0, 0, 0.022, 0, 0, 0, 1, 1, 1.07), p(kapsul(0.03, 0.22), R.kirmizi, 0.06, -0.05, 0.38, 1.2, 0, 0.3), p(kapsul(0.03, 0.18), R.kirmizi, -0.06, -0.08, 0.36, 1.3, 0, -0.3), p(kure(8), 0xd93a48, 0, 0, 0.31, 0, 0, 0, 0.06)]);
   }
 
   // ---------------------------------- OYUN ----------------------------------
@@ -218,7 +218,7 @@ for (const [x, z, b] of [[-9.5, -6, 1.2], [9.8, -9, 1.3], [-10, 2, 1], [10.5, 1.
         f.add(new THREE.Mesh(O.birlestir([p(kure(14), 0xff6a4a, 0, -0.72, 0, 0, 0, 0, 0.3, 0.32, 0.3)]), mParlak));
         grup.add(f); fener.push(f);
       }
-      band = new THREE.Mesh(bandGeo(), mBoya); band.position.set(0, 0.12, 0);
+      band = new THREE.Mesh(bandGeo(), mBoya); band.position.set(0, 0.150, 0); band.rotation.x = -0.20;
     }
     return {
       id: "kungfu", ad: "Ninja Dövüşü", elSerbest: true, elGerek: true, ayakGerek: true,

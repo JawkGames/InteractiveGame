@@ -27,10 +27,12 @@ export default function kepceKur(O) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.58, sz * 0.95, 0.58, 0.42, 0xffab05, "arazi"); kutu(b, R.sari, sx * 0.95, 1.2, sz * 0.95, 0.5, 0.07, 1.0); b.push(p(camurlukG, SARI, sx * 0.98, 0.58, sz * 0.95)); }
     kutu(b, 0x2a2d33, 0, 1.12, 1.42, 1.1, 0.3, 0.08); for (let i = 0; i < 6; i++) kutu(b, 0xc3cad3, -0.42 + i * 0.168, 1.12, 1.47, 0.045, 0.25, 0.03);      // ön ızgara
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(b, R.siyah, sx * 0.62, 1.7 + 0.5, -0.1 + sz * 0.62, 0.07, 1.0, 0.07);      // kabin direkleri
-    kutu(b, tavan, 0, 2.7, -0.1, 1.5, 0.09, 1.45); kutu(b, R.siyah, 0, 1.45, -0.25, 0.6, 0.28, 0.5); kutu(b, R.kirmizi, 0, 1.62, -0.45, 0.6, 0.3, 0.1);      // tavan, koltuk
+    kutu(b, tavan, 0, 2.7, -0.1, 1.5, 0.09, 1.45); b.push(...O.yuz("deri", p(O.yKutu(0.6, 0.28, 0.5, 0.05), 0x3a3d46, 0, 1.45, -0.25))); kutu(b, R.kirmizi, 0, 1.62, -0.45, 0.6, 0.3, 0.1);      // tavan, koltuk
     silL(par, R.turuncu, 0.4, 2.85, -0.5, 0.11, 0.2, 0, 0, 10); for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.15, 1.37, 0.14, 0.14, 0.06, 8);
     kutu(cam, 0xbfe8ff, 0, 2.2, -0.76, 1.18, 0.88, 0.03);      // arka cam (yanlar ve ön açık: çocuk görünür)
-    b.push(p(O.simit(0.2, 0.03), 0x22242a, 0, 1.82, 0.16, -0.9), p(sil(12), 0x4a4e57, 0, 1.6, 0.25, 0.55, 0, 0, 0.035, 0.5, 0.035)); for (const sx of [-1, 1]) { b.push(p(sil(10), 0x4a4e57, sx * 0.36, 1.68, 0.12, 0.2, 0, 0, 0.018, 0.4, 0.018), p(kure(12), R.kirmizi, sx * 0.36, 1.9, 0.08, 0, 0, 0, 0.05)); }
+    K.cevre.boruL(b, 0x4a4e57, 0, 1.36, 0.36, 0, 1.82, 0.04, 0.032);
+    { const d = O.tut.direksiyonYap({ r: 0.17 }); d.g.position.set(0, 1.85, 0.02); d.g.rotation.set(-0.75, PI, 0, "YXZ"); g.add(d.g); O.tut.surucuYeri(g, 0, 1.66, -0.27, { ters: true, olcek: 0.60, direk: d, otur: { ust: 1.42, alt: 1.3, acik: 0.16, egim: -0.10 } }); }
+    for (const sx of [-1, 1]) { b.push(p(sil(10), 0x4a4e57, sx * 0.36, 1.68, 0.12, 0.2, 0, 0, 0.018, 0.4, 0.018), p(kure(12), R.kirmizi, sx * 0.36, 1.9, 0.08, 0, 0, 0, 0.05)); }
     for (const yan of [-1, 1]) {
       b.push(p(O.yKutu(0.18, 0.36, 1.52, 0.07), 0xe69b04, yan * 0.85, 1.33, -0.34));
       kutu(b, 0x243449, yan * 0.95, 1.36, -0.74, 0.051, 0.25, 0.53);
@@ -321,7 +323,7 @@ export default function kepceKur(O) {
         pl.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 12 : -12) : 0, z: iki ? 16 : -14, a: iki ? PI : 0, v: 0, don: 0, el: 0, elH: 0, dolu: 0, bosalt: false, dumpA: 0, kamT: 0, kepY: 1, basE: 0, basAsagi: false, basTab: null, agizA: 0, kilitT: 0, en: { onc: null, e: 0 } }));
         for (const b of bloplar) b.a = false;
         yiginlar.forEach(y => { y.kum = 1; }); alanlar.forEach(a => { a.yuk = a.yuk_ = 0; }); if (dokum) dokum.yuk = dokum.yuk_ = 0;
-        pl.forEach((s, i) => O.karakterTak(ch[i], kep[i].g, 0, 1.0, -0.4, 0.55, PI));
+        pl.forEach((s, i) => O.tut.bindir(ch[i], kep[i].g));
         if (!iki) { const t = kamyon[0]; kamyon.teslim = 0; t.yuk_ = 0; t.kaldir = 0; kamyonSira = 0; kamyonBas(true); }
         bolum = 1; bolumTes = 0; sure = iki ? 120 : SURE1(); skor = 0; skorF = 0; yukSay = 0; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0;
         O.fov(62); sahne_(0.016); kameralar(); yaz();

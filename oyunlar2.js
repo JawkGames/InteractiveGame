@@ -1769,6 +1769,10 @@ export default function oyunlar2Kur(O) {
       for (let k = 0; k < n; k++) { let nx; do { nx = (Math.random() - 0.5) * (GEN * 2 - 2); } while (Math.abs(nx - bos) < 2.8); const t = Math.random(); ekle(t < 0.5 ? "kaya" : t < 0.8 ? "kutuk" : "girdap", nx, z - k * 4, t < 0.5 ? 1.0 : t < 0.8 ? 1.4 : 1.3); }
       for (let k = 0; k < 6; k++) O.elmasEkle(bos + Math.sin(k) * 0.6, 0.7, z + 4 + k * 2.2);
     }
+    // Kürekçi: alçak oturakta oturur, ayakları önde; çektikçe öne eğilir. Eller kürek sapında (tutus.js).
+    const OTURAK = 0.44;
+    function kurekcu(k, D, faz) { O.durusSifir(D); O.tut.otur(k, D, { ust: 1.46, alt: 0.36, acik: 0.13, egim: -0.10 - faz * 0.42 }); D.kalcaY = OTURAK / k.kok.scale.x - O.KALCA_Y; D.basX = faz * 0.25; }
+    const kurekTut = (k, D, y, kurek, px) => O.tut.nesneTut(k, D, y, kurek, [px, 0, 0], [1, 0, 0], [0.9, -0.3, 0.3]);
     // Kürek çekme: sol el = sol kürek → sandal sağa döner; sağ el = sağ kürek → sola. İkisi birlikte = düz ve hızlı
     function kurekCek(taraf) {
       const simdi = O.zaman(), diger = taraf === "sol" ? "sag" : "sol", ikisi = simdi - sonCekis[diger] < 0.35;
@@ -1782,28 +1786,27 @@ export default function oyunlar2Kur(O) {
       sandal.position.set(x, 0.1 + Math.sin(O.zaman() * 3) * 0.03, 0); sandal.rotation.set(0, -baslik, Math.sin(O.zaman() * 2) * 0.03);
       sandal.updateMatrix(); sandalYerel.value.copy(sandal.matrix).invert();
       if (iki) {      // iki oyuncak yan yana oturur: solda Ponçik sol küreği, sağda Zıpır sağ küreği çeker
-        ks.forEach((k, i) => { const ox = i ? 0.42 : -0.42, oz = 0.6; k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.12, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
+        ks.forEach((k, i) => { const ox = i ? 0.70 : -0.70, ku = Math.max(0, kurekT[i ? "sag" : "sol"]) / 0.55, oz = 0.42 - 0.26 * Math.sin(ku * PI);      // çekerken öne kayar
+          k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.10, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
         [["sol", D], ["sag", D2]].forEach(([t, Dd]) => {
           if (kurekT[t] > 0) kurekT[t] -= dt;
           const f = Math.max(0, kurekT[t]) / 0.55, faz = Math.sin(f * PI), yon = t === "sol" ? -1 : 1;
           kurekler[t].rotation.set(0, yon * (0.5 - faz * 1.0), yon * (0.12 + faz * 0.22));
-          O.durusSifir(Dd); Dd.lUst = Dd.rUst = 1.5; Dd.lAlt = Dd.rAlt = -0.12; Dd.kalcaY = -0.7;      // tabana oturmuş, bacaklar öne uzanmış
-          Dd.lKolX = Dd.rKolX = 1.0 + faz * 0.6; Dd.lDirX = Dd.rDirX = 0.5 - faz * 0.4; Dd.lKolZ = yon * 0.35 - 0.2; Dd.rKolZ = yon * 0.35 + 0.2; Dd.govdeX = -0.15 - faz * 0.3; Dd.govdeY = yon * 0.25;
+          const q = ks[t === "sol" ? 0 : 1]; kurekcu(q, Dd, faz); q.kok.updateWorldMatrix(true, false);
+          for (const y of [-1, 1]) kurekTut(q, Dd, y, kurekler[t], -yon * (y * yon > 0 ? 0.26 : 0.43));      // iki el aynı kürekte
         });
         O.durusUygula(ks[1], D2);
         O.hPoz.set(x * 0.7, 5.0, 9.0); O.hBak.set(x * 0.7, 0.4, -8);
         return;
       }
-      const k = O.karakter(); k.kok.position.set(x, 0.05, 0.55); k.kok.rotation.set(0, -baslik, 0);
-      O.durusSifir(D); D.lUst = D.rUst = 1.5; D.lAlt = D.rAlt = -0.12; D.kalcaY = -0.7;      // tabana oturmuş, bacaklar öne uzanmış
+      const k = O.karakter(); k.kok.position.set(x - 0.22 * Math.sin(baslik), 0, 0.22 * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0);
+      const F = {};
       for (const t of ["sol", "sag"]) {
         if (kurekT[t] > 0) kurekT[t] -= dt;
-        const f = Math.max(0, kurekT[t]) / 0.55, faz = Math.sin(f * PI), yon = t === "sol" ? -1 : 1;
-        const kur = kurekler[t]; kur.rotation.set(0, yon * (0.5 - faz * 1.0), yon * (0.12 + faz * 0.22));
-        const kolX = 1.0 + faz * 0.6, dir = 0.5 - faz * 0.4;
-        if (t === "sol") { D.lKolX = kolX; D.lDirX = dir; D.lKolZ = -0.35; } else { D.rKolX = kolX; D.rDirX = dir; D.rKolZ = 0.35; }
-        D.govdeX = -0.15 - Math.max(kurekT.sol, kurekT.sag) * 0.3;
+        const f = Math.max(0, kurekT[t]) / 0.55, faz = F[t] = Math.sin(f * PI), yon = t === "sol" ? -1 : 1;
+        kurekler[t].rotation.set(0, yon * (0.5 - faz * 1.0), yon * (0.12 + faz * 0.22));
       }
+      kurekcu(k, D, Math.max(F.sol, F.sag)); for (const y of [-1, 1]) kurekTut(k, D, y, kurekler[y < 0 ? "sol" : "sag"], -y * 0.38);
       O.hPoz.set(x * 0.7, 4.2, 7.8); O.hBak.set(x * 0.7, 0.4, -8);
     }
     return {
@@ -1878,6 +1881,7 @@ export default function oyunlar2Kur(O) {
         sandal.add(ag(doseme, true, tahta), ag([
           p(yKutu(1.3, 0.11, 0.35, 0.035), R.ahsap, 0, 0.33, 1.3),
           p(yKutu(1.2, 0.11, 0.34, 0.035), R.ahsap, 0, 0.31, -1.35),
+          p(yKutu(1.5, 0.09, 0.34, 0.035), R.ahsap, 0, 0.29, 0.26),      // kürekçi oturağı
           p(kure(10), R.kirmizi, 0, 0.44, -2.06, 0, 0, 0, 0.13)
         ], true, tahta));
         sandal.add(ag([

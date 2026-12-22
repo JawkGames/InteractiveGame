@@ -53,6 +53,14 @@ export default function sorfKur(O) {
     return g;
   }
 
+  // Sörfçü: ayaklar tahtada açık, dizler kırık, kollar yanda denge kurar; dönüşe göre yatar
+  function sorfDurus(q, s, D) {
+    O.durusSifir(D); const t = O.zaman(), d = s.dir || 0, sal = Math.sin(t * 2.6) * 0.07, kr = s.sersem > 0 ? Math.sin(t * 24) * 0.25 : 0;
+    D.kalcaY = -0.13 - 0.03 * Math.abs(d) + Math.sin(t * 3.1) * 0.012; D.govdeY = -0.35; D.govdeX = -0.18; D.basY = 0.35 - d * 0.25; D.basX = 0.10 + kr * 0.5;
+    D.lKolZ = -1.22 - d * 0.38 + sal + kr; D.rKolZ = 1.22 - d * 0.38 + sal + kr; D.lKolX = 0.25; D.rKolX = 0.25; D.lDirX = D.rDirX = 0.35;
+    for (const y of [-1, 1]) O.tut.nesneBas(q, D, y, s.g, -y * 0.13, 0.250, y < 0 ? 0.22 : -0.20);
+    O.durusUygula(q, D);
+  }
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku, ort;
     // alan (eskisinden %25 dar). 2 kişi (v5.170): tek ortak geniş pist (ALAN), ikisi de her yerde serbest; engeller, elmaslar ve su ortak.
@@ -125,7 +133,7 @@ export default function sorfKur(O) {
           }
         }
       });
-      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
+      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => sorfDurus(q, ks[i], i ? ks[i].D : O.D));
       if (!iki) { kamAyarla(kamB[0], ks[0], 7.5, 4.2, 8, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 7.5, 4.2, 8, 0.4)); O.hPoz.set(0, 8, ks[0].z - 14); O.hBak.set(0, 0, ks[0].z + 10); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 5, geri: 7.5, ileri: 8, hep: true, kameralar: kamB }); }
     }
@@ -145,7 +153,7 @@ export default function sorfKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => { Object.assign(s, { x: s.cx, z: 0, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, zipT: 0, mesafe: 0, inci: 0, nz: 25, slot: 0, rng: tohum(7777), en: { onc: null, e: 0 } }); if (!iki) kaynakSifirla(s); });
         if (iki) kaynakSifirla(ort); yerlesHepsi();
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.2, 0, 0.42, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.245, 0, 0.5, PI));
         const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(68); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("dalgaDongu", 0); },

@@ -7,8 +7,8 @@
 // Ölçü birimi ve eksenler cocuk.js ile aynı: önü -z, karakterin solu -x.
 import { YUZ } from "./yuzey.js";
 
-export const KEMIK = ["kalca", "govde", "bas", "solOmuz", "sagOmuz", "solDirsek", "sagDirsek", "solKalca", "sagKalca", "solDiz", "sagDiz"];
-export const [KALCA, GOVDE, BAS, OMUZ_L, OMUZ_R, DIR_L, DIR_R, KAL_L, KAL_R, DIZ_L, DIZ_R] = KEMIK.map((_, i) => i);
+export const KEMIK = ["kalca", "govde", "bas", "solOmuz", "sagOmuz", "solDirsek", "sagDirsek", "solKalca", "sagKalca", "solDiz", "sagDiz", "solAra", "sagAra"];      // Ara: omuzun yarısı kadar dönen yardımcı kemik (kol kalkınca omuz incelmesin)
+export const [KALCA, GOVDE, BAS, OMUZ_L, OMUZ_R, DIR_L, DIR_R, KAL_L, KAL_R, DIZ_L, DIZ_R, ARA_L, ARA_R] = KEMIK.map((_, i) => i);
 
 export default function insanKur(T) {
   const { THREE, PI, ayrinti = 1, yuzeyli, yuzeyDoku, grafikDuzeyi } = T;
@@ -98,23 +98,23 @@ export default function insanKur(T) {
   function kafaF(x0, y, z) {
     const x = Math.abs(x0);
     let d = elips(x, y, z, ...KS);
-    d = smin(d, elips(x, y, z, [0, -0.034, -0.052], [0.228, 0.180, 0.216]), 0.09);      // yüzün ortası: yuvarlak, çocuk oranı (çene kısa, alın geniş)
-    d = smin(d, elips(x, y, z, [0, -0.138, -0.096], [0.128, 0.098, 0.146]), 0.10);      // çene kemiği
-    d = smin(d, elips(x, y, z, [0, -0.216, -0.168], [0.040, 0.028, 0.042]), 0.085);      // çene ucu: küçük, yumuşak
-    d = smin(d, elips(x, y, z, [0.106, -0.098, -0.160], [0.082, 0.064, 0.076]), 0.08);      // yanak
-    d = smin(d, elips(x, y, z, [0.095, 0.074, -0.196], [0.100, 0.040, 0.046]), 0.09);
-    d = smin(d, elips(x, y, z, [0, -0.150, -0.206], [0.080, 0.044, 0.046]), 0.065);      // ağız çevresi (diş kavsi)
-    { const c = -elips(x, y, z, [GX, GY - 0.002, -0.308], [0.082, 0.056, 0.048]), k = 0.060, h = Math.max(k - Math.abs(d - c), 0) / k; d = Math.max(d, c) + h * h * k * 0.25; }
-    d = smin(d, kaps(x, y, z, [0, 0.000, -0.248], [0, -0.080, -0.280], 0.012, 0.019), 0.055);
-    d = smin(d, Math.hypot(x, (y + 0.092) * 1.08, z + 0.291) - 0.0245, 0.032);
-    d = smin(d, Math.hypot((x - 0.0215) * 1.05, (y + 0.099) * 1.1, z + 0.277) - 0.0128, 0.020);
+    d = smin(d, elips(x, y, z, [0, -0.040, -0.052], [0.232, 0.182, 0.216]), 0.09);      // yüzün ortası: yuvarlak, çocuk oranı (çene kısa, alın geniş)
+    d = smin(d, elips(x, y, z, [0, -0.134, -0.098], [0.126, 0.100, 0.144]), 0.10);      // çene kemiği
+    d = smin(d, elips(x, y, z, [0, -0.216, -0.160], [0.050, 0.027, 0.044]), 0.090);      // çene ucu: küçük, yumuşak
+    d = smin(d, elips(x, y, z, [0.110, -0.102, -0.158], [0.086, 0.068, 0.078]), 0.09);      // yanak
+    d = smin(d, elips(x, y, z, [0.095, 0.082, -0.188], [0.100, 0.044, 0.046]), 0.10);
+    d = smin(d, elips(x, y, z, [0, -0.150, -0.200], [0.078, 0.042, 0.046]), 0.075);      // ağız çevresi (diş kavsi)
+    { const c = -elips(x, y, z, [GX, GY, -0.310], [0.082, 0.068, 0.046]), k = 0.062, h = Math.max(k - Math.abs(d - c), 0) / k; d = Math.max(d, c) + h * h * k * 0.25; }
+    d = smin(d, kaps(x, y, z, [0, -0.030, -0.238], [0, -0.082, -0.270], 0.008, 0.014), 0.060);
+    d = smin(d, Math.hypot(x, (y + 0.090) * 1.08, z + 0.284) - 0.0205, 0.026);
+    d = smin(d, Math.hypot((x - 0.0155) * 1.05, (y + 0.095) * 1.1, z + 0.271) - 0.0105, 0.020);
     return d;
   }
   const egimF = (x, y, z, N) => { const e = 0.0015, a = kafaF(x + e, y, z) - kafaF(x - e, y, z), b = kafaF(x, y + e, z) - kafaF(x, y - e, z), c = kafaF(x, y, z + e) - kafaF(x, y, z - e), l = Math.hypot(a, b, c) || 1; N[0] = a / l; N[1] = b / l; N[2] = c / l; return N; };
   const onZbellek = new Map();
   function onZ(x, y) { const an = Math.round(Math.abs(x) * 4000) * 8192 + Math.round((y + 0.5) * 4000), v = onZbellek.get(an); if (v !== undefined) return v; let z = -0.45; for (let i = 0; i < 48; i++) { const d = kafaF(x, y, z); if (d < 1e-4 || z > 0) break; z += d * 0.8; } onZbellek.set(an, z); return z; }
 
-  const OV = { gA: 0.102, gB: 0.078, aA: 0.086, aB: 0.049 };      // göz ve ağız halkasının dış sınırı
+  const OV = { gA: 0.100, gB: 0.092, aA: 0.086, aB: 0.049 };      // göz ve ağız halkasının dış sınırı
   let kafaBellek = null;
   function kafaIzgara() {
     if (kafaBellek) return kafaBellek;
@@ -152,9 +152,9 @@ export default function insanKur(T) {
     const ten = new C3(R.ten), sicak = new C3(R.tenGolge), al = new C3(R.yanak), sakal = new C3(R.sakal ?? 0x5b4a48), koyu = ten.r * 0.3 + ten.g * 0.6 + ten.b * 0.1 < 0.3, c = new C3();
     return (x, y, z) => {
       c.copy(ten); if (z > 0.05) return c;
-      const X = Math.abs(x), on = yum(0.02, -0.12, z), yan = can(X - 0.142, 0.062) * can(y + 0.110, 0.050), burun = can(X, 0.034) * can(y + 0.095, 0.026), goz = Math.exp(-(((X - GX) / 0.078) ** 2 + ((y - GY) / 0.05) ** 2));
-      c.lerp(al, on * (yan * (Y.al ?? 0.5) * 0.95 + burun * 0.34 + 0.07)).lerp(sicak, on * ((koyu ? 0.06 : 0.16) * goz + 0.3 * can(X, 0.02) * can(y + 0.123, 0.013) + 0.22 * can(X - 0.043, 0.012) * can(y + 0.104, 0.02)));
-      c.multiplyScalar(1 - on * (0.30 * can(X - 0.0145, 0.0068) * can(y + 0.1165, 0.0052) + 0.05 * can(X, 0.05) * can(y + 0.196, 0.014) + (koyu ? 0.0 : 0.05) * yum(-0.22, -0.30, y)));
+      const X = Math.abs(x), on = yum(0.02, -0.12, z), yan = can(X - 0.150, 0.066) * can(y + 0.112, 0.052), burun = can(X, 0.034) * can(y + 0.095, 0.026), goz = Math.exp(-(((X - GX) / 0.078) ** 2 + ((y - GY) / 0.05) ** 2));
+      c.lerp(al, on * (yan * (0.35 + 0.65 * (Y.al ?? 0.5)) * 1.0 + burun * 0.62 + 0.06)).lerp(sicak, on * ((koyu ? 0.06 : 0.16) * goz + 0.3 * can(X, 0.02) * can(y + 0.123, 0.013) + 0.22 * can(X - 0.043, 0.012) * can(y + 0.104, 0.02)));
+      c.multiplyScalar(1 - on * ((Y.iri === 0 ? 0.30 : 0.10) * can(X - 0.0145, 0.0068) * can(y + 0.1165, 0.0052) + 0.05 * can(X, 0.05) * can(y + 0.196, 0.014) + (koyu ? 0.0 : 0.05) * yum(-0.22, -0.30, y)));
       if (Y.sakal) { const u = -0.112 + 0.055 * yum(0.12, 0.20, X); c.lerp(sakal, Y.sakal * yum(u, u - 0.034, y) * yum(0.05, -0.03, z) * (1 - 0.7 * can(X, 0.055) * can(y - AY, 0.024))); }      // tıraş gölgesi
       return c;
     };
@@ -162,10 +162,10 @@ export default function insanKur(T) {
 
   // ---- Göz: gerçek göz yuvarı + yuvara oturan kapaklar (açık ve kapalı hâl iki şekil; kırpma şekil geçişiyle)
   const YR = 0.0960;
-  function gozOlcu(Y) { const zE = onZ(GX, GY) + 0.0065 + YR, b = Y.iri ?? 1; return { gx: (Y.gozEn ?? 0.060) * kar(1.06, 1.20, b), ust: (Y.gozUst ?? 0.040) * kar(0.93, 1.26, b), alt: (Y.gozAlt ?? 0.024) * kar(1.02, 1.36, b), egim: Y.gozEgim ?? 0.05, tepe: Y.gozTepe ?? -0.12, zE }; }
+  function gozOlcu(Y) { const zE = onZ(GX, GY) + 0.0065 + YR, b = Y.iri ?? 1; return { gx: (Y.gozEn ?? 0.060) * kar(1.06, 1.14, b), ust: kar((Y.gozUst ?? 0.040) * 0.93, 0.028 + (Y.gozUst ?? 0.040) * 0.80, b), alt: kar((Y.gozAlt ?? 0.024) * 1.02, 0.024 + (Y.gozAlt ?? 0.024) * 0.80, b), egim: (Y.gozEgim ?? 0.05) * kar(1, 0.8, b), tepe: Y.gozTepe ?? -0.12, zE }; }
   // t ∈ [-1, 1]: -1 burun tarafı, +1 şakak tarafı. ust: üst kapak mı; kapali: 0..1
   function kapakEgri(G, t, ust, kapali) {
-    const e = Math.max(0, 1 - Math.pow(Math.abs(t - G.tepe * (1 - t * t)), 2.25)), a = Math.pow(e, 0.82), yU = G.ust * a, yA = -G.alt * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.5)), 0.85);
+    const e = Math.max(0, 1 - Math.pow(Math.abs(t - G.tepe * (1 - t * t)), 2.1)), a = Math.pow(e, 0.62), yU = G.ust * a, yA = -G.alt * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.3)), 0.68);
     return [t * G.gx, (ust ? kar(yU, yA + 0.002, kapali) : yA) + G.egim * t * G.gx * 1.0 + (t < 0 ? -0.004 * t * t : 0.0)];
   }
   const topZ = (G, dx, dy, r) => G.zE - Math.sqrt(Math.max(1e-5, r * r - dx * dx - dy * dy));
@@ -187,7 +187,7 @@ export default function insanKur(T) {
       const q = (j * nu + i) * 3, x = h.P[q], y = h.P[q + 1], v = VK[j], k = yum(0.7, 1, v); egimF(x, y, onZ(x, y), g);
       const a = N[q] * (1 - k) + g[0] * k, b = N[q + 1] * (1 - k) + g[1] * k, c = N[q + 2] * (1 - k) + g[2] * k, l = Math.hypot(a, b, c); h.N.push(a / l, b / l, c / l);
       const r = boya(x, y, h.P[q + 2]), ust = Math.sin(i / nu * PI2) >= 0, sn = Math.abs(Math.sin(i / nu * PI2));
-      if (j < 2) { if (ust) r.lerp(kir, kiz ? 0.82 : 0.55); else r.lerp(_c.set(0xd98f86), 0.35).multiplyScalar(0.92); } else if (j === 2 && ust) r.lerp(kir, (kiz ? 0.30 : 0.12) * sn + 0.06);
+      if (j < 2) { if (ust) r.lerp(kir, kiz ? 0.92 : 0.78); else r.lerp(_c.set(0xd98f86), 0.35).multiplyScalar(0.92); } else if (j === 2 && ust) r.lerp(kir, (kiz ? 0.62 : 0.30) * sn + 0.06);
       r.multiplyScalar(1 - (ust ? 0.14 * can(v - 0.40, 0.09) * sn : 0.02 * can(v - 0.42, 0.14)));
       h.C.push(r.r, r.g, r.b); h.U.push(0, 0);
     }
@@ -216,7 +216,7 @@ export default function insanKur(T) {
   }
   // İris dokusu: lifli, koyu çevreli, alttan ışık alan; göz akı hafif sıcak ve damarlı
   function gozDoku(renk, tohum = 5) {
-    const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), r = rast(tohum * 991 + 7), m = N / 2, IR = N * 0.254;
+    const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), r = rast(tohum * 991 + 7), m = N / 2, IR = N * 0.272;
     x.fillStyle = "#f4efe9"; x.fillRect(0, 0, N, N);
     let g = x.createRadialGradient(m, m, IR, m, m, N * 0.5); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.55, "rgba(236,214,204,.25)"); g.addColorStop(1, "rgba(206,140,128,.65)"); x.fillStyle = g; x.fillRect(0, 0, N, N);
     x.lineCap = "round"; for (let i = 0; i < 16; i++) { let a = r() * PI2, q = N * 0.5; x.strokeStyle = `rgba(196,92,84,${0.08 + r() * 0.12})`; x.lineWidth = 0.6 + r() * 0.7; x.beginPath(); x.moveTo(m + Math.cos(a) * q, m + Math.sin(a) * q); while (q > N * (0.33 + r() * 0.05)) { q -= 7; a += (r() - 0.5) * 0.12; x.lineTo(m + Math.cos(a) * q, m + Math.sin(a) * q); } x.stroke(); }
@@ -226,13 +226,13 @@ export default function insanKur(T) {
     for (let i = 0; i < 230; i++) { const a = r() * PI2, i0 = IR * (0.36 + r() * 0.14), i1 = IR * (0.62 + r() * 0.36), k = r(); x.strokeStyle = k < 0.52 ? ton(0.18 + r() * 0.16, -0.05, 0.01) : ton(-0.12 - r() * 0.1); x.globalAlpha = 0.16 + r() * 0.34; x.lineWidth = 0.7 + r() * 1.1; x.beginPath(); x.moveTo(m + Math.cos(a) * i0, m + Math.sin(a) * i0); x.quadraticCurveTo(m + Math.cos(a + 0.05) * (i0 + i1) / 2, m + Math.sin(a + 0.05) * (i0 + i1) / 2, m + Math.cos(a) * i1, m + Math.sin(a) * i1); x.stroke(); }
     x.globalAlpha = 1; g = x.createRadialGradient(m, m, IR * 0.34, m, m, IR * 0.62); g.addColorStop(0, ton(0.12, 0.05, -0.045)); g.addColorStop(1, "rgba(0,0,0,0)"); x.globalAlpha = 0.5; x.fillStyle = g; x.fillRect(0, 0, N, N); x.globalAlpha = 1;
     g = x.createLinearGradient(0, m - IR, 0, m + IR); g.addColorStop(0, "rgba(0,0,0,.52)"); g.addColorStop(0.5, "rgba(0,0,0,.06)"); g.addColorStop(1, "rgba(255,240,210,.24)"); x.fillStyle = g; x.fillRect(0, 0, N, N); x.restore();
-    g = x.createRadialGradient(m, m, IR * 0.38, m, m, IR * 0.47); g.addColorStop(0, "#07060a"); g.addColorStop(0.72, "#0b090c"); g.addColorStop(1, "rgba(8,6,9,0)"); x.fillStyle = g; x.beginPath(); x.arc(m, m, IR * 0.48, 0, PI2); x.fill();
+    g = x.createRadialGradient(m, m, IR * 0.42, m, m, IR * 0.51); g.addColorStop(0, "#07060a"); g.addColorStop(0.72, "#0b090c"); g.addColorStop(1, "rgba(8,6,9,0)"); x.fillStyle = g; x.beginPath(); x.arc(m, m, IR * 0.52, 0, PI2); x.fill();
     x.fillStyle = "rgba(255,255,255,.95)"; x.beginPath(); x.ellipse(m - IR * 0.36, m - IR * 0.38, IR * 0.17, IR * 0.2, 0.5, 0, PI2); x.fill(); x.fillStyle = "rgba(255,255,255,.4)"; x.beginPath(); x.arc(m + IR * 0.36, m + IR * 0.42, IR * 0.085, 0, PI2); x.fill();
     const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; return d;
   }
 
   // ---- Ağız: dudak halkası (dış kenarı yüze dikişsiz), ağız içi, dişler, dil
-  function agizOlcu(Y) { const b = Y.iri ?? 1; return { en: (Y.agizEn ?? 0.064) * kar(1, 0.86, b), ac: (Y.agizAc ?? 0.021) * kar(1, 0.92, b), gul: (Y.gulus ?? 0.017) * kar(1, 0.84, b), ustK: Y.dudakUst ?? 0.0115, altK: Y.dudakAlt ?? 0.0165, sap: Y.gulusEgim ?? 0 }; }
+  function agizOlcu(Y) { const b = Y.iri ?? 1; return { en: (Y.agizEn ?? 0.064) * kar(1, 0.86, b), ac: (Y.agizAc ?? 0.021) * kar(1, 0.10, b), gul: (Y.gulus ?? 0.017) * kar(1, 1.10, b), ustK: (Y.dudakUst ?? 0.0115) * kar(1, 0.46, b), altK: (Y.dudakAlt ?? 0.0165) * kar(1, 0.58, b), kal: kar(1, 0.36, b), sap: Y.gulusEgim ?? 0 }; }
   function agizHalka(Y, R, boya) {
     const M = agizOlcu(Y), nu = adet(52, 44, 30), VK = [-0.6, 0, 0.35, 0.7, 1, 1.12, 1.32, 1.6, 2], nv = VK.length, h = yeniAg(), g = [0, 0, 0], du = new C3(R.dudak), ic = new C3(R.agizIc);
     const cizgi = t => M.gul * Math.pow(Math.abs(t), 2) - M.gul * 0.45 + M.sap * t;
@@ -242,8 +242,8 @@ export default function insanKur(T) {
       const x0 = t * M.en, y0 = cizgi(t) + (ust ? M.ac * 0.20 * e : -M.ac * 0.80 * e), x1 = t * (M.en + 0.0045), y1 = y0 + (ust ? M.ustK * yay : -M.altK) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 3)), 0.8), x2 = t * OV.aA, y2 = Math.sin(th) * OV.aB;
       let x, y; if (v <= 1) { const k = Math.max(0, v); x = kar(x0, x1, k); y = kar(y0, y1, k); } else { const k = v - 1; x = kar(x1, x2, k); y = kar(y1, y2, k); }
       const zF = onZ(x, y + AY), kos = Math.pow(Math.abs(t), 6), dol = (1 - kos);
-      let z = zF; if (v < 0) z = zF + 0.020; else if (v <= 1) z = zF - dol * (0.0015 + (ust ? 0.0085 : 0.0105) * Math.sin(Math.min(1, v * 0.92 + 0.08) * PI * 0.92)) + (v === 0 ? 0.0035 : 0); else z = zF - dol * 0.0015 * Math.max(0, 1 - (v - 1) * 4);
-      z += 0.0065 * can(Math.abs(t) - 1, 0.12) * (1 - yum(1, 1.8, v)) * (v < 0 ? 0 : 1);
+      let z = zF; if (v < 0) z = zF + 0.020; else if (v <= 1) z = zF - dol * (0.0015 + M.kal * (ust ? 0.0085 : 0.0105) * Math.sin(Math.min(1, v * 0.92 + 0.08) * PI * 0.92)) + (v === 0 ? 0.0035 : 0); else z = zF - dol * 0.0015 * Math.max(0, 1 - (v - 1) * 4);
+      z += (Y.iri === 0 ? 0.0065 : 0.0028) * can(Math.abs(t) - 1, 0.12) * (1 - yum(1, 1.8, v)) * (v < 0 ? 0 : 1);
       h.P.push(x, y + AY, z);
     }
     let N = izgaraNormal(h.P, nu, nv, true, false); izgaraDizin(h.I, nu, nv, true, false); { let top = 0; for (let i = 2; i < N.length; i += 3) top += N[i]; if (top > 0) { N = N.map(v => -v); for (let i = 0; i < h.I.length; i += 3) { const q = h.I[i + 1]; h.I[i + 1] = h.I[i + 2]; h.I[i + 2] = q; } } }
@@ -273,7 +273,7 @@ export default function insanKur(T) {
       const p = yuz ? 1 - j / nr : j / nr, a = i / na * PI2, r = dis(a) * p, y = Math.sin(a) * r, z = Math.cos(a) * r * 0.62, ust = yum(-0.75, -0.2, Math.sin(a));
       let k = 0.010 + 0.016 * can(p - 0.90, 0.11) * ust + 0.010 * can(p - 0.55, 0.12) * ust * yum(-0.4, 0.5, Math.cos(a)) - 0.022 * can(p - 0.18, 0.26) * (Math.sin(a) > -0.6 ? 1 : 0.4) + 0.006 * can(p - 0.5, 0.4) * yum(-0.4, -0.9, Math.sin(a)) + 0.014 * can(p - 0.62, 0.16) * can(a - PI, 0.42);
       if (yuz) k = -0.008 * Math.sqrt(Math.max(0, 1 - p * p)) - 0.002; if (j === (yuz ? 0 : nr)) k = 0.006 * ust;
-      h.P.push(s * (0.250 + k + Math.max(0, z) * 0.55), y - 0.052 + z * -0.12, z + 0.018);
+      h.P.push(s * (0.246 + (k + Math.max(0, z) * 0.80) * 1.18), (y + z * -0.12) * 1.18 - 0.062, z * 1.12 + 0.018);
       c.copy(ten).lerp(sic, yuz ? 0.25 : 0.55 * can(p - 0.25, 0.3) + 0.15).lerp(al, 0.16 * p); if (!yuz) c.multiplyScalar(1 - 0.35 * can(p - 0.12, 0.2) - 0.14 * can(p - 0.74, 0.07) * ust); h.C.push(c.r, c.g, c.b); h.U.push(0, 0);
     }
     const nv = (nr + 1) * 2; let N = izgaraNormal(h.P, na, nv, true, false); izgaraDizin(h.I, na, nv, true, false);
@@ -290,15 +290,18 @@ export default function insanKur(T) {
     return { ten: h, kapak: kap, kapakK: kapK, buk, boya };
   }
 
-  // Kaş: yüzeye yatık kısa teller
+  // Kaş: yüze oturan dolgun, yumuşak kaş (burun tarafı kalın, şakağa doğru incelir); üst kenarında ince tel izi
   function kaslar(Y, R, buk) {
-    const h = yeniAg(), n = adet(34, 26, 16), r = rast(41), c1 = new C3(R.kas).lerp(new C3(R.ten), 0.12), c2 = new C3(R.kas).multiplyScalar(0.85), en = Y.kasEn ?? 0.062, y0 = GY + (Y.kasY ?? 0.095), kal = Y.kasKal ?? 0.0125, kv = Y.kasKavis ?? 0.013, eg = Y.kasEgim ?? -0.075;
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) {
-      const t = -1 + 2 * (i + r() * 0.8) / n, w = kal * (1 - 0.62 * yum(0.0, 1, t)) * (0.72 + 0.28 * yum(-1, -0.6, t)), cx = GX - 0.004 + t * en, cy = y0 + kv * (1 - (t - 0.25) ** 2 * 0.9) + eg * t * en + (k - 1) * w * 0.55 + (r() - 0.5) * w * 0.5;
-      const a = kar(0.95, -0.28, yum(-1, 0.55, t)) + (r() - 0.5) * 0.25 - (k - 1) * 0.3, L = 0.021 * (1 - 0.3 * Math.abs(t)), ux = Math.cos(a), uy = Math.sin(a), g = 0.0019, o = h.n, c = r() < 0.5 ? c1 : c2, N = [0, 0, 0];
-      for (let j = 0; j < 3; j++) { const f = j / 2, x = cx + ux * L * f, y = cy + uy * L * f, w2 = g * (1 - f * 0.75), z = onZ(x, y) - 0.0022 - 0.003 * Math.sin(f * 2.2); egimF(x, y, onZ(x, y), N);
-        for (const q of [-1, 1]) { h.P.push(s * (x - uy * w2 * q), y + ux * w2 * q, z); h.N.push(s * N[0], N[1], N[2]); h.C.push(c.r, c.g, c.b); h.U.push(0, 0); } if (j) { const b = o + j * 2; h.I.push(b - 2, b - 1, b, b - 1, b + 1, b, b - 2, b, b - 1, b - 1, b, b + 1); } }
-      h.n += 6;
+    const h = yeniAg(), n = adet(26, 20, 12), m = 5, c0 = new C3(R.kas), c = new C3(), en = (Y.kasEn ?? 0.062), y0 = GY + (Y.kasY ?? 0.112), kal = (Y.kasKal ?? 0.0125) * kar(1, 1.12, Y.iri ?? 1), kv = Y.kasKavis ?? 0.017, eg = Y.kasEgim ?? -0.11, N = [0, 0, 0];
+    for (const s of [-1, 1]) {
+      const o = h.n;
+      for (let i = 0; i <= n; i++) {
+        const t = -1 + 2 * i / n, w = kal * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 6)), 0.5) * kar(1, 0.42, yum(-0.5, 1, t)), cx = GX - 0.002 + t * en, cy = y0 + kv * (1 - (t - 0.15) ** 2 * 1.1) + eg * t * en, a = Math.atan2(-kv * 2.2 * (t - 0.15) + eg * en, en);
+        for (let k = 0; k <= m; k++) { const v = k / m * 2 - 1, x = cx - Math.sin(a) * v * w, y = cy + Math.cos(a) * v * w, z0 = onZ(x, y), q = Math.sqrt(Math.max(0, 1 - v * v)); egimF(x, y, z0, N); const nx = N[0] - Math.sin(a) * v * 0.6, ny = N[1] + Math.cos(a) * v * 0.6, l = Math.hypot(nx, ny, N[2]);
+          h.P.push(s * x, y, z0 + 0.0015 - 0.0068 * q); h.N.push(s * nx / l, ny / l, N[2] / l); const g = 0.9 + 0.16 * Math.sin(t * 41 + v * 3) * q; c.copy(c0).multiplyScalar(g); h.C.push(c.r, c.g, c.b); h.U.push(0, 0); }
+      }
+      for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = o + i * (m + 1) + k, b = a + 1, d = a + m + 1, e = d + 1; h.I.push(a, b, d, b, e, d); }
+      h.n += (n + 1) * (m + 1);
     }
     for (let i = 0; i < h.P.length; i += 3) buk(h.P, i); return h;
   }
@@ -402,7 +405,7 @@ export default function insanKur(T) {
   // ------------------------------------------------------------------ MALZEMELER
   const bas3 = "#include <common>";
   function cilt() {      // cilt: ince gözenek, yağlı bölgeler, gölge sınırında kızıl geçiş (ışık geçirgenliği)
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.54, metalness: 0, envMapIntensity: 0.5 });
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0, envMapIntensity: 0.5 });
     m.onBeforeCompile = s => {
       s.uniforms.yzDoku = { value: yuzeyDoku }; s.uniforms.yzKalite = grafikDuzeyi;
       s.vertexShader = s.vertexShader.replace(bas3, bas3 + "\nvarying vec3 vCP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvCP = position;");
@@ -428,13 +431,13 @@ export default function insanKur(T) {
     vec2 su = vUv2; float ucu = clamp(su.y, 0.0, 1.0); vec3 sD = texture2D(yzDoku, vec2(su.x * 0.42, su.y * 0.16 + su.x * 0.013)).rgb, sE = texture2D(yzDoku, vec2(su.x * 1.35, su.y * 0.10)).rgb;
     float tl = sD.b * 0.55 + sE.b * 0.45;`;
   function sacMal(ek = {}) {      // saç: tel dokusu, uçlarda seyrelme, tel boyunca iki katlı parıltı
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.38, side: THREE.DoubleSide, alphaTest: 0.5, ...ek });
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0, envMapIntensity: 0.46, side: THREE.DoubleSide, ...ek });
     m.onBeforeCompile = s => {
       s.uniforms.yzDoku = { value: yuzeyDoku }; s.uniforms.yzKalite = grafikDuzeyi;
       s.vertexShader = s.vertexShader.replace(bas3, bas3 + "\nattribute vec3 tel; varying vec2 vUv2; varying vec3 vTel;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvUv2 = uv; vTel = normalize(normalMatrix * tel);");
       s.fragmentShader = s.fragmentShader.replace(bas3, bas3 + "\nvarying vec2 vUv2; varying vec3 vTel; uniform sampler2D yzDoku; uniform float yzKalite; float sTl;")
         .replace("#include <color_fragment>", `#include <color_fragment>${sacAlfa}
-          sTl = tl - 0.5; diffuseColor.rgb *= 1.0 + sTl * 1.15; diffuseColor.a = su.y < 0.0 ? 1.0 : step(smoothstep(0.62, 1.0, ucu) * 0.98 - 0.02, tl + 0.06);`)
+          sTl = (tl - 0.5) * 0.55; diffuseColor.rgb *= 1.0 + sTl * 1.15; diffuseColor.a = 1.0;`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - sTl * 0.35, 0.3, 1.0);")
         .replace("#include <opaque_fragment>", `
           #if NUM_DIR_LIGHTS > 0
@@ -445,7 +448,7 @@ export default function insanKur(T) {
           #endif
           #include <opaque_fragment>`).replace("void main() {", "float tlP(float t) { return clamp(0.5 + t * 1.6, 0.0, 1.4); }\nvoid main() {");
     };
-    m.customProgramCacheKey = () => "sac61"; return m;
+    m.customProgramCacheKey = () => "sac65"; return m;
   }
   const gozMal = doku => new THREE.MeshPhysicalMaterial({ map: doku, vertexColors: true, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.75 });
 

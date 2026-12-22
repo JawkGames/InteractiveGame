@@ -17,12 +17,13 @@ Tanıdık bir film, oyun ya da markanın karakterine benzemezler.
 - Renkler doğal ton: saf, floresan renk kullanma. `paca` kıvrık paça, `serit` ayakkabı şeridi, `corapUst` çorap bandı.
 
 ## Saç
+- Tutamlar kalın, tok ve parlaktır (`dilim` 4-5); kısa oğlan saçı için `kabarikSac(B, { yon, kabar, dik, bukle })`.
 - `B.sacTaban` kafa derisini örter (saç çizgisi `B.sacCizgi(az)`), üstüne `B.dok(h, { n, az: [a, b], el, ayar })` ile tutam sıraları. az: 0 ön, ±π/2 kulak, π arka; el: yükseklik açısı.
 - Tutam ayarları: `yon, boy, en, kal, kat` (yüzeyden uzaklık), `kalk` (kökte dikleşme), `yer` (yerçekimi), `dalga, bukle, ic` (içe kıvrım), `uc` (uç inceliği). `varis: [az, el]` verilirse tutam oraya taranır (örgü, topuz).
 - Sallanan saç: `B.orguEkle(B.grup(B.bas, x, y, z))` içine `B.orgu`. Şapka parçaları `B.kepEkle`.
 - Kaş açık kalsın; şapkalı çocukta perçem kökü şapka kenarının altında başlasın.
 
 ## Ölçüler (önü -z, solu -x)
-- Bas uzayı: kafatası merkezi (0, 0.05, 0.026), yarıçap 0.266 × 0.258 × 0.290; göz (±0.107, -0.022), ağız y -0.156, çene ucu ≈ -0.25. `bas` grubu 0.96 ölçekli.
+- Bas uzayı: kafatası merkezi (0, 0.05, 0.026), yarıçap 0.266 × 0.258 × 0.290; göz (±0.107, -0.022), ağız y -0.156, çene ucu ≈ -0.25. `bas` grubu 1.15 ölçekli.
 - Gövde uzayı: `B.govYuzey(x, y, d)` yüzey noktası ve normali; cep / pat `B.yama`, askı / ip `B.serit`, yaka `B.yakaKanat`, ek giysi katı `B.katGov`, kol oyuğu biyesi `kolBiye`, şort şeridi `yanSerit`.
-- Eklem yerleri değişmez: omuz (±0.258, 0.47), dirsek -0.30, kalça ±0.14, diz -0.40, taban -0.435.
+- Eklem yerleri değişmez: omuz (±0.240, 0.47), dirsek -0.30, kalça ±0.14, diz -0.40, taban -0.435.

@@ -206,12 +206,12 @@ export function gercekAracKur(O) {
       for (let i = 0; i < n; i++) ust.push([g.getX(son + i), g.getY(son + i), g.getZ(son + i)]);
       for (let i = 0; i < g.count / n; i += 3) { sol.push([g.getX(i * n), g.getY(i * n), g.getZ(i * n)]); sag.push([g.getX(i * n + n - 1), g.getY(i * n + n - 1), g.getZ(i * n + n - 1)]); }
       K.push(...y("krom", p(boru(ust, 0.017, 30), 0xe8edf2), p(boru(sol, 0.017), 0xe8edf2), p(boru(sag, 0.017), 0xe8edf2)));
-      for (const s of [-1, 1]) {      // koltuk sırtı + başlık + arkasında kaporta tümseği
-        kb("deri", 0xf2e6d0, s * 0.36, 0.95, 0.82, 0.52, 0.34, 0.17, -0.18); kb("deri", 0xd8c6a6, s * 0.36, 1.13, 0.88, 0.3, 0.15, 0.12, -0.18);
-        for (const k of [-0.12, 0, 0.12]) kb("deri", 0xe2d2b4, s * 0.36 + k, 0.96, 0.735, 0.085, 0.26, 0.03, -0.18);
-        B.push(p(O.kure(24), renk, s * 0.36, 0.86, 1.14, 0, 0, 0, 0.21, 0.16, 0.36));
-      }
-      kb("mat", 0x25262d, 0, 0.9, -0.33, 1.3, 0.12, 0.26); K.push(...y("kaucuk", p(O.simit(0.17, 0.022), 0x22232a, 0, 0.97, -0.13, -0.5)), ...y("metal", p(KU, 0xc9d0d8, 0, 0.97, -0.13, -0.5, 0, 0, 0.32, 0.026, 0.014), p(O.sil(20), 0xc9d0d8, 0, 0.97, -0.125, PI / 2 - 0.5, 0, 0, 0.045, 0.03, 0.045)));
+      // tek kişilik kova koltuk (sürücü ortada): oturak, yan destekler, sırt, arkasında kaporta tümseği
+      kb("deri", 0xf2e6d0, 0, 0.70, 0.30, 0.56, 0.12, 0.50, 0.06); kb("deri", 0xf2e6d0, 0, 0.98, 0.60, 0.56, 0.50, 0.15, 0.16);
+      for (const s of [-1, 1]) { kb("deri", 0xd8c6a6, s * 0.29, 0.94, 0.53, 0.09, 0.42, 0.20, 0.16); kb("deri", 0xd8c6a6, s * 0.29, 0.75, 0.28, 0.08, 0.13, 0.46, 0.06); }
+      for (const k of [-0.14, 0, 0.14]) kb("deri", 0xe2d2b4, k, 0.97, 0.522, 0.10, 0.38, 0.03, 0.16);
+      B.push(p(O.kure(24), renk, 0, 0.86, 1.04, 0, 0, 0, 0.26, 0.19, 0.42));
+      kb("mat", 0x25262d, 0, 0.9, -0.33, 1.3, 0.12, 0.26); K.push(...y("metal", p(O.sil(14), 0x4a4e57, 0, 0.945, -0.15, PI / 2 - 0.34, 0, 0, 0.026, 0.34, 0.026)));      // direksiyon mili (direksiyon ayrı, döner: tutus.js)
       for (const s of [-0.2, 0.2]) K.push(...y("isik", p(O.sil(20), 0xdff3ff, s, 0.965, -0.255, PI / 2 - 0.4, 0, 0, 0.06, 0.012, 0.06)), ...y("krom", p(O.simit(0.063, 0.008), 0xe8edf2, s, 0.967, -0.25, -0.4)));
       if (ad !== "kulup") {      // arka kanat
         for (const s of [-1, 1]) { kb("metal", 0x343841, s * 0.55, 0.98, 1.55, 0.04, 0.28, 0.16, -0.2); B.push(p(O.yKutu(0.035, 0.18, 0.4, 0.014), renk, s * 0.87, 1.14, 1.58, -0.08)); }
@@ -254,6 +254,10 @@ export function gercekAracKur(O) {
     const P = al("p" + anahtar, () => birlestir(parcalar(renk, ad).boya)), Q = al("q" + ad, () => birlestir(parcalar(0xffffff, ad).kalan));
     g.userData.kapaliArac = !acikMi(ad); g.userData.tekerler = [];
     for (const [geo, mat] of [[P, O.mBoya], [Q, O.mPlastik]]) { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; g.add(m); }
+    if (acikMi(ad)) {      // sürücü yeri + dönen direksiyon
+      const d = O.tut.direksiyonYap({ r: 0.16 }); d.g.position.set(0, 1.0, 0.0); d.g.rotation.x = -0.42; g.add(d.g);
+      O.tut.surucuYeri(g, 0, 0.83, 0.33, { olcek: 0.72, direk: d });
+    }
     for (const s of [-1, 1]) for (const z of [-TEKER.z, TEKER.z]) { const t = new THREE.Mesh(tekerGeo(s), O.mPlastik); t.position.set(s * TEKER.x, TEKER.r, z); t.castShadow = true; g.add(t); g.userData.tekerler.push({ m: t, r: TEKER.r }); }
     return g;
   }

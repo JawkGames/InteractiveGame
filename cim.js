@@ -16,8 +16,8 @@ export default function cimKur(O) {
   function traktorYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
     l.push(p(O.govde([{ z: -1.22, w: 0.62, h: 0.22, y: 0.64 }, { z: -0.9, w: 0.7, h: 0.26, y: 0.63 }, { z: 0.4, w: 0.66, h: 0.24, y: 0.6 }, { z: 0.65, w: 0.5, h: 0.2, y: 0.6 }], { n: 5, adim: 12, seg: 28 }), renk, 0, 0, 0), p(O.govde([{ z: 0.2, w: 0.5, h: 0.24, y: 0.9 }, { z: 0.55, w: 0.56, h: 0.3, y: 0.88 }, { z: 1.15, w: 0.53, h: 0.27, y: 0.84 }, { z: 1.42, w: 0.42, h: 0.18, y: 0.77 }], { n: 3.4, adim: 16, seg: 32 }), renk, 0, 0, 0));      // yuvarlak gövde ve kaput
-     kutu(l, R.siyah, 0, 1.12, -0.55, 0.9, 0.12, 0.8);
-    l.push(...O.yuz("deri", p(O.yKutu(0.86, 0.5, 0.16, 0.07), 0x2a2c33, 0, 1.38, -0.88, -0.12))); silL(l, R.siyah, 0, 1.15, 0.45, 0.04, 0.9, PI / 2 - 0.7, 0, 8); silL(l, R.siyah, 0, 1.45, 0.2, 0.3, 0.05, PI / 2 - 0.7, 0, 14);
+     l.push(...O.yuz("deri", p(O.yKutu(0.86, 0.14, 0.72, 0.05), 0x3a3d46, 0, 1.12, -0.52)));
+    l.push(...O.yuz("deri", p(O.yKutu(0.86, 0.5, 0.16, 0.07), 0x2a2c33, 0, 1.38, -0.88, -0.12))); K.cevre.boruL(l, 0x3a3e46, 0, 1.08, 0.24, 0, 1.54, -0.12, 0.032);
     silL(l, R.gri, 0.45, 1.3, 1.0, 0.07, 0.6, 0, 0, 8);
     for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 0.85, 0.55, -0.9, 0.55, 0.4, 0xffcd2a, "arazi"); K.cevre.tekerTak(g, sx * 0.7, 0.32, 0.95, 0.32, 0.26, 0xffcd2a, "arazi"); kureL(par, 0xfff6c0, sx * 0.4, 0.88, 1.38, 0.13, 0.13, 0.06, 8); }
     kutu(l, R.gri, 0, 0.32, 1.7, 2.3, 0.2, 1.1); kutu(l, R.sari, 0, 0.45, 1.7, 2.3, 0.1, 1.1);
@@ -36,6 +36,7 @@ export default function cimKur(O) {
       silL(l, 0x5f7686, yan * 0.947, 0.49, 1.73, 0.082, 0.073, 0, 0, 14);
       K.cevre.boruL(l, 0xf2b63b, yan * 0.22, 0.54, 1.25, yan * 0.97, 0.46, 1.57, 0.033);
     }
+    { const d = O.tut.direksiyonYap({ r: 0.19 }); d.g.position.set(0, 1.58, -0.15); d.g.rotation.set(-0.75, PI, 0, "YXZ"); g.add(d.g); O.tut.surucuYeri(g, 0, 1.27, -0.56, { ters: true, olcek: 0.78, direk: d, otur: { ust: 1.4, alt: 1.3, acik: 0.2, egim: -0.12 } }); }
     K.cevre.arkaDonanim(l, 0, 0.67, -1.234, 1.29, 0xfab924);
     g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak));
     const b = []; kutu(b, R.siyah, 0, 0, 0, 1.9, 0.04, 0.16); kutu(b, R.siyah, 0, 0, 0, 0.16, 0.04, 1.9); const bl = ag(b, false); bl.position.set(0, 0.27, 1.7); g.add(bl); g.userData.bl = bl;
@@ -174,7 +175,7 @@ export default function cimKur(O) {
         toplam = 0; for (let row = 0; row < N; row++) for (let col = 0; col < N; col++) { const cx = -YARI + (col + 0.5) * HUCRE, cz = -YARI + (row + 0.5) * HUCRE; if (ENGEL.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < (r * 0.9) ** 2)) sahip[row * N + col] = -2; else toplam++; cimDurum(row * N + col, sahip[row * N + col]); }
         cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true;
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.karakterTak(k, araclar[i].g, 0, 0.95, -0.7, 0.5, PI));
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.tut.bindir(k, araclar[i].g));
         const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },

@@ -63,6 +63,7 @@ export default function ortakKur(O) {
   // poz → karakter: direksiyon tutan kollar (el yüksekliği kolları kaldırır)
   function surucuDurus(k, s, D, ek = 0) {
     O.durusSifir(D);
+    if (k.binek) { O.tut.sur(k, D, s.dir); if (ek) D.basX = Math.sin(O.zaman() * 30) * 0.15; O.durusUygula(k, D); return; }      // araçta oturan sürücü: eller direksiyonda (tutus.js)
     D.lKolX = 1.05 + s.el * 1.1 - s.dir * 0.5; D.rKolX = 1.05 + s.el * 1.1 + s.dir * 0.5; D.lDirX = D.rDirX = 0.6; D.lKolZ = -0.15; D.rKolZ = 0.15; D.basY = -s.dir * 0.3; D.govdeY = -s.dir * 0.15;
     if (ek) D.basX = Math.sin(O.zaman() * 30) * 0.2;
     O.durusUygula(k, D);

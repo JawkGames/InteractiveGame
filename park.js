@@ -100,7 +100,7 @@ export default function parkKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z(); rng = tohum(1357);
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 4 : -4) : 0, z: -SINIR + 4, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, puan: 0, dur: 0, carp: 0, carpSoguk: 0, en: { onc: null, e: 0 } }));
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 1.15, -0.1, 0.36, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.tut.bindir(q, ks[i].g));
         yeniYer(true); sure = sureTam = iki ? 90 : SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; parkSay = 0; O.fov(66); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },

@@ -94,7 +94,8 @@ export default function oyunlariKur(O) {
       // egzoz: başlık borusu + susturucu
       boru(0.034, s * 0.12, 0.72, -0.3, s * 0.22, 0.34, -0.3); boru(0.034, s * 0.22, 0.34, -0.3, s * 0.26, 0.32, 0.4); y("krom", p(new THREE.CylinderGeometry(0.075, 0.055, 0.82, 24), 0xe8edf2, s * 0.28, 0.44, 0.86, PI / 2 - 0.28), p(O.simit(0.07, 0.014), 0xe8edf2, s * 0.28, 0.555, 1.25, -0.28)); y("mat", p(O.sil(16), 0x101114, s * 0.28, 0.553, 1.243, PI / 2 - 0.28, 0, 0, 0.062, 0.02, 0.062));
       // gidon, elcik, ayna, ayak pedalı
-      boru(0.022, s * 0.08, 1.38, -0.72, s * 0.32, 1.46, -0.72); boru(0.022, s * 0.32, 1.46, -0.72, s * 0.58, 1.4, -0.62); y("kaucuk", p(kapsul(0.036, 0.15), 0x1f2025, s * 0.51, 1.415, -0.645, 0, s * -0.35, PI / 2 + s * 0.2)); boru(0.012, s * 0.4, 1.44, -0.69, s * 0.46, 1.66, -0.74); y("mat", p(kure(16), 0x24262c, s * 0.47, 1.69, -0.74, 0, 0, 0, 0.1, 0.06, 0.03)); y("krom", p(kure(16), 0xe9f1f7, s * 0.47, 1.69, -0.722, 0, 0, 0, 0.085, 0.048, 0.02)); boru(0.02, s * 0.18, 0.38, 0.3, s * 0.36, 0.38, 0.3);
+      boru(0.022, s * 0.08, 1.38, -0.72, s * 0.30, 1.50, -0.66); boru(0.022, s * 0.30, 1.50, -0.66, s * 0.42, 1.49, -0.12); y("kaucuk", p(kapsul(0.034, 0.15), 0x1f2025, s * 0.404, 1.49, -0.185, PI / 2, 0, -s * 0.23));      // geriye dönen elcikler: çocuk uzanabilsin
+       boru(0.012, s * 0.4, 1.44, -0.69, s * 0.46, 1.66, -0.74); y("mat", p(kure(16), 0x24262c, s * 0.47, 1.69, -0.74, 0, 0, 0, 0.1, 0.06, 0.03)); y("krom", p(kure(16), 0xe9f1f7, s * 0.47, 1.69, -0.722, 0, 0, 0, 0.085, 0.048, 0.02)); boru(0.022, s * 0.18, 0.53, 0.40, s * 0.37, 0.53, 0.40);
       y("isik", p(kure(12), 0xffa726, s * 0.24, 1.14, -0.98, 0, 0, 0, 0.045, 0.035, 0.05), p(kure(12), 0xffa726, s * 0.18, 1.08, 1.2, 0, 0, 0, 0.04, 0.03, 0.045));
       y("krom", p(O.simit(0.2, 0.018), 0xc9d1da, s * 0.13, 0.56, -1.06, 0, PI / 2), p(O.simit(0.15, 0.03), 0x9aa3ae, s * 0.13, 0.56, -1.06, 0, PI / 2));      // fren diski
     }
@@ -105,6 +106,7 @@ export default function oyunlariKur(O) {
     y("isik", p(kure(20), 0xfff8e2, 0, 1.17, -1.17, 0, 0, 0, 0.125, 0.115, 0.07), p(O.yKutu(0.17, 0.05, 0.04, 0.02), 0xff2436, 0, 1.17, 1.33)); y("krom", p(O.simit(0.13, 0.016), 0xe8edf2, 0, 1.17, -1.16, 0, 0, 0, 1, 0.92, 1)); y("cam", p(new THREE.SphereGeometry(0.26, 24, 10, 0, PI * 2, 0, PI * 0.36), 0x9fd4ea, 0, 1.23, -0.86, -0.62, 0, 0, 0.9, 1.25, 1)); y("mat", p(O.yKutu(0.2, 0.13, 0.014, 0.01), 0xffffff, 0, 0.92, 1.4, 0.35), p(O.sil(20), 0x1c1d22, 0, 1.42, -0.8, 0.9, 0, 0, 0.07, 0.03, 0.07)); y("isik", p(O.sil(20), 0xdff3ff, 0, 1.436, -0.79, 0.9, 0, 0, 0.055, 0.02, 0.055));
     ekle(B, mBoya); ekle(K, mPlastik);
     for (const z of [-1.06, 1.0]) C.tekerTak(g, 0, 0.56, z, 0.56, 0.2, 0xe6ebf0);
+    O.tut.surucuYeri(g, 0, 1.20, 0.34, { olcek: 0.85, otur: { ust: 1.1, alt: 1.3, acik: 0.3, egim: -0.34 }, bas: 0.28, tutamak: { n: g, y: [0.402, 1.49, -0.195], e: [0.23, 0, 1] }, kutup: [0.9, -0.5, 0.2], pedal: { n: g, y: [0.29, 0.565, 0.38] } });
     return g;
   }
 
@@ -212,8 +214,7 @@ export default function oyunlariKur(O) {
       aracG.rotation.set(0, -direksiyon * 0.2, araba ? -direksiyon * 0.04 : -direksiyon * 0.5);
       aracG.visible = dokunulmaz <= 0 || Math.floor(t * 12) % 2 === 0;
       O.durusSifir(D);
-      if (araba) { D.lUst = D.rUst = 1.45; D.lAlt = D.rAlt = -1.3; D.lKolX = 1.15 - direksiyon * 0.4; D.rKolX = 1.15 + direksiyon * 0.4; D.lDirX = D.rDirX = 0.35; D.lKolZ = 0.12; D.rKolZ = -0.12; D.basY = -direksiyon * 0.25; }
-      else { D.govdeX = -0.5; D.basX = 0.4; D.lUst = D.rUst = 1.0; D.lAlt = D.rAlt = -1.55; D.lKolX = D.rKolX = 1.2; D.lDirX = D.rDirX = 0.2; D.lKolZ = -0.2; D.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38; }
+      O.tut.sur(k, D, direksiyon);
       O.hPoz.set(x * 0.7, araba ? 3.3 : 3.0, araba ? 7.4 : 6.6); O.hBak.set(x * 0.7, 1.0, -8);
     }
     return {
@@ -249,7 +250,7 @@ export default function oyunlariKur(O) {
         kalpVar = false; sonrakiKalp = KALP_ARALIK; if (kalpAg) kalpAg.visible = false;
         const kr = O.karakter(), erk = kr.tip === "erkek";
         aracKiz.visible = !erk; aracErkek.visible = erk;
-        O.karakterTak(kr, aracG, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85);
+        O.tut.bindir(kr, erk ? aracErkek : aracKiz);
         dalga(-50); dalga(-78);
         O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(60); yerlestir();
       },
@@ -685,7 +686,7 @@ export default function oyunlariKur(O) {
   //  KIR GEÇ — oyuncak ortada, sağında solunda nesneler havaya fırlar; elinle vur kır, bombaya dokunma
   // ===================================================================================================
   function kirma() {
-    const OLCEK = 1.8, UZAT = 1.25, OMUZ_X = 0.258 * OLCEK, OMUZ_Y = 0.1 + (0.84 + 0.47) * OLCEK, KOL1 = 0.3 * OLCEK * UZAT, KOL2 = 0.27 * OLCEK * UZAT;
+    const OLCEK = 1.8, UZAT = 1.25, OMUZ_X = 0.240 * OLCEK, OMUZ_Y = 0.1 + (0.84 + 0.47) * OLCEK, KOL1 = 0.3 * OLCEK * UZAT, KOL2 = 0.27 * OLCEK * UZAT;
     const MENZIL = 1.9, VURUS = 0.95;                 // nesne omuzdan bu kadar uzakta belirir; eldiven bu kadar yaklaşınca kırılır
     const SAAT = [8, 9, 10, 11, 12, 1, 2, 3, 4];      // 5-6-7 yok: gövdeye/bacaklara denk gelmesin
     const mSaydamCam = new THREE.MeshPhysicalMaterial({
@@ -998,11 +999,10 @@ export default function oyunlariKur(O) {
       kapat() { O.susGoster(false); O.zeminHarita(null); },
       kaydir(adim) { yolDoku.offset.y = (yolDoku.offset.y + adim / 8) % 1; O.zeminKaydir(adim); bordurAg.position.z = (bordurAg.position.z + adim) % 8; },
       aracYap(g, i) { g.add(araba ? arabaYap(O.boya(i)) : motorYap(O.boya(i))); },
-      karakterBagla(a, k) { O.karakterTak(k, a, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85); },
+      karakterBagla(a, k) { O.tut.bindir(k, a); },
       aracDurus(a, s, t, dt) { C.tekerDondur(a.children[0], -s.v * dt); a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, -s.yon * 0.2, araba ? -s.yon * 0.04 : -s.yon * 0.5); },
       durus(Dd, s, k) {
-        if (araba) { Dd.lUst = Dd.rUst = 1.45; Dd.lAlt = Dd.rAlt = -1.3; Dd.lKolX = 1.15 - s.yon * 0.4; Dd.rKolX = 1.15 + s.yon * 0.4; Dd.lDirX = Dd.rDirX = 0.35; Dd.lKolZ = 0.12; Dd.rKolZ = -0.12; Dd.basY = -s.yon * 0.25; }
-        else { Dd.govdeX = -0.5; Dd.basX = 0.4; Dd.lUst = Dd.rUst = 1.0; Dd.lAlt = Dd.rAlt = -1.55; Dd.lKolX = Dd.rKolX = 1.2; Dd.lDirX = Dd.rDirX = 0.2; Dd.lKolZ = -0.2; Dd.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38; }
+        O.tut.sur(k, Dd, s.yon);
       },
       dalga(z, ekle) {      // en az iki şerit hep açık (iki araç da geçebilsin)
         const n = Z().kolay ? 1 : 2, dolu = new Set();

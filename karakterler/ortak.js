@@ -55,3 +55,20 @@ export function kolBiye(B, h, renk, { y0 = 0.420, r = 0.082, ek = 0.012, en = 0.
 export function yanSerit(B, renk, uc, en = 0.034) {
   for (const [u, s] of [[B.K.solKalca, -1], [B.K.sagKalca, 1]]) { const g = B.yeniAg(); B.agEkle(g, B.serit([[0.111, -0.03], [0.115, -0.10], [0.118, -0.17], [0.118, uc]].map(([x, y]) => ({ x: s * (x * B.BG + 0.001 - 0.034 * B.can(y, 0.17)), y, z: 0, n: new B.V3(s, 0, 0) })), en, 0.006, renk, "triko")); B.hamAg(g, u); }
 }
+// Kısa, kabarık oğlan saçı: tepeden öne ve yana savrulan kalın tutamlar, alna düşen perçem, kısa yanlar.
+// yon: savrulduğu yan (+1 karakterin sağı); kabar: hacim; dik: kökten kalkma; dalga / bukle: dalgalı ya da kıvırcık doku
+export function kabarikSac(B, { yon = 1, kabar = 1, dik = 1, dalga = 0, bukle = 0, boy = 1, tohum = 3, percem = 1, yan = true } = {}) {
+  const { R, dok, kar, PI } = B, h = B.yeniAg(), ren = r => { const q = r(); return q < 0.26 ? R.sacAcik : q > 0.88 ? R.sacKoyu : R.sac; };
+  const doku = r => bukle ? { bukle: [bukle * (0.8 + r() * 0.4), 1.0 + r() * 0.5, r() * 6], adim: B.adet(16, 13, 10) } : dalga ? { dalga: [dalga, 1.1 + r() * 0.5, r() * 6], adim: 12 } : { adim: 11 };
+  const tutam = (r, o) => ({ dilim: B.adet(5, 4, 3), uc: 0.05, incel: 1.35, renk: ren(r), renkUc: r() < 0.5 ? R.sacAcik : R.sac, ...doku(r), ...o });
+  B.sacTaban(h, { renk: R.sacKoyu, kat: 0.016 });
+  if (yan) for (const s of [-1, 1]) for (const [e0, b] of [[0.46, 0.21], [0.16, 0.15]]) dok(h, { n: 8, az: [s * 0.98, s * 2.05], el: a => Math.max(B.sacCizgi(a) + 0.13, e0), tohum: tohum + 21 + s + e0 * 10, ayar: (u, az, r) => tutam(r, { yon: [s * 0.15, -1, 0.75], boy: (b + r() * 0.03) * boy, kat: 0.022, kalk: 0.4, yer: 0.7, en: 0.082, kal: 0.022 }) });
+  for (const [e0, b, n] of [[0.95, 0.32, 9], [0.58, 0.29, 12], [0.20, 0.24, 13], [-0.20, 0.19, 13], [-0.56, 0.13, 11]]) dok(h, { n, az: [1.80, 4.48], el: [e0, e0 + 0.14], tohum: tohum + 31 + e0 * 10, ayar: (u, az, r) => tutam(r, { yon: [(r() - 0.5) * 0.6 + yon * 0.2, -1, 0.1], boy: b * boy, kat: 0.030, kalk: 0.6, en: 0.100, kal: 0.028 }) });
+  // tepe: arkadan öne, sonra yana dökülen katlar. Savrulduğu yandaki kökler dikilmez, aşağı akar.
+  const akis = (az, r) => { const q = Math.max(0, Math.sin(az) * yon); return { x: yon * (0.85 + r() * 0.45) * (1 - 0.55 * q), y: 0.15 - 0.9 * q, k: 1 - 0.62 * q - 0.50 * Math.max(0, -Math.sin(az) * yon) }; };
+  for (const [e0, e1, n, b, k, ka] of [[1.18, 1.36, 8, 0.36, 0.062, 0.9], [0.98, 1.14, 11, 0.33, 0.066, 1.15], [0.76, 0.92, 11, 0.29, 0.060, 1.3]]) dok(h, { n, az: [-1.45, 1.45], el: [e0, e1], tohum: tohum + e0 * 10, ayar: (u, az, r) => { const q = akis(az, r); return tutam(r, { yon: [q.x, q.y, -0.75 + 0.35 * r()], boy: (b + r() * 0.05) * boy, kat: k * kabar, kalk: ka * dik * q.k, yer: 1.1, en: 0.118, kal: 0.044 }); } });
+  // saç çizgisi: alnı yumuşatan kısa tutamlar, üstünde kalkıp yana düşen perçem
+  dok(h, { n: 15, az: [-1.0, 1.0], el: a => B.sacCizgi(a) + 0.045, tohum: tohum + 5, sac: 0.7, ayar: (u, az, r) => tutam(r, { yon: [yon * (0.7 + r() * 0.7), -0.5 - r() * 0.4, -0.5], boy: (0.11 + r() * 0.05) * boy, kat: 0.026, kalk: 0.7, yer: 1.2, en: 0.062, kal: 0.020 }) });
+  if (percem) dok(h, { n: 11, az: [-0.98, 0.98], el: a => B.sacCizgi(a) + 0.15, tohum: tohum + 7, sac: 0.5, ayar: (u, az, r) => { const q = akis(az, r); return tutam(r, { yon: [q.x * 1.15, -0.2 - r() * 0.3 + q.y * 0.5, -0.7], boy: kar(0.20, 0.25, r()) * boy * percem, kat: 0.044 * kabar, kalk: 1.1 * dik * q.k, yer: 1.6, en: 0.084, kal: 0.030 }); } });
+  B.sacAg(h);
+}

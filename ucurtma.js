@@ -20,7 +20,8 @@ export default function ucurtmaKur(O) {
       K.cevre.boruL(l,0x813919,x,y,0,0,2.42,-0.19,0.02);
       kureL(l,0xff512b,x,y,0,0.066,0.07,0.065,12);
     }
-    for(const j of [-1,1]) K.cevre.boruL(l,0xfff4d9,j*0.9,2.42,0,j*0.14,0.42,0,0.013);
+    for(const j of [-1,1]) K.cevre.boruL(l,0xfff4d9,j*0.9,2.42,0,j*0.24,0.68,0,0.013);
+    K.cevre.boruL(l,0xb9742f,-0.29,0.68,0,0.29,0.68,0,0.020); for(const j of [-1,1]) kureL(l,0xff512b,j*0.29,0.68,0,0.034,0.034,0.034,12);      // tutunma çubuğu
     for(const j of [-1,1]) kureL(l,0xffffff,0,2.42,j*0.22,0.16,0.16,0.09,16);
     g.add(ag(l,true,O.mBoya));
     let parent=g;
@@ -33,6 +34,13 @@ export default function ucurtmaKur(O) {
     g.userData.kuyruk=g.children[1];return g;
   }
 
+  // Uçurtmanın çubuğuna iki elle asılı çocuk: bacaklar rüzgârda hafif sallanır
+  function asiliDurus(q, s, D) {
+    O.durusSifir(D); const t = O.zaman(), d = s.dir || 0; D.govdeX = 0.10; D.basX = 0.12; D.basY = -d * 0.3;
+    D.lUst = 0.35 + Math.sin(t * 2.3) * 0.18; D.rUst = 0.35 - Math.sin(t * 2.3) * 0.18; D.lAlt = -0.75 - Math.sin(t * 2.3 + 0.6) * 0.15; D.rAlt = -0.75 + Math.sin(t * 2.3 + 0.6) * 0.15;
+    for (const y of [-1, 1]) O.tut.nesneTut(q, D, y, s.g, [-y * 0.17, 0.68, 0], [1, 0, 0], [0.9, -0.4, 0.4]);
+    O.durusUygula(q, D);
+  }
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT, halk = [], kus = [], tt;
     const dunya = K.cevre.kabaIle(dunyaKur);      // çevre süsleri hafif taç / kaya ile kurulur
@@ -90,7 +98,7 @@ export default function ucurtmaKur(O) {
         s.g.rotation.set(-0.2+0.04*Math.sin(tt*3),0,s.egim || 0); });
       halk.forEach(h => { h.g.visible = !h.al; h.g.position.set(h.x, h.y, h.z); h.g.rotation.y = tt * 0.8; });
       kus.forEach(b => { b.g.position.set(b.x, b.y, b.z); b.g.rotation.z = Math.sin(tt * 9 + b.ph) * 0.5; b.g.rotation.y = Math.PI; K.cevre.kusCirp(b.g, tt * 13 + b.ph); });
-      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, 1));
+      const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => asiliDurus(q, ks[i], i ? ks[i].D : O.D));
       if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0 }, 8.4, ks[0].y+3.4, 10, ks[0].y-1.25); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 8.4, s.y+3.4, 10, s.y-1.25)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
     }
@@ -108,7 +116,7 @@ export default function ucurtmaKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 2.5 : -2.5) : 0, y: 5, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0.5, dir: 0, kamT: 0, pu: 0, egim: 0, vur: 0, hiz: 0 }));
         halk.forEach(h => h.al = false);
-        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0, 0, 0.35, PI));
+        const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0, -0.17, 0.42, PI));
         sure = iki ? 60 : (z.kolay ? 75 : z.zor ? 50 : 60); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; tt = 0; O.fov(66); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); },

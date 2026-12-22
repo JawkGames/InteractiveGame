@@ -62,6 +62,7 @@ export function cimenKur(O, doga) {
       ortak.kay.value = 0; ortak.bant.value = T.bant || 0; ortak.kutu.value.set(...(T.kutu || [0, 0]), 0, 0); ortak.boy.value = T.boy || 0.32; ortak.alan.value = 0; ortak.dalga.value.set(...(T.yol && O.cimenYol || [0, 0, 0, 0]));
       if (T.maske) { const d = maskeYap(T.maske); if (d) { ortak.maske.value = d; ortak.alan.value = T.alan; } }
     },
+    kayma: () => ortak.kay.value,
     kaydir(adim) { ortak.kay.value = (ortak.kay.value + adim) % S; },
     izle(k) { if (!acik) return; const n = ADET[Math.min(3, O.grafikDuzeyi.value | 0)]; ag.visible = n > 0; ag.geometry.instanceCount = n; k.getWorldDirection(yon); const L = Math.hypot(yon.x, yon.z) || 1; ortak.merkez.value.set(k.position.x + yon.x / L * S * 0.42, k.position.z + yon.z / L * S * 0.42); }
   };

@@ -50,12 +50,13 @@ export default function gazeteKur(O) {
       for (const yon of [-1, 1]) {
         boru(onBoya, kirmizi, [yon * 0.11, 0.03, -0.04], [yon * 0.108, -0.477, 0.18], 0.046);
         boru(onCelik, 0xa2bbd2, [yon * 0.116, -0.16, 0.046], [yon * 0.116, -0.46, 0.18], 0.027);
-        boru(gidonCeligi, 0xc6d5e6, [0, 0.4, -0.09], [yon * 0.30, 0.47, -0.19], 0.026);
-        boru(gidonLastigi, koyu, [yon * 0.26, 0.465, -0.182], [yon * 0.444, 0.49, -0.235], 0.049);
-        boru(gidonCeligi, 0xb2cad4, [yon * 0.27, 0.472, -0.146], [yon * 0.40, 0.47, -0.095], 0.012);
+        // şehir bisikleti gidonu: yanlara açılıp sürücüye doğru döner
+        boru(gidonCeligi, 0xc6d5e6, [0, 0.44, -0.09], [yon * 0.24, 0.52, -0.12], 0.024); boru(gidonCeligi, 0xc6d5e6, [yon * 0.24, 0.52, -0.12], [yon * 0.35, 0.53, -0.28], 0.024); boru(gidonCeligi, 0xc6d5e6, [yon * 0.35, 0.53, -0.28], [yon * 0.37, 0.52, -0.62], 0.024);
+        boru(gidonLastigi, koyu, [yon * 0.364, 0.522, -0.50], [yon * 0.374, 0.518, -0.70], 0.036);
+        boru(gidonCeligi, 0xb2cad4, [yon * 0.34, 0.50, -0.26], [yon * 0.385, 0.475, -0.56], 0.011);
       }
-      boru(gidonCeligi, 0xc6d5e6, [0, 0.13, -0.052], [0, 0.4, -0.09], 0.034);
-      silL(gidonCeligi, sari, -0.21, 0.504, -0.16, 0.052, 0.047);
+      boru(gidonCeligi, 0xc6d5e6, [0, 0.13, -0.052], [0, 0.45, -0.09], 0.034);
+      silL(gidonCeligi, sari, -0.17, 0.545, -0.12, 0.045, 0.04);
       yumusak(onBoya, koyu, 0, 0.035, 0.348, 0.24, 0.19, 0.22, 0.07);
       const far = [];
       kureL(far, 0xffe4a1, 0, 0.035, 0.464, 0.086, 0.072, 0.039, 14);
@@ -257,6 +258,7 @@ export default function gazeteKur(O) {
         } else O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07);
       }
     }
+    const SURUCU = 0.96;      // çocuk bisiklete göre gerçek boyda: ayak pedala, el gidona yetişir
     function sahne_(dt) {
       const zm = O.zaman();
       bisiklet.position.set(s.x, 0, s.z); bisiklet.rotation.y = -s.dir * 0.28 * Math.min(1, s.v / 6); bisiklet.rotation.z = s.dir * 0.12;
@@ -266,10 +268,15 @@ export default function gazeteKur(O) {
       on.rotation.y = gidon.rotation.y = -s.dir * 0.22;
       for (const teker of tekerler) teker.rotation.x = (teker.rotation.x + s.v * dt / 0.485) % (PI * 2);
       if (s.dok > 0 && Math.floor(zm * 14) % 2) bisiklet.visible = false; else bisiklet.visible = true;
-      const k = O.karakter(), D = O.D; O.durusSifir(D); const sw = Math.sin(s.faz);
-      D.lUst = 1.0 + sw * 0.5; D.rUst = 1.0 - sw * 0.5; D.lAlt = -1.35 + Math.max(0, -sw) * 0.5; D.rAlt = -1.35 + Math.max(0, sw) * 0.5;
-      D.lKolX = 1.15 - s.dir * 0.3; D.rKolX = 1.15 + s.dir * 0.3; D.lDirX = D.rDirX = 0.5; D.govdeX = 0.18; D.basY = -s.dir * 0.25;
-      if (s.atis > 0) { const q = 1.2 + Math.sin(Math.min(1, (0.35 - s.atis) / 0.35) * PI) * 1.6; if (s.atisT > 0) D.lKolX = q; else D.rKolX = q; }
+      const k = O.karakter(), D = O.D; O.durusSifir(D);
+      D.govdeX = -0.32; D.basX = 0.24; D.basY = -s.dir * 0.25;
+      // ayaklar dönen pedalda, eller elciklerde; gazete atan el o an gidonu bırakır
+      const at = s.atis > 0 ? Math.sin(Math.min(1, (0.35 - s.atis) / 0.35) * PI) : 0;
+      for (const y of [-1, 1]) {      // çocuk ters dönük takılı: karakterin solu = +x
+        O.tut.nesneBas(k, D, y, tabanlar[y < 0 ? 1 : 0], 0, 0.03, 0);
+        if (s.atis > 0 && y === (s.atisT > 0 ? -1 : 1)) { D[y < 0 ? "lKolX" : "rKolX"] = 1.2 + at * 1.6; D[y < 0 ? "lKolZ" : "rKolZ"] = y * 0.3; D[y < 0 ? "lDirX" : "rDirX"] = 0.4; }
+        else O.tut.nesneTut(k, D, y, gidon, [-y * 0.369, 0.520, -0.61], [-y * 0.08, -0.04, -1], [0.9, -0.5, 0.25]);
+      }
       O.durusUygula(k, D);
       zemin.position.z = Math.floor(s.z / ARA) * ARA + 150; zemin.position.x = 0;
       for (const e of evler) { const dz = e.z - s.z; if (e.abone && !e.teslim) { e.halka.scale.setScalar(1 + Math.sin(zm * 6 + e.z) * 0.08); e.halka.visible = dz < 80; } }
@@ -295,7 +302,7 @@ export default function gazeteKur(O) {
         for (const e of engeller) { grup.remove(e.m); } engeller = []; for (const t of tomarlar) grup.remove(t.m); tomarlar = []; for (const q of kagitlar) { q.aktif = false; q.m.visible = false; }
         evler.forEach((e, i) => { const k = Math.floor(i / 2); slotDoldur(e, k * ARA + (e.taraf > 0 ? 0 : ARA / 2) - 18); });
         geo.sokakM.forEach((m, k) => { m.position.z = k * ARA - 9; });
-        O.karakterTak(O.karakter(), bisiklet, 0, 0.94, -0.51, 0.54, PI);
+        O.karakterTak(O.karakter(), bisiklet, 0, 1.385 - O.KALCA_Y * SURUCU, -0.40, SURUCU, PI);
         ek = { zorluk: 0, mesajT: 0 }; sonraki = 40; kagit = 22; teslim = 0; kombo = 0; skor = 0; mesafe = 0; kalp = 3; bitti = false; bitirildi = false; bitisT = 0; oncY = [null, null]; atT = [0, 0];
         for (let z = 30; z < 140; z += 24) { engelEkle(z + Math.random() * 8, z === 30 ? "kopek" : undefined); if (Math.random() < 0.5) tomarEkle(z + 12); }
         O.fov(64); sahne_(0.016);

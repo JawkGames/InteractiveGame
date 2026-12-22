@@ -14,7 +14,7 @@ export default {
   sac(B) {
     const { R, dok, tel } = B, h = B.yeniAg(), ren = r => [R.sac, R.sacAcik, R.sac, R.sacKoyu][Math.floor(r() * 4)];
     B.sacTaban(h, { renk: R.sacKoyu, kat: 0.016 });
-    const kivir = (o, az, el, n, boy, t) => dok(h, { n, az, el, tohum: t, ayar: (u, a, r) => ({ yon: [Math.sin(a) * 0.9 + (r() - 0.5) * 0.7, -0.55 + (r() - 0.5) * 0.5, -Math.cos(a) * 0.9], boy: boy * (0.8 + r() * 0.45), kat: 0.042, kalk: 0.9, yer: 0.7, en: 0.030, kal: 0.012, uc: 0.3, bukle: [0.021, 1.7 + r() * 0.8, r() * 6], adim: B.adet(17, 14, 10), dilim: 3, renk: ren(r), renkUc: R.sacAcik, ...o }) });
+    const kivir = (o, az, el, n, boy, t) => dok(h, { n: Math.round(n * 0.72), az, el, tohum: t, ayar: (u, a, r) => ({ yon: [Math.sin(a) * 0.9 + (r() - 0.5) * 0.7, -0.55 + (r() - 0.5) * 0.5, -Math.cos(a) * 0.9], boy: boy * (0.8 + r() * 0.45), kat: 0.042, kalk: 0.9, yer: 0.7, en: 0.050, kal: 0.022, uc: 0.18, bukle: [0.022, 1.15 + r() * 0.5, r() * 6], adim: B.adet(18, 14, 11), dilim: B.adet(5, 4, 3), renk: ren(r), renkUc: R.sacAcik, ...o }) });
     kivir({}, [-0.92, 0.92], a => B.sacCizgi(a) + 0.02, 24, 0.12, 3); kivir({ kat: 0.03 }, [-0.80, 0.80], a => B.sacCizgi(a) - 0.05, 18, 0.095, 4);
     for (const s of [-1, 1]) { kivir({}, [s * 0.98, s * 1.45], [0.10, 0.36], 13, 0.16, 7 + s); kivir({}, [s * 1.55, s * 2.2], [-0.05, 0.25], 16, 0.17, 9 + s); }
     for (const e0 of [0.15, -0.15, -0.45, -0.72]) kivir({}, [2.0, 4.28], [e0, e0 + 0.2], 21, 0.15, 14 + e0 * 10);

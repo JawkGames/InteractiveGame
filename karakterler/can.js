@@ -1,5 +1,6 @@
 // Haylaz — hafif çekik koyu gözlü, yukarı ve yana savrulan sivri siyah saçlı oğlan;
 // kırmızı kapüşonlu sweatshirt (beyaz ipler, kanguru cep), koyu lacivert kot, siyah-beyaz spor ayakkabı.
+import { kabarikSac } from "./ortak.js";
 export default {
   id: "can", ad: "Haylaz", cinsiyet: "erkek",
   ust: "kapusonlu", alt: "pantolon", kumas: { ust: "triko", alt: "kot" }, kemersiz: true,
@@ -8,19 +9,7 @@ export default {
     sac: 0x17151a, sacAcik: 0x35313a, sacKoyu: 0x0b0a0d,
     ust: 0xc4272a, ust2: 0x9c1b1f, yaka: 0xf4f1ea, alt: 0x2b416b, paca: 0x5f7ba6, corap: 0xf4f1ea, ayakkabi: 0x202227, bagcik: 0xf4f1ea
   },
-  sac(B) {
-    const { R, dok, kar } = B, h = B.yeniAg(), ren = r => r() < 0.28 ? R.sacAcik : R.sac;
-    B.sacTaban(h, { renk: R.sacKoyu, kat: 0.014 });
-    // tepede kökten kalkıp yana savrulan dikenler (önden arkaya sıralar)
-    for (const [e0, e1, n, b, kk] of [[0.70, 0.86, 13, 0.20, 1.6], [0.90, 1.08, 13, 0.235, 1.9], [1.12, 1.30, 11, 0.235, 2.2]]) dok(h, { n, az: [-1.25, 1.25], el: [e0, e1], tohum: 3 + e0 * 10, ayar: (u, az, r) => ({ yon: [0.75 + r() * 0.3, 0.55, -0.55 + 0.3 * Math.abs(az)], serbest: false, boy: b + r() * 0.05, kat: 0.03, kalk: kk, yer: 0.55, en: 0.094, kal: 0.034, uc: 0.03, incel: 1.1, adim: 10, dilim: 4, renk: ren(r), renkUc: R.sacAcik }) });
-    dok(h, { n: 26, az: [1.4, 4.9], el: [0.70, 1.35], tohum: 9, ayar: (u, az, r) => ({ yon: [0.55 * Math.sin(az) + 0.35, 0.25, -0.75 * Math.cos(az)], boy: 0.18 + r() * 0.06, kat: 0.03, kalk: 1.3, yer: 0.7, en: 0.074, kal: 0.024, uc: 0.04, incel: 1.1, renk: ren(r) }) });
-    // alın perçemi: kısa, yana taranmış
-    dok(h, { n: 13, az: [-0.80, 0.82], el: a => B.sacCizgi(a) + 0.05, tohum: 15, ayar: (u, az, r) => ({ yon: [1, 0.10 - r() * 0.45, -0.4], boy: 0.13 + r() * 0.04, kat: 0.026, kalk: 1.0, yer: 0.9, en: 0.050, kal: 0.016, uc: 0.04, renk: ren(r) }) });
-    // yanlar ve ense: kısa kesim, kafaya yatık
-    for (const s of [-1, 1]) for (const [e0, b] of [[0.42, 0.15], [0.14, 0.11]]) dok(h, { n: 11, az: [s * 0.98, s * 2.0], el: a => Math.max(B.sacCizgi(a) + 0.12, e0) , tohum: 21 + s + e0 * 10, ayar: (u, az, r) => ({ yon: [0, -1, 0.75], boy: b + r() * 0.03, kat: 0.016, yer: 0.6, en: 0.048, kal: 0.010, uc: 0.1, renk: ren(r) }) });
-    for (const [e0, b] of [[0.55, 0.22], [0.15, 0.18], [-0.25, 0.15], [-0.58, 0.11]]) dok(h, { n: 17, az: [1.95, 4.33], el: [e0, e0 + 0.12], tohum: 31 + e0 * 10, ayar: (u, az, r) => ({ yon: [(r() - 0.5) * 0.5, -1, 0.1], boy: b, kat: 0.018, en: 0.060, kal: 0.013, uc: 0.08, renk: ren(r) }) });
-    B.sacAg(h);
-  },
+  sac(B) { kabarikSac(B, { yon: 1, kabar: 1.25, dik: 1.45, boy: 0.90, percem: 0.95, tohum: 5 }); },
   ekle(B) {
     const h = B.yeniAg(), { V3, PI } = B, R = B.R;
     // kanguru cep + ip delikleri + kapüşon ipleri

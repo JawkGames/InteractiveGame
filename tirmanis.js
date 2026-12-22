@@ -260,7 +260,7 @@ export default function tirmanisKur(O) {
       s.son = yon;
       const el=s.eller[yon>0?1:0];
       if(!el.uzaniyor){
-        el.x=s.cx+s.lx+yon*(0.258*BOY+YAN/2);
+        el.x=s.cx+s.lx+yon*(0.240*BOY+YAN/2);
         el.y=s.y+1.05+1.31*BOY+ADIM/2;
         el.hazir=true;
       }

@@ -4,7 +4,7 @@ import { doldur, css, kolBiye, yanSerit, yildizYol, levha } from "./ortak.js";
 const KIRMIZI = 0xc92230;
 export default {
   id: "boksor", ad: "Boksör", cinsiyet: "erkek",
-  beden: { omuz: 0.335, kalca: 0.155, govde: 1.42, kol: 1.50, bacak: 1.22, bas: 0.83 },
+  beden: { omuz: 0.335, kalca: 0.155, govde: 1.42, kol: 1.50, bacak: 1.22, bas: 0.96 },
   ust: "tisort", kolsuz: true, alt: "sort", bol: 0.014, ustBoy: 0.05, sortY: -0.255, corapY: -0.70, bot: -0.150, kemersiz: true,
   yuz: { iri: 0, gozEn: 0.053, gozUst: 0.029, gozAlt: 0.017, gozEgim: 0.20, kivrim: 1.3, burun: 1.45, burunBoy: 1.25, yanak: 0.2, al: 0.35, cene: 2.0, uzun: 1, sakal: 0.60, agizEn: 0.060, agizAc: 0.006, gulus: -0.017, dudakUst: 0.0085, dudakAlt: 0.0125, kasKal: 0.021, kasEn: 0.066, kasEgim: 0.40, kasKavis: 0.004, kasY: 0.070 },
   baski: (x, R) => {      // kuru kafa + çapraz kemik
@@ -19,7 +19,7 @@ export default {
   },
   sac(B) {
     const { R, tel, V3, PI, kar } = B, h = B.yeniAg(), r = B.I.rast(12);
-    B.sacTaban(h, { renk: 0x6e4a3e, kat: 0.003 });      // yanlar kazınmış
+    B.sacTaban(h, { renk: 0x6e4a3e, duz: true, kat: 0.003 });      // yanlar kazınmış
     // mohikan: alından enseye dik duran, hafif geriye yatık gür tutamlar
     const n = B.adet(40, 30, 18); for (let i = 0; i < n; i++) for (let k = -2; k <= 2; k++) {
       const f = (i + r() * 0.7) / n, a = kar(0.72, PI + 0.42, f), P = B.ustNokta(0, 0, 0), el = a; P.set(k * 0.014 + (r() - 0.5) * 0.008, 0.050 + 0.258 * Math.sin(el), 0.026 - 0.290 * Math.cos(el));
