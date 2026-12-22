@@ -12,6 +12,7 @@ Tanıdık bir film, oyun ya da markanın karakterine benzemezler.
 - `ust`: tisort | uzunKol | kazak | kapusonlu | elbise; `alt`: etek | pantolon | sort | tayt. `kolsuz`, `pufKol`, `cil`, `rugan` (atkılı ayakkabı), `kemersiz`, `yaka: "yok"`.
 - `kumas: { ust, alt }`: triko, orgu, kot, muslin (yüzey türleri `yuzey.js`). `bol`: giysinin bedenden uzaklığı.
 - `baski(x, R)` / `etekBaski(x, R)`: kumaş baskısı 2B tuvale çizilir; birim = oyun birimi, x = 0 ön orta, y yukarı (göğüs ≈ 0.33). Desen, çizgi, puan, amblem böyle yapılır (yüzeye parça yapıştırılmaz).
+- Yetişkin / iri beden: `beden: { omuz, kalca (eklem x), govde, kol, bacak (kalınlık katı), bas (kafa ölçeği) }`; `bot: y` uzun konçlu bot; `renk.eldiven` eldivenli el, `renk.sakal` + `yuz.sakal` tıraş gölgesi.
 - `ustBoy, etekY, sortY, pacaY, corapY, pli, taytCizgi: [renk, aralık], kolBoya(y, R)`: kalıp ayarları.
 - Renkler doğal ton: saf, floresan renk kullanma. `paca` kıvrık paça, `serit` ayakkabı şeridi, `corapUst` çorap bandı.
 
@@ -23,5 +24,5 @@ Tanıdık bir film, oyun ya da markanın karakterine benzemezler.
 
 ## Ölçüler (önü -z, solu -x)
 - Bas uzayı: kafatası merkezi (0, 0.05, 0.026), yarıçap 0.266 × 0.258 × 0.290; göz (±0.107, -0.022), ağız y -0.166. `bas` grubu 0.86 ölçekli.
-- Gövde uzayı: `B.govYuzey(x, y, d)` yüzey noktası ve normali; cep / pat `B.yama`, askı / ip `B.serit`, yaka `B.yakaKanat`, ek giysi katı `B.katman`.
+- Gövde uzayı: `B.govYuzey(x, y, d)` yüzey noktası ve normali; cep / pat `B.yama`, askı / ip `B.serit`, yaka `B.yakaKanat`, ek giysi katı `B.katGov`, kol oyuğu biyesi `kolBiye`, şort şeridi `yanSerit`.
 - Eklem yerleri değişmez: omuz (±0.315, 0.47), dirsek -0.30, kalça ±0.14, diz -0.40, taban -0.435.

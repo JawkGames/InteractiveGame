@@ -137,23 +137,25 @@ export default function insanKur(T) {
 
   // Yüz kişiselleştirmesi: aynı heykel küçük oranlarla değişir (burun eni, yanak dolgunluğu, çene). Bütün yüz parçalarına aynı uygulanır → dikiş açılmaz.
   function yuzBuk(Y) {
-    const { burun = 1, burunBoy = 1, yanak = 0, cene = 0 } = Y;
+    const { burun = 1, burunBoy = 1, yanak = 0, cene = 0, uzun = 0 } = Y;      // uzun: yüzün alt yarısı uzar (yetişkin)
     return (P, i) => {
       const x = P[i], y = P[i + 1], z = P[i + 2]; if (z > -0.02) return;
       const on = yum(-0.02, -0.16, z), bn = can(x, 0.05) * can(y + 0.095, 0.036) * yum(-0.255, -0.285, z);
       P[i] = x * (1 + (burun - 1) * bn * 1.25) + Math.sign(x) * on * (yanak * 0.02 * can(Math.abs(x) - 0.16, 0.09) * can(y + 0.12, 0.08) + cene * 0.02 * can(y + 0.2, 0.07) * Math.min(1, Math.abs(x) / 0.08));
+      P[i + 1] = y - uzun * on * 0.045 * yum(-0.04, -0.26, y);
       P[i + 2] = z - (burunBoy - 1) * 0.03 * bn - yanak * 0.012 * can(Math.abs(x) - 0.135, 0.06) * can(y + 0.115, 0.055);
     };
   }
 
   // Cilt rengi: yanak alı, burun ucu, göz çevresi, kulak, alın — konumdan hesaplanır, bütün parçalar aynı kuralı kullanır
   function tenBoya(R, Y) {
-    const ten = new C3(R.ten), sicak = new C3(R.tenGolge), al = new C3(R.yanak), koyu = ten.r * 0.3 + ten.g * 0.6 + ten.b * 0.1 < 0.3, c = new C3();
+    const ten = new C3(R.ten), sicak = new C3(R.tenGolge), al = new C3(R.yanak), sakal = new C3(R.sakal ?? 0x5b4a48), koyu = ten.r * 0.3 + ten.g * 0.6 + ten.b * 0.1 < 0.3, c = new C3();
     return (x, y, z) => {
       c.copy(ten); if (z > 0.05) return c;
       const X = Math.abs(x), on = yum(0.02, -0.12, z), yan = can(X - 0.142, 0.062) * can(y + 0.110, 0.050), burun = can(X, 0.034) * can(y + 0.095, 0.026), goz = Math.exp(-(((X - GX) / 0.078) ** 2 + ((y - GY) / 0.05) ** 2));
       c.lerp(al, on * (yan * (Y.al ?? 0.5) * 0.95 + burun * 0.34 + 0.07)).lerp(sicak, on * ((koyu ? 0.18 : 0.34) * goz + 0.3 * can(X, 0.02) * can(y + 0.123, 0.013) + 0.22 * can(X - 0.043, 0.012) * can(y + 0.104, 0.02)));
       c.multiplyScalar(1 - on * (0.42 * can(X - 0.0145, 0.0068) * can(y + 0.1165, 0.0052) + 0.10 * can(X, 0.05) * can(y + 0.215, 0.014) + (koyu ? 0.0 : 0.05) * yum(-0.22, -0.30, y)));
+      if (Y.sakal) { const u = -0.112 + 0.055 * yum(0.12, 0.20, X); c.lerp(sakal, Y.sakal * yum(u, u - 0.034, y) * yum(0.05, -0.03, z) * (1 - 0.7 * can(X, 0.055) * can(y - AY, 0.024))); }      // tıraş gölgesi
       return c;
     };
   }

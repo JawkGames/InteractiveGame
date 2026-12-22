@@ -32,7 +32,7 @@ export default {
     const h = B.yeniAg(), R = B.R, { PI } = B, ek = B.bol;
     for (const s of [-1, 1]) B.agEkle(h, B.yakaKanat(s, { a0: 0.12, a1: 3.05, renk: R.ust2, en: (a, u) => 0.066 + 0.022 * B.can(u - 0.12, 0.16), kose: 12, d: 0.012 }));
     // etek ucu ribanası, fermuar patı, cepler
-    const b = B.katman({ y0: 0.120, y1: 0.076, ek: ek + 0.002, renk: R.ust2, tur: "orgu", hal: 8, kir: 0.0008 }); for (let i = 1; i < b.P.length; i += 3) b.P[i] -= B.KY; b.S.length = b.W.length = 0; B.agEkle(h, b);
+    B.agEkle(h, B.katGov({ y0: 0.120, y1: 0.076, ek: ek + 0.002, renk: R.ust2, tur: "orgu", hal: 8, kir: 0.0008 }));
     B.agEkle(h, B.yama({ x0: -0.017, x1: 0.017, y0: 0.080, y1: 0.535, d: 0.002, kal: 0.005, r: 0.004, renk: R.ust2, ny: 22 }));
     for (const s of [-1, 1]) { B.agEkle(h, B.yama({ x0: s * 0.118 - 0.047, x1: s * 0.118 + 0.047, y0: 0.155, y1: 0.245, d: 0.002, kal: 0.007, r: 0.014, renk: 0x6cc2a4, dikis: R.ust2 })); B.agEkle(h, B.yama({ x0: s * 0.118 - 0.050, x1: s * 0.118 + 0.050, y0: 0.228, y1: 0.256, d: 0.008, kal: 0.006, r: 0.008, renk: R.ust2 })); }
     B.hamAg(h, B.govde);

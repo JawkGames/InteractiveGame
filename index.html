@@ -449,6 +449,8 @@ import ay from "./ay.js";
 import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
+import BOKSOR from "./karakterler/boksor.js";      // oyuncu olmayan karakterler: boks rakibi / haydut ve Kırmızı Işık bekçisi
+import BEKCI from "./karakterler/bekci.js";
 import { LISTE as COCUKLAR, yukle as cocukDosya } from "./karakterler/hepsi.js";
 // Çocuk tanımları gerektiğinde yüklenir: açılışta sadece seçili P1 / P2 çocuğu, seçim ekranında ve oyunlar ekranı açıldıktan sonra arkada hepsi (tumCocuklar)
 const TANIM = {};
@@ -477,7 +479,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "6.1";
+const SURUM = "6.2";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1718,8 +1720,9 @@ for (let i = 0; i < SUS_ADET; i++) {
 //  KARAKTERLER: Ponçik (bez bebek) ve Zıpır (kurmalı oyuncak) — eklemli, tamamı kodla çizilir
 // =====================================================================================================
 const SAC_TON = new Set([0x42241c, 0x745036, 0x2d1a16, 0xff7130, 0xff8a4d, 0xdc5b22, 0xc0182a, 0xe6293d, 0x6b3f1d, 0x835129]);      // saç renkleri: yüzey "sac"
+// Yedek: gerçekçi çocuk (cocuk.js) herhangi bir nedenle kurulamazsa oyun bu basit karakterle açılır
 function karakterYap(tip) {
-  const bekci = tip === "bekci", kiz = tip === "kiz" || bekci, mal = kiz ? mKumas : mPlastik;
+  const kiz = tip === "kiz", mal = kiz ? mKumas : mPlastik;
   const kok = new THREE.Group(), kalca = new THREE.Group(), govde = new THREE.Group(), bas = new THREE.Group();
   kalca.position.y = KALCA_Y; bas.position.y = 0.88; kok.add(kalca); kalca.add(govde); govde.add(bas);
   const ag = (parcalar, ebeveyn, m = mal) => { if (m === mDokuma) for (const q of parcalar) q.yuz ||= SAC_TON.has(q.renk) ? "sac" : "kumas"; const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; ebeveyn.add(a); return a; };
@@ -1728,8 +1731,8 @@ function karakterYap(tip) {
   const gulus = (renk, r) => p(simit(r, 0.013, PI, 12), renk, 0, -0.085, -0.297, 0.25, 0, PI);
 
   if (kiz) {
-    const ten = 0xffd6bb, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = bekci ? 0x42241c : 0xff7130, sacAcik = bekci ? 0x745036 : 0xff8a4d, sacKoyu = bekci ? 0x2d1a16 : 0xdc5b22;
-    const elb = bekci ? 0xe96d1e : 0x00bfa9, elbKoyu = bekci ? 0xc34712 : 0x009d86, c1 = bekci ? 0xe59426 : 0xff468e, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
+    const ten = 0xffd6bb, tenGolge = 0xf0be9f, kulakIc = 0xf3b89a, sac = 0xff7130, sacAcik = 0xff8a4d, sacKoyu = 0xdc5b22;
+    const elb = 0x00bfa9, elbKoyu = 0x009d86, c1 = 0xff468e, c2 = 0xffffff, ayk = 0x7a3fd1, astar = 0xffe0ec, sus = 0xffd23f, susKoyu = 0xdfa919;
     const etek = new THREE.LatheGeometry([[0.395, -0.16], [0.382, -0.11], [0.34, -0.02], [0.275, 0.07], [0.226, 0.145]].map(a => new THREE.Vector2(a[0], a[1])), 32);
     const icEtek = new THREE.LatheGeometry([[0.404, -0.182], [0.388, -0.14], [0.34, -0.06]].map(a => new THREE.Vector2(a[0], a[1])), 28);
     // Gövde: dokuma kumaş elbise, alttan taşan fırfırlı dantel jüpon, incili Peter Pan yaka, çiçek nakışlı cep, kuşak ve kıvrımlı sırt fiyonğu
@@ -1920,228 +1923,6 @@ function karakterYap(tip) {
         p(kapsul(0.003, 0.02), 0, s * 0.096, -0.332, -0.028, PI / 2, 0, 0)
       ], diz, mMetal);
       if (s < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
-      else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
-    }
-  } else if (tip === "robot") {
-    // Dev kötü robot (Dur-Kalk bekçisi): zırhlı gövde, trafik ışığı paneli, çelik eklemler, parlak vizör, kırmızı LED gözler, kıskaç eller
-    const govdeR = 0x5b6478, govdeKoyu = 0x454d5f, levha = 0x8b95a8, koyu = 0x2a2233, kirmizi = 0xe63946, sari = 0xffd23f;
-    const isik = (parcalar, ebeveyn) => { const a = new THREE.Mesh(birlestir(parcalar), mParlak); ebeveyn.add(a); return a; };
-    // Gövde: katmanlı zırh, tehlike şeridi, sırt jet-paketi
-    const gPl = [
-      p(yKutu(0.68, 0.5, 0.46, 0.08), govdeR, 0, 0.3, 0),
-      p(yKutu(0.56, 0.1, 0.42, 0.04), govdeKoyu, 0, 0.55, 0),
-      p(yKutu(0.52, 0.15, 0.42, 0.05), govdeR, 0, -0.06, 0),
-      p(yKutu(0.54, 0.1, 0.04, 0.015), koyu, 0, 0.1, -0.232),
-      p(yKutu(0.52, 0.34, 0.08, 0.03), govdeKoyu, 0, 0.32, 0.255)
-    ];
-    for (let i = -2; i <= 2; i++) gPl.push(p(yKutu(0.065, 0.075, 0.03, 0.008), i % 2 === 0 ? sari : koyu, i * 0.1, 0.1, -0.242, 0, 0, 0.45));
-    ag(gPl, govde, mPlastik);
-    // Çelik göğüs çerçevesi, akordeon boyun (kafaya tam değer), bel silindiri ve sırt egzozları
-    const gCel = [
-      p(yKutu(0.39, 0.24, 0.035, 0.02), 0, 0, 0.34, -0.232),
-      p(sil(18), 0, 0, 0.02, 0, 0, 0, 0, 0.25, 0.16, 0.22),
-      p(sil(14), 0, 0, 0.64, 0, 0, 0, 0, 0.11, 0.22, 0.11),
-      p(simit(0.12, 0.022, PI * 2, 18), 0, 0, 0.585, 0, PI / 2, 0, 0),
-      p(simit(0.116, 0.022, PI * 2, 18), 0, 0, 0.64, 0, PI / 2, 0, 0),
-      p(simit(0.112, 0.022, PI * 2, 18), 0, 0, 0.695, 0, PI / 2, 0, 0),
-      p(kapsul(0.018, 0.24), 0, 0, 0.45, 0.32, 0, 0, PI / 2)
-    ];
-    for (const k of [-1, 1]) {
-      gCel.push(
-        p(sil(14), 0, k * 0.14, 0.31, 0.31, 0, 0, 0, 0.078, 0.28, 0.078),
-        p(koni(14), 0, k * 0.14, 0.14, 0.31, 0, 0, 0, 0.092, 0.09, 0.092),
-        p(kure(8), 0, k * 0.28, 0.48, -0.225, 0, 0, 0, 0.02),
-        p(kure(8), 0, k * 0.28, 0.16, -0.225, 0, 0, 0, 0.02)
-      );
-    }
-    ag(gCel, govde, mCelik);
-    ag([p(yKutu(0.34, 0.19, 0.025, 0.014), koyu, 0, 0.34, -0.244)], govde, mGoz);
-    isik([
-      p(kure(10), kirmizi, -0.09, 0.37, -0.258, 0, 0, 0, 0.036, 0.036, 0.022),
-      p(kure(10), sari, 0.0, 0.37, -0.258, 0, 0, 0, 0.036, 0.036, 0.022),
-      p(kure(10), 0x46d16a, 0.09, 0.37, -0.258, 0, 0, 0, 0.036, 0.036, 0.022),
-      p(yKutu(0.22, 0.022, 0.015, 0.006), 0x46d16a, 0, 0.29, -0.256),
-      p(sil(12), 0xff8a2a, -0.14, 0.105, 0.31, 0, 0, 0, 0.055, 0.02, 0.055),
-      p(sil(12), 0xff8a2a, 0.14, 0.105, 0.31, 0, 0, 0, 0.055, 0.02, 0.055)
-    ], govde);
-
-    // Kafa: zırhlı kask, tepelik, çelik vizör çerçevesi, parlak cam vizör, hoparlör ızgarası, yaylı anten
-    const bPl = [
-      p(yKutu(0.58, 0.44, 0.48, 0.09), govdeR, 0, 0.03, 0),
-      p(yKutu(0.18, 0.07, 0.44, 0.025), govdeKoyu, 0, 0.255, 0),
-      p(yKutu(0.3, 0.1, 0.03, 0.018), koyu, 0, -0.115, -0.242)
-    ];
-    for (const k of [-1, 1]) bPl.push(p(yKutu(0.185, 0.044, 0.045, 0.012), kirmizi, k * 0.125, 0.168, -0.248, 0, 0, k * 0.38));
-    ag(bPl, bas, mPlastik);
-    const bCel = [
-      p(yKutu(0.51, 0.18, 0.035, 0.025), 0, 0, 0.068, -0.235),
-      p(sil(10), 0, 0, 0.34, 0, 0, 0, 0, 0.024, 0.22, 0.024),
-      p(simit(0.055, 0.014, PI * 2, 14), 0, 0, 0.265, 0, PI / 2, 0, 0),
-      p(simit(0.038, 0.009, PI * 2, 12), 0, 0, 0.33, 0, PI / 2, 0, 0),
-      p(simit(0.032, 0.008, PI * 2, 12), 0, 0, 0.38, 0, PI / 2, 0, 0)
-    ];
-    for (const x of [-0.1, -0.05, 0, 0.05, 0.1]) bCel.push(p(yKutu(0.018, 0.075, 0.024, 0.005), 0, x, -0.115, -0.256));
-    for (const k of [-1, 1]) {
-      bCel.push(
-        p(sil(16), 0, k * 0.305, 0.03, 0, 0, 0, PI / 2, 0.095, 0.065, 0.095),
-        p(simit(0.088, 0.016, PI * 2, 16), 0, k * 0.335, 0.03, 0, 0, PI / 2, 0),
-        p(kure(8), 0, k * 0.24, 0.2, -0.23, 0, 0, 0, 0.018)
-      );
-    }
-    ag(bCel, bas, mCelik);
-    ag([p(sil(12), 0, -0.345, 0.03, 0, 0, 0, PI / 2, 0.038, 0.022, 0.038), p(sil(12), 0, 0.345, 0.03, 0, 0, 0, PI / 2, 0.038, 0.022, 0.038)], bas, mMetal);
-    ag([p(yKutu(0.46, 0.14, 0.026, 0.02), koyu, 0, 0.068, -0.248)], bas, mGoz);
-    isik([
-      p(kure(12), kirmizi, -0.12, 0.068, -0.264, 0, 0, 0, 0.066, 0.044, 0.026),
-      p(kure(12), kirmizi, 0.12, 0.068, -0.264, 0, 0, 0, 0.066, 0.044, 0.026),
-      p(kure(12), kirmizi, 0, 0.455, 0, 0, 0, 0, 0.068)
-    ], bas);
-
-    // Kollar (zırhlı omuzluk + çelik piston + kıskaç eller) ve Bacaklar (piston + ağır zırhlı botlar)
-    for (const k of [-1, 1]) {
-      const omuz = grup(govde, k * 0.38, 0.47, 0);
-      ag([p(kure(16), govdeR, 0, 0.01, 0, 0, 0, 0, 0.175, 0.155, 0.175), p(simit(0.155, 0.022, PI * 2, 16), sari, 0, -0.055, 0, PI / 2, 0, 0), p(kure(12), koyu, 0, -0.3, 0, 0, 0, 0, 0.095)], omuz, mPlastik);
-      ag([p(sil(14), 0, 0, -0.175, 0, 0, 0, 0, 0.072, 0.26, 0.072), p(simit(0.088, 0.018, PI * 2, 14), 0, 0, -0.18, 0, PI / 2, 0, 0), p(sil(10), 0, k * 0.165, 0.01, 0, 0, 0, PI / 2, 0.048, 0.04, 0.048)], omuz, mCelik);
-      const dirsek = grup(omuz, 0, -0.3, 0);
-      ag([
-        p(yKutu(0.185, 0.23, 0.185, 0.042), govdeR, 0, -0.115, 0),
-        p(yKutu(0.205, 0.048, 0.205, 0.018), sari, 0, -0.195, 0),
-        p(yKutu(0.052, 0.135, 0.115, 0.022), kirmizi, -0.068, -0.305, 0, 0, 0, 0.28),
-        p(yKutu(0.052, 0.135, 0.115, 0.022), kirmizi, 0.068, -0.305, 0, 0, 0, -0.28),
-        p(yKutu(0.042, 0.085, 0.095, 0.016), kirmizi, -0.058, -0.39, 0, 0, 0, -0.38),
-        p(yKutu(0.042, 0.085, 0.095, 0.016), kirmizi, 0.058, -0.39, 0, 0, 0, 0.38)
-      ], dirsek, mPlastik);
-      ag([p(sil(14), 0, 0, -0.238, 0, 0, 0, 0, 0.078, 0.055, 0.078), p(yKutu(0.02, 0.09, 0.08, 0.006), 0, -0.045, -0.305, 0, 0, 0, 0.28), p(yKutu(0.02, 0.09, 0.08, 0.006), 0, 0.045, -0.305, 0, 0, 0, -0.28)], dirsek, mCelik);
-
-      const ust = grup(kalca, k * 0.17, 0, 0);
-      ag([p(kure(12), koyu, 0, -0.4, 0, 0, 0, 0, 0.122), p(yKutu(0.2, 0.12, 0.2, 0.04), govdeKoyu, 0, -0.16, 0)], ust, mPlastik);
-      ag([p(sil(14), 0, 0, -0.18, 0, 0, 0, 0, 0.1, 0.34, 0.1), p(sil(10), 0, k * 0.122, -0.4, 0, 0, 0, PI / 2, 0.045, 0.035, 0.045)], ust, mCelik);
-      const diz = grup(ust, 0, -0.4, 0);
-      ag([
-        p(yKutu(0.245, 0.28, 0.265, 0.052), govdeR, 0, -0.16, 0),
-        p(yKutu(0.265, 0.044, 0.045, 0.012), sari, 0, -0.11, -0.136),
-        p(yKutu(0.305, 0.11, 0.425, 0.04), koyu, 0, -0.365, -0.06),
-        p(yKutu(0.315, 0.036, 0.44, 0.014), govdeKoyu, 0, -0.415, -0.06)
-      ], diz, mPlastik);
-      ag([p(yKutu(0.25, 0.075, 0.12, 0.025), 0, 0, -0.36, -0.22), p(yKutu(0.18, 0.08, 0.06, 0.02), 0, 0, -0.35, 0.15)], diz, mCelik);
-      if (k < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
-      else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
-    }
-  } else if (tip === "kotu") {
-    // Kötü boksör (boks rakibi): kırmızı mohikan, siyah haydut maskesi, çatık kaş, asık surat, iri omuzlar, şampiyon kemeri
-    const ten = 0xe0a37a, cene = 0xc98c66, sac = 0xc0182a, sacAcik = 0xe6293d, atlet = 0x4d2769, sort = 0x252b45, bot = 0x1d1d26, kemer = 0xf52a38;
-    // Gövde: dokuma atlet + kuru kafa amblemi + şort + kırmızı şampiyon kemeri ve altın tokası
-    const gDok = [
-      p(kure(22), atlet, 0, 0.3, 0, 0, 0, 0, 0.345, 0.325, 0.265),
-      p(simit(0.185, 0.02, PI * 2, 22), kemer, 0, 0.485, -0.02, PI / 2 + 0.28, 0, 0),
-      p(kure(20), sort, 0, 0.03, 0, 0, 0, 0, 0.335, 0.205, 0.275),
-      p(simit(0.312, 0.044, PI * 2, 28), kemer, 0, 0.135, 0, PI / 2, 0, 0, 1, 1, 0.86),
-      // Göğüsteki kuru kafa + çapraz kemikler
-      p(kapsul(0.014, 0.16), 0xffffff, 0, 0.305, -0.254, 0, 0, 0.72),
-      p(kapsul(0.014, 0.16), 0xffffff, 0, 0.305, -0.254, 0, 0, -0.72),
-      p(kure(12), 0xffffff, 0, 0.325, -0.262, 0, 0, 0, 0.068, 0.064, 0.03),
-      p(yKutu(0.078, 0.04, 0.028, 0.01), 0xffffff, 0, 0.268, -0.262),
-      p(kure(8), sort, -0.024, 0.334, -0.288, 0, 0, 0, 0.017),
-      p(kure(8), sort, 0.024, 0.334, -0.288, 0, 0, 0, 0.017),
-      p(koni(6), sort, 0, 0.305, -0.29, 0, 0, 0, 0.01, 0.018, 0.01),
-      p(yKutu(0.01, 0.028, 0.012, 0.002), sort, -0.018, 0.265, -0.276),
-      p(yKutu(0.01, 0.028, 0.012, 0.002), sort, 0.018, 0.265, -0.276)
-    ];
-    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
-      gDok.push(p(yKutu(0.046, 0.026, 0.026, 0.007), 0xebe2d1, sx * (0.234 + (i % 2) * 0.012), 0.185 + i * 0.055, -0.189, 0, -sx * 0.27, sx * -0.45));
-    }
-    gDok.push(p(yKutu(0.09, 0.083, 0.02, 0.012), 0xe73747, 0.223, 0.306, -0.207),
-      p(yKutu(0.062, 0.023, 0.012, 0.006), 0xffeac4, 0.223, 0.309, -0.219));
-    ag(gDok, govde, mDokuma);
-    ag([p(kure(16), ten, 0, 0.5, 0, 0, 0, 0, 0.2, 0.105, 0.165), p(sil(14), ten, 0, 0.58, 0, 0, 0, 0, 0.102, 0.12, 0.102)], govde, mTen);
-    // Şampiyon kemeri altın plakası + perçinler
-    ag([
-      p(yKutu(0.15, 0.095, 0.032, 0.014), 0, 0, 0.135, -0.275),
-      p(kure(10), 0, -0.11, 0.135, -0.262, 0, 0, 0, 0.028, 0.028, 0.016),
-      p(kure(10), 0, 0.11, 0.135, -0.262, 0, 0, 0, 0.028, 0.028, 0.016)
-    ], govde, mMetal);
-
-    // Kafa: yumuşak ten + sakal gölgesi + 3D kulaklar + altın halka küpe + parlak siyah maske + sarkan bağlar + katmanlı kırmızı mohikan
-    const bTen = [
-      p(kure(28), ten, 0, 0.02, 0, 0, 0, 0, 0.33, 0.312, 0.312),
-      p(kure(20), cene, 0, -0.125, -0.045, 0, 0, 0, 0.272, 0.192, 0.252),
-      p(simit(0.078, 0.015, PI, 14), 0x7a2a22, 0, -0.172, -0.302, 0.2, 0, 0),
-      p(kure(12), 0xd08865, 0, -0.04, -0.33, 0, 0, 0, 0.052, 0.044, 0.048),
-      p(yKutu(0.102, 0.018, 0.018, 0.006), 0xff9aa8, 0.17, -0.06, -0.282, 0, -0.5, 0.9)
-    ];
-    for (const k of [-1, 1]) {
-      bTen.push(
-        p(kure(12), ten, k * 0.324, 0, 0, 0, -k * 0.2, 0, 0.05, 0.072, 0.054),
-        p(kure(8), cene, k * 0.332, 0, -0.008, 0, 0, 0, 0.028, 0.042, 0.025)
-      );
-    }
-    ag(bTen, bas, mTen);
-    ag([p(simit(0.026, 0.007, PI * 2, 14), 0, -0.335, -0.065, -0.005, 0, PI / 2, 0)], bas, mMetal);
-    // Mat siyah haydut (domino) maskesi: iki göz deliği, burun köprüsü, ince arka bağ ve sarkan uçlar; çatık kaşlar; parlak gözler ayrı malzemede
-    const maske = 0x1c1526, bMaske = [
-      p(simit(0.318, 0.022, PI * 2, 28), maske, 0, 0.06, 0, PI / 2, 0, 0),
-      p(kure(14), maske, 0, 0.07, -0.3, 0, 0, 0, 0.055, 0.038, 0.03),
-      p(kure(10), maske, 0, 0.06, 0.328, 0, 0, 0, 0.045),
-      p(yKutu(0.05, 0.145, 0.02, 0.008), maske, -0.045, -0.01, 0.355, 0.35, 0, -0.32),
-      p(yKutu(0.05, 0.145, 0.02, 0.008), maske, 0.045, -0.01, 0.355, 0.35, 0, 0.32)
-    ], bGoz = [];
-    for (const k of [-1, 1]) {
-      bMaske.push(
-        p(kure(20), maske, k * 0.125, 0.066, -0.276, 0, -k * 0.32, k * 0.18, 0.13, 0.085, 0.05),      // maske kanadı (göz çevresi)
-        p(yKutu(0.17, 0.045, 0.045, 0.014), 0x2a1f2e, k * 0.118, 0.158, -0.298, 0, 0, k * 0.45)      // çatık kaş
-      );
-      bGoz.push(
-        p(kure(16), 0xffffff, k * 0.118, 0.06, -0.318, 0, 0, 0, 0.066, 0.048, 0.03),
-        p(kure(12), 0x8f3818, k * 0.11, 0.055, -0.342, 0, 0, 0, 0.034, 0.034, 0.016),
-        p(kure(10), 0x1a1422, k * 0.11, 0.055, -0.352, 0, 0, 0, 0.02, 0.02, 0.012),
-        p(kure(6), 0xffffff, k * 0.11 + 0.012, 0.066, -0.36, 0, 0, 0, 0.009)
-      );
-    }
-    ag(bMaske, bas, mPlastik); ag(bGoz, bas, mGoz);
-    // Sivri, geriye taralı katmanlı kırmızı mohikan
-    const moh = [];
-    for (let i = 0; i < 7; i++) {
-      const z = -0.22 + i * 0.075, h = 0.25 - Math.abs(i - 2.5) * 0.022;
-      moh.push(
-        p(koni(10), sac, 0, 0.33 - Math.abs(i - 2.5) * 0.018, z, -0.32, 0, 0, 0.07, h, 0.085),
-        p(koni(8), sacAcik, 0, 0.36 - Math.abs(i - 2.5) * 0.018, z + 0.012, -0.32, 0, 0, 0.028, h * 0.75, 0.05)
-      );
-    }
-    ag(moh, bas, mDokuma);
-
-    // Kollar (pazu bandı + sarılı beyaz bilek bandajı) ve Bacaklar (şeritli şort + bağcıklı boks botları)
-    for (const k of [-1, 1]) {
-      const omuz = grup(govde, k * 0.38, 0.46, 0);
-      ag([p(kure(16), ten, 0, -0.02, 0, 0, 0, 0, 0.152), p(kapsul(0.088, 0.19), ten, 0, -0.17, 0)], omuz, mTen);
-      ag([p(simit(0.092, 0.022, PI * 2, 16), sort, 0, -0.12, 0, PI / 2, 0, 0), p(simit(0.095, 0.008, PI * 2, 16), kemer, 0, -0.12, 0, PI / 2, 0, 0)], omuz, mDokuma);
-      const dirsek = grup(omuz, 0, -0.3, 0);
-      ag([p(kapsul(0.082, 0.15), ten, 0, -0.105, 0), p(kure(12), ten, 0, -0.27, 0, 0, 0, 0, 0.095)], dirsek, mTen);
-      ag([
-        p(sil(14), 0xffffff, 0, -0.195, 0, 0, 0, 0, 0.086, 0.075, 0.086),
-        p(simit(0.086, 0.01, PI * 2, 16), 0xe6eaf2, 0, -0.17, 0, PI / 2, 0, 0),
-        p(simit(0.086, 0.01, PI * 2, 16), 0xe6eaf2, 0, -0.22, 0, PI / 2, 0, 0)
-      ], dirsek, mDokuma);
-
-      const ust = grup(kalca, k * 0.16, 0, 0);
-      ag([
-        p(sil(16), sort, 0, -0.1, 0, 0, 0, 0, 0.142, 0.225, 0.142),
-        p(simit(0.142, 0.014, PI * 2, 18), kemer, 0, -0.205, 0, PI / 2, 0, 0),
-        p(yKutu(0.022, 0.2, 0.04, 0.006), kemer, k * 0.136, -0.1, 0)
-      ], ust, mDokuma);
-      ag([p(kapsul(0.105, 0.22), ten, 0, -0.26, 0), p(kure(12), ten, 0, -0.4, 0, 0, 0, 0, 0.1)], ust, mTen);
-
-      const diz = grup(ust, 0, -0.4, 0);
-      ag([p(kapsul(0.095, 0.16), ten, 0, -0.12, 0)], diz, mTen);
-      const bt = [
-        p(sil(16), bot, 0, -0.268, 0, 0, 0, 0, 0.112, 0.17, 0.112),
-        p(simit(0.112, 0.016, PI * 2, 16), kemer, 0, -0.185, 0, PI / 2, 0, 0),
-        p(yKutu(0.202, 0.115, 0.36, 0.05), bot, 0, -0.358, -0.06),
-        p(yKutu(0.212, 0.036, 0.378, 0.014), 0xffffff, 0, -0.415, -0.06),
-        p(yKutu(0.064, 0.12, 0.024, 0.006), kemer, 0, -0.275, -0.108)
-      ];
-      for (let i = 0; i < 4; i++) bt.push(p(kapsul(0.008, 0.062), 0xffffff, 0, -0.225 - i * 0.032, -0.118, 0, 0, PI / 2));
-      ag(bt, diz, mGoz);
-      if (k < 0) Object.assign(K, { solOmuz: omuz, solDirsek: dirsek, solKalca: ust, solDiz: diz });
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
   } else {
@@ -2569,7 +2350,8 @@ function dinoGuncelle(dt) {
   dino.bas.rotation.set(-0.1 + Math.sin(t * 4.5) * 0.08, Math.sin(t * 3) * 0.15, 0);
   dino.cene.rotation.x = -0.15 - Math.max(0, Math.sin(t * (6 + yakin * 10))) * (0.35 + yakin * 0.35);
 }
-let UCUNCU = null, ROBOT = null, KOTU = null;      // ROBOT: Dur-Kalk bekçisi, KOTU: boks rakibi (ilk kullanımda yapılır)      // 2 kişilik Dur-Kalk'ta bekçi (iki oyuncak da yarıştığı için)
+let UCUNCU = null, KOTU = null, BEKCI_K = null;      // UCUNCU: seçilmemiş üçüncü çocuk, KOTU: boks rakibi ve haydut, BEKCI_K: Kırmızı Işık bekçisi (ilk kullanımda yapılır)
+const figuranYap = (tanim, yedek) => { try { return kit.cocukYap(tanim); } catch (e) { console.error("karakter yapılamadı: " + tanim.id, e); return karakterYap(yedek); } };
 let secili = "kiz";      // 1 Player her zaman P1 ("kiz" yuvası); "erkek" yuvasına sadece geliştirici araçları geçer
 let K = KARAKTER[secili];
 function karakterSec(tip) {
@@ -4442,7 +4224,7 @@ const O = { N, sade, geoInce, dogaInce, PZ: OG_PZ, grafikDuzeyi, boya, aracRengi
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, birlestir, yuz, yuzeyli, yuzBul, yuzeyZaman, yuzeyDoku, govde: (ist, a) => govdeOr(THREE, ist, a), kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mPelus, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
-  bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
+  bekciYap: () => BEKCI_K ||= figuranYap(BEKCI, "kiz"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kotu: () => KOTU ||= figuranYap(BOKSOR, "erkek"), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };

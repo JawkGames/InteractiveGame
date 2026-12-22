@@ -44,7 +44,7 @@ export default {
     const h = B.yeniAg(), { PI } = B;
     for (const s of [-1, 1]) B.agEkle(h, B.yakaKanat(s, { a0: 0.05, a1: 3.05, renk: BEYAZ, en: a => 0.074 + 0.012 * Math.cos(a), kose: 5 }));
     // kuşak ve arkada fiyonk
-    B.agEkle(h, B.katman({ y0: 0.183, y1: 0.128, ek: B.bol + 0.006, renk: SARI, tur: "triko", hal: 8, kir: 0.0012 })); for (let i = 1; i < h.P.length; i += 3) if (h.P[i] > 0.75) h.P[i] -= B.KY; h.S.length = h.W.length = 0;
+    B.agEkle(h, B.katGov({ y0: 0.183, y1: 0.128, ek: B.bol + 0.006, renk: SARI, tur: "triko", hal: 8, kir: 0.0012 }));
     B.agEkle(h, fiyonk(B, { en: 0.17, renk: SARI, x: 0, y: 0.155, z: 0.185, ry: PI }));
     B.hamAg(h, B.govde);
     const g = B.govYuzey(0, 0.40, 0.006), g2 = B.govYuzey(0, 0.33, 0.006); B.ag([g, g2].map(q => B.p(B.sil(18), 0xf4efe4, q.x, q.y, q.z, PI / 2 - q.rx, 0, 0, 0.014, 0.006, 0.014)), B.govde, B.M.goz);

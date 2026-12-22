@@ -23,7 +23,7 @@ export default {
   ekle(B) {
     const h = B.yeniAg(), R = B.R, { PI, can, yum } = B, tur = "muslin", ek = B.bol + 0.006;
     // yağmurluk: bele oturmayan, kalçaya kadar inen A kesim dış kat
-    const t = B.katman({ y0: 0.40, y1: -0.115, ek, sekil: (y, f) => 0.004 + 0.034 * yum(0.0, 1, f) - 0.004 * (1 - f), renk: R.ust, tur, agiz: 0.007, kir: 0.0045, hal: B.adet(34, 26, 16) }); for (let i = 1; i < t.P.length; i += 3) t.P[i] -= B.KY; t.S.length = t.W.length = 0; B.agEkle(h, t);
+    B.agEkle(h, B.katGov({ y0: 0.40, y1: -0.115, ek, sekil: (y, f) => 0.004 + 0.034 * yum(0.0, 1, f) - 0.004 * (1 - f), renk: R.ust, tur, agiz: 0.007, kir: 0.0045, hal: B.adet(34, 26, 16) }));
     const A = y => ek + 0.004 + 0.034 * yum(0.40, -0.115, y);
     for (let i = 0; i < 9; i++) { const y = 0.50 - i * 0.066; B.agEkle(h, B.yama({ x0: -0.024, x1: 0.024, y0: y - 0.0345, y1: y + 0.0345, d: 0.003, kal: 0.006, r: 0.002, renk: R.ust2, tur, ek: A(y), nx: 6, ny: 5 })); }
     for (const s of [-1, 1]) { B.agEkle(h, B.yama({ x0: s * 0.132 - 0.052, x1: s * 0.132 + 0.052, y0: -0.035, y1: 0.055, d: 0.003, kal: 0.007, r: 0.014, renk: R.ust, tur, ek: A(0.01), dikis: R.ust2 })); B.agEkle(h, B.yama({ x0: s * 0.132 - 0.056, x1: s * 0.132 + 0.056, y0: 0.035, y1: 0.073, d: 0.009, kal: 0.007, r: 0.010, renk: R.ust2, tur, ek: A(0.05) }));

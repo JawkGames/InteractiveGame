@@ -28,7 +28,7 @@ export default {
   ekle(B) {
     const h = B.yeniAg(), { PI, V3 } = B, ek = B.bol + 0.008, kot = { tur: "kot", renk: TULUM, ek };
     // tulum: belden göğsün altına çıkan kumaş + göğüslük + cep + omuz askıları (önden arkaya)
-    const t = B.katman({ y0: 0.235, y1: -0.075, agiz: 0, ...kot, kir: 0.0016 }); for (let i = 1; i < t.P.length; i += 3) t.P[i] -= B.KY; t.S.length = t.W.length = 0; B.agEkle(h, t);
+    B.agEkle(h, B.katGov({ y0: 0.235, y1: -0.075, agiz: 0, ...kot, kir: 0.0016 }));
     B.agEkle(h, B.yama({ x0: -0.128, x1: 0.128, y0: 0.20, y1: 0.405, d: 0.002, kal: 0.008, r: 0.018, dikis: DIKIS, ...kot, bic: (u, v) => 1.10 - 0.16 * v }));
     B.agEkle(h, B.yama({ x0: -0.120, x1: 0.120, y0: 0.20, y1: 0.36, d: 0.002, kal: 0.008, r: 0.02, dikis: DIKIS, arka: true, ...kot, bic: (u, v) => 1.15 - 0.5 * v }));
     B.agEkle(h, B.yama({ x0: -0.068, x1: 0.068, y0: 0.255, y1: 0.348, d: 0.011, kal: 0.006, r: 0.014, dikis: DIKIS, ...kot }));

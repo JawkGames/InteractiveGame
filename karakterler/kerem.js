@@ -1,6 +1,6 @@
 // Fişek — atletik esmer oğlan: kırmızı ter bandının üstünde yükselen gür kıvırcık saç, geniş gülüş;
 // basketbol amblemli sarı kolsuz forma, beyaz şeritli mavi şort, beyaz-kırmızı spor ayakkabı.
-import { doldur, css } from "./ortak.js";
+import { doldur, css, kolBiye, yanSerit } from "./ortak.js";
 export default {
   id: "kerem", ad: "Fişek", cinsiyet: "erkek",
   ust: "tisort", kolsuz: true, alt: "sort", bol: 0.016, ustBoy: -0.01, corapY: -0.60, sortY: -0.245,
@@ -29,9 +29,6 @@ export default {
   },
   ekle(B) {
     const h = B.yeniAg(), R = B.R;
-    // kol oyuğu biyesi
-    for (const s of [-1, 1]) B.agEkle(h, B.serit(Array.from({ length: 21 }, (_, i) => { const a = i / 20 * Math.PI * 2, y = 0.420 + 0.082 * Math.cos(a), z = Math.sin(a) * 0.086 + 0.004; return { x: s * (0.238 - 0.030 * Math.max(0, Math.cos(a)) + 0.012), y, z, n: new B.V3(s, 0.25 * Math.cos(a), 0.3 * Math.sin(a)).normalize() }; }), 0.022, 0.012, R.ust2, "triko"));
-    B.hamAg(h, B.govde);
-    for (const [u, s] of [[B.K.solKalca, -1], [B.K.sagKalca, 1]]) { const g = B.yeniAg(); B.agEkle(g, B.serit([[0.113, -0.02], [0.115, -0.10], [0.118, -0.17], [0.118, -0.238]].map(([x, y]) => ({ x: s * x, y, z: 0, n: new B.V3(s, 0, 0) })), 0.034, 0.006, 0xf6f4ee, "triko")); B.hamAg(g, u); }
+    kolBiye(B, h, R.ust2); B.hamAg(h, B.govde); yanSerit(B, 0xf6f4ee, -0.238);
   }
 };

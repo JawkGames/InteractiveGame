@@ -46,3 +46,12 @@ export function levha(B, yol, kal, renk, tur = "triko") {
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; h.I.push(0, 1 + i, 1 + j); const a = 1 + n + i, b = 1 + n + j; h.I.push(a, a + n, b, b, a + n, b + n); } h.n = 1 + 3 * n; for (let i = 0; i < h.n; i++) { h.C.push(c.r, c.g, c.b); h.Y.push(...kd); h.U.push(0, 0); }
   B.I.yonDuzelt(h, 0); return h;
 }
+// Kolsuz üst için kol oyuğu biyesi; y0: oyuğun ortası, r: yarı yükseklik, ek: kumaş payı
+export function kolBiye(B, h, renk, { y0 = 0.420, r = 0.082, ek = 0.012, en = 0.022, tur = "triko" } = {}) {
+  const X = 0.238 * (1 + (B.GG - 1)), z0 = 0.086 * (1 + (B.KG - 1) * 0.6);
+  for (const s of [-1, 1]) B.agEkle(h, B.serit(Array.from({ length: 21 }, (_, i) => { const a = i / 20 * Math.PI * 2, c = Math.cos(a); return { x: s * (X - 0.030 * Math.max(0, c) + ek), y: y0 + r * c, z: Math.sin(a) * z0 + 0.004, n: new B.V3(s, 0.25 * c, 0.3 * Math.sin(a)).normalize() }; }), en, 0.012, renk, tur));
+}
+// Şort yan şeridi (bacakla birlikte döner); uc: şortun alt ucu
+export function yanSerit(B, renk, uc, en = 0.034) {
+  for (const [u, s] of [[B.K.solKalca, -1], [B.K.sagKalca, 1]]) { const g = B.yeniAg(); B.agEkle(g, B.serit([[0.111, -0.03], [0.115, -0.10], [0.118, -0.17], [0.118, uc]].map(([x, y]) => ({ x: s * (x * B.BG + 0.001 - 0.034 * B.can(y, 0.17)), y, z: 0, n: new B.V3(s, 0, 0) })), en, 0.006, renk, "triko")); B.hamAg(g, u); }
+}
