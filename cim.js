@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function cimKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const YARI = 18, N = 96, HUCRE = YARI * 2 / N, AD = O.oyuncuAdlari;
   const BICILI = [0x97b34b, 0x41b595];
@@ -176,7 +176,7 @@ export default function cimKur(O) {
         cimAg.instanceMatrix.needsUpdate = cimAg.instanceColor.needsUpdate = true;
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 9 : -9) : 0, z: 15, a: PI, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.tut.bindir(k, araclar[i].g));
-        const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 150 : (z.kolay ? 160 : z.zor ? 116 : 136);      bitti = false; bitirildi = false; bitisT = 0; O.fov(64); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -200,9 +200,9 @@ export default function cimKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033); }); }
-        else girdiOku(araclar[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033, ara); }); }
+        else girdiOku(araclar[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); const a = araclar[0]; a.x = iki ? -7 : -4; a.z = 12; a.a = PI - 0.15; a.v = 6;

@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function parkKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, lambaL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, SINIR = 15, SW = 1.7, SL = 3.0, KONI = 9, AW = 0.78, AL = 1.45;      // AW / AL: arabanın yarı eni / yarı boyu
   const SURE0 = 120, SURE_AZ = 10, SURE_EN = 60;      // 1 kişi: her park yeri için süre 120 sn'den başlar, her parkta 10 sn azalır (en az 60)
@@ -101,7 +101,7 @@ export default function parkKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z(); rng = tohum(1357);
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 4 : -4) : 0, z: -SINIR + 4, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, puan: 0, dur: 0, carp: 0, carpSoguk: 0, en: { onc: null, e: 0 } }));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.tut.bindir(q, ks[i].g));
-        yeniYer(true); sure = sureTam = iki ? 90 : SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; parkSay = 0; O.fov(66); sahne_(0.016); yaz();
+        yeniYer(true); sure = sureTam = iki ? 90 : SURE0 + (z.kolay ? 20 : z.zor ? -20 : 0); bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0; parkSay = 0; O.fov(66); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -134,9 +134,9 @@ export default function parkKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks[0].x = yer.x - Math.sin(yer.th) * 6; ks[0].z = yer.z - Math.cos(yer.th) * 6; ks[0].a = yer.th; if (iki) { ks[1].x = ks[0].x + 4; ks[1].z = ks[0].z - 2; ks[1].a = yer.th - 0.4; } sahne_(0.05); yaz(); }
     };

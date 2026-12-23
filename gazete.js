@@ -280,7 +280,7 @@ export default function gazeteKur(O) {
       O.durusUygula(k, D);
       zemin.position.z = Math.floor(s.z / ARA) * ARA + 150; zemin.position.x = 0;
       for (const e of evler) { const dz = e.z - s.z; if (e.abone && !e.teslim) { e.halka.scale.setScalar(1 + Math.sin(zm * 6 + e.z) * 0.08); e.halka.visible = dz < 80; } }
-      O.hPoz.set(s.x - 1.85, 3.35, s.z - 6.35); O.hBak.set(s.x * 0.63, 1.20, s.z + 6.4);
+      O.hPoz.set(s.x - 1.85, 3.35, s.z - 6.35 - s.v * 0.17); O.hBak.set(s.x * 0.63, 1.20, s.z + 6.4);
     }
     function yaz() { const h = "❤️".repeat(Math.max(0, kalp)); if (ek.mesajT > 0) return; K.hud("📰 " + kagit + "   ✅ " + teslim + "   " + h + "   🚲 " + Math.floor(mesafe) + " m"); }
     return {
@@ -316,7 +316,7 @@ export default function gazeteKur(O) {
         let gaz, dir;
         if (O.kameraKontrol()) { s.kamT -= dt; if (s.kamT > 0) { gaz = Math.min(1, s.ad / 1.2); dir = s.atis > -0.25 ? s.dir : s.yatH; /* yön: gövdeyi yatırmak (el kaldırıp atış yapmak yönü bozmaz) */ } else { gaz = 0; dir = 0; } }
         else { gaz = 0.7; dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); }
-        const vmax = (11 + Math.min(1,mesafe/900) * 6), vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 2.4); s.dir += (dir - s.dir) * us(dt, 8);
+        const vmax = (11 + Math.min(1,mesafe/900) * 6), vh = 3 + gaz * (vmax - 3) * (s.dok > 0 ? 0.5 : 1); s.v += (vh - s.v) * us(dt, 3.5); s.dir += (dir - s.dir) * us(dt, 28);
         s.x = sinirla(s.x - s.dir * 7.5 * dt, -3.6, 3.6); s.z += s.v * dt; mesafe += s.v * dt;
         O.sesDongu("bisikletPedal", s.v > 0.6 ? 0.22 : 0, 0.75 + s.v * 0.04);
         // çevre döngüsü
@@ -363,8 +363,9 @@ export default function gazeteKur(O) {
       },
       tus(k) { if (k === "a" || k === "q") kagitAt(1); else if (k === "d" || k === "e") kagitAt(-1); },
       dokun() {},
-      poz(P, dt) {
-        const d = dt || 0.033; girdiOku(s, P, d);      // ortak giriş: yerinde yürüme (pedal) + direksiyon
+      pozAra: true, poz(P, dt, ara) {
+        const d = dt || 0.033; girdiOku(s, P, d, ara); if (ara) return; P = P.ham || P;      // atış hızı ham noktalardan
+             // ortak giriş: yerinde yürüme (pedal) + direksiyon
         const w = Math.max(P.tgovde || 0.25, 0.05);
         [[P.sol, 0, 1], [P.sag, 1, -1]].forEach(([el, i, taraf]) => {
           if (el.g > 0.4) { const y = (P.oy - el.y) / w; if (oncY[i] !== null) { const v = (y - oncY[i]) / Math.max(d, 0.02); if (v > 3.0 / O.has() && y > -0.2) kagitAt(taraf); } oncY[i] = y; } else oncY[i] = null;

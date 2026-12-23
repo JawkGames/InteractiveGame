@@ -99,8 +99,8 @@ export default function ucurtmaKur(O) {
       halk.forEach(h => { h.g.visible = !h.al; h.g.position.set(h.x, h.y, h.z); h.g.rotation.y = tt * 0.8; });
       kus.forEach(b => { b.g.position.set(b.x, b.y, b.z); b.g.rotation.z = Math.sin(tt * 9 + b.ph) * 0.5; b.g.rotation.y = Math.PI; K.cevre.kusCirp(b.g, tt * 13 + b.ph); });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => asiliDurus(q, ks[i], i ? ks[i].D : O.D));
-      if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0 }, 8.4, ks[0].y+3.4, 10, ks[0].y-1.25); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0 }, 8.4, s.y+3.4, 10, s.y-1.25)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], { x: ks[0].x * 0.7, z: ks[0].z, a: 0, v: ks[0].v }, 8.4, ks[0].y+3.4, 10, ks[0].y-1.25); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { ks.forEach((s, i) => kamAyarla(kamB[i], { x: s.x * 0.7, z: s.z, a: 0, v: s.v }, 8.4, s.y+3.4, 10, s.y-1.25)); const zz = Math.min(ks[0].z, ks[1].z); O.hPoz.set(0, 9, zz - 11); O.hBak.set(0, 5, zz + 12); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6, geri: 7, ileri: 10, hep: true, kameralar: kamB }); }
     }
     return {
       id: iki ? "ucurtma2" : "ucurtma", esi: iki ? "ucurtma" : undefined, ad: iki ? "Uçurtma Yarışı" : "Uçurtma", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
@@ -133,7 +133,7 @@ export default function ucurtmaKur(O) {
           surus(s, dt, { vmax: 4.2, don: 0, yurume: true, yurumeK: 0.5 }, iki); s.a = 0; /* kollar ipte: iki bacak tam hız */ s.vur = Math.max(0, s.vur - dt);
           const hz = (s.vur > 0 ? 0.3 : 1);
           s.z += Math.max(0.8, s.v) * hz * dt * 1.15;
-          s.x = sinirla(s.x - s.dir * 6 * dt, -XMAX, XMAX); s.egim = (s.egim || 0) + (-s.dir * 0.5 - (s.egim || 0)) * Math.min(1, dt * 6);
+          s.x = sinirla(s.x - s.dir * 6 * dt, -XMAX, XMAX); s.egim = (s.egim || 0) + (-s.dir * 0.5 - (s.egim || 0)) * us(dt, 24);
           s.y = sinirla(s.y + (s.elH - 0.45) * 9 * dt, YMIN, YMAX);
         });
         halk.forEach(h => { if (h.al) return; const s = ks[h.s]; if (Math.abs(s.z - h.z) < 0.9 && Math.hypot(s.x - h.x, s.y - h.y) < 1.7) { h.al = true; s.pu++; O.cal("halka", 0.6, 0.92 + Math.min(s.pu, 10) * 0.04); O.parAt(h.x, h.y, h.z, 8, 0xffd23f, 3, 0.1); } });
@@ -145,9 +145,9 @@ export default function ucurtmaKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks.forEach((s, i) => { s.z = 30 + i * 4; s.y = 6; s.egim = 0.3 * (i ? -1 : 1); }); sahne_(0.05); yaz(); }
     };

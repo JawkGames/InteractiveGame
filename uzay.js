@@ -282,7 +282,7 @@ export default function uzayKur(O) {
           s.korT = Math.max(0, s.korT - dt); s.hizliT = Math.max(0, s.hizliT - dt); s.kamT -= dt;
           const tusX = iki ? (i === 0 ? Number(!!t.d) - Number(!!t.a) : Number(!!t.ArrowRight) - Number(!!t.ArrowLeft)) : Number(!!(t.ArrowRight || t.d)) - Number(!!(t.ArrowLeft || t.a));
           const yat = tusX || (O.kameraKontrol() && s.kamT > 0 ? s.yatH : 0);      // ekranda sağa yat = sağa kay (kamera geriden bakar: ekranın sağı -x)
-          s.vx += (-yat * 15 - s.vx) * us(dt, 7);
+          s.vx += (-yat * 15 - s.vx) * us(dt, 24);
           s.x = sinirla(s.x + s.vx * dt, -XL, XL); if (Math.abs(s.x) >= XL) s.vx *= 0.5;
           s.atT -= dt; if (s.atT <= 0) { s.atT = s.hizliT > 0 ? 0.14 : 0.26; ates(s, i); }
         });
@@ -328,9 +328,9 @@ export default function uzayKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(gemiler[i], H, dt || 0.033); }); }
-        else girdiOku(gemiler[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(gemiler[i], H, dt || 0.033, ara); }); }
+        else girdiOku(gemiler[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); gemiler.forEach(s => s.korT = 0); const a = gemiler[0]; a.x = 1.5; a.cift = true; a.puan = 340;

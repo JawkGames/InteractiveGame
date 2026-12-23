@@ -27,10 +27,12 @@ export default function ortakKur(O) {
   }
   // oyuncu durumu + giriş
   const oyuncuYeni = idx => ({ idx, en: { onc: null, e: 0 }, adD: {}, ad: 0, ag: 1, yatH: 0, dirH: 0, elH: 0, el: 0, dir: 0, kamT: 0, a: 0, x: 0, z: 0, v: 0, don: 0, D: O.yeniDurus(), ek: {} });
-  function girdiOku(s, H, dt) {
-    s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.ayakGaz(s.agD || (s.agD = {}), H, dt); s.yatH = O.yatis(H); s.kamT = 0.6;
+  // ara: iki kamera karesi arasındaki tazeleme (pozAra); yalnız konumdan okunanlar yenilenir, hız ölçenler yeni kareyi bekler
+  function girdiOku(s, H, dt, ara = false) {
+    if (!ara) { s.ad = O.adimHiz(s.adD, H, dt); s.ag = O.ayakGaz(s.agD || (s.agD = {}), H, dt); s.salla = Math.max(s.salla || 0, O.altSalla(s.salD || (s.salD = {}), H, dt)); }      // salla: aşağıdan savurma (oyun okuyunca sıfırlar)
+    s.yatH = O.yatis(H); s.kamT = 0.6;
     s.kolA = kolAci(H);      // iki kolun aşağıdan açısı (derece, küçük olan): 60 = saat 4 / 8 hizası
-    s.kayH = O.yanKayma(H); s.elL = O.elYuk(H, H.sol); s.elR = O.elYuk(H, H.sag); s.salla = Math.max(s.salla || 0, O.altSalla(s.salD || (s.salD = {}), H, dt));      // yana adım, tek tek el yüksekliği, aşağıdan savurma (oyun okuyunca sıfırlar)
+    s.kayH = O.yanKayma(H); s.elL = O.elYuk(H, H.sol); s.elR = O.elYuk(H, H.sag);      // yana adım, tek tek el yüksekliği
     const dr = O.direksiyon(H);
     if (dr !== null) {
       s.dirH = dr;
@@ -41,7 +43,7 @@ export default function ortakKur(O) {
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
     if (kam && a.vmax > 0 && !a.yurume && !a.kendi && !a.sabit) O.ayakUyari(!!(s.agD && s.agD.yok));      // bacak açma gazı: ayaklar kadrajda değilse araç durur, uyarı çıkar
-    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.sabit ? a.sabit : a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 7); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
+    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.sabit ? a.sabit : a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 30); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
       const bas = i => K ? !!t[K[i]] : !!(t[ok[i]] || t[hf[i]]);
@@ -50,14 +52,16 @@ export default function ortakKur(O) {
     }
     if (s.gazZorla) { gaz = Math.max(gaz, s.gazZorla); s.gazZorla = 0; }      // hamle / turbo gibi kısa zorunlu gaz
     s.dir = dir; s.gaz = gaz;
-    s.v += (gaz * a.vmax - s.v) * us(dt, 3.2);
-    s.don += (dir * a.don - s.don) * us(dt, 6);
+    s.v += (gaz * a.vmax - s.v) * us(dt, 4.2);
+    s.don += (dir * a.don - s.don) * us(dt, 24);      // direksiyon elle aynı anda döner
     s.a -= s.don * dt * (0.12 + 0.88 * Math.min(1, Math.abs(s.v) / (a.vmax || 1)));      // dönüş hıza oranlı: yavaş giderken yavaş döner (hassas iş), durunca çok az
     s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt;
   }
   // kamera: oyuncunun arkasından
   const kamYeni = () => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() });
-  function kamAyarla(k, s, geri, yuk, ileri, bakY = 1.2) { const fx = Math.sin(s.a), fz = Math.cos(s.a); k.poz.set(s.x - fx * geri, yuk, s.z - fz * geri); k.bak.set(s.x + fx * ileri, bakY, s.z + fz * ileri); }
+  // KamIz artık geride kalmaz: hızlanınca kameranın biraz açılması (eskiden gecikmeden geliyordu) hıza göre bilerek verilir.
+  const TAKIP = 16, takipKam = () => O.kamHiz(TAKIP);      // aracın burnuyla dönen kamera: ac()'ta çağrılır; 62 ms yumuşatır, çarpınca görüntü savrulmaz
+  function kamAyarla(k, s, geri, yuk, ileri, bakY = 1.2) { geri += Math.abs(s.v || 0) * 0.17; const fx = Math.sin(s.a), fz = Math.cos(s.a); k.poz.set(s.x - fx * geri, yuk, s.z - fz * geri); k.bak.set(s.x + fx * ileri, bakY, s.z + fz * ileri); }
   let sonYazi = ""; const hud = y => { if (y !== sonYazi) { sonYazi = y; O.durumYaz(y); } };
   const hudSifirla = () => { sonYazi = "\u0000"; };
   // poz → karakter: direksiyon tutan kollar (el yüksekliği kolları kaldırır)
@@ -115,5 +119,5 @@ export default function ortakKur(O) {
   }
   // sinirKay(s, R, dt): daire biçimli oyun alanının kenarı
   function sinirKay(s, R_, dt) { const d = Math.hypot(s.x, s.z); if (d <= R_) return false; s.x *= R_ / d; s.z *= R_ / d; return duvarKay(s, s.x / R_, s.z / R_, dt); }
-  return { engelKay, duvarKay, kutuKay, alanKay, sinirKay, yolaCevir, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, kolAci, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, BOX };
+  return { engelKay, duvarKay, kutuKay, alanKay, sinirKay, yolaCevir, THREE, R, PI, us, kutu, silL, kureL, koniL, ag, grupYap, sar, teker, agacL, camL, palmiyeL, caliL, kayaL, bulutL, evL, lambaL, konL, citYap, ufukDekor, cevre: C, zeminYap, oyuncuYeni, girdiOku, kolAci, surus, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ, BOX };
 }

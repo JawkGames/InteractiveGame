@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function gokartKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ, sar } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, caliL, konL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ, sar } = K;
   const T = s => O.t(s);
   const N = 220, YOLW = 6.2, DUVAR = 9.2, TUR = 2, AD = O.oyuncuAdlari, RENK = [R.kirmizi, R.mavi, R.sari, 0x7bd96b];
   // kapalı eğri: Catmull-Rom
@@ -103,7 +103,7 @@ export default function gokartKur(O) {
           Object.assign(k, { x: c[0] + nn[0] * yan, z: c[1] + nn[1] * yan, a: Math.atan2(t[0], t[1]), y: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, idx: gi, tur: -1, prog: -N + gi, mes: 0, yan, meter: 1, turbo: 0, bitti: false, bitisSn: 0, sira: i + 1, hiz: 0.9 + i * 0.07 + (O.Z().zor ? 0.08 : O.Z().kolay ? -0.08 : 0), en: { onc: null, e: 0 } });
         });
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.tut.bindir(q, karts[i].g));
-        geri = 3.4; bitis = false; bitirildi = false; bitisT = 0; t0 = 0; O.fov(66); siraHesapla(); sahne_(0.016); yaz();
+        geri = 3.4; bitis = false; bitirildi = false; bitisT = 0; t0 = 0; O.fov(66); takipKam(); siraHesapla(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -133,7 +133,7 @@ export default function gokartKur(O) {
             if (turbo) k.meter = Math.max(0, k.meter - dt * 0.45); else k.meter = Math.min(1, k.meter + dt * 0.14);
             surus(k, dt, { vmax: 10.4 * (k.mes > YOLW + 0.6 ? 0.8 : 1) * (turbo ? 1.45 : 1), don: 2.1 }, iki);
           } else { k.v *= Math.exp(-dt * 2); k.x += Math.sin(k.a) * k.v * dt; k.z += Math.cos(k.a) * k.v * dt; }
-          k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 6);
+          k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 16);
           const eskiTur = k.tur; enYakin(k);
           if (!k.bot && k.tur > eskiTur && k.tur > 0 && k.tur < TUR) O.cal("bayrak", 0.65);
           if (!k.bot && !k.bitti) { const tg = TEG[k.idx], ia = Math.atan2(tg[0], tg[1]), sp = K.sar(ia - k.a); if (Math.abs(sp) > 1.75) k.a += sp * Math.min(1, 2.2 * dt); }      // ters yöne dönülmez: burun geriye dönerse yarış yönüne çekilir
@@ -160,9 +160,9 @@ export default function gokartKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(karts[i], H, dt || 0.033); }); }
-        else girdiOku(karts[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(karts[i], H, dt || 0.033, ara); }); }
+        else girdiOku(karts[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); geri = 0; const gi = 20; karts.forEach((k, i) => { const j = gi - i * 5 + (i % 2 ? 2 : 0), c = YOL[j], t = TEG[j], nn = [-t[1], t[0]], yan = (i % 2 ? 1.8 : -1.8); k.x = c[0] + nn[0] * yan; k.z = c[1] + nn[1] * yan; k.a = Math.atan2(t[0], t[1]); k.idx = j; k.tur = 0; k.v = 7; k.turbo = i === 0 ? 1 : 0; k.sal = i === 0 ? 0.6 : 0; });

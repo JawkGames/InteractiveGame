@@ -7,7 +7,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function yilanKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, sinirla } = O;
-  const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, kureL, ag, grupYap, agacL, caliL, ufukDekor, oyuncuYeni, surus, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const YARI = 18, AD = O.oyuncuAdlari, ADIM = 0.1, NR = 170, SP = 0.2, MAXBOY = NR * SP - 0.4, IZ = Math.ceil(MAXBOY / ADIM) + 30, M = 28;
   const BOY0 = 2.6, BOY_YEM = 1.1;      // başlangıç boyu, yumurta başına uzama (metre)
@@ -184,7 +184,7 @@ export default function yilanKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); ks.forEach((s, i) => { if(iki) s.govde.userData.renk.sirt.setHex(O.aracRengi(i)); sifirla(s,i); });
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].binek, 0, 0.05, 0, 0.36, PI)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         yumurtalar.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yumurtaKoy(y); });
-        const z = O.Z(); sure = iki ? 0 : (z.kolay ? 150 : z.zor ? 100 : 120); kaybeden = -1; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 0 : (z.kolay ? 150 : z.zor ? 100 : 120); kaybeden = -1; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; O.fov(64); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
@@ -230,7 +230,7 @@ export default function yilanKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
+      pozAra: true, poz(P, dt) {
         const pozlar = iki ? O.ikiP() : [P];
         pozlar.forEach((poz, i) => {
           if (iki && !poz.var) return;

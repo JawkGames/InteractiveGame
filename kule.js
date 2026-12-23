@@ -151,9 +151,9 @@ export default function kuleKur(O) {
       },
       tus(k) { const t = String(k); const d = (i) => { const s = ks[i]; if (s && !s.bitti && s.soguk <= 0) { s.soguk = 0.35; birak(s, i); } }; if (iki) { if (t === "w" || t === " ") d(0); if (t === "ArrowUp" || t === "Enter") d(1); } else if (t === " " || t === "ArrowUp" || t === "w" || t === "Enter") d(0); },
       dokun() { if (!iki && ks[0] && !ks[0].bitti) birak(ks[0], 0); },
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks.forEach(s => { for (let k = 0; k < 7; k++) { s.bx = (k % 2 ? 1 : -1) * 0.5; birak(s, 0); s.soguk = 0; } s.bx = -1.5; }); sahne_(0.05); yaz(); }
     };

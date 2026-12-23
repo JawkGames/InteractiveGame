@@ -33,11 +33,11 @@ export default function vucutKur(O, Y) {
     b.adim = kalk < 0.12;      // ayak yerde ama bacak kısa görünüyor: öne adım (ayak yere basar)
     if (b.adim) { b.xa = Math.min(b.xa, 0.6); b.xk = Math.max(b.xk, -0.15); }
   }
-  function vucutOku(H, o) {
+  function vucutOku(H, o, ara = false) {      // ara: kamera kareleri arasındaki tazeleme
     o.var = H.sol.g > 0.3 && H.sag.g > 0.3;
     kolAci(H.sol, H.oran, o.hL); kolAci(H.sag, H.oran, o.hR);
     const w = 1 / (H.oran || 1), ref0 = 0.72 * (H.tgovde || 0.25) * w;
-    o.refU = Math.max(o.refU * 0.9993, ref0); o.refA = Math.max(o.refA * 0.9993, ref0);
+    if (!ara) { o.refU = Math.max(o.refU * 0.9993, ref0); o.refA = Math.max(o.refA * 0.9993, ref0); }
     const ikiAyak = H.ayakSol.g > 0.35 && H.ayakSag.g > 0.35, kalkL = ikiAyak ? (H.ayakSag.y - H.ayakSol.y) / (H.tgovde || 0.25) : 1;      // + : sol ayak diğerinden yukarıda
     bacakOku(H, H.dizSol, H.ayakSol, -1, o.bL, o, kalkL); bacakOku(H, H.dizSag, H.ayakSag, 1, o.bR, o, ikiAyak ? -kalkL : 1);
     o.kayX = sinirla((H.ox - H.tx) / (H.tgen || 0.2), -o.kayMax, o.kayMax);
@@ -45,13 +45,13 @@ export default function vucutKur(O, Y) {
   }
   // Oyuncağı oyuncunun duruşuna getirir, el / ayak dünya konumlarını ve hızlarını izler
   function oyuncuCiz(o, dt) {
-    const k = o.k, Dd = o.D, s = us(dt, 16), sb = us(dt, 13);
+    const k = o.k, Dd = o.D, s = us(dt, 30), sb = us(dt, 26);
     kolYumusat(o.kL, o.var ? o.hL : DUZ_L, s); kolYumusat(o.kR, o.var ? o.hR : DUZ_R, s);
     for (const [l, b] of [[o.lL, o.bL], [o.lR, o.bR]]) { const h = b.gor ? b : BOS; l.za += (h.za - l.za) * sb; l.xa += (h.xa - l.xa) * sb; l.zs += (h.zs - l.zs) * sb; l.xk += (h.xk - l.xk) * sb; }
     if (o.tekmeT > 0) { o.tekmeT -= dt; const f = Math.sin(Math.min(1, 1 - o.tekmeT / 0.45) * PI); o.lR.xa = 1.4 * f; o.lR.xk = -1.2 * f; }      // tuşla tekme / ezme animasyonu
     o.cokY += (o.cok - o.cokY) * sb;
     const hx = sinirla(o.x0 + o.kayX * o.kayOlcek * o.S, -o.xMax, o.xMax), eskiX = o.x;
-    o.x += (hx - o.x) * us(dt, 8);      // bir omuz genişliği kayma = oyuncağın bir omuz genişliği
+    o.x += (hx - o.x) * us(dt, 26);      // bir omuz genişliği kayma = oyuncağın bir omuz genişliği
     // Yana yürüme: bacaklar kadrajda değilse (yakından / oturarak) oyuncak kayarken adım animasyonu yapar
     const kayHiz = Math.abs(o.x - eskiX) / Math.max(dt, 1e-3);
     o.yurT = yaklas(o.yurT, !(o.bL.gor || o.bR.gor) && kayHiz > 0.35 * o.S ? 1 : 0, us(dt, 6)); o.yurFaz += dt * (6 + kayHiz * 2.2);      // bacaklar okunuyorsa gerçek adımlar zaten yansır

@@ -205,7 +205,7 @@ export default function penceKur(O) {
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.x = 0; s.z = 0; s.ft += dt;
           if (s.faz === "gez") {
-            s.sw += dt; s.px = O.kameraKontrol() ? (s.kamT > 0 ? s.px + (s.kayH * (BX - 0.5) - s.px) * us(dt, 4) : s.px) : sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5);      // kamerada pençe gövdeni izler (yana adım)
+            s.sw += dt; s.px = O.kameraKontrol() ? (s.kamT > 0 ? s.px + (s.kayH * (BX - 0.5) - s.px) * us(dt, 24) : s.px) : sinirla(s.px + s.dir * 5.2 * dt, -BX + 0.5, BX - 0.5);      // kamerada pençe gövdeni izler (yana adım)
             s.pz += (0 - s.pz) * us(dt, 3); s.py = YUK;
             // kolları yana saat 4 - 8 hizasına açmak yeter; indirince yeniden hazır
             const kam = O.kameraKontrol() && s.kamT > 0, acik = kam ? (s.kolA || 0) > 48 : s.elH > 0.78 && s.el > 0.55;
@@ -239,9 +239,9 @@ export default function penceKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks.forEach(s => { s.px = -1.2; s.pz = 0.4; s.py = 2.6; s.faz = "in"; s.ft = 0.3; }); sahne_(0.05); yaz(); }
     };

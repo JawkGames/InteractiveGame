@@ -565,7 +565,7 @@ export default function okcuKur(O, Y) {
 
     // ---------------- giriş (kamera) ----------------
     // Yay kolu: daha çok uzanmış kol. Nişan: o kolun omuzdan bileğe açısı. Çekiş: diğer bileğin, yay elinden nişanın tersine uzaklığı.
-    function nisanOku(P, dt) {
+    function nisanOku(P, dt, ara) {      // ara: yalnız kollar ve nişan yönü tazelenir; çekiş / bırakma yeni kareyi bekler
       kolAci(P.sol, P.oran, hL); kolAci(P.sag, P.oran, hR);
       const L = P.sol, Rr = P.sag; A.var = L.g > 0.3 && Rr.g > 0.3; if (!A.var) return;
       const a = P.oran || 1, kol = [L, Rr];
@@ -573,7 +573,7 @@ export default function okcuKur(O, Y) {
       const diger = 1 - A.yayKol; if (uzan[diger] > uzan[A.yayKol] + 0.22 && uzan[diger] > 0.75) A.yayKol = diger;
       const y = kol[A.yayKol], c = kol[1 - A.yayKol];
       let dx = (y.x - y.sx) * a, dy = -(y.y - y.sy); const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-      if (uzan[A.yayKol] > 0.55) { A.yonX = dx; A.yonY = dy; }
+      if (uzan[A.yayKol] > 0.55) { A.yonX = dx; A.yonY = dy; } if (ara) return;
       // çekiş: kiriş eli, yay elinden nişanın tersi yönde ne kadar uzakta (omuz genişliği cinsinden)
       const cx = (c.x - y.x) * a, cy = -(c.y - y.y), geri = -(cx * A.yonX + cy * A.yonY) / (P.tgen * a), yan = Math.abs(cx * A.yonY - cy * A.yonX) / (P.tgen * a);
       const guc = uzan[A.yayKol] > 0.6 && yan < 1.1 + geri * 0.4 && c.y < P.oy + 0.55 * P.tgovde ? sinirla((geri - 0.7) / (1.5 / O.has()), 0, 1) : 0;
@@ -582,7 +582,7 @@ export default function okcuKur(O, Y) {
     // Ortak çekiş / bırakma mantığı (kamera ve fare). Bırakma: güç hızla düşerse ya da tam çekilip 1,6 sn tutulursa
     function cekisIsle(guc, dt) {
       const simdi = performance.now() / 1000;
-      A.guc = yaklas(A.guc, guc, us(dt, 20));
+      A.guc = yaklas(A.guc, guc, us(dt, 34));
       A.gecmis.push({ t: simdi, g: A.guc, x: A.yonX, y: A.yonY }); while (A.gecmis.length && simdi - A.gecmis[0].t > 0.35) A.gecmis.shift();
       const maks = A.gecmis.reduce((m, g) => (g.g > m.g ? g : m), { g: 0 });
       A.tamT = A.guc > 0.85 ? A.tamT + dt : 0;
@@ -604,7 +604,7 @@ export default function okcuKur(O, Y) {
 
     // ---------------- sahne ----------------
     function oyuncuDurus(dt) {
-      const k = O.karakter(), s = us(dt, 16);
+      const k = O.karakter(), s = us(dt, 30);
       if (A.fare || !A.var) {      // fare / görünmüyor: yay kolu nişana, çeken kol yay eline doğru gerilir
         const yk = A.yayKol ? hR : hL, ck = A.yayKol ? hL : hR, aci = Math.atan2(A.yonX, -A.yonY);
         yk.a = yk.ab = aci;
@@ -619,7 +619,7 @@ export default function okcuKur(O, Y) {
       O.durusSifir(O.D); kolYaz(O.D, kL, kR, true); O.D.govdeX = 0.05; O.D.lUst = 0.06; O.D.rUst = 0.06;
       const cekSol = A.yayKol === 0, on = 0.3;
       O.durusUygula(k, O.D);
-      for (const [ad, on_] of [["solOmuz", cekSol], ["sagOmuz", !cekSol]]) { const om = k[ad]; if (om.userData.z0 === undefined) om.userData.z0 = om.position.z; om.position.z = yaklas(om.position.z, om.userData.z0 - (on_ ? on : 0), us(dt, 10)); }
+      for (const [ad, on_] of [["solOmuz", cekSol], ["sagOmuz", !cekSol]]) { const om = k[ad]; if (om.userData.z0 === undefined) om.userData.z0 = om.position.z; om.position.z = yaklas(om.position.z, om.userData.z0 - (on_ ? on : 0), us(dt, 20)); }
       const yk = k[A.yayKol === 0 ? "sagDirsek" : "solDirsek"]; if (yay.parent !== yk) yk.add(yay);
       // Gerildikçe yay hafifçe esner
       yay.scale.set(1 - A.guc * 0.08, 1 + A.guc * 0.05, 1);
@@ -814,7 +814,7 @@ export default function okcuKur(O, Y) {
         sahne_(dt);
         return 0;
       },
-      poz(P, dt) { A.fare = false; nisanOku(P, dt || 0.033); },
+      pozAra: true, poz(P, dt, ara) { A.fare = false; nisanOku(P, dt || 0.033, ara); },
       onizle() {
         this.ac(); A.fare = true; A.yayKol = 1; A.yonX = 0.86; A.yonY = 0.5; A.guc = 0.9;
         for (const [tur, x, y] of [["balon", 6.5, 6.5], ["zeplin", -8, 8.4], ["planor", 9.5, 4.2], ["balon", -4.5, 5.2], ["altin", 3.2, 8.8]]) {

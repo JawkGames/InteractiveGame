@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function balonKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, evL, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 62, AD = O.oyuncuAdlari, YMAX = 46;
   // [x, z, taban yarıçapı, yükseklik, tür]
@@ -124,7 +124,7 @@ export default function balonKur(O) {
         balonlar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 6 : -6) : 0, z: -40, a: 0, y: 14, vy: 0, v: 0, don: 0, el: 0, elH: 0.5, dir: 0, kamT: 0, sersem: 0, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, balonlar[i].g, 0, 0.17, 0.26, 0.62, PI));
         halkalar.forEach(halkaKoy); kuslar.forEach(kusKur); puan = [0, 0]; kombo = [0, 0]; komboT = [0, 0];
-        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 62 : 74); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 85 : z.zor ? 62 : 74); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("ruzgar", 0); O.sesDongu("balonAlev", 0); },
       bekle(dt) { sahne_(dt); },
@@ -138,8 +138,8 @@ export default function balonKur(O) {
         balonlar.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt);
           surus(s, dt, { vmax: (iki ? 6.4 : 7.0) * (s.sersem > 0 ? 0.4 : 1), don: 1.05 }, iki);
-          const hedefVy = (s.el - 0.38) * 11 * (s.el > 0.38 ? 0.9 : 0.7); s.vy += (hedefVy - s.vy) * us(dt, 2.6); s.y += s.vy * dt;
-          s.sal += (s.dir - s.sal) * us(dt, 4);
+          const hedefVy = (s.el - 0.38) * 11 * (s.el > 0.38 ? 0.9 : 0.7); s.vy += (hedefVy - s.vy) * us(dt, 12); s.y += s.vy * dt;
+          s.sal += (s.dir - s.sal) * us(dt, 14);
           s.y = sinirla(s.y, 0, YMAX); if (s.y >= YMAX && s.vy > 0) s.vy = 0;
           const zem = yukH(s.x, s.z) + 1.6; if (s.y < zem) { s.y = zem; if (s.vy < -1) { if (s.sersem <= 0) { O.cal("aracCarp", 0.6); s.sersem = 0.8; } } s.vy = Math.max(0, s.vy); s.v *= 0.9; if (s.y < 3 && Math.random() < dt * 10) O.parAt(s.x, s.y - 1, s.z, 2, 0xd8cdb7, 2, 0.1); }
           if (s.y < 1.6) { s.y = 1.6; s.vy = Math.max(0, s.vy); }
@@ -164,9 +164,9 @@ export default function balonKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(balonlar[i], H, dt || 0.033); }); }
-        else girdiOku(balonlar[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(balonlar[i], H, dt || 0.033, ara); }); }
+        else girdiOku(balonlar[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); const a = balonlar[0]; a.x = -4; a.z = -24; a.y = 18; a.a = 0.3; a.el = 0.8; a.elH = 0.8;

@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function sumoKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = O.oyuncuAdlari;
   const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
@@ -220,7 +220,7 @@ export default function sumoKur(O) {
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); tur = 1; kalp = 3; skor = 0; galibiyet = [0, 0]; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; sonKaz = 0;
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => O.tut.bindir(k, araclar[i].g));
-        turKur(1); O.fov(64); sahne_(0.016);
+        turKur(1); O.fov(64); takipKam(); sahne_(0.016);
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -269,9 +269,9 @@ export default function sumoKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033); }); }
-        else girdiOku(araclar[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033, ara); }); }
+        else girdiOku(araclar[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); evre = "oyun"; const a = araclar[0], b = araclar[1];

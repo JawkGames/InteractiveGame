@@ -5,7 +5,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function tekneKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, palmiyeL, bulutL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, palmiyeL, bulutL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 58, KAYA = [[-14, -22, 2.4], [18, -14, 2.0], [-30, 10, 2.8], [26, 18, 2.2], [4, 30, 2.6], [-12, 40, 2.0], [36, -34, 2.6], [-38, -30, 2.2], [0, -44, 2.4], [-24, 28, 1.8]];
   const RENKLER = [0xff8a3d, 0x57b7ff, 0xffd23f, 0xff6fa5, 0x6fe0b0];
@@ -115,7 +115,7 @@ export default function tekneKur(O) {
     ac() {
       grup.visible = true; O.oyuncular().forEach(k => { k.kok.visible = false; }); O.zeminGoster(false); hudSifirla(); suru.forEach((r, i) => suruKur(i));
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, en: { onc: null, e: 0 } });
-      const z = O.Z(); zSure = z.kolay ? 1.2 : z.zor ? 0.85 : 1; tur = 1; tutulan = 0; sure = TUR_SURE(1) * zSure; puan = 0; agSayi = 0; agT = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; hamle = false; O.fov(64); sahne_(0.016); yaz();
+      const z = O.Z(); zSure = z.kolay ? 1.2 : z.zor ? 0.85 : 1; tur = 1; tutulan = 0; sure = TUR_SURE(1) * zSure; puan = 0; agSayi = 0; agT = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; hamle = false; O.fov(64); takipKam(); sahne_(0.016); yaz();
     },
     kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("dalgaDongu", 0); },
     bekle(dt) { sahne_(dt); },
@@ -151,7 +151,7 @@ export default function tekneKur(O) {
       return 0;
     },
     tus() {}, dokun() {},
-    poz(P, dt) { girdiOku(s, P, dt || 0.033); },
+    pozAra: true, poz(P, dt, ara) { girdiOku(s, P, dt || 0.033, ara); },
     onizle() {
       this.ac(); s.x = -3; s.z = -2; s.a = 0.5; agT = 1; sure = 50; puan = 120; tutulan = 4; suru[0].cx = s.x - Math.sin(0.5) * 5; suru[0].cz = s.z - Math.cos(0.5) * 5; suru[1].cx = 9; suru[1].cz = 12; suru[2].cx = -8; suru[2].cz = 11;
       suru.forEach(r => { r.hz = 0; }); sahne_(0.05); yaz();

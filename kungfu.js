@@ -265,8 +265,8 @@ for (const [x, z, b] of [[-9.5, -6, 1.2], [9.8, -9, 1.3], [-10, 2, 1], [10.5, 1.
         const e = dusmanlar.find(d => d.aktif && d.tur === "yuvarlan" && (d.durum === "saldir" || (d.durum === "gel" && d.t > d.T * 0.7)));
         if (e) setTimeout(() => { if (e.aktif && e.durum !== "ucus") vur(e, o.uz[3]); }, 180);
       },
-      poz(P) {
-        V.vucutOku(P, o);
+      pozAra: true, poz(P, dt, ara) {
+        V.vucutOku(P, o, ara);
         const a = O.elYuk(P, P.sol), b = O.elYuk(P, P.sag), yuk = a !== null && b !== null && a > 0.7 && b > 0.7;      // iki kol birden yukarı: önden geleni vurur
         if (yuk && !o.kolYuk) o.kolVur = 0.35; o.kolYuk = yuk ? true : (a === null || b === null || a < 0.4 || b < 0.4) ? false : o.kolYuk;
       },

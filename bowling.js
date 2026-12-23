@@ -218,7 +218,7 @@ export default function bowlingKur(O) {
         mesajT = Math.max(0, mesajT - dt); fazT = Math.max(0, fazT - dt); topS += dt * 2.4;
         const s = ks[aktif], sal = s.salla || 0; ks.forEach(q => surus(q, dt, { vmax: 0, don: 0 }, iki)); ks.forEach(q => { q.x = 0; q.z = 0; q.salla = 0; });
         if (faz === "hazir") {
-          if (O.kameraKontrol()) { if (s.kamT > 0) s.aim += (sinirla(-s.kayH, -1, 1) * (GENIS - 0.6) - s.aim) * us(dt, 5); if (sal > 0) at(); }      // yana adım: nişan • kolu aşağıdan savur: atış
+          if (O.kameraKontrol()) { if (s.kamT > 0) s.aim += (sinirla(-s.kayH, -1, 1) * (GENIS - 0.6) - s.aim) * us(dt, 26); if (sal > 0) at(); }      // yana adım: nişan • kolu aşağıdan savur: atış
           else { s.aim = sinirla(s.aim - s.dir * 2.4 * dt, -GENIS + 0.6, GENIS - 0.6); if (s.elH < 0.5) s.arm = true; if (s.arm && s.elH > 0.78 && s.el > 0.55) { s.arm = false; at(); } }
         } else if (faz === "yuru") topAdim(dt);
         else if (faz === "bekle" && fazT <= 0) {
@@ -237,9 +237,9 @@ export default function bowlingKur(O) {
       },
       tus(k) { const t = String(k); const ok1 = iki ? (aktif === 0 ? (t === "w" || t === " ") : (t === "ArrowUp" || t === "Enter")) : (t === " " || t === "ArrowUp" || t === "w" || t === "Enter"); if (ok1) at(); },
       dokun() { if (!iki) at(); },
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks[0].aim = 0.5; pinler.forEach((pn, i) => { if (i === 0 || i === 2 || i === 5) dusur(pn, i % 2 ? 1 : -1, 1); }); faz = "hazir"; sahne_(0.3); pinler.forEach(pn => { pn.dusT = 0.2; }); sahne_(0.1); yaz(); O.hPoz.set(iki ? -0.56 : 1.1,1.62,12.8); O.hBak.set(0,0.8,18.2); top.position.set(iki ? 0.52 : 0.02,0,15.48); ok.visible = false; }
     };

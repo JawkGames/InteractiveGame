@@ -20,6 +20,7 @@ export default function oyunlar2Kur(O) {
   const ag = (parcalar, golge = true, m = mPlastik) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; return a; };
   const grupYap = () => { const g = new THREE.Group(); g.visible = false; sahne.add(g); return g; };
   const olu = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
+  const izM4 = new THREE.Matrix4(), notaRenk = new THREE.Color();      // her karede yeniden kullanılır (çöp birikmesin)
   const egri = (v, olum, us_) => { const d = sinirla(olu(v, olum), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), us_); };
 
   // --- Kol açıları (ekran düzleminde): a = üst kol, ab = ön kolun mutlak açısı. 0 aşağı, - ekranın solu, ± π yukarı ---
@@ -38,8 +39,8 @@ export default function oyunlar2Kur(O) {
   }
   // Tek zıplama algılayıcı: omuzlar ölçülen duruştan yükselince bir kez tetikler
   function ziplamaAlgila(st, P) {
-    const fark = (P.ty - P.oy) / P.tgovde, esik = 0.11 / O.has(), simdi = performance.now();
-    if (st.hazir && fark > esik && simdi > st.bekle) { st.hazir = false; st.bekle = simdi + 600; return true; }
+    const fark = (P.ty - P.oy) / P.tgovde, esik = 0.11 / O.has(), simdi = performance.now(), ham = P.ham ? (P.ty - P.ham.oy) / P.tgovde : fark;
+    if (st.hazir && fark > esik && ham > esik * 0.4 && simdi > st.bekle) { st.hazir = false; st.bekle = simdi + 600; return true; }
     if (!st.hazir && fark < esik * 0.4) st.hazir = true;
     return false;
   }
@@ -204,11 +205,10 @@ export default function oyunlar2Kur(O) {
         izT -= dt;
         if (izT <= 0) { izT = 0.035; izListe.push({ x: 0, y: by + 0.1, z: 0.9, t: 1 }); if (izListe.length > 40) izListe.shift(); }
       }
-      const m4 = new THREE.Matrix4();
       for (let i = 0; i < 40; i++) {
         const q = izListe[i];
-        if (q) { q.t -= dt * 1.4; q.z += hiz * dt * (oyun ? 1 : 0); q.x -= vx * dt * (oyun ? 1 : 0); const s = Math.max(0, q.t) * 0.22; iz.setMatrixAt(i, m4.makeScale(s, s, s).setPosition(q.x, q.y, q.z)); }
-        else iz.setMatrixAt(i, m4.makeScale(0, 0, 0));
+        if (q) { q.t -= dt * 1.4; q.z += hiz * dt * (oyun ? 1 : 0); q.x -= vx * dt * (oyun ? 1 : 0); const s = Math.max(0, q.t) * 0.22; iz.setMatrixAt(i, izM4.makeScale(s, s, s).setPosition(q.x, q.y, q.z)); }
+        else iz.setMatrixAt(i, izM4.makeScale(0, 0, 0));
       }
       iz.instanceMatrix.needsUpdate = true;
       bulutDeniz.position.y = 0; for (const n of nesneler) if (n.tur === "halka" || n.tur === "ruzgar") n.m.rotation.y += dt * (n.tur === "ruzgar" ? 3 : 0.8);
@@ -283,7 +283,7 @@ export default function oyunlar2Kur(O) {
         grup.visible = true; O.zeminGoster(false);
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; izListe = [];
         for (const m of manzara) { m.position.x = (Math.random() - 0.5) * 120; m.position.z = 14 - Math.random() * 170; if (Math.abs(m.position.x) < 12 && m.position.z > -30) m.position.x += m.position.x < 0 ? -14 : 14; if (!m.userData.bulut) m.position.y = 0; }
-        O.kamHiz(10); by = 13; vy = 0; /* ağaçların üstünden başlar */ vx = 0; yon = 0; hedefYon = 0; hiz = 13; sure = 0; mesafe = 0; can = Z().kolay ? 5 : 3; dokunulmaz = 0; elmas = 0; halka = 0; intro = 1.6; sonraki = 0; kanatT = 0; cirp = 0; suzul = true; izT = 0; yuksekT = 0; yuksekYazi = false; O.tehlike(0);
+        by = 13; vy = 0; /* ağaçların üstünden başlar */ vx = 0; yon = 0; hedefYon = 0; hiz = 13; sure = 0; mesafe = 0; can = Z().kolay ? 5 : 3; dokunulmaz = 0; elmas = 0; halka = 0; intro = 1.6; sonraki = 0; kanatT = 0; cirp = 0; suzul = true; izT = 0; yuksekT = 0; yuksekYazi = false; O.tehlike(0);
         const tip = O.karakter().tip; aktifKus = kusG[tip];
         kusG.kiz.visible = kusG.erkek.visible = false;
         const renk = new THREE.Color(tip === "kiz" ? 0xff8fc8 : 0x7fd0ff), renk2 = new THREE.Color(tip === "kiz" ? 0xffe17a : 0xffffff);
@@ -311,7 +311,7 @@ export default function oyunlar2Kur(O) {
           hedefYon = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefYon = sinirla((O.isaretci.x - 0.5) * 3, -1, 1);
           suzul = true;
         }
-        yon += (hedefYon - yon) * us(dt, 5);
+        yon += (hedefYon - yon) * us(dt, 24);
         vx = yon * 13;
         const g = suzul ? 3.2 : 11;
         vy -= g * dt; if (suzul) vy = Math.max(vy, -2.6); vy = Math.min(vy, 10);
@@ -373,11 +373,11 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === " " || k === "ArrowUp") { vy = Math.min(vy + 7, 10); cirp = 0.35; O.cal("kanat", 0.8); } },
       dokun(x, y) { if (y < 0.5) { vy = Math.min(vy + 7, 10); cirp = 0.35; } },
-      poz(P, dt) {
-        izle(L, P.sol.x, P.sol.y, P.tgen, P.oran, dt); izle(Rr, P.sag.x, P.sag.y, P.tgen, P.oran, dt);
+      pozAra: true, poz(P, dt, ara) {
+        const Q = P.ham || P; if (!ara) { izle(L, Q.sol.x, Q.sol.y, P.tgen, P.oran, dt); izle(Rr, Q.sag.x, Q.sag.y, P.tgen, P.oran, dt); }      // çırpma hızı ham kareden
         const esik = 2.6 / O.has(), ikisi = P.sol.g > 0.35 && P.sag.g > 0.35;
         // Çırpma: iki bilek birlikte hızla aşağı iner (tek çırpma = tek itiş)
-        if (ikisi && cirpHazir && Math.min(L.vy, Rr.vy) > esik) { cirpHazir = false; vy = Math.min(Math.max(vy, 0) + 6.5, 10); cirp = 0.35; O.cal("kanat", 0.8); }
+        if (ara); else if (ikisi && cirpHazir && Math.min(L.vy, Rr.vy) > esik) { cirpHazir = false; vy = Math.min(Math.max(vy, 0) + 6.5, 10); cirp = 0.35; O.cal("kanat", 0.8); }
         else if (!cirpHazir && Math.max(L.vy, Rr.vy) < esik * 0.3) cirpHazir = true;
         // Süzülme: iki kol yana açık (bilekler omuz hizasına yakın ve gövdeden uzak)
         const acik = w => w.g > 0.35 && Math.abs(w.x - w.sx) > P.tgen * 0.9 && w.y < w.sy + P.tgovde * 0.45;
@@ -606,8 +606,8 @@ export default function oyunlar2Kur(O) {
         sahne_(dt);
         return 0;
       },
-      poz(P, dt) {
-        if (durum_ !== "hazir") return;
+      poz(P, dt) {      // vuruş hızdan anlaşılır: ham noktalar
+        P = P.ham || P; if (durum_ !== "hazir") return;
         // Tam vuruş şart: önce ayak kalçanın bir yanına geri gider (geri alma), sonra hızla diğer yana savrulur
         let enIyi = null, enD = 0;
         for (const [ad, a] of [["sol", P.ayakSol], ["sag", P.ayakSag]]) {
@@ -690,7 +690,7 @@ export default function oyunlar2Kur(O) {
       return e / 4 + bacakHata(hedef, bac);
     }
     function sahne_(dt) {
-      const k = us(dt, 12); kolYumusat(kL, var_.v ? oy : { a: -0.15, ab: -0.15 }, k); kolYumusat(kR, var_.v ? oyR : { a: 0.15, ab: 0.15 }, k);
+      const k = us(dt, 30); kolYumusat(kL, var_.v ? oy : { a: -0.15, ab: -0.15 }, k); kolYumusat(kR, var_.v ? oyR : { a: 0.15, ab: 0.15 }, k);
       O.durusSifir(D); kolYaz(D, kL, kR, false);
       bacakYumusat(gosO, var_.v && bac, k); bacakYaz(O.karakter(), D, gosO, false);
       if (carpT > 0) { carpT -= dt; D.govdeX = 0.6 * Math.min(1, carpT * 3); }
@@ -747,7 +747,7 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === " " || k === "ArrowUp") tusla = true; },
       dokun() { tusla = true; },
-      poz(P) { var_.v = P.sol.g > 0.3 && P.sag.g > 0.3; kolAci(P.sol, P.oran, oy); kolAci(P.sag, P.oran, oyR); bacakOlc(P, bac); },
+      pozAra: true, poz(P) { var_.v = P.sol.g > 0.3 && P.sag.g > 0.3; kolAci(P.sol, P.oran, oy); kolAci(P.sag, P.oran, oyR); bacakOlc(P, bac); },
       onizle() { this.ac(); hedef = POZLAR[2]; duvarCiz(hedef); dz = -9; var_.v = true; oy.a = oy.ab = -2.3; oyR.a = oyR.ab = 2.3; kL.a = kL.ab = -2.3; kR.a = kR.ab = 2.3; sahne_(0.001); }
     };
   }
@@ -797,7 +797,7 @@ export default function oyunlar2Kur(O) {
         if (P_.t > 1.2) { P_.t = 0; P_.bekle = 0.5; }
       } else {
         P_.bekle -= dt;
-        o.donZ += (sinirla(o.egim, -1, 1) * 0.32 - o.donZ) * us(dt, 10); o.ekX += (0 - o.ekX) * us(dt, 10); o.ekY += (0 - o.ekY) * us(dt, 10);
+        o.donZ += (sinirla(o.egim, -1, 1) * 0.32 - o.donZ) * us(dt, 26); o.ekX += (0 - o.ekX) * us(dt, 10); o.ekY += (0 - o.ekY) * us(dt, 10);
         if (Math.abs(o.egim) > 1.05 && P_.bekle <= 0) { P_.t = 1e-3; P_.yon = Math.sign(o.egim); O.cal("savur", 0.7); }
       }
     }
@@ -948,8 +948,8 @@ export default function oyunlar2Kur(O) {
         sahne_(dt);
         return 0;
       },
-      poz(P) {
-        V.vucutOku(P, o);      // omuz çizgisinin eğimi (ekranın sağı +): oyuncak o yana yatar, çok yatınca plonjon
+      pozAra: true, poz(P, dt, ara) {
+        V.vucutOku(P, o, ara);      // omuz çizgisinin eğimi (ekranın sağı +): oyuncak o yana yatar, çok yatınca plonjon
         if (P.sol.g > 0.3 && P.sag.g > 0.3 && P.sol.sx !== undefined) o.egim = sinirla(Math.atan2(P.sag.sy - P.sol.sy, (P.sag.sx - P.sol.sx) * (P.oran || 1)) / 0.45 * O.has(), -1.6, 1.6);
       },
       onizle() {
@@ -986,7 +986,7 @@ export default function oyunlar2Kur(O) {
       }
     }
     function sahne_(dt) {
-      const k = us(dt, 18); kolYumusat(kL, hL, k); kolYumusat(kR, hR, k);
+      const k = us(dt, 32); kolYumusat(kL, hL, k); kolYumusat(kR, hR, k);
       for (let s = 0; s < 2; s++) if (vurAnim[s] > 0) vurAnim[s] = Math.max(0, vurAnim[s] - dt / 0.24);
       const darbe = s => { const u = 1 - vurAnim[s]; return vurAnim[s] <= 0 ? 0 : u < 0.35 ? Math.sin(u / 0.35 * PI / 2) : Math.cos((u - 0.35) / 0.65 * PI / 2); };
       const vSol = darbe(0), vSag = darbe(1), ritim = Math.sin(O.zaman() * (bpm / 60) * PI);
@@ -1010,7 +1010,7 @@ export default function oyunlar2Kur(O) {
       for (const n of notalar) {
         if (j >= 60) break;
         const pd = PED[n.serit], f = n.t / DUSUS, y = pd.y + 0.35 + (1 - f) * 6.5, s = n.vuruldu ? 0 : 0.42;
-        notaAg.setMatrixAt(j, m4.makeScale(s, s * 0.5, s).setPosition(pd.x, y, 1.25)); notaAg.setColorAt(j, new THREE.Color(pd.renk)); j++;
+        notaAg.setMatrixAt(j, m4.makeScale(s, s * 0.5, s).setPosition(pd.x, y, 1.25)); notaAg.setColorAt(j, notaRenk.set(pd.renk)); j++;
       }
       notaAg.count = j; notaAg.instanceMatrix.needsUpdate = true; if (notaAg.instanceColor) notaAg.instanceColor.needsUpdate = true;
       O.hPoz.set(0, 2.4, 7.4); O.hBak.set(0, 2.1, 0);
@@ -1133,8 +1133,8 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { const i = { a: 0, d: 3, ArrowLeft: 0, ArrowRight: 3 }[k]; if (i !== undefined) vurus(i); },
       dokun(x) { vurus(x < 0.5 ? 0 : 3); },
-      poz(P, dt) {
-        kolAci(P.sol, P.oran, hL); kolAci(P.sag, P.oran, hR);
+      pozAra: true, poz(P, dt, ara) {
+        kolAci(P.sol, P.oran, hL); kolAci(P.sag, P.oran, hR); if (ara) return; P = P.ham || P;      // tokmaklar eli izler; vuruş hızı ham kareden
         const esik = 1.9 / O.has();      // az kaldırıp indirmek yeter
         if (P.sol.g > 0.35) { izle(L, P.sol.x, P.sol.y, P.tgen, P.oran, dt); if (hazirL && L.vy > esik) { hazirL = false; vurus(bolge(P.sol, P, true)); } else if (!hazirL && L.vy < esik * 0.25) hazirL = true; }
         if (P.sag.g > 0.35) { izle(Rr, P.sag.x, P.sag.y, P.tgen, P.oran, dt); if (hazirR && Rr.vy > esik) { hazirR = false; vurus(bolge(P.sag, P, false)); } else if (!hazirR && Rr.vy < esik * 0.25) hazirR = true; }
@@ -1257,7 +1257,7 @@ export default function oyunlar2Kur(O) {
           hedefYon = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefYon = sinirla((O.isaretci.x - 0.5) * 3, -1, 1);
           hedefComel = O.tus.ArrowDown ? 1 : 0;
         }
-        yon += (hedefYon - yon) * us(dt, 6); comel += (hedefComel - comel) * us(dt, 8);
+        yon += (hedefYon - yon) * us(dt, 28); comel += (hedefComel - comel) * us(dt, 24);
         hiz = (14 + 12 * zor) * (1 + comel * 0.3);
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
@@ -1285,10 +1285,10 @@ export default function oyunlar2Kur(O) {
         return adim;
       },
       tus(k) { if ((k === " " || k === "ArrowUp") && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); } },
-      poz(P) {
+      pozAra: true, poz(P, dt, ara) {
         hedefYon = O.yatis(P);      // ortak yatış
         hedefComel = comelOku(P);
-        if (ziplamaAlgila(zip, P) && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); }
+        if (!ara && ziplamaAlgila(zip, P) && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); }
       },
       onizle() { this.ac(); x = 1.5; yon = 0.5; comel = 0.6; ekle("bayrak", 1.6, -12, 0); ekle("cam", -3.5, -18, 0.9); for (let k = 0; k < 5; k++) O.elmasEkle(1.6, 0.9, -3 - k * 2.4); sahne_(0.001); }
     };
@@ -1444,7 +1444,7 @@ export default function oyunlar2Kur(O) {
           sahne_(dt); return 0;
         }
         const kam = O.kameraKontrol();
-        for (const y of yuzucu) { if (kam) y.v += (VMAX() * Math.min(3, y.e) - y.v) * (1 - Math.exp(-dt * 2.5)); else y.v *= Math.exp(-dt * 0.55); y.z += y.v * dt; }      // kamera: dört uzvun hızı (sıra önemsiz)
+        for (const y of yuzucu) { if (kam) y.v += (VMAX() * Math.min(3, y.e) - y.v) * (1 - Math.exp(-dt * 7)); else y.v *= Math.exp(-dt * 0.55); y.z += y.v * dt; }      // kamera: dört uzvun hızı (sıra önemsiz)
         for (const r of rakipler) { r.z += r.v * (1 + Math.sin(sure * 0.7 + r.faz) * 0.12) * dt; }
         if (!bitti_ && iki && yuzucu.some(y => y.z >= BOY)) {
           bitti_ = true; const k = yuzucu[0].z >= yuzucu[1].z ? 0 : 1; O.cal("kazan");
@@ -1654,7 +1654,8 @@ export default function oyunlar2Kur(O) {
         sahne_(dt);
         return 0;
       },
-      poz(P, dt) {
+      pozAra: true, poz(P, dt, ara) {      // kollar tazelenen noktaları kendisi okur (pozKol); hız ve kıpırdama yalnız yeni kareden
+        if (ara) return;
         const olc = (i, H) => { pozKol[i]=H; enerji[i] = O.hareketEnerji(enD[i], H, dt); adimE[i] = O.uzuvHiz(adD[i], H, dt, "sira"); };      // kıpırdama: tüm vücut • ilerleme: uzuv başına hız (v5.150: her bacak ayrı + sırayla kol açma; durana 0)
         if (iki) O.ikiP().forEach((H, i) => { if (H.var) olc(i, H); else { pozKol[i]=null; enD[i].onc = null; enerji[i] = enD[i].e *= 0.9; O.uzuvSifirla(adD[i]); adimE[i] *= 0.9; } }); else olc(0, P);
       },
@@ -1971,11 +1972,11 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === "a" || k === "ArrowLeft") kurekCek("sol"); else if (k === "d" || k === "ArrowRight") kurekCek("sag"); else if (k === " " || k === "ArrowUp") { kurekCek("sol"); kurekCek("sag"); } },
       dokun(px) { kurekCek(px < 0.5 ? "sol" : "sag"); },
-      poz(P, dt) {
-        const esik = 2.4 / O.has();
+      poz(P, dt) {      // kürek çekişi hızdan anlaşılır: ham noktalar
+        const esik = 2.4 / O.has(); P = P.ham || P;
         if (iki) {      // soldaki kişi hangi koluyla çekerse çeksin sol kürek; sağdaki kişi sağ kürek
           O.ikiP().forEach((H, i) => {
-            if (!H.var) return; const t = tk[i];
+            if (!H.var) return; const t = tk[i]; H = H.ham || H;
             if (H.sol.g > 0.35) izle(t.a, H.sol.x, H.sol.y, H.tgen, H.oran, dt); if (H.sag.g > 0.35) izle(t.b, H.sag.x, H.sag.y, H.tgen, H.oran, dt);
             const v = Math.max(t.a.var ? t.a.vy : 0, t.b.var ? t.b.vy : 0);
             if (t.hazir && v > esik) { t.hazir = false; kurekCek(i ? "sag" : "sol"); } else if (!t.hazir && v < esik * 0.25) t.hazir = true;
@@ -2054,7 +2055,7 @@ export default function oyunlar2Kur(O) {
       if (yon && (s.yonHazir || simdi > s.yonT)) { serit(s, yon); s.yonHazir = false; s.yonT = simdi + AKMA_SN * 1000; }
       else if (Math.abs(kayma) < sE * 0.55) s.yonHazir = true;
       const fark = (H.ty - H.oy) / Math.max(H.tgovde, 0.05);
-      if (s.zHazir && simdi > s.zBekle && fark > zE) { s.zipla = true; s.zHazir = false; s.zBekle = simdi + 800; s.egilYasak = simdi + 750; }
+      if (s.zHazir && simdi > s.zBekle && fark > zE && (!H.ham || (H.ty - H.ham.oy) / Math.max(H.tgovde, 0.05) > zE * 0.4)) { s.zipla = true; s.zHazir = false; s.zBekle = simdi + 800; s.egilYasak = simdi + 750; }
       else if (!s.zHazir && fark < zE * 0.4) s.zHazir = true;
       const acik = w => w.g > 0.4 && Math.abs(w.x - w.sx) > H.tgen * 0.85 && Math.abs(w.y - w.sy) < H.tgovde * 0.6;
       if (acik(H.sol) && acik(H.sag)) { if (s.kHazir && simdi > s.zBekle) { s.zipla = true; s.kHazir = false; s.zBekle = simdi + 800; } }
@@ -2166,7 +2167,7 @@ export default function oyunlar2Kur(O) {
           if (!s.sendele) s.geri = Math.max(0, s.geri - YETIS * dt);      // geri düşen yavaşça yetişir
           s.zK += (s.geri - s.zK) * us(dt, 5);
           s.mesafe += adim;
-          const onceX = s.ox; s.ox += (X5[s.serit] - s.ox) * us(dt, 14); s.vxY += ((s.ox - onceX) / Math.max(dt, 1e-3) - s.vxY) * Math.min(1, dt * 12);
+          const onceX = s.ox; s.ox += (X5[s.serit] - s.ox) * us(dt, 17); s.vxY += ((s.ox - onceX) / Math.max(dt, 1e-3) - s.vxY) * Math.min(1, dt * 12);
           // Zıplama (yardımlı)
           if (s.zipla) {
             s.zipla = false;
@@ -2186,7 +2187,7 @@ export default function oyunlar2Kur(O) {
           s.egilOnce = egilG;
           if (s.egilHedef && (!s.egilHedef.aktif || s.egilHedef.z - s.zK >= 0.6)) s.egilHedef = null;
           const egik = (egilG || sure < s.egilTutT || !!s.egilHedef) && !s.havada;
-          s.egikK += ((egik ? 1 : 0) - s.egikK) * us(dt, 16); s.havaK += ((s.havada ? 1 : 0) - s.havaK) * us(dt, 14);
+          s.egikK += ((egik ? 1 : 0) - s.egikK) * us(dt, 22); s.havaK += ((s.havada ? 1 : 0) - s.havaK) * us(dt, 14);
           const kosOran = 1 - 0.62 * Math.min(1, s.sendele * 1.5);
           s.faz += dtO * (6.5 + hiz * 0.5) * Math.min(1, kosOran * 1.3);
           s.dm += (DINO_MES[s.hata] - s.dm) * us(dt, 3);
@@ -2282,7 +2283,7 @@ export default function oyunlar2Kur(O) {
       ])
     };
     return yarisIkili(O, {
-      id: "kayak2", esi: "kayak", ad: "Kayak", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, donusYum: 6, kamY: 6.5, kamZ: 9, geo, zipla: true, comelHiz: 0.3, dongu: "ruzgar", kaza: "kayakCarp",
+      id: "kayak2", esi: "kayak", ad: "Kayak", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, kamY: 6.5, kamZ: 9, geo, zipla: true, comelHiz: 0.3, dongu: "ruzgar", kaza: "kayakCarp",
       ipucu: "İkiniz de sağa sola yatarak kayın, engellerden birlikte kaçın",
       kur(g) { karT = karDoku(); this.ufukSifirla = kayakUfku(g); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; this.iz = O.izYap(g); },
       ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); this.iz.sifirla(); this.ufukSifirla(); },

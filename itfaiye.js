@@ -222,7 +222,7 @@ export default function itfaiyeKur(O) {
       trk.position.set(s.x, Math.abs(s.v) > 0.5 ? Math.sin(zm * 20) * 0.012 : 0, s.z); trk.rotation.y = s.a; K.cevre.tekerDondur(trk, s.v * dt);
       zemin.position.z = Math.floor(s.z / ARA) * ARA + 150;
       for (const f of hedefAlev) if (f.visible) { const k = f.userData.s * (1 + Math.sin(zm * 13 + f.position.x) * 0.15); f.scale.set(k, k * (1 + Math.sin(zm * 9 + f.position.y) * 0.12), k); }
-      O.hPoz.set(s.x * 0.55, 6.4, s.z - 10.5); O.hBak.set(s.x * 0.75 + Math.sin(s.a) * 3, 1.8, s.z + 9);
+      O.hPoz.set(s.x * 0.55, 6.4, s.z - 10.5 - Math.abs(s.v) * 0.17); O.hBak.set(s.x * 0.75 + Math.sin(s.a) * 3, 1.8, s.z + 9);
     }
     // ---------------- YANGIN ----------------
     function yanKur(g) {
@@ -253,7 +253,7 @@ export default function itfaiyeKur(O) {
       nozul = ag(nl);
     }
     function yanginBasla(onizleme) {
-      durum = "yangin"; durT = 0; O.fov(55); if (!onizleme) { O.flas(); O.kamHiz(60); kamT = 0.2; }
+      durum = "yangin"; durT = 0; O.fov(55); if (!onizleme) { O.flas(); O.kamKes(); }
       grupYol.visible = false; grupYan.visible = true;
       const k = O.karakter(); O.karakterTak(k, grupYan, PX, 0, PZ_, 1, 0); k.sagDirsek.add(nozul); nozul.rotation.set(0, 0, 0);
       // binayı ekrana sığacak uzaklığa koy (yükseklik ve en)
@@ -296,7 +296,7 @@ export default function itfaiyeKur(O) {
     function yanginGuncelle(dt) {
       const zr = O.Z(), kam = O.kameraKontrol();
       if (!kam) { NIS.hx = O.isaretci.x * 2 - 1; NIS.hy = -(O.isaretci.y * 2 - 1); NIS.gor = true; }
-      const yu = us(dt, 12); NIS.ax += (NIS.hx - NIS.ax) * yu; NIS.ay += (NIS.hy - NIS.ay) * yu;
+      const yu = O.uyumlu(Math.hypot(NIS.hx - NIS.ax, NIS.hy - NIS.ay), 0.05, dt, 10, 45); NIS.ax += (NIS.hx - NIS.ax) * yu; NIS.ay += (NIS.hy - NIS.ay) * yu;      // el sabitken su titremez, oynayınca elle aynı anda gider
       ndc.set(NIS.ax, NIS.ay); ray.setFromCamera(ndc, O.kamera);
       const r = ray.ray, tt = r.direction.z < -0.01 ? (facadeZ - r.origin.z) / r.direction.z : 30;
       r.at(tt, tmp); grupYan.worldToLocal(tmp); NIS.x = sinirla(tmp.x, -bina.W / 2 - 2, bina.W / 2 + 2); NIS.y = sinirla(tmp.y, 0.3, bina.H + 1);
@@ -328,7 +328,7 @@ export default function itfaiyeKur(O) {
         } else hud("⏱ " + Math.ceil(kalan) + "   🔥 " + yanan + "   ⭐ " + skor);
       } else if (durum === "basari") {
         durT += dt; O.sesDongu("suSikma", 0);
-        if (durT > 2.3) { sv++; hudSifirla(); s.v = 0; yolBasla(); O.flas(); O.kamHiz(60); kamT = 0.2; }
+        if (durT > 2.3) { sv++; hudSifirla(); s.v = 0; yolBasla(); O.flas(); O.kamKes(); }
       } else if (durum === "yandi") {
         durT += dt; if (Math.random() < dt * 14) O.parAt((Math.random() - 0.5) * bina.W, bina.H * Math.random(), facadeZ + 0.5, 1, 0x3a3a3a, 2, 0.45);
         if (durT > 2.6 && !bitirildi) { bitirildi = true; O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); O.bitir(skor, { baslik: T("Bina yandı!"), satir: "🏢 " + kurtarilan + "  •  🔥 " + soondu + " " + T("yangın söndürüldü") }); }
@@ -354,7 +354,6 @@ export default function itfaiyeKur(O) {
       O.hPoz.set(PX, 3.3, PZ_ + 3.4); O.hBak.set(0, bina.H * 0.42, facadeZ);
     }
     function sahne_(dt) {
-      if (kamT > 0 && (kamT -= dt) <= 0) O.kamHiz(4);
       if (grupYan.visible) yanSahne(dt); else yolSahne(dt);
     }
     return {
@@ -381,7 +380,7 @@ export default function itfaiyeKur(O) {
         sokakM.forEach((m, k) => { m.position.z = k * ARA - 14; });
         yolBasla(); O.fov(62); sahne_(0.016);
       },
-      kapat() { grupYol.visible = false; grupYan.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); if (nozul) nozul.removeFromParent(); O.kamHiz(4); },
+      kapat() { grupYol.visible = false; grupYan.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("suSikma", 0); if (nozul) nozul.removeFromParent(); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (durum === "yol" || durum === "dur") yolGuncelle(dt); else yanginGuncelle(dt);
@@ -389,7 +388,7 @@ export default function itfaiyeKur(O) {
         return 0;
       },
       tus() {}, dokun(x, y) { if (O.kameraKontrol()) return; NIS.hx = x * 2 - 1; NIS.hy = -(y * 2 - 1); },
-      poz(P, dt) { if (grupYan.visible) nisanOku(P); else girdiOku(s, P, dt || 0.033); },
+      pozAra: true, poz(P, dt, ara) { if (grupYan.visible) nisanOku(P); else girdiOku(s, P, dt || 0.033, ara); },
       onizle() {
         this.ac(); s.z = hedefZ - 14; yanginBasla(true);
         bina.pen.forEach((q, i) => { q.int = i % 3 ? 0.4 + (i % 4) * 0.15 : 0; });

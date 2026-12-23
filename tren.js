@@ -7,7 +7,7 @@ export default function trenKur(O) {
   const VR = [0xffbd0b, 0x08b84d, 0x7831eb, 0xf77609, 0x0077ee, 0xf32681];
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, lambaL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, lambaL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 40, AD = O.oyuncuAdlari, ADIM = 0.23, ILK_ARA = 3.16, VAGON_ARA = 2.58, IZ_BOYU = 790, MAXV = 32;
 
@@ -191,7 +191,7 @@ export default function trenKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); trenler.forEach((t, i) => trenSifirla(t, i));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, trenler[i].g, 0, 1.75, -0.85, 0.36, PI)); ks.forEach(q => { q.kok.visible = false; });      // v5.154: çocuk görünmez, yalnız tren
         yolcular.forEach((y, i) => { y.canli = false; y.m.visible = false; if (i < (iki ? 16 : 12)) yolcuKoy(y); });
-        kaybeden = -1; const z = O.Z(); sure = iki ? 0 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); sahne_(0.016); yaz();
+        kaybeden = -1; const z = O.Z(); sure = iki ? 0 : (z.kolay ? 80 : z.zor ? 58 : 70); bitti = false; bitirildi = false; bitisT = 0; O.fov(66); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("trenCuf", 0); },
       bekle(dt) { sahne_(dt); },
@@ -231,9 +231,9 @@ export default function trenKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(trenler[i], H, dt || 0.033); }); }
-        else girdiOku(trenler[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(trenler[i], H, dt || 0.033, ara); }); }
+        else girdiOku(trenler[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); const t = trenler[0]; t.nv = 6; t.a = PI - 0.5; t.x = 6; t.z = 4;

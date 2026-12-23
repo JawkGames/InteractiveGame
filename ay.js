@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function ayKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SINIR = 56, AD = O.oyuncuAdlari;
   const KRATER = [[-10, -14, 3.2], [14, -8, 2.8], [-22, 8, 3.4], [8, 16, 3.0], [26, 20, 2.8], [-12, 30, 3.2], [30, -26, 3.4], [-34, -22, 3.0], [0, -34, 3.2], [-4, 2, 2.6], [20, 38, 3.0], [-40, 20, 2.8]];
@@ -127,7 +127,7 @@ export default function ayKur(O) {
         araclar.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 5 : -5) : 0, z: -46, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, krater: null, sal: 0, zipT: 0, en: { onc: null, e: 0 } }));
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((k, i) => { O.karakterTak(k, araclar[i].g, 0, 1.15, -0.1, 0.5, PI); k.kok.visible = false; });      // v5.155: yalnız araç görünür
         kris.forEach(kristalKoy); met.forEach(m => { m.t = 0; }); puan = [0, 0]; metT = 3;
-        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 70 : (z.kolay ? 80 : z.zor ? 58 : 68); bitti = false; bitirildi = false; bitisT = 0; O.fov(64); takipKam(); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); },
@@ -146,7 +146,7 @@ export default function ayKur(O) {
           s.zipT -= dt;
           if (s.y <= 0.001 && s.sersem <= 0 && s.zipT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.vy = 6.4; s.zipT = 0.6; O.cal("ayZipla", 0.6); }
           if (s.y > 0 || s.vy > 0) { s.vy -= 8.5 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; O.cal("ayInis", 0.45); O.parAt(s.x, 0.15, s.z, 5, 0xd0d2da, 2, 0.11); } }
-          s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 5);
+          s.sal += ((s.dir * Math.min(1, Math.abs(s.v) / 6)) - s.sal) * us(dt, 14);
           // krater
           if (s.y < 0.35) for (const [x, z, r] of KRATER) { if (Math.hypot(s.x - x, s.z - z) < r * 0.82 && s.sersem <= 0 && s.krater !== x + ":" + z) { s.krater = x + ":" + z; s.sersem = 0.55; s.v *= 0.45; O.cal("kraterSarsinti", 0.65); O.parAt(s.x, 0.3, s.z, 8, 0x9a9ca3, 3, 0.12); } }
           if (!KRATER.some(([x, z, r]) => Math.hypot(s.x - x, s.z - z) < r)) s.krater = null;
@@ -166,9 +166,9 @@ export default function ayKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033); }); }
-        else girdiOku(araclar[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(araclar[i], H, dt || 0.033, ara); }); }
+        else girdiOku(araclar[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); const a = araclar[0]; a.x = -8; a.z = -26; a.a = 0.35; a.y = 1.3; a.v = 6;

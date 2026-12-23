@@ -373,9 +373,9 @@ export default function dusmanKur(O, Y) {
         const t = dusmanlar.filter(e => e.aktif && e.tur === "tank" && e.durum === "gel" && e.z > -2.6).sort((a, b) => b.z - a.z)[0];
         if (t) setTimeout(() => { if (t.aktif && t.durum === "gel") ez(t, o); }, 200);
       },
-      poz(P) {
-        if (iki) O.ikiP().forEach((H, i) => { if (H.var) vucutOku(H, oy[i]); else oy[i].var = false; });
-        else vucutOku(P, oy[0]);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) O.ikiP().forEach((H, i) => { if (H.var) vucutOku(H, oy[i], ara); else oy[i].var = false; });
+        else vucutOku(P, oy[0], ara);
       },
       onizle() {
         this.ac();

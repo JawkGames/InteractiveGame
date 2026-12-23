@@ -60,7 +60,7 @@ export default function tirmanisKur(O) {
   const eklemNokta=(m,yerel)=>v2.copy(yerel).applyMatrix4(m).applyMatrix4(gTers);
   function tirmanDurus(q, s, D, dt, duvar) {
     O.durusSifir(D); dt=dt||0.016;
-    s.bacF += (s.bacHedef - s.bacF) * us(dt, 10);
+    s.bacF += (s.bacHedef - s.bacF) * us(dt, 20);
     const f = s.bacF, kalk = Math.max(0, s.adimT) * 2;
     D.govdeX = 0.1; D.basX = 0.22; D.govdeY = 0; D.kalcaY = 0;      // gövde hafif geride, kafa ellere bakar
     if (s.sersem > 0) D.basY = Math.sin(O.zaman() * 30) * 0.25;

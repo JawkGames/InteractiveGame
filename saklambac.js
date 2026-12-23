@@ -982,7 +982,7 @@ export default function saklambac(O) {
       ekleGrup(B.kaba, mPlastik, false);
     },
     ac() {
-      grup.visible = true; O.zeminGoster(false); O.fov(66);
+      grup.visible = true; O.zeminGoster(false); O.fov(66); O.kamHiz(16);
       O.oyuncular().forEach(k => O.karakterTak(k, grup, 0, 0, 0, 1, 0));
       skor = [0, 0]; saklanan = 1; turBaslat(); sahne(0);
     },
@@ -1042,7 +1042,7 @@ export default function saklambac(O) {
       }
       sahne(dt); return 0;
     },
-    poz(_, dt) {
+    pozAra: true, poz(_, dt, ara) {
       O.ikiP().forEach((h, i) => {
         // Arama aşamasında saklanan oyuncunun pozisyonu ve eğik durumu dondurulur (değişmez!)
         if (evre === "ara" && i === saklanan) return;
@@ -1051,10 +1051,10 @@ export default function saklambac(O) {
         const boy = Math.max(0.05, h.tgovde || 0.25);
         const egim = (h.ox - h.kalcaX) * h.oran / boy * O.has();
         s.egim = Math.sign(egim) * sinirla((Math.abs(egim) - 0.15) * 3.6, 0, 1);
-        s.adim = O.adimHiz(s.adD || (s.adD = {}), h, dt || 0.033);      // ortak yürüme: ayak kaldır-indir
+        if (!ara) s.adim = O.adimHiz(s.adD || (s.adD = {}), h, dt || 0.033);      // ortak yürüme: ayak kaldır-indir
         s.tirman = [h.sol, h.sag].some(el => el.g > 0.4 && el.y < h.oy - boy * 0.2);
         // Çömelme / eğilme algılama: omuz yüksekliği referans dik duruşun altına inerse veya dizler kalçaya çok yaklaşırsa
-        if (s.dikY === null || h.oy < s.dikY) s.dikY = s.dikY === null ? h.oy : s.dikY + (h.oy - s.dikY) * 0.12;
+        if (s.dikY === null || !ara && h.oy < s.dikY) s.dikY = s.dikY === null ? h.oy : s.dikY + (h.oy - s.dikY) * 0.12;
         const dizY = [h.dizSol, h.dizSag].filter(a => a.g > 0.4).map(a => (a.y - h.kalcaY) / boy);
         const dizYakin = dizY.length > 0 && dizY.reduce((a, b) => a + b, 0) / dizY.length < 0.44;
         s.egik = (h.oy - s.dikY) > boy * 0.32 || dizYakin;

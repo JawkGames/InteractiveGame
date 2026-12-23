@@ -6,7 +6,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function taksiKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, teker, agacL, ufukDekor, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, takipKam, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const PITCH = 32, BLOK = 22, YOLLAR = [-80, -48, -16, 16, 48, 80], KENAR = 86;
   const binalar = [];
@@ -146,7 +146,7 @@ export default function taksiKur(O) {
       Object.assign(s, { x: 0, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, en: { onc: null, e: 0 } });
       s.x = 16; s.z = -8; s.kaldirim = 0; trafikKur();
       O.karakter().kok.visible = false;
-      const z = O.Z(); sure = z.kolay ? 180 : z.zor ? 120 : 150; kazanc = 0; teslim = 0; bolum = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; kornaT = 0; sersem = 0; bolumBasla(); O.fov(64); sahne_(0.016); yaz();
+      const z = O.Z(); sure = z.kolay ? 180 : z.zor ? 120 : 150; kazanc = 0; teslim = 0; bolum = 1; bitti = false; bitirildi = false; bitisT = 0; mesajT = 0; kornaT = 0; sersem = 0; bolumBasla(); O.fov(64); takipKam(); sahne_(0.016); yaz();
     },
     kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
     bekle(dt) { sahne_(dt); },
@@ -176,7 +176,7 @@ export default function taksiKur(O) {
       return 0;
     },
     tus() {}, dokun() {},
-    poz(P, dt) { girdiOku(s, P, dt || 0.033); },
+    pozAra: true, poz(P, dt, ara) { girdiOku(s, P, dt || 0.033, ara); },
     onizle() {
       this.ac(); s.x = 14; s.z = -30; s.a = 0.12; s.v = 7; yolcu = { x: 22, z: -4, n: 1 }; isaretY.position.set(22, 7, -4); insanlar.forEach((m, i) => { m.visible = !i; }); insan.position.set(22, 0.2, -4); kazanc = 85; sure = 60; sahne_(0.05); yaz();
     }

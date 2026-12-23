@@ -10,7 +10,7 @@ import ortakKur from "./yeniOrtak.js";
 export default function kepceKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
-  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
+  const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, citYap, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, kamYeni, kamAyarla, takipKam, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const YARI = 32, KUM = 0xe4c27c, KAPASITE = 3, AD = O.oyuncuAdlari;
   const YIGIN = [[-20, -14], [18, -16], [4, 22]];
@@ -326,7 +326,7 @@ export default function kepceKur(O) {
         pl.forEach((s, i) => O.tut.bindir(ch[i], kep[i].g));
         if (!iki) { const t = kamyon[0]; kamyon.teslim = 0; t.yuk_ = 0; t.kaldir = 0; kamyonSira = 0; kamyonBas(true); }
         bolum = 1; bolumTes = 0; sure = iki ? 120 : SURE1(); skor = 0; skorF = 0; yukSay = 0; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0;
-        O.fov(62); sahne_(0.016); kameralar(); yaz();
+        O.fov(62); takipKam(); sahne_(0.016); kameralar(); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
       bekle(dt) { sahne_(dt); kameralar(); },
@@ -346,9 +346,9 @@ export default function kepceKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) { girdiOku(pl[i], H, dt || 0.033); basOku(pl[i], H); } }); }
-        else { girdiOku(pl[0], P, dt || 0.033); basOku(pl[0], P); }
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) { girdiOku(pl[i], H, dt || 0.033, ara); if (!ara) basOku(pl[i], H); } }); }
+        else { girdiOku(pl[0], P, dt || 0.033, ara); if (!ara) basOku(pl[0], P); }
       },
       onizle() {
         this.ac(); const L = pl[0]; L.x = iki ? -4 : -3; L.z = 6; L.a = 0.5; L.el = L.elH = 0.85; L.dolu = 1; L.kepY = 1;

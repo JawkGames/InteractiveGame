@@ -253,8 +253,8 @@ export default function hafizaKur(O) {
         else { const l = lv(["ArrowLeft", "a"], ["ArrowRight", "d"], ["z", "ArrowDown"], ["c", "ArrowUp"]); if (l >= 0) giris(ks[0], 0, l); }
       },
       dokun(x, y) { if (!iki && ks[0]) giris(ks[0], 0, (y > 0.6 ? 2 : 0) + (x < 0.5 ? 0 : 1)); },
-      poz(P, dt) {
-        const oku = (s, H) => { girdiOku(s, H, dt || 0.033); s.kamT = 0.6; ayakOku(s, H); };
+      pozAra: true, poz(P, dt, ara) {
+        const oku = (s, H) => { girdiOku(s, H, dt || 0.033, ara); s.kamT = 0.6; if (!ara) ayakOku(s, H); };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H); }); }
         else oku(ks[0], P);
       },

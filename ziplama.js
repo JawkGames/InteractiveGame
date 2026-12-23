@@ -96,7 +96,7 @@ export default function ziplamaKur(O) {
         K.cevre.kusCirp(kus, zm * 8 + i);
       }
       ks.forEach((s, i) => {
-        const hedef = Math.max(2, s.y + 0.8); s.camY += (hedef - s.camY) * Math.min(1, dt * 4);
+        const hedef = Math.max(2, s.y + 0.8); s.camY += (hedef - s.camY) * us(dt, 6);
         s.g.position.set(s.cx + s.x, s.y, 0.9); s.g.rotation.z = s.dir * -0.12; s.g.scale.set(1, 1 + Math.min(0.2, Math.abs(s.vy) * 0.01), 1); s.g.visible = !s.oldu;
         s.pl.forEach(q => { if (!q.a) return; if (q.mov) { q.x = q.hx + Math.sin(zm * 1.4 * YAVAS + q.ph) * 1.8; q.x = sinirla(q.x, -YARI + 1, YARI - 1); } q.g.position.set(s.cx + q.x, q.y, 0); if (q.kirik) { q.g.position.y -= (zm * 0 + q.kt) * 6; q.g.rotation.z += dt * 3; } if ((q.kirik && q.kt>1) || q.y < s.camY - 11 || q.y > s.camY+26) { q.a = false; q.g.visible = false; q.g.rotation.z = 0; } });
       });
@@ -130,7 +130,7 @@ export default function ziplamaKur(O) {
         }
         sure -= dt; mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04) * YAVAS;      // ağır çekim: zıplama yüksekliği aynı, süzülerek (yön verecek vakit olur)
         ks.forEach((s, i) => {
-          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.yonY = (s.yonY || 0) + (s.yatH - (s.yonY || 0)) * us(dt, 5), s.dir = s.yonY; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön
+          if (s.oldu) return; s.superT = Math.max(0, s.superT - dt); surus(s, dt, { vmax: 0, don: 0 }, iki); if (O.kameraKontrol() && s.kamT > 0) s.yonY = (s.yonY || 0) + (s.yatH - (s.yonY || 0)) * us(dt, 26), s.dir = s.yonY; s.x0 = s.x;      // kamerada gövdeyi yatırarak yön
           s.px = (s.px || 0) + s.dir * 9.5 * dtc; if (s.px > YARI + 0.5) s.px = -YARI - 0.5; else if (s.px < -YARI - 0.5) s.px = YARI + 0.5; s.x = s.px;
           if (s.elH < 0.5) s.arm = true; if (s.arm && s.superT <= 0 && s.elH > 0.78 && s.el > 0.55) { s.arm = false; s.superT = 2.6; s.vy = VSUPER; s.inisT = INIS; O.cal("superZipla", 0.65); O.parAt(s.cx + s.x, s.y, 0, 8, 0xffd23f, 4, 0.12); }
           const oy = s.y; s.vy -= G * dtc; s.y += s.vy * dtc;
@@ -150,9 +150,9 @@ export default function ziplamaKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks.forEach(s => { s.y = 8; s.enY = 8; s.camY = 8; s.vy = 5; uret(s); }); sahne_(0.05); yaz(); if (!iki) { const s = ks[0]; O.hPoz.set(s.cx + s.x + 1.1, s.y + 1.9, 6.4); O.hBak.set(s.cx + s.x, s.y + 0.8, 0); } else { const a = ks[0], b = ks[1], mx = (a.cx + a.x + b.cx + b.x) / 2; O.hPoz.set(mx, a.y + 3, 13); O.hBak.set(mx, a.y + 0.8, 0); } }
     };

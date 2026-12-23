@@ -282,17 +282,18 @@ export default function kovboyKur(O, Y) {
     // ---------------- giriş (kamera) ----------------
     // Nişan: elin kamera görüntüsündeki yeri (ayna) → ekran. Ortadan biraz büyütülür (KAZANC) ki kenarlara el kadrajdan çıkmadan ulaşılsın.
     // Nişan bilekten: bilekten dirsek yönünde biraz ileri alınan nokta (tabancanın namlusu). Ayrı el modeli yok (hız ve uzak mesafe için).
-    const KAZANC = 1.25, OLU = 0.012;      // ölü bölge: küçük titremeler nişangâhı oynatmaz
-    function nisanOku(P, dt) {
+    const KAZANC = 1.25;
+    function nisanOku(P, dt, ara) {      // ara: kamera kareleri arasında yalnız nişan yeri tazelenir; ateş (sekme hızı) ham kareden
       const simdi = performance.now() / 1000, d = Math.max(dt, 0.02), hs = O.has();
       for (const E of ELLER) {
         const h = E.i ? P.sag : P.sol; E.gor = h.g > 0.3; if (!E.gor) continue;
         const ux = h.x + (h.x - h.ex) * 0.35, uy = h.y + (h.y - h.ey) * 0.35;
         const ax = sinirla((ux * 2 - 1) * KAZANC * hs, -1.02, 1.02), ay = sinirla(-(uy * 2 - 1) * KAZANC * hs, -1.02, 1.02);
-        if (Math.abs(ax - E.hx) > OLU || Math.abs(ay - E.hy) > OLU) { E.hx = ax; E.hy = ay; }
+        E.hx = ax; E.hy = ay; if (ara) continue;
+        const hy = P.ham ? (E.i ? P.ham.sag : P.ham.sol).y : h.y;
         // Ateş: bileği hızla yukarı sektirmek (geri tepme). Nişangâhı hedefte tutmak da ateşler (guncelle'de)
-        if (E.ilk) { E.py = h.y; E.ilk = false; }
-        const vy = (E.py - h.y) / d / P.tgovde; E.vy += (vy - E.vy) * 0.6; E.py = h.y;
+        if (E.ilk) { E.py = hy; E.ilk = false; }
+        const vy = (E.py - hy) / d / P.tgovde; E.vy += (vy - E.vy) * 0.6; E.py = hy;
         if (E.hazir && simdi > E.bekle && E.vy > 2.3 / hs) { E.hazir = false; E.bekle = simdi + 0.3; ates(E.ax, E.ay, E); }
         if (!E.hazir && E.vy < 0.4 && simdi > E.bekle) E.hazir = true;
       }
@@ -315,9 +316,9 @@ export default function kovboyKur(O, Y) {
       O.durusUygula(k, Dd);
     }
     function sahne_(dt) {
-      const s = us(dt, Z().kolay ? 14 : 18);
+      const yv = Z().kolay ? 8 : 10;      // el sabitken nişangâh durur, oynayınca elle aynı anda gider
       for (const E of ELLER) {
-        E.ax += (E.hx - E.ax) * s; E.ay += (E.hy - E.ay) * s;
+        const s = O.uyumlu(Math.hypot(E.hx - E.ax, E.hy - E.ay), 0.05, dt, yv, 48); E.ax += (E.hx - E.ax) * s; E.ay += (E.hy - E.ay) * s;
         const r = nisanIsini(E.ax, E.ay); E.imlec.position.copy(r.origin).addScaledVector(r.direction, 4); E.imlec.quaternion.copy(O.kamera.quaternion);
         E.imlec.visible = E.gor || !O.kameraKontrol();
         E.imlec.scale.setScalar(E.geriTep > 0 ? 1.25 : E.kilit.h ? 1.35 - E.kilit.t * 0.6 : 1);      // kilitlenirken nişangâh daralır
@@ -467,7 +468,7 @@ export default function kovboyKur(O, Y) {
       },
       tus(k) { if (k === " " || k === "ArrowUp") { const E = ELLER[O.isaretci.x < 0.5 ? 0 : 1]; ates(E.ax, E.ay, E); } },
       dokun(x, y) { if (O.kameraKontrol()) return; const E = ELLER[x < 0.5 ? 0 : 1]; E.hx = E.ax = x * 2 - 1; E.hy = E.ay = -(y * 2 - 1); ates(E.ax, E.ay, E); },
-      poz(P, dt) { nisanOku(P, dt || 0.033); },
+      pozAra: true, poz(P, dt, ara) { nisanOku(P, dt || 0.033, ara); },
       onizle() {
         this.ac(); ELLER[0].ax = ELLER[0].hx = -0.5; ELLER[0].ay = ELLER[0].hy = 0.15; ELLER[1].ax = ELLER[1].hx = 0.42; ELLER[1].ay = ELLER[1].hy = 0.05;
         for (const [tur, i] of [["haydut", 0], ["sise", 2], ["teneke", 4], ["haydut", 6], ["dost", 9]]) {
