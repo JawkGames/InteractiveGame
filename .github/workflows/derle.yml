@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: derle-${{ github.ref }}
@@ -79,3 +80,37 @@ jobs:
         run: |
           gh release delete son --yes --cleanup-tag || true
           gh release create son cikti/* --title "Son sürüm (#${{ github.run_number }})" --notes "Otomatik derleme #${{ github.run_number }}" --latest
+
+      # ── Google Play'e otomatik yükleme (JawkGames ortak adımı: tüm oyunlarda birebir aynı) ──
+      # Anahtarsız Google girişi (Workload Identity: Google Cloud jawk-play, hizmet hesabı github-play).
+      # İmzalı AAB üretim kanalına TASLAK gider; incelemeye gönderme Play Console'dan elle yapılır.
+      # Paket adı AAB'nin kendisinden okunur. Play'de hiç sürümü olmayan yeni oyunun ilk AAB'si elle yüklenir.
+      - name: Play yükleme hazırlığı
+        id: play
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          AAB=$(find . -path ./node_modules -prune -o -path '*/outputs/bundle/*elease*/*.aab' -print | head -1)
+          if [ -z "$AAB" ] || [ -z "$KS" ]; then echo "Play'e yükleme atlandı: imzalı AAB yok (bu depoda UPLOAD_KEYSTORE_BASE64 tanımlı mı?)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          PAKET=$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB" --xpath /manifest/@package)
+          MAP=$(find . -path ./node_modules -prune -o -path '*/outputs/mapping/*elease*/mapping.txt' -print | head -1)
+          { echo "aab=$AAB"; echo "paket=$PAKET"; echo "mapping=$MAP"; } >> "$GITHUB_OUTPUT"
+          echo "Play'e taslak olarak yüklenecek: $PAKET" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Google girişi (anahtarsız)
+        id: gauth
+        if: steps.play.outputs.aab != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1039130156976/locations/global/workloadIdentityPools/github/providers/jawkgames
+          service_account: github-play@jawk-play.iam.gserviceaccount.com
+      - name: Google Play'e yükle (üretim, taslak)
+        if: steps.play.outputs.aab != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.gauth.outputs.credentials_file_path }}
+          packageName: ${{ steps.play.outputs.paket }}
+          releaseFiles: ${{ steps.play.outputs.aab }}
+          tracks: production
+          status: draft
+          mappingFile: ${{ steps.play.outputs.mapping }}

@@ -119,3 +119,5 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Çizim: `transmission` kullanılmaz; çift yüzlü saydamda `forceSinglePass` (`malzemeKalite` verir); geniş zemin en son çizilir (`userData.sira`); 1,5 pikselden küçük kalan nesne çizilmez (`eleme`); doku süzme kademeye göre (`DOKU_SUZME`). Her karede `new THREE.*` yapılmaz.
 
 - v6.7: iOS'ta açılıştaki sessiz satın alma kontrolü (`geriYukle(true)`) `restorePurchases` çağırmaz (Apple giriş penceresi açıyordu); yalnız `getPurchases` ile bakar. `restorePurchases` iOS'ta sadece "Satın alımı geri yükle" düğmesiyle çalışır. Android aynı.
+
+- Google Play'e otomatik yükleme (2026-12-26, tüm JawkGames oyunlarında aynı adım): Android iş akışının sonunda imzalı AAB, anahtarsız Google girişiyle (Workload Identity: Google Cloud jawk-play, hizmet hesabı github-play) Play'e üretim kanalına TASLAK yüklenir; incelemeye gönderme Play Console'dan elle. Paket adı AAB'den okunur. Depo gizliyse UPLOAD_KEYSTORE_BASE64 + UPLOAD_KEY_PASSWORD depo secret'ı olmalı (ücretsiz planda org secret gizli depoya ulaşmaz).
