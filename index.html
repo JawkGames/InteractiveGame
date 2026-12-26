@@ -480,7 +480,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "6.6";
+const SURUM = "6.7";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -5123,7 +5123,8 @@ async function satisBaslat() {
 async function geriYukle(sessiz) {
   if (!Satis) { if (!sessiz) kilitMesaj("Satın alma sadece Play Store sürümünde çalışır"); return; }
   try {
-    try { await Satis.restorePurchases(); } catch (e) {}
+    // iOS'ta restorePurchases Apple giriş penceresi açar: yalnız oyuncu "geri yükle"ye basınca çağrılır (açılışta sessiz kontrol giriş istemez)
+    if (!sessiz || PLATFORM !== "ios") { try { await Satis.restorePurchases(); } catch (e) {} }
     const r = await Satis.getPurchases({ productType: "inapp" });
     if (r && r.purchases && r.purchases.some(gecerli)) { tumunuAc(); if (!sessiz) { kilitMesaj("Teşekkürler! Tüm oyunlar açıldı"); setTimeout(kilitKapat, 1200); } }
     else if (!sessiz) kilitMesaj("Satın alma bulunamadı");

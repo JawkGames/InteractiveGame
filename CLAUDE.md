@@ -117,3 +117,5 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - Hedef: hareket → ekran 20-40 ms, ağır araçta en çok ~100 ms. Ölçüm: `node scripts/tepki/olc.mjs . sonuc.json oyun` (titreme: sonuna `titre`). Testler: `node --test scripts/tests/*.mjs`.
 - Akıcılık (`grafik-kalite.js`): çözünürlük (`cizOlcek`) 60 kareyi tutacak kadar azar azar iner / çıkar; grafik kademesi yalnız sonraki oyun açılırken değişir (`kademeSec`; saniyede 31 kareden az kalan cihazda hemen). `ig_akis`'te saklanır. 90 Hz ekranda 90 kare.
 - Çizim: `transmission` kullanılmaz; çift yüzlü saydamda `forceSinglePass` (`malzemeKalite` verir); geniş zemin en son çizilir (`userData.sira`); 1,5 pikselden küçük kalan nesne çizilmez (`eleme`); doku süzme kademeye göre (`DOKU_SUZME`). Her karede `new THREE.*` yapılmaz.
+
+- v6.7: iOS'ta açılıştaki sessiz satın alma kontrolü (`geriYukle(true)`) `restorePurchases` çağırmaz (Apple giriş penceresi açıyordu); yalnız `getPurchases` ile bakar. `restorePurchases` iOS'ta sadece "Satın alımı geri yükle" düğmesiyle çalışır. Android aynı.
