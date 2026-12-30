@@ -74,10 +74,15 @@ if (adim === "android") {
   const man = path.join(app, "src/main/AndroidManifest.xml");
   let m = fs.readFileSync(man, "utf8");
   if (!m.includes("permission.CAMERA")) m = m.replace("<application", '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera.front" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application');
-  // AdMob uygulama kimliği, reklam kimliği izni, Google Play satın alma izni
+  // AdMob uygulama kimliği, karma kitle için reklam kimliği engeli, Google Play satın alma izni
   const ADMOB = "ca-app-pub-7983529419004158~6435142212";
   if (!m.includes("gms.ads.APPLICATION_ID")) m = m.replace(/<application([^>]*)>/, `<application$1>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${ADMOB}" />`);
-  if (!m.includes("permission.AD_ID")) m = m.replace("<application", '<uses-permission android:name="com.google.android.gms.permission.AD_ID" />\n    <application');
+  if (!m.includes("xmlns:tools=")) m = m.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"');
+  for (const perm of ["com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID", "android.permission.ACCESS_ADSERVICES_TOPICS", "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"]) {
+    m = m.replace('<uses-permission android:name="' + perm + '" />', '');
+    if (!m.includes(perm + '"')) m = m.replace("<application", '<uses-permission android:name="' + perm + '" tools:node="remove" />\n    <application');
+  }
+  if (!m.includes("DELAY_APP_MEASUREMENT_INIT")) m = m.replace(/<application([^>]*)>/, '$&\n        <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />');
   if (!m.includes("vending.BILLING")) m = m.replace("<application", '<uses-permission android:name="com.android.vending.BILLING" />\n    <application');
   if (!m.includes("screenOrientation")) m = m.replace("<activity", '<activity\n            android:screenOrientation="sensorLandscape"');
   // Donanım özellikleri zorunlu değil (Play Console "gerekli donanım özellikleri cihazları kısıtlıyor" uyarısı çıkmasın)
@@ -138,6 +143,17 @@ public class MainActivity extends BridgeActivity {
   // Play Console: yerel kod hata ayıklama sembolleri AAB'ye eklenir (eksik sembol uyarısı çıkmaz)
   if (!g.includes('debugSymbolLevel'))
     g = g.replace(/defaultConfig\s*\{/, "$&\n        ndk { debugSymbolLevel 'FULL' }");
+  // Game ID 800571816: BP_Banner_Android, BP_Interstitial_Android ve BP_Rewarded_Android
+  // AdMob uyumlulaştırma panelinde eşlenir. Unity bağımsız başlatılmaz.
+  if (!g.includes("com.google.ads.mediation:unity:")) g += `
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.unity3d.ads:unity-ads:4.22.0'
+    implementation 'com.google.ads.mediation:unity:4.22.0.0'
+}
+`;
+  const vars = path.join(app, "../variables.gradle");
+  if (!fs.readFileSync(vars, "utf8").includes("ext.playServicesAdsVersion =")) fs.appendFileSync(vars, "\next.playServicesAdsVersion = '25.5.0'\n");
   fs.writeFileSync(gradle, g);
   const pro = path.join(app, "proguard-rules.pro");
   let pr = fs.existsSync(pro) ? fs.readFileSync(pro, "utf8") : "";

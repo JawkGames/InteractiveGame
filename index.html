@@ -3794,6 +3794,7 @@ $("kameraAc").addEventListener("click", async () => {      // 1. tık: menüyü 
 //  MENÜ VE AKIŞ
 // =====================================================================================================
 function menuGoster() {
+  if (durum === "bitti") gecisDene();
   $("tehlike").style.opacity = "0";
   geriSayT = 0; geriSayYaz("");
   $("cikisPanel").style.display = "none"; $("duraklatYazi").style.display = "none"; $("ayarCubuk").style.display = "none";
@@ -4977,7 +4978,7 @@ const PLATFORM = yerel && capN.getPlatform ? capN.getPlatform() : "web";      //
 // Reklam kimlikleri platforma göre. Boş kalan kimlik yerine Google'ın test reklamı gösterilir (gerçek gelir gelmez).
 // Uygulama kimlikleri (ca-app-pub-...~...) derlemede telefona yazılır: scripts/hazirla.js
 const REKLAM_KIMLIK = {
-  android: { banner: "ca-app-pub-7983529419004158/3808978875", odullu: "ca-app-pub-7983529419004158/4850597801" },
+  android: { gecis: "", banner: "ca-app-pub-7983529419004158/3808978875", odullu: "ca-app-pub-7983529419004158/4850597801" },
   ios:     { banner: "ca-app-pub-7983529419004158/9236791686", odullu: "ca-app-pub-7983529419004158/7456806152" }
 };
 const REKLAM_TEST = {
@@ -5066,7 +5067,24 @@ function yasSor() {
     $("yasPanel").style.display = "flex";
   });
 }
+// Android'de yalnız doğum yılı biliniyor. En küçük olası yaşı kullan.
+function androidYas() {
+  const yil = Number(lsAl("ig_dogum")), fark = new Date().getFullYear() - yil;
+  return Number.isInteger(yil) && fark >= 2 && fark <= 100 ? fark - 1 : null;
+}
+let bitenOyun = 0, sonrakiGecis = Date.now() + 180000, gecisHazir = false;
+async function gecisHazirla() {
+  if (PLATFORM !== "android" || !REKLAM.gecis || !reklamHazir || tumAcik || !(androidYas() >= 18)) return;
+  try { await AdMob.prepareInterstitial(reklamKimlik("gecis")); gecisHazir = true; } catch {}
+}
+async function gecisDene() {
+  if (!gecisHazir || tumAcik || islemde || !(androidYas() >= 18) || ++bitenOyun < 3 || Date.now() < sonrakiGecis) return;
+  gecisHazir = false; bitenOyun = 0; sonrakiGecis = Date.now() + 180000;
+  try { await AdMob.showInterstitial(); } catch {}
+  gecisHazirla();
+}
 function reklamAyari() {      // AdMob.initialize seçenekleri: yaşa göre etiketler; içerik sınırı her yaşta "General" (v5.169, Play Aileler politikası)
+  if (PLATFORM === "android") return androidYas() >= 18 ? { maxAdContentRating: "General" } : { tagForChildDirectedTreatment: true, maxAdContentRating: "General" };
   const y = yas();
   if (y === null || y < YAS_COCUK) return { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: "General" };
   if (y < YAS_RIZA) return { tagForUnderAgeOfConsent: true, maxAdContentRating: "General" };
@@ -5076,8 +5094,14 @@ async function reklamBaslat() {
   if (!AdMob) return;
   try {
     const ayar = reklamAyari(), cocuk = !!ayar.tagForChildDirectedTreatment;
+    if (PLATFORM === "android") {
+      if (androidYas() === null || tumAcik) return;
+      let bilgi = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: cocuk });
+      if (!cocuk && bilgi.status === "REQUIRED" && bilgi.isConsentFormAvailable) bilgi = await AdMob.showConsentForm();
+      if (bilgi.canRequestAds !== true || tumAcik) return;
+    }
     await AdMob.initialize(ayar);
-    if (!cocuk) try {        // AB kullanıcıları için izin formu (gerekirse); çocuklara gösterilmez
+    if (PLATFORM !== "android" && !cocuk) try {        // AB kullanıcıları için izin formu (gerekirse); çocuklara gösterilmez
       const bilgi = await AdMob.requestConsentInfo(ayar.tagForUnderAgeOfConsent ? { tagForUnderAgeOfConsent: true } : {});
       if (bilgi.isConsentFormAvailable && bilgi.status === "REQUIRED") await AdMob.showConsentForm();
     } catch (e) {}
@@ -5086,6 +5110,7 @@ async function reklamBaslat() {
       if (att && att.status === "notDetermined") await AdMob.requestTrackingAuthorization();
     } catch (e) {}
     reklamHazir = true;
+    gecisHazirla();
     try { AdMob.addListener("bannerAdSizeChanged", b => altBosluk(b && b.height)); } catch (e) {}
     bannerGoster();
   } catch (e) { console.warn("AdMob başlatılamadı", e); }
@@ -5094,6 +5119,7 @@ async function reklamBaslat() {
 async function odulluIzle() {
   if (!yerel) return true;
   if (!AdMob || !reklamHazir) return false;
+  sonrakiGecis = Date.now() + 180000;
   let odul = false, bitir;
   const bitti = new Promise(r => { bitir = r; }), tut = [];
   const dinle = async (ad, f) => { try { tut.push(await AdMob.addListener(ad, f)); } catch (e) {} };
