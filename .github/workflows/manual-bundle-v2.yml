@@ -1,6 +1,9 @@
 name: Age separated ads - signed production draft
 on:
   workflow_dispatch:
+  push:
+    branches: [android/interactive-1-0-18-draft]
+    paths: [.github/workflows/manual-bundle-v2.yml]
 env:
   PKG: 'com.jawk.interactivegame'
   NEW_NAME: '1.0.18'
