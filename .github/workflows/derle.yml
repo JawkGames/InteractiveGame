@@ -51,7 +51,7 @@ jobs:
             echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> $GITHUB_ENV
             export KEYSTORE_PATH=$RUNNER_TEMP/upload.jks
           fi
-          node scripts/hazirla.js android
+          GITHUB_RUN_NUMBER=$((GITHUB_RUN_NUMBER + 2)) node scripts/hazirla.js android
           npx cap sync android
 
       - name: Test APK derle

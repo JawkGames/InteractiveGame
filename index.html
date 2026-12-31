@@ -5012,7 +5012,11 @@ function kilitGoster(o) {
   $("kpSatin").textContent = t("⭐ Tüm oyunları aç") + (fiyat ? " — " + fiyat : "");
   $("kpNot").textContent = t("Kalıcı açılır, reklamlar da kalkar");
   $("kpGeri").textContent = t("Satın alımı geri yükle"); $("kpKapat").textContent = t("Kapat");
-  if (kameraKontrol()) { $("kpReklam").classList.add("onay"); kilitMesaj("Reklamı başlatmak için taç pozunu tekrar yap"); }
+  const adsAllowed = PLATFORM !== "android" || androidYas() >= 18;
+  $("kpReklam").disabled = !adsAllowed;
+  $("kpReklam").style.display = adsAllowed ? "" : "none";
+  if (!adsAllowed) { $("kpYazi").textContent = t("Bu oyun kilitli"); $("kpJest").textContent = ""; }
+  if (adsAllowed && kameraKontrol()) { $("kpReklam").classList.add("onay"); kilitMesaj("Reklamı başlatmak için taç pozunu tekrar yap"); }
   $("kilitPanel").style.display = "flex";
 }
 function kilitKapat() { $("kilitPanel").style.display = "none"; kilitOnay = false; menuGoster(); }
@@ -5034,7 +5038,7 @@ if (!yerel) {
 // --- Reklam ---
 function altBosluk(px) { altPx = Math.round(px || 0); document.documentElement.style.setProperty("--alt", altPx + "px"); boyutla(); }
 async function bannerGoster() {
-  if (!AdMob || !reklamHazir || tumAcik || bannerAcik) return;
+  if (!AdMob || !reklamHazir || tumAcik || bannerAcik || (PLATFORM === "android" && !(androidYas() >= 18))) return;
   try {
     await AdMob.showBanner({ ...reklamKimlik("banner"), adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0 });
     bannerAcik = true;
@@ -5095,7 +5099,7 @@ async function reklamBaslat() {
   try {
     const ayar = reklamAyari(), cocuk = !!ayar.tagForChildDirectedTreatment;
     if (PLATFORM === "android") {
-      if (androidYas() === null || tumAcik) return;
+      if (!(androidYas() >= 18) || tumAcik) return;
       let bilgi = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: cocuk });
       if (!cocuk && bilgi.status === "REQUIRED" && bilgi.isConsentFormAvailable) bilgi = await AdMob.showConsentForm();
       if (bilgi.canRequestAds !== true || tumAcik) return;
@@ -5118,7 +5122,7 @@ async function reklamBaslat() {
 // Ödüllü reklam: ödül kazanıldıysa true. Web'de deneme için hemen true döner.
 async function odulluIzle() {
   if (!yerel) return true;
-  if (!AdMob || !reklamHazir) return false;
+  if (!AdMob || !reklamHazir || (PLATFORM === "android" && !(androidYas() >= 18))) return false;
   sonrakiGecis = Date.now() + 180000;
   let odul = false, bitir;
   const bitti = new Promise(r => { bitir = r; }), tut = [];

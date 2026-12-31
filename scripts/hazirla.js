@@ -74,11 +74,14 @@ if (adim === "android") {
   const man = path.join(app, "src/main/AndroidManifest.xml");
   let m = fs.readFileSync(man, "utf8");
   if (!m.includes("permission.CAMERA")) m = m.replace("<application", '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera.front" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application');
-  // AdMob uygulama kimliği, karma kitle için reklam kimliği engeli, Google Play satın alma izni
+  // AdMob uygulama kimliği, yalnız yetişkin reklam akışı, Google Play satın alma izni
   const ADMOB = "ca-app-pub-7983529419004158~6435142212";
   if (!m.includes("gms.ads.APPLICATION_ID")) m = m.replace(/<application([^>]*)>/, `<application$1>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${ADMOB}" />`);
   if (!m.includes("xmlns:tools=")) m = m.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"');
-  for (const perm of ["com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID", "android.permission.ACCESS_ADSERVICES_TOPICS", "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"]) {
+  // Normalize older generated manifests, including tools:node="remove".
+  m = m.replace(/<uses-permission\b[^>]*android:name="com\.google\.android\.gms\.permission\.AD_ID"[^>]*\/>/g, "");
+  m = m.replace("<application", '<uses-permission android:name="com.google.android.gms.permission.AD_ID" />\n    <application');
+  for (const perm of ["android.permission.ACCESS_ADSERVICES_AD_ID", "android.permission.ACCESS_ADSERVICES_TOPICS", "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"]) {
     m = m.replace('<uses-permission android:name="' + perm + '" />', '');
     if (!m.includes(perm + '"')) m = m.replace("<application", '<uses-permission android:name="' + perm + '" tools:node="remove" />\n    <application');
   }

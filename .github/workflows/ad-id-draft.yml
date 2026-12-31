@@ -1,0 +1,181 @@
+name: Verify AD_ID and upload production draft
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ad-id-draft.yml']
+env:
+  PKG: 'com.jawk.interactivegame'
+  NEW_NAME: '1.0.17'
+jobs:
+  versions:
+    if: github.event.before == 'd0852eae213a9ed13fe8a40d10a47fd9b2857cba'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      code: ${{ steps.check.outputs.code }}
+    steps:
+      - uses: google-github-actions/auth@v2
+        id: login
+        with:
+          workload_identity_provider: projects/1039130156976/locations/global/workloadIdentityPools/github/providers/jawkgames
+          service_account: github-play@jawk-play.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - id: check
+        env:
+          TOKEN: ${{ steps.login.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request as u
+          url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+os.environ['PKG']+'/edits'
+          def req(path='',method='GET'):
+              r=u.Request(url+path,b'{}' if method=='POST' else None,{'Authorization':'Bearer '+os.environ['TOKEN'],'Content-Type':'application/json'},method=method)
+              return json.loads(u.urlopen(r,timeout=40).read() or '{}')
+          edit='/'+req('','POST')['id']
+          try:
+              codes=[int(v['versionCode']) for kind in ('bundles','apks') for v in req(edit+'/'+kind).get(kind,[])]
+              codes.extend(int(v) for t in req(edit+'/tracks').get('tracks',[]) for r in t.get('releases',[]) for v in r.get('versionCodes',[]))
+              top=max(codes)
+              code=max(16,top)+1
+              print('PLAY_MAX',top,'NEW_CODE',code)
+              assert code<=2100000000
+              print('code='+str(code),file=open(os.environ['GITHUB_OUTPUT'],'a'))
+          finally:
+              req(edit,'DELETE')
+          PY
+  bundle:
+    needs: versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      NEW_CODE: ${{ needs.versions.outputs.code }}
+      RELEASE: 'true'
+      KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+    steps:
+      - name: Set final Android version
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          cat > "$RUNNER_TEMP/version.gradle" <<'EOF'
+          gradle.beforeProject { project ->
+            project.pluginManager.withPlugin('com.android.application') {
+              def components = project.extensions.getByName('androidComponents')
+              components.onVariants(components.selector().all(), { variant ->
+                variant.outputs.each { output ->
+                  output.versionCode.set(Integer.parseInt(System.getenv('NEW_CODE')))
+                  output.versionName.set(System.getenv('NEW_NAME'))
+                }
+              } as org.gradle.api.Action)
+            }
+          }
+          EOF
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Paketleri kur
+        run: npm ci
+
+      - name: Hareket modelini indir (uygulamaya gömülür, internetsiz çalışır)
+        run: |
+          mkdir -p model
+          curl -fL --retry 3 -o model/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          curl -fL --retry 3 -o model/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+          ls -la model
+
+      - name: Android projesini oluştur
+        run: |
+          node scripts/hazirla.js www
+          node scripts/hazirla.js config
+          npx cap add android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/upload.jks
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> $GITHUB_ENV
+            export KEYSTORE_PATH=$RUNNER_TEMP/upload.jks
+          fi
+          GITHUB_RUN_NUMBER="$NEW_CODE" node scripts/hazirla.js android
+          npx cap sync android
+
+      - name: Yayın AAB derle (anahtar varsa imzalı, yoksa imzasız — sonra elle imzalanır)
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          KEY_ALIAS: upload
+          KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon -I "$RUNNER_TEMP/version.gradle"
+      - name: Verify signature, package, version and final AD_ID permission
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=$(find android -path '*/outputs/bundle/release/*.aab' -print -quit)
+          jarsigner -verify "$file" | grep -F 'jar verified.'
+          curl -fsSL -o "$RUNNER_TEMP/bt.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          attr() { java -jar "$RUNNER_TEMP/bt.jar" dump manifest --bundle "$file" --xpath "/manifest/@$1"; }
+          test "$(attr package)" = "$PKG"
+          test "$(attr android:versionCode)" = "$NEW_CODE"
+          test "$(attr android:versionName)" = "$NEW_NAME"
+          java -jar "$RUNNER_TEMP/bt.jar" dump manifest --bundle "$file" > "$RUNNER_TEMP/final.xml"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, os
+          root = ET.parse(os.environ['RUNNER_TEMP']+'/final.xml')
+          a = '{http://schemas.android.com/apk/res/android}'
+          perms = [p for p in root.findall('uses-permission') if p.get(a+'name')=='com.google.android.gms.permission.AD_ID']
+          assert len(perms)==1 and a+'maxSdkVersion' not in perms[0].attrib, 'Missing or restricted AD_ID'
+          if os.environ['PKG']=='com.jawk.interactivegame':
+              assert any(m.get(a+'name')=='com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT' and m.get(a+'value')=='true' for m in root.findall('application/meta-data'))
+          print('AD_ID_PERMISSION_OK', os.environ['PKG'])
+          PY
+          out="$PKG-$NEW_CODE.aab"
+          cp "$file" "$out"
+          unzip -p "$file" 'base/dex/*.dex' > "$RUNNER_TEMP/classes"
+          for cls in com/google/ads/mediation/unity com/unity3d/ads com/google/android/gms/ads; do
+            if grep -aFq "$cls" "$RUNNER_TEMP/classes"; then echo "DEX_PRESENT $cls"; else echo "DEX_UNKNOWN $cls"; fi
+          done
+          echo "VERIFIED $PKG $NEW_CODE $NEW_NAME"
+          sha256sum "$out"
+          gh release create "ad-id-$NEW_CODE" "$out" --target "$GITHUB_SHA" --title "$PKG $NEW_NAME ($NEW_CODE)" --notes "Signed AD_ID fix. Run $GITHUB_RUN_ID." --latest=false
+      - uses: google-github-actions/auth@v2
+        id: play
+        with:
+          workload_identity_provider: projects/1039130156976/locations/global/workloadIdentityPools/github/providers/jawkgames
+          service_account: github-play@jawk-play.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Upload production draft only
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.play.outputs.credentials_file_path }}
+          packageName: ${{ env.PKG }}
+          releaseFiles: ${{ env.PKG }}-${{ env.NEW_CODE }}.aab
+          tracks: production
+          status: draft
+      - name: Read back draft from Play
+        env:
+          TOKEN: ${{ steps.play.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request as u
+          url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+os.environ['PKG']+'/edits'
+          def req(path='',method='GET'):
+              r=u.Request(url+path,b'{}' if method=='POST' else None,{'Authorization':'Bearer '+os.environ['TOKEN'],'Content-Type':'application/json'},method=method)
+              return json.loads(u.urlopen(r,timeout=40).read() or '{}')
+          edit='/'+req('','POST')['id']
+          try:
+              releases=req(edit+'/tracks/production').get('releases',[])
+              assert any(r['status']=='draft' and os.environ['NEW_CODE'] in r.get('versionCodes',[]) for r in releases)
+              print('DRAFT_CONFIRMED',os.environ['PKG'],os.environ['NEW_CODE'],os.environ['NEW_NAME'])
+          finally:
+              req(edit,'DELETE')
+          PY
