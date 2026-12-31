@@ -151,7 +151,7 @@ jobs:
           done
           echo "VERIFIED $PKG $NEW_CODE $NEW_NAME"
           sha256sum "$out"
-          gh release create "age-ads-$NEW_CODE" "$out" --target "$GITHUB_SHA" --title "$PKG $NEW_NAME ($NEW_CODE)" --notes "Separate Families banner and adult units. AD_ID verified. Run $GITHUB_RUN_ID." --latest=false
+
       - uses: google-github-actions/auth@v2
         id: play
         with:
@@ -186,3 +186,19 @@ jobs:
           finally:
               req(edit,'DELETE')
           PY
+      - name: Archive verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$PKG-$NEW_CODE.aab"
+          for delay in 2 6 12; do
+            gh release create "age-ads-$NEW_CODE" "$out" --target "$GITHUB_SHA" --title "$PKG $NEW_NAME ($NEW_CODE)" --notes "Separate Families banner and adult units. AD_ID verified. Run $GITHUB_RUN_ID." --latest=false && exit 0
+            sleep "$delay"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: signed-android-${{ env.NEW_CODE }}
+          path: com.jawk.interactivegame-*.aab
+          if-no-files-found: error
