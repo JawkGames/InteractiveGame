@@ -39,7 +39,7 @@ jobs:
               codes=[int(v['versionCode']) for kind in ('bundles','apks') for v in req(edit+'/'+kind).get(kind,[])]
               codes.extend(int(v) for t in req(edit+'/tracks').get('tracks',[]) for r in t.get('releases',[]) for v in r.get('versionCodes',[]))
               top=max(codes)
-              code=max(15,top)+int(os.environ['GITHUB_RUN_NUMBER'])
+              code=max(15,top)+1
               print('PLAY_MAX',top,'NEW_CODE',code)
               assert code<=2100000000
               print('code='+str(code),file=open(os.environ['GITHUB_OUTPUT'],'a'))
@@ -62,12 +62,13 @@ jobs:
           cat > "$RUNNER_TEMP/version.gradle" <<'EOF'
           gradle.beforeProject { project ->
             project.pluginManager.withPlugin('com.android.application') {
-              project.extensions.getByName('androidComponents').onVariants { variant ->
+              def components = project.extensions.getByName('androidComponents')
+              components.onVariants(components.selector().all(), { variant ->
                 variant.outputs.each { output ->
                   output.versionCode.set(Integer.parseInt(System.getenv('NEW_CODE')))
                   output.versionName.set(System.getenv('NEW_NAME'))
                 }
-              }
+              } as org.gradle.api.Action)
             }
           }
           EOF
