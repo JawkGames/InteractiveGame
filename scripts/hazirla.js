@@ -74,7 +74,7 @@ if (adim === "android") {
   const man = path.join(app, "src/main/AndroidManifest.xml");
   let m = fs.readFileSync(man, "utf8");
   if (!m.includes("permission.CAMERA")) m = m.replace("<application", '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera.front" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application');
-  // AdMob uygulama kimliği, yalnız yetişkin reklam akışı, Google Play satın alma izni
+  // AdMob uygulama kimliği, yaşa göre reklam akışı, Google Play satın alma izni
   const ADMOB = "ca-app-pub-7983529419004158~6435142212";
   if (!m.includes("gms.ads.APPLICATION_ID")) m = m.replace(/<application([^>]*)>/, `<application$1>\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${ADMOB}" />`);
   if (!m.includes("xmlns:tools=")) m = m.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"');
@@ -90,6 +90,7 @@ if (adim === "android") {
   if (!m.includes("screenOrientation")) m = m.replace("<activity", '<activity\n            android:screenOrientation="sensorLandscape"');
   // Donanım özellikleri zorunlu değil (Play Console "gerekli donanım özellikleri cihazları kısıtlıyor" uyarısı çıkmasın)
   if (!m.includes("hardware.screen.landscape")) m = m.replace("<application", '<uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <application');
+  m = m.replace("</application>", '<provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"><meta-data android:name="com.unity3d.services.core.configuration.AdsSdkInitializer" tools:node="remove"/></provider></application>');
   fs.writeFileSync(man, m);
 
   // MainActivity: açılışta ve her geri dönüşte tam ekran (immersive), çentikli ekranlarda da kenarda boşluk yok
@@ -106,7 +107,40 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    @Override public void onCreate(Bundle b) { super.onCreate(b); tamEkran(); }
+    @Override public void onCreate(Bundle b) { registerPlugin(AudienceGuard.class); super.onCreate(b); tamEkran(); }
+
+    @com.getcapacitor.annotation.CapacitorPlugin(name="AudienceGuard")
+    public static class AudienceGuard extends com.getcapacitor.Plugin {
+        private static Boolean childSession;
+        @com.getcapacitor.PluginMethod
+        public void select(com.getcapacitor.PluginCall call) {
+            Boolean child = call.getBoolean("child");
+            synchronized (AudienceGuard.class) {
+                if (child == null || (childSession != null && !childSession.equals(child))) {
+                    call.reject("Audience changed. Ads paused until process restart.");
+                    return;
+                }
+                childSession = child;
+                if (child) {
+                    com.google.android.gms.ads.MobileAds.disableMediationAdapterInitialization(getContext());
+                    com.google.android.gms.ads.MobileAds.setRequestConfiguration(
+                        new com.google.android.gms.ads.RequestConfiguration.Builder()
+                        .setTagForChildDirectedTreatment(com.google.android.gms.ads.RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+                        .setMaxAdContentRating(com.google.android.gms.ads.RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+                }
+            }
+            call.resolve();
+        }
+        @com.getcapacitor.PluginMethod
+        public void adultReady(com.getcapacitor.PluginCall call) {
+            synchronized (AudienceGuard.class) {
+                if (!Boolean.FALSE.equals(childSession)) { call.reject("Protected session"); return; }
+                androidx.startup.AppInitializer.getInstance(getContext()).initializeComponent(
+                    com.unity3d.services.core.configuration.AdsSdkInitializer.class);
+            }
+            call.resolve();
+        }
+    }
     @Override public void onResume() { super.onResume(); tamEkran(); }
     @Override public void onWindowFocusChanged(boolean odak) { super.onWindowFocusChanged(odak); if (odak) tamEkran(); }
 

@@ -4978,7 +4978,7 @@ const PLATFORM = yerel && capN.getPlatform ? capN.getPlatform() : "web";      //
 // Reklam kimlikleri platforma göre. Boş kalan kimlik yerine Google'ın test reklamı gösterilir (gerçek gelir gelmez).
 // Uygulama kimlikleri (ca-app-pub-...~...) derlemede telefona yazılır: scripts/hazirla.js
 const REKLAM_KIMLIK = {
-  android: { gecis: "", banner: "ca-app-pub-7983529419004158/3808978875", odullu: "ca-app-pub-7983529419004158/4850597801" },
+  android: { gecis: "", banner: "ca-app-pub-7983529419004158/2652877474", odullu: "ca-app-pub-7983529419004158/8511708810" },
   ios:     { banner: "ca-app-pub-7983529419004158/9236791686", odullu: "ca-app-pub-7983529419004158/7456806152" }
 };
 const REKLAM_TEST = {
@@ -5036,26 +5036,37 @@ if (!yerel) {
 }
 
 // --- Reklam ---
+// Never target this unit in any mediation group.
+const childBanner = "ca-app-pub-7983529419004158/4131335473";
+let sessionAge = null, childPending = false;
+const protectedAndroid = () => PLATFORM === "android" && !(androidYas() >= 18);
+const childOverlays = ["bilgiPanel", "cikisPanel", "kilitPanel", "ayarPanel"];
+const childMenu = () => durum === "menu" && hub.style.display === "flex" &&
+  !yasAcik() && !document.hidden && childOverlays.every(id => getComputedStyle($(id)).display === "none") && !document.querySelector("dialog[open]");
 function altBosluk(px) { altPx = Math.round(px || 0); document.documentElement.style.setProperty("--alt", altPx + "px"); boyutla(); }
 async function bannerGoster() {
-  if (!AdMob || !reklamHazir || tumAcik || bannerAcik || (PLATFORM === "android" && !(androidYas() >= 18))) return;
+  if (!AdMob || !reklamHazir || tumAcik || bannerAcik || childPending) return;
+  const child = protectedAndroid();
+  if (child && (androidYas() === null || !childMenu())) return;
+  const unit = child ? { adId: childBanner, isTesting: false, npa: true } : reklamKimlik("banner");
+  childPending = child;
   try {
-    await AdMob.showBanner({ ...reklamKimlik("banner"), adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0 });
+    await AdMob.showBanner({ ...unit, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0 });
     bannerAcik = true;
-  } catch (e) {}
+    if (child && (!childMenu() || tumAcik)) bannerKaldir();
+  } catch (e) {} finally { childPending = false; }
 }
 function bannerKaldir() {
   altBosluk(0);
   if (AdMob && bannerAcik) { AdMob.removeBanner().catch(() => {}); bannerAcik = false; }
 }
 // --- Yaş (Aile politikası) ---
-// İlk açılışta bir kez doğum yılı sorulur (yönlendirmesiz: yıl önceden seçili değil, yaş sınırı söylenmez), telefonda saklanır, tekrar sorulmaz.
-// Yaş seçilene kadar reklam yüklenmez. 13 altı: çocuğa yönelik + "herkes için" (G) reklam, izin formu yok. 13-15: AB rıza yaşı altı işareti.
+// Android asks at every fresh WebView start. Never inherit another player's stored year.
 const YAS_COCUK = 13, YAS_RIZA = 16;
 const yasAcik = () => $("yasPanel").style.display === "flex";
 const yas = () => { const y = parseInt(lsAl("ig_dogum")); return y ? new Date().getFullYear() - y : null; };
 function yasSor() {
-  if (yas() !== null) return Promise.resolve();
+  if (PLATFORM !== "android" && yas() !== null) return Promise.resolve();
   return new Promise(son => {
     const buYil = new Date().getFullYear(), kutu = $("yasYillar"); let secilen = 0;
     $("yasBaslik").textContent = t("Doğum yılın hangisi?");
@@ -5067,13 +5078,17 @@ function yasSor() {
       b.addEventListener("click", () => { kutu.querySelectorAll(".secili").forEach(x => x.classList.remove("secili")); b.classList.add("secili"); secilen = y; $("yasTamam").disabled = false; });
       kutu.appendChild(b);
     }
-    $("yasTamam").onclick = () => { if (!secilen) return; lsYaz("ig_dogum", String(secilen)); $("yasPanel").style.display = "none"; son(); };
+    $("yasTamam").onclick = () => { if (!secilen || !yasAcik()) return;
+      if (PLATFORM === "android") sessionAge = minimumAge(secilen);
+      else lsYaz("ig_dogum", String(secilen));
+      $("yasPanel").style.display = "none"; son(); };
     $("yasPanel").style.display = "flex";
   });
 }
 // Android'de yalnız doğum yılı biliniyor. En küçük olası yaşı kullan.
-function androidYas() {
-  const yil = Number(lsAl("ig_dogum")), fark = new Date().getFullYear() - yil;
+function androidYas() { return sessionAge; }
+function minimumAge(yil) {
+  const fark = new Date().getFullYear() - yil;
   return Number.isInteger(yil) && fark >= 2 && fark <= 100 ? fark - 1 : null;
 }
 let bitenOyun = 0, sonrakiGecis = Date.now() + 180000, gecisHazir = false;
@@ -5099,10 +5114,13 @@ async function reklamBaslat() {
   try {
     const ayar = reklamAyari(), cocuk = !!ayar.tagForChildDirectedTreatment;
     if (PLATFORM === "android") {
-      if (!(androidYas() >= 18) || tumAcik) return;
+      if (androidYas() === null || tumAcik) return;
+      const guard = capN.registerPlugin("AudienceGuard");
+      await guard.select({ child: cocuk });
       let bilgi = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: cocuk });
       if (!cocuk && bilgi.status === "REQUIRED" && bilgi.isConsentFormAvailable) bilgi = await AdMob.showConsentForm();
       if (bilgi.canRequestAds !== true || tumAcik) return;
+      if (!cocuk) await guard.adultReady();
     }
     await AdMob.initialize(ayar);
     if (PLATFORM !== "android" && !cocuk) try {        // AB kullanıcıları için izin formu (gerekirse); çocuklara gösterilmez
@@ -5116,6 +5134,17 @@ async function reklamBaslat() {
     reklamHazir = true;
     gecisHazirla();
     try { AdMob.addListener("bannerAdSizeChanged", b => altBosluk(b && b.height)); } catch (e) {}
+    if (protectedAndroid()) {
+      const refresh = () => {
+        if (childMenu() && !tumAcik) bannerGoster();
+        else if (bannerAcik) bannerKaldir();
+      };
+      const observer = new MutationObserver(refresh);
+      for (const id of childOverlays) observer.observe($(id), {attributes:true, attributeFilter:["style","class"]});
+      observer.observe(hub, { attributes: true, attributeFilter: ["style"] });
+      observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+      document.addEventListener("visibilitychange", refresh);
+    }
     bannerGoster();
   } catch (e) { console.warn("AdMob başlatılamadı", e); }
 }

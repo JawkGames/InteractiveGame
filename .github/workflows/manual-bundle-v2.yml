@@ -1,14 +1,12 @@
-name: Manual signed AAB v2
+name: Age separated ads - signed production draft
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/manual-bundle-v2.yml']
   workflow_dispatch:
 env:
   PKG: 'com.jawk.interactivegame'
-  NEW_NAME: '1.0.16'
+  NEW_NAME: '1.0.18'
 jobs:
   versions:
+    if: github.ref == 'refs/heads/android/interactive-1-0-18-draft'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -39,7 +37,7 @@ jobs:
               codes=[int(v['versionCode']) for kind in ('bundles','apks') for v in req(edit+'/'+kind).get(kind,[])]
               codes.extend(int(v) for t in req(edit+'/tracks').get('tracks',[]) for r in t.get('releases',[]) for v in r.get('versionCodes',[]))
               top=max(codes)
-              code=max(15,top)+1
+              code=max(17,top)+1
               print('PLAY_MAX',top,'NEW_CODE',code)
               assert code<=2100000000
               print('code='+str(code),file=open(os.environ['GITHUB_OUTPUT'],'a'))
@@ -51,6 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     env:
       NEW_CODE: ${{ needs.versions.outputs.code }}
       RELEASE: 'true'
@@ -84,7 +83,9 @@ jobs:
           java-version: 21
 
       - name: Paketleri kur
-        run: npm ci
+        run: |
+          node scripts/check-audience.cjs
+          npm ci
 
       - name: Hareket modelini indir (uygulamaya gömülür, internetsiz çalışır)
         run: |
@@ -103,7 +104,7 @@ jobs:
             echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> $GITHUB_ENV
             export KEYSTORE_PATH=$RUNNER_TEMP/upload.jks
           fi
-          node scripts/hazirla.js android
+          GITHUB_RUN_NUMBER="$NEW_CODE" node scripts/hazirla.js android
           npx cap sync android
 
       - name: Yayın AAB derle (anahtar varsa imzalı, yoksa imzasız — sonra elle imzalanır)
@@ -113,7 +114,7 @@ jobs:
           KEY_ALIAS: upload
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon -I "$RUNNER_TEMP/version.gradle"
-      - name: Verify release and save to GitHub only
+      - name: Verify signature, package, version and final AD_ID permission
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -125,12 +126,60 @@ jobs:
           test "$(attr package)" = "$PKG"
           test "$(attr android:versionCode)" = "$NEW_CODE"
           test "$(attr android:versionName)" = "$NEW_NAME"
+          java -jar "$RUNNER_TEMP/bt.jar" dump manifest --bundle "$file" > "$RUNNER_TEMP/final.xml"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, os
+          root = ET.parse(os.environ['RUNNER_TEMP']+'/final.xml')
+          a = '{http://schemas.android.com/apk/res/android}'
+          perms = [p for p in root.findall('uses-permission') if p.get(a+'name')=='com.google.android.gms.permission.AD_ID']
+          assert len(perms)==1 and a+'maxSdkVersion' not in perms[0].attrib, 'Missing or restricted AD_ID'
+          if os.environ['PKG']=='com.jawk.interactivegame':
+              assert any(m.get(a+'name')=='com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT' and m.get(a+'value')=='true' for m in root.findall('application/meta-data'))
+          assert not any(m.get(a+'name','').endswith('AdsSdkInitializer') for m in root.iter('meta-data'))
+          print('AD_ID_PERMISSION_OK', os.environ['PKG'])
+          PY
+          unzip -p "$file" base/assets/public/index.html > "$RUNNER_TEMP/game.html"
+          for key in 4131335473 2652877474 8511708810 AudienceGuard 'npa: true'; do grep -Fq "$key" "$RUNNER_TEMP/game.html"; done
           out="$PKG-$NEW_CODE.aab"
           cp "$file" "$out"
           unzip -p "$file" 'base/dex/*.dex' > "$RUNNER_TEMP/classes"
           for cls in com/google/ads/mediation/unity com/unity3d/ads com/google/android/gms/ads; do
-            if grep -aFq "$cls" "$RUNNER_TEMP/classes"; then echo "DEX_PRESENT $cls"; else echo "DEX_UNKNOWN $cls"; fi
+            if grep -aFq "$cls" "$RUNNER_TEMP/classes"; then echo "DEX_PRESENT $cls"; else echo "DEX_UNKNOWN $cls"; exit 1; fi
           done
           echo "VERIFIED $PKG $NEW_CODE $NEW_NAME"
           sha256sum "$out"
-          gh release create "manual-$NEW_CODE" "$out" --target "$GITHUB_SHA" --title "$PKG $NEW_NAME ($NEW_CODE)" --notes "Signed AAB for manual upload. Run $GITHUB_RUN_ID. No Play upload." --latest=false
+          gh release create "age-ads-$NEW_CODE" "$out" --target "$GITHUB_SHA" --title "$PKG $NEW_NAME ($NEW_CODE)" --notes "Separate Families banner and adult units. AD_ID verified. Run $GITHUB_RUN_ID." --latest=false
+      - uses: google-github-actions/auth@v2
+        id: play
+        with:
+          workload_identity_provider: projects/1039130156976/locations/global/workloadIdentityPools/github/providers/jawkgames
+          service_account: github-play@jawk-play.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Upload production draft only
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.play.outputs.credentials_file_path }}
+          packageName: ${{ env.PKG }}
+          releaseFiles: ${{ env.PKG }}-${{ env.NEW_CODE }}.aab
+          tracks: production
+          status: draft
+          changesNotSentForReview: true
+      - name: Read back draft from Play
+        env:
+          TOKEN: ${{ steps.play.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request as u
+          url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+os.environ['PKG']+'/edits'
+          def req(path='',method='GET'):
+              r=u.Request(url+path,b'{}' if method=='POST' else None,{'Authorization':'Bearer '+os.environ['TOKEN'],'Content-Type':'application/json'},method=method)
+              return json.loads(u.urlopen(r,timeout=40).read() or '{}')
+          edit='/'+req('','POST')['id']
+          try:
+              releases=req(edit+'/tracks/production').get('releases',[])
+              assert any(r['status']=='draft' and os.environ['NEW_CODE'] in r.get('versionCodes',[]) for r in releases)
+              print('DRAFT_CONFIRMED',os.environ['PKG'],os.environ['NEW_CODE'],os.environ['NEW_NAME'])
+          finally:
+              req(edit,'DELETE')
+          PY
